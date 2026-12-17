@@ -25,10 +25,20 @@ function fixture(raw?: string) {
 }
 
 it('ST-01 opens missing data in memory only', () => {
-  const { store, io, keys } = fixture();
-  keys.set(backup, mixed);
+  const { store, io } = fixture();
   expect(store.load()).toMatchObject({ sessions: [], goalMinutes: 600, theme: 'system', notice: null });
   expect(io.setItem).not.toHaveBeenCalled();
+});
+
+it.each([primary, backup])('ST-14 refuses a stale retry when %s changes', key => {
+  const { store, io, keys } = fixture();
+  keys.set(backup, '');
+  expect(store.load()).toMatchObject({ sessions: [], writable: true, notice: expect.stringMatching(/backup/i) });
+  expect(io.setItem).not.toHaveBeenCalled();
+  expect(io.removeItem).not.toHaveBeenCalled();
+  keys.set(key, 'changed');
+  expect(store.retryBackupRemoval()).toBe(false);
+  expect(io.removeItem).not.toHaveBeenCalled();
 });
 
 it.each([[malformed, 0], ['', 0], [mixed, 1]] as const)(
@@ -132,7 +142,12 @@ it.each(['success', 'primary', 'backup'])('ST-11/14 reset order and retry %s', (
   expect(keys.has(backup)).toBe(fault !== 'success');
   if (fault === 'backup') {
     expect(store.load().notice).toMatch(/incomplete/i);
-    expect(store.retryBackupRemoval()).toBe(true);
+    const reopened = createLocalStorage(() => io);
+    expect(reopened.load().notice).toMatch(/backup/i);
+    expect(reopened.load().notice).not.toMatch(/reset/i);
+    expect(keys.get(backup)).toBe(mixed);
+    expect(reopened.retryBackupRemoval()).toBe(true);
+    expect(reopened.load().notice).toBeNull();
     expect(io.removeItem.mock.calls).toEqual([[primary], [backup], [backup]]);
     expect(keys.has(backup)).toBe(false);
   }

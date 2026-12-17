@@ -18,7 +18,7 @@
     "check:budgets": "node scripts/check-budgets.mjs",
     "check:fonts": "node scripts/verify-dm-sans.mjs",
     "check:qa-ids": "node scripts/check-qa-ids.mjs",
-    "check": "npm run lint && npm run typecheck && npm run test && npm run build && npm run check:budgets && npm run check:fonts && npm run check:qa-ids"
+    "check": "npm run lint && npm run typecheck && npm run test && npm run build && npm run check:budgets && npm run check:qa-ids && npm run check:fonts"
   },
   "dependencies": {
     "react": "^19.3.1",

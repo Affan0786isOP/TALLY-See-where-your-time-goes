@@ -13,7 +13,8 @@
         var pref = 'system';
         try {
           var raw = localStorage.getItem('tally.data');
-          var theme = raw && JSON.parse(raw).theme;
+          var saved = raw && JSON.parse(raw);
+          var theme = saved && (saved.schemaVersion === undefined || saved.schemaVersion === 1) && saved.theme;
           if (theme === 'light' || theme === 'dark') pref = theme;
         } catch (e) {}
         var dark = pref === 'dark';

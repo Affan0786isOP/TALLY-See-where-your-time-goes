@@ -43,11 +43,16 @@ export function useShell(storage: ShellStorage) {
       if (origin && target !== resolved) changeTheme(target, origin);
       setPref(next);
       // Keep the choice in memory when the write fails and say so.
-      setThemeNotice(
-        storage.saveTheme(next) ? null : 'Your theme choice could not be saved. It applies until you close this tab.',
-      );
+      if (storage.saveTheme(next)) {
+        setThemeNotice(null);
+      } else {
+        const notice = storage.load().notice;
+        setThemeNotice(notice && notice !== initial.notice
+          ? notice
+          : 'Your theme choice could not be saved. It applies until you close this tab.');
+      }
     },
-    [resolved, storage, systemDark],
+    [initial.notice, resolved, storage, systemDark],
   );
 
   return { pref, resolved, choose, notices: [initial.notice, themeNotice].filter((n): n is string => !!n) };

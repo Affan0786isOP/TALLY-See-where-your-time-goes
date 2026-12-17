@@ -17,7 +17,7 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
   let raw: string | null = null;
   let data = fresh();
   let snapshot: Snapshot | undefined;
-  let retryPending = false;
+  let pendingBackup: string | null = null;
 
   function publish(writable: boolean, notice: string | null): Snapshot {
     snapshot = { sessions: data.sessions, goalMinutes: data.goalMinutes, theme: data.theme, writable, notice };
@@ -29,10 +29,13 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
     try {
       io = access();
       raw = io.getItem(primary);
+      if (raw === null) {
+        pendingBackup = io.getItem(backup);
+        return publish(true, pendingBackup === null ? null : 'A recovery backup is stored on this device.');
+      }
     } catch {
       return publish(false, 'Storage is unavailable. Your saved data could not be loaded.');
     }
-    if (raw === null) return publish(true, null);
     let parsed: unknown;
     try {
       parsed = JSON.parse(raw);
@@ -99,6 +102,7 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
         return false;
       }
       io.setItem(primary, encoded);
+      pendingBackup = null;
       raw = encoded;
       data = proposal;
       publish(true, null);
@@ -109,28 +113,40 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
   }
 
   function retryBackupRemoval(): boolean {
-    if (!retryPending) return false;
+    if (pendingBackup === null) return false;
     try {
-      access().removeItem(backup);
-      retryPending = false;
+      const io = access();
+      if (io.getItem(primary) !== null || io.getItem(backup) !== pendingBackup) {
+        pendingBackup = null;
+        publish(false, 'Stored data changed. Reload before removing a backup.');
+        return false;
+      }
+      io.removeItem(backup);
+      pendingBackup = null;
       publish(true, null);
       return true;
     } catch {
-      publish(true, 'Reset incomplete. A recovery backup remains. Retry removing the backup.');
+      publish(true, 'Backup removal incomplete. Retry removing the backup.');
       return false;
     }
   }
 
   function resetConfirmed(): boolean {
+    let originalBackup: string | null;
     try {
-      access().removeItem(primary);
+      const io = access();
+      originalBackup = io.getItem(backup);
+      io.removeItem(primary);
     } catch {
       return false;
     }
     data = fresh();
     raw = null;
-    retryPending = true;
-    return retryBackupRemoval();
+    pendingBackup = originalBackup;
+    publish(true, null);
+    if (pendingBackup === null || retryBackupRemoval()) return true;
+    if (pendingBackup !== null) publish(true, 'Reset incomplete. A recovery backup remains. Retry removing the backup.');
+    return false;
   }
 
   return { load, save, saveTheme: (theme: Theme) => save({ ...load(), theme }), resetConfirmed, retryBackupRemoval };

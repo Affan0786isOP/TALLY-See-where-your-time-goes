@@ -40,6 +40,19 @@ describe('App shell', () => {
     expect(screen.getByRole('status')).toHaveTextContent('could not be saved');
   });
 
+  it('shows a new conflict notice when the stored data changes before saving', async () => {
+    let notice: string | null = null;
+    render(<App storage={storage({
+      load: () => ({ theme: 'system', notice }),
+      saveTheme: () => {
+        notice = 'Saved data changed. Reload to review it before trying again.';
+        return false;
+      },
+    })} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Switch to dark theme' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Saved data changed. Reload');
+  });
+
   it('shows a startup storage notice', () => {
     render(<App storage={storage({ load: () => ({ theme: 'system', notice: 'Saved data could not be read.' }) })} />);
     expect(screen.getByRole('status')).toHaveTextContent('Saved data could not be read.');

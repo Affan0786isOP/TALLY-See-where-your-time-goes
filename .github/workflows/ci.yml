@@ -44,9 +44,6 @@ jobs:
       - name: Reconcile 7B QA IDs with 1.5 spec
         run: npm run check:qa-ids
 
-      - name: Verify self-hosted DM Sans coverage, OFL and tnum
-        run: npm run check:fonts
-
       - name: Lint
         run: npm run lint
 
@@ -69,6 +66,9 @@ jobs:
       - name: Playwright browser checks (1280x720 and 320x640)
         if: matrix.node-version == '24.18.0'
         run: npm run test:e2e
+
+      - name: Verify self-hosted DM Sans coverage, OFL and tnum
+        run: npm run check:fonts
 
       - name: Upload Playwright report and traces
         if: ${{ !cancelled() && matrix.node-version == '24.18.0' }}

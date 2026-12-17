@@ -49,8 +49,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `node ./node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port ${port} --strictPort`,
+    // Allow another preview on a different port, but never test an existing server.
+    command: `node ./node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port ${port} --strictPort --bypass-lock`,
     url: previewUrl,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
   },
 });

@@ -69,6 +69,16 @@ test.describe('theme', () => {
     expect(await page.evaluate(() => document.documentElement.style.colorScheme)).toBe('dark');
   });
 
+  test('unsupported versions follow the system before React starts', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.addInitScript(() => {
+      localStorage.setItem('tally.data', JSON.stringify({ schemaVersion: 2, theme: 'dark' }));
+    });
+    await page.route('**/assets/*.js', route => route.fulfill({ contentType: 'text/javascript', body: '' }));
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  });
+
   test('toggle has a 44px target, centre-keyed reveal does not throw', async ({ page }) => {
     await page.goto('/');
     const toggle = page.getByRole('button', { name: /Switch to (dark|light) theme/ });
