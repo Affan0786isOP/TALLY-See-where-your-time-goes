@@ -1,6 +1,6 @@
 # Tally · Stage index
 
-**17 Dec 2026 · Stage 3 underway.** Affan authorized [private entry work](stage-notes/stage-03.md) while [Stage 2](stage-notes/stage-02.md) awaits green CI. Release, deployment and publication require separate approval. See [AGENTS.md](../AGENTS.md).
+**17 Dec 2026 · Stage 4 underway locally.** Affan requested continued development without new pull requests. See [History](stage-notes/stage-04.md) and [AGENTS.md](../AGENTS.md). Release, deployment and publication require separate approval.
 
 ## Read only what you need
 

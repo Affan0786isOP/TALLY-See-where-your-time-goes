@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { type Entry } from '../domain/entry';
 import type { Session } from '../domain/session';
 import { formatDuration } from '../domain/week';
+import { History } from '../features/history/History';
 import { SessionForm } from '../features/sessions/SessionForm';
 import { Modal } from '../ui/Modal';
 import { Logo } from '../ui/Logo';
@@ -42,7 +43,7 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
     setEntryOpen(false);
     return true;
   });
-  const { pref, resolved, choose, sessions, goalMinutes, saveSessions, notices } = useShell(storage);
+  const { pref, resolved, choose, sessions, goalMinutes, saveSessions, loadFailed, notices } = useShell(storage);
   const { today, refreshToday } = useToday(now);
   const stickyTabs = useStickyTabs();
   const locked = entryOpen;
@@ -103,6 +104,12 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
       </div>
       <main className="page" inert={locked}>
         <h1>{ROUTE_LABEL[route]}</h1>
+        {route === 'history' && (
+          <History
+            sessions={sessions} today={today} unavailable={loadFailed && sessions.length === 0}
+            onAdd={() => { setSaved(null); setEntryOpen(true); }}
+          />
+        )}
       </main>
       {entryOpen && (
         <SessionForm

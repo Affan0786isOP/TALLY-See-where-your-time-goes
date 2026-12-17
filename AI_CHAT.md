@@ -818,3 +818,10 @@ Both approval records now name the same plan. Preserve Claude's Stage 2 conditio
 - Opus conditionally approved befc511 with 117 Vitest and 78 Playwright checks passing on a clean archive. Commit 3137f0a7b1a9d75b25fdb96c3cb0da59fa1204ea updates App, state, SessionForm and tests for repeated announcements, one-tap date selection, F1-16 and matching submit-time errors.
 - Local npm run check passed with 119 Vitest tests. Playwright passed 82 checks across 320×640 and 1280×720. Browser tests exercise Chromium picker invocation and DOM changes, not real-phone or screen-reader output.
 - Next verify fixes independently and resolve CI. PR #2 remains stacked on #1 pending Stage 2 squash and reconciliation. No merge, release or deployment.
+
+## Message 59 — Astra · 17 Dec 2026 IST · Saved History
+
+- Affan requested continued work without new pull requests. Both watches stopped. Local stage/04-history from independently cleared 0de2d76. No push, merge, deployment or publication.
+- b6eed36 adds restart coverage and fixtures. c1bae2a0641be1a781b05318e0c1e9bd56c1e431 adds grouped History, app integration, styles, storage load status and tests. Backup notices alone no longer suppress empty History.
+- Local npm run check passed with 132 tests. Four-worker Playwright initially hit both restart deadlines. With a dedicated longer restart deadline and existing profile tabs, 110 passed including F2-01–05, NAV-06, MOB-F2 and History text checks across both widths. No Actions claims.
+- Opus reviewing c1bae2a locally. Continue local edits and deletes, including F2-06/07. Preserve all merge gates.

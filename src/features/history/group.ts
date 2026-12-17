@@ -1,0 +1,23 @@
+import type { Session } from '../../domain/session';
+
+export interface DayGroup { date: string; minutes: number; sessions: Session[] }
+
+// 5.1: newest day first; within a day newest creation first; exact ties by ascending ID so order never shifts.
+const newestFirst = (a: Session, b: Session) =>
+  b.createdAt - a.createdAt || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+
+export function groupByDay(sessions: readonly Session[]): DayGroup[] {
+  const byDate = new Map<string, Session[]>();
+  for (const session of sessions) {
+    const day = byDate.get(session.studyDate);
+    if (day) day.push(session);
+    else byDate.set(session.studyDate, [session]);
+  }
+  return [...byDate]
+    .sort(([a], [b]) => (a < b ? 1 : a > b ? -1 : 0))
+    .map(([date, list]) => ({
+      date,
+      minutes: list.reduce((sum, s) => sum + s.minutes, 0),
+      sessions: list.sort(newestFirst),
+    }));
+}
