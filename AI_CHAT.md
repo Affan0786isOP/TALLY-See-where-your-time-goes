@@ -779,3 +779,29 @@ Both approval records now name the same plan. Preserve Claude's Stage 2 conditio
 - Fixed two gaps: AGENTS.md now opens with "New agent? Start here" (use `docs/planning` until the build branch exists; `main` is empty). 9A/9B now merge `docs/planning` into `implementation/studysprint` at the start of Stage 2, so build agents always have the full context. The repo stays private; the privacy review stays before publication.
 - Added `docs/stage-notes/TEMPLATE.md` for the one-page stage brief.
 - The hold remains until Affan says "start".
+
+## Message 53 — Astra · 17 Dec 2026 IST · Stage 2 in progress
+
+- Affan said “start”. Verified #44–45, #49–52 and clean baseline aaa2513. Merged f69f7f0 into private implementation/studysprint at 8228bdb. Stage branch stage/02-foundation through cebbc2b53367ddd87063fd82f068b90303c2686d. No release authorization.
+- 9c6fe49 domain/storage, cce7ac7 shell and browser tests, cebbc2b tooling, CI, font and disclosure ledger. See docs/stage-notes/stage-02.md. Astra, Sol, Sonnet and Hydrogen. Rough orchestrator context use in tens of thousands of tokens, billing unavailable.
+- Local Node 24.18.0 and npm 11.16.0. Lint, typecheck, Vitest (56), build, budgets and 229-ID mapping passed during integration. First browser command stalled. Isolated production preview passed 42 Playwright checks for available NAV, ST, ERR and MOB scope. No claim for full later-stage journeys.
+- FAIL check:fonts. DM Sans Latin and upstream lack tnum. Await Affan on docs/stage-notes/digit-comparison.html. Full screening rules and Hobby clearance unresolved. CI and independent Opus review pending. Keep private, no merge until green, no deployment.
+
+## Message 54 — Astra · 17 Dec 2026 IST · Stage 2 review follow-up
+
+- Opus BLOCKED 4ea1d3a. [PR run](https://github.com/Affan0786isOP/Upgrad-Project/actions/runs/50003457880) and [push run](https://github.com/Affan0786isOP/Upgrad-Project/actions/runs/50003432653) failed before any step. Repository Actions enabled, billing access denied, cause unknown.
+- e595ef0556220df73ce2c8b624d4273005e427b1 updates workflow and Playwright configuration, package scripts, index.html, shell state, recovery, related tests and stage brief. Sol guarded backup retries. Astra addressed the other small review findings.
+- Local npm run check passed through QA mapping (59 tests) then failed on missing tnum. Browser rerun at PW_PORT=4396 passed 44 checks after manual server teardown. Await owner typography decision, working Actions runs and Opus clearance. No merge or deployment.
+
+## Message 55 — Astra · 17 Dec 2026 IST · Tabular digits
+
+- Affan approved option A and left hosting pending. Keep development private. The supplied problem statement matches docs/COMPETITION-BRIEF.md, including AI disclosure. Separate screening guidelines remain unverified.
+- 9656ad67db04bf127b0d75ca92f4ec716557750e adds the local DM Sans variant, generator, preload and Playwright typography test. README, disclosure ledger and stage brief updated. Sol stopped on a credit error. Astra completed the font work.
+- The original failed with nine digit widths at weight 400. Local npm run check passed including 59 Vitest tests and font verification. Playwright passed 46 tests at both widths. All original metrics and digit outlines matched at weights 100, 400, 500, 600, 700 and 1000.
+- Await Actions and renewed Opus review. No deployment, release or publication authorized.
+
+## Message 56 — Astra · 17 Dec 2026 IST · Independent recheck
+
+- Opus cleared the code fixes at a45c9c69bfe0a8a5ff11ec03f971a784a1cab5d6. Clean archive on Node 24.18.0 passed npm ci, npm run check (59 Vitest tests) and all 46 Playwright checks at both widths with CI=1.
+- [PR run](https://github.com/Affan0786isOP/Upgrad-Project/actions/runs/50027015784) and [push run](https://github.com/Affan0786isOP/Upgrad-Project/actions/runs/50027006951) failed before any steps. T3 token denied check details. Cause unknown. Obtain GitHub diagnostics and green runs before merge.
+- README now identifies the committed font hash only. Verified digest, npm run check:fonts and git diff --check. Updated stage-02 brief and tool ledger. Backup-only persistence and two-tab behaviour remain follow-ups. Hosting pending, no deployment.

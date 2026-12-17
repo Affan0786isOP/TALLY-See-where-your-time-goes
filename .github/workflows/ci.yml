@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - implementation/studysprint
+      - 'stage/**'
+  pull_request:
+    branches:
+      - main
+      - implementation/studysprint
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['22', '24.18.0']
+    env:
+      TZ: Asia/Kolkata
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Clean install dependencies
+        run: npm ci
+
+      - name: Reconcile 7B QA IDs with 1.5 spec
+        run: npm run check:qa-ids
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit and component tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+
+      - name: Enforce bundle and font gzip budgets
+        run: npm run check:budgets
+
+      - name: Install Playwright Chromium
+        if: matrix.node-version == '24.18.0'
+        run: npx playwright install --with-deps chromium
+
+      - name: Playwright browser checks (1280x720 and 320x640)
+        if: matrix.node-version == '24.18.0'
+        run: npm run test:e2e
+
+      - name: Verify self-hosted DM Sans coverage, OFL and tnum
+        run: npm run check:fonts
+
+      - name: Upload Playwright report and traces
+        if: ${{ !cancelled() && matrix.node-version == '24.18.0' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-evidence-node-${{ matrix.node-version }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 30
+          if-no-files-found: warn

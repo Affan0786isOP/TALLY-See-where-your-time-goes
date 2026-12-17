@@ -1,0 +1,135 @@
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url('/fonts/dm-sans-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'DM Sans Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Segoe UI');
+  ascent-override: 99.2%;
+  descent-override: 31%;
+  line-gap-override: 0%;
+  size-adjust: 104.5%;
+}
+
+:root {
+  color-scheme: light;
+
+  --font-sans: 'DM Sans', 'DM Sans Fallback', system-ui, sans-serif;
+
+  /* 3.3 Fountain Pen (Light) & 3.6 semantic ink roles */
+  --color-canvas: #F6F5EF;
+  --color-ink: #172F2B;
+  --color-primary: #006854;
+  --color-on-primary: #FFFFFF;
+  --color-track: #E2E6DD;
+  --color-reminder: #F6E7C3;
+  --color-on-reminder: #714400;
+  --color-secondary: #51665E;
+  --color-error: #A12432;
+  --color-success: #226540;
+  --color-focus: var(--color-primary);
+  --color-border: #788C83;
+  --color-backdrop: rgba(3, 25, 19, 0.67);
+
+  /* 3.6 Spacing & layout */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --gutter: var(--space-4);
+
+  /* 3.6 Controls & radii */
+  --target-min: 44px;
+  --radius-control: 10px;
+  --radius-surface: 16px;
+  --focus-width: 2px;
+  --focus-offset: 2px;
+
+  /* 3.6 Type scale (min 14px) */
+  --text-label-size: 14px;
+  --text-label-lh: 20px;
+  --text-label-weight: 500;
+
+  --text-body-size: 16px;
+  --text-body-lh: 24px;
+  --text-body-weight: 400;
+
+  --text-control-size: 16px;
+  --text-control-lh: 24px;
+  --text-control-weight: 600;
+
+  --text-section-size: 22px;
+  --text-section-lh: 28px;
+  --text-section-weight: 700;
+
+  --text-page-size: 28px;
+  --text-page-lh: 36px;
+  --text-page-weight: 700;
+
+  --text-metric-size: 32px;
+  --text-metric-lh: 40px;
+  --text-metric-weight: 700;
+
+  /* 3.5, 3.6 & 4.11 Motion */
+  --motion-feedback: 140ms;
+  --motion-sheet-in: 180ms;
+  --motion-sheet-out: 140ms;
+  --motion-check: 180ms;
+  --motion-bar: 260ms;
+  --motion-slash: 260ms;
+  --motion-theme-icon: 220ms;
+  --motion-theme-reveal: 900ms;
+  --ease-theme-reveal: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: var(--space-6);
+    --text-page-size: 32px;
+    --text-page-lh: 40px;
+    --text-metric-size: 40px;
+    --text-metric-lh: 48px;
+  }
+}
+
+:root[data-theme='dark'],
+:root.dark {
+  color-scheme: dark;
+
+  --color-canvas: #10241F;
+  --color-ink: #ECF8EE;
+  --color-primary: #69DFB9;
+  --color-on-primary: #10241F;
+  --color-track: #304A42;
+  --color-reminder: #40341E;
+  --color-on-reminder: #F9D787;
+  --color-secondary: #B0C9BE;
+  --color-error: #FFADB4;
+  --color-success: #89DFAD;
+  --color-border: #809C91;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-feedback: 0ms;
+    --motion-sheet-in: 0ms;
+    --motion-sheet-out: 0ms;
+    --motion-check: 0ms;
+    --motion-bar: 0ms;
+    --motion-slash: 0ms;
+    --motion-theme-icon: 0ms;
+    --motion-theme-reveal: 0ms;
+  }
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}

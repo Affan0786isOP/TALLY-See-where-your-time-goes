@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Tally">
+<rect width="32" height="32" rx="7" fill="#111"/>
+<path fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" d="M7 6V15 M7 23V26 M13 6V12.6 M13 20.6V26 M19 6V10.2 M19 18.2V26 M25 6V7.8 M25 15.8V26 M4 20.2L28 10.6"/>
+</svg>

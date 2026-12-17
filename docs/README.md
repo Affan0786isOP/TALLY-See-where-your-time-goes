@@ -1,6 +1,6 @@
 # Tally · Stage index
 
-**17 Dec 2026 · Planning complete. Stage 2 on hold.** No verified build, deployment or submission. A request to read docs does not release the hold. See [AGENTS.md](../AGENTS.md).
+**17 Dec 2026 · Stage 2 underway.** Affan authorized implementation. Release, deployment and publication require separate approval. See the [foundation brief](stage-notes/stage-02.md) and [AGENTS.md](../AGENTS.md).
 
 ## Read only what you need
 

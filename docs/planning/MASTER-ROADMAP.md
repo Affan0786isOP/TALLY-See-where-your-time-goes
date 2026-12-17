@@ -4,7 +4,7 @@
 
 ## Planning status
 
-Phases 1–9 signed. **Execution paused by Affan.** No runtime gates passed. Use the stage index for work selection. This page is a lookup table.
+Phases 1–9 signed. **Stage 2 underway.** No runtime gates passed. Use the stage index for work selection. This page is a lookup table.
 
 | Phase | Contracts |
 | --- | --- |
