@@ -1,6 +1,6 @@
 # IAIB 2026 · StudySprint — Smart Study Planner
 
-Source: problem statement supplied by Affan in the project conversation. Formatting normalized for Markdown. This is the competition brief, separate from Tally's internal decisions. The official Screening Round Guidelines & Rules of Participation take precedence if they differ. Their contents have not been independently verified here.
+Checked against the IAIB 2026 StudySprint problem statement supplied by Affan on 17 Dec 2026. Formatting normalized for Markdown. Section 6 permits AI tools and app builders and requires full disclosure in both the README and submission form. The document refers to separate Screening Round Guidelines & Rules of Participation that take precedence if they differ. Those guidelines remain unverified.
 
 Students often do not know where their study time goes, which subjects receive the least attention, or which subjects need more revision. Build a simple personal study tracker that turns daily study logs into clear feedback and helpful reminders.
 
