@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tally • Motion study</title>
+<style>
+*{box-sizing:border-box}body{--bg:#f6f5ef;--ink:#172f2b;--g:#006854;--on:#fff;--sub:#51665e;--track:#e2e6dd;--page:#e8eae2;--edge:#788c83;--hint:#f6e7c3;--note:#714400;background:var(--page);color:var(--ink);margin:auto;max-width:1400px;font:16px/1.45 'DM Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:clamp(8px,3vw,44px)}body.dark{--bg:#10241f;--ink:#ecf8ee;--g:#69dfb9;--on:#10241f;--sub:#b0c9be;--track:#304a42;--page:#071915;--edge:#809c91;--hint:#40341e;--note:#f9d787}
+
+body{max-width:1320px}header,.line,.controls,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.line{justify-content:space-between}header{border-bottom:1px solid var(--edge);padding-bottom:16px;color:var(--g)}button,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--edge);border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer}button:active{background:var(--track)}:focus-visible{outline:3px solid var(--g);outline-offset:3px}h1{font-size:clamp(30px,4vw,46px);letter-spacing:-.045em;margin:28px 0 4px}p{margin:0 0 16px;color:var(--sub)}label{display:flex;align-items:center;gap:6px;min-height:44px}input{width:19px;height:19px;accent-color:var(--g)}.controls{margin:22px 0}.primary{background:var(--g);color:var(--on);font-weight:700;border-color:var(--g)}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px}article{min-width:0}h2{font-size:21px;letter-spacing:-.025em;margin:8px 0}section{background:var(--bg);border-radius:20px;padding:clamp(16px,3vw,32px);margin-bottom:14px}.line{font-weight:600}.line span{color:var(--sub);font-size:14px}.total{font-size:clamp(32px,4vw,44px);font-weight:750;letter-spacing:-.04em;margin:20px 0 8px}.total small{font-size:18px;color:var(--sub);letter-spacing:0}.track{height:14px;background:var(--track);border-radius:16px;overflow:hidden;margin-bottom:12px}.fill{height:100%;background:var(--g);transform-origin:left;transform:scaleX(.3)}.status{display:flex;align-items:center;gap:12px;min-height:74px;border-top:1px solid var(--track);margin-top:24px;padding-top:16px;color:var(--g);font-weight:700}.status svg{width:44px;height:44px;flex:none}.status small{display:block;font-size:14px;color:var(--sub);font-weight:500}footer{margin-top:12px;font-size:14px;color:var(--sub)}[hidden]{display:none!important}
+</style>
+<header><svg width="86" height="32" viewBox="0 0 320 112" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-label="Tally"><path d="M20 12V44 M20 86V100 M44 12V34.4 M44 76.4V100 M68 12V24.8 M68 66.8V100 M92 12V15.2 M92 57.2V100 M9 69.4L103 31.8 M128 28H176 M152 28V84 M216 47V84 M238 19V84 M260 19V84 M278 47L294 82 M311 47L285 103"/><circle cx="197" cy="65.5" r="18.5"/></svg>
+<span>04.11 &nbsp; / &nbsp; Motion study</span><button id="theme">Dark mode</button></header>
+<h1>A+B · Progress and signature</h1>
+<p>Save a fictional Science session in all three previews. Switch to the last 15 minutes to see the weekly goal land.</p>
+<div class="controls"><select aria-label="Scenario" id="scenario"><option value="0">Everyday · +45 min</option><option value="1">Reach goal · +15 min</option><option value="2">Beyond goal · +2 h</option></select><button class="primary" id="save">Save session</button><button id="reset">Reset</button><label><input type="checkbox" id="slow">¼ speed</label><label><input type="checkbox" id="reduce">Reduce motion</label></div>
+<main></main>
+<template><article><h2></h2><section><div class="line">Weekly goal<span>Last 7 days</span></div><div class="total"><b></b> <small>of 10 h</small></div><div class="track"><div class="fill"></div></div><div class="line"><strong></strong><span></span></div><div class="status"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="4" aria-hidden="true"><g class="tick"><circle cx="24" cy="24" r="20" opacity=".25"/><path d="M14 24l7 7 14-15"/></g><g class="mark"><path d="M8 10v28M19 10v28M30 10v28M41 10v28"/><path class="slash" d="M4 32L44 16"/></g></svg><div><div class="msg"></div><small></small></div></div></section><p></p></article></template>
+<footer role="status"></footer>
+<script>
+const $=s=>document.querySelector(s),os=matchMedia('(prefers-reduced-motion: reduce)')
+const cases=[[180,45],[585,15],[600,120]]
+function time(n){return [n>=60?Math.floor(n/60)+' h':'',n%60?n%60+' min':''].filter(Boolean).join(' ')||'0 min'}
+function values(n){return [time(n),Math.floor(n/6)+'%',n>=600?'Goal reached':time(600-n)+' left',Math.min(n/600,1)]}
+const panels=['A+B · Approved','A · Progress first','B · Tally signature'].map((title,i)=>{
+ const el=$('template').content.firstElementChild.cloneNode(true)
+ el.querySelector('h2').textContent=title
+ el.querySelector('p').textContent=i===0?'The bar fills on save. Reach the goal to complete the Tally mark.':i===2?'A check confirms each save. The signature slash completes the mark only when you cross the goal.':'The bar fills by the exact amount earned. The new total appears immediately.'
+ $('main').append(el);return el
+})
+let saved=false
+function render(done=false,play=false){
+ saved=done
+ const [base,delta]=cases[+$('#scenario').value],n=base+(done?delta:0),[total,pct,left,fill]=values(n),reduced=os.matches||$('#reduce').checked
+ panels.forEach((el,i)=>{
+ const q=s=>el.querySelector(s),cross=done&&base<600&&n>=600&&i!==1
+ el.getAnimations({subtree:true}).forEach(a=>a.cancel())
+ q('b').textContent=total;q('strong').textContent=pct;q('.line strong + span').textContent=left
+ q('.fill').style.transform='scaleX('+fill+')'
+ q('.status svg').style.display=done?'block':'none'
+ q('.tick').style.display=cross?'none':'block';q('.mark').style.display=cross?'block':'none'
+ q('.msg').textContent=done?'Session saved':'Ready to save'
+ q('.status small').textContent='Science · '+time(delta)
+ if(!play||reduced)return
+ const anim=(sel,frames,ms)=>q(sel).animate(frames,{duration:ms*($('#slow').checked?4:1),easing:'cubic-bezier(.2,.7,.2,1)'})
+ if(i!==2&&base<600)anim('.fill',[{transform:'scaleX('+values(base)[3]+')'},{transform:'scaleX('+fill+')'}],260)
+ else if(i===1)anim('strong',[{opacity:.5},{opacity:1}],160)
+ if(cross)anim('.slash',[{transform:'translate(4px,32px) scale(0) translate(-4px,-32px)'},{transform:'none'}],260)
+ else if(i===2)anim('.status svg',[{opacity:0,transform:'scale(.72)'},{opacity:1,transform:'scale(1)'}],180)
+ })
+ $('#save').textContent=done?'Replay save':'Save session'
+ $('footer').textContent=(done?'Saved · '+total+' · '+pct+' · '+left+'. Replay repeats the same save.':'Preview only. No data is stored.')+(reduced?' Motion is off.':'')
+}
+$('#save').onclick=()=>render(true,true);$('#reset').onclick=$('#scenario').onchange=()=>render()
+$('#reduce').onchange=os.onchange=()=>render(saved)
+$('#theme').onclick=e=>e.target.textContent=document.body.classList.toggle('dark')?'Light mode':'Dark mode'
+render()
+</script></html>

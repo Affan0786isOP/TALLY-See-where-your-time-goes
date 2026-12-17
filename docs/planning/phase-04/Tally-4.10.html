@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tally • Responsive layouts</title>
+<style>
+*{box-sizing:border-box}body{--bg:#f6f5ef;--ink:#172f2b;--g:#006854;--on:#fff;--sub:#51665e;--track:#e2e6dd;--page:#e8eae2;--edge:#788c83;--hint:#f6e7c3;--note:#714400;background:var(--page);color:var(--ink);margin:auto;max-width:1400px;font:16px/1.45 'DM Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:clamp(8px,3vw,44px)}body.dark{--bg:#10241f;--ink:#ecf8ee;--g:#69dfb9;--on:#10241f;--sub:#b0c9be;--track:#304a42;--page:#071915;--edge:#809c91;--hint:#40341e;--note:#f9d787}
+button,select{color:inherit;background:var(--bg);font:inherit;font-weight:600;border:1px solid var(--edge);min-height:44px;max-width:100%;border-radius:10px;padding:8px 12px;cursor:pointer}button[aria-pressed=true],.add{background:var(--g);color:var(--on);border-color:var(--g)}:focus-visible,.rings button{outline:2px solid var(--g);outline-offset:2px}header,.controls,.row,.tabs,.brand{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.brand,header,.row{justify-content:space-between}header{padding-bottom:14px;border-bottom:1px solid var(--edge)}h1{font-size:clamp(25px,4vw,40px);letter-spacing:-.04em;margin:24px 0 6px}p{margin:0 0 15px;color:var(--sub)}.controls{margin-bottom:14px}.controls label{display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer}input{width:19px;height:19px;accent-color:var(--g)}main{display:flex;flex-wrap:wrap;gap:18px;justify-content:center}article{width:min(100%,var(--width));min-width:0}h2{font-size:18px;margin:12px 0 4px}article>p{font-size:14px}.screen{height:var(--height);max-height:78vh;display:flex;flex-direction:column;overflow:hidden;border-radius:16px;background:var(--bg);border:1px solid var(--edge);font-size:var(--scale);overflow-wrap:anywhere;container-type:inline-size}.scroll{overflow:auto;min-height:0;flex:1;scroll-padding:12px}.sticky .scroll{scroll-padding-top:80px}.brand{color:var(--g);padding:16px 16px 8px}.brand span{font-size:.875em}.tabs{background:var(--bg);border-bottom:1px solid var(--track);padding:6px 12px;gap:4px}.tabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;font-size:.875em;padding:6px 2px;border-radius:0}.tabs button[aria-current]{border-color:var(--g);color:var(--g)}.sticky .tabs{position:sticky;top:0;z-index:1}.large .tabs{position:static}.inside{padding:16px}.inside h3{font-size:1.75em;margin:0 0 12px;letter-spacing:-.03em}.inside h4{font-size:1.35em;margin:0 0 10px}.goal,.alert{padding:16px;border-radius:16px;margin-bottom:14px}.goal{background:var(--g);color:var(--on)}.alert{background:var(--hint);color:var(--note)}.goal strong{font-size:1.8em;letter-spacing:-.03em}.goal svg,.chart svg{display:block;width:100%;height:9px;border-radius:6px;margin:12px 0 16px}.chart{margin-top:16px}.chart summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px}.chart summary:before{content:'+';font-weight:700;color:var(--g)}details[open] summary:before{content:'−'}.chart b{flex:1;min-width:0}.chart span{font-size:.9em}small{font-size:.875em}details p{font-size:.9em}.dock{padding:10px 16px 14px;background:var(--bg);border-top:1px solid var(--track)}.add{width:100%}.record{padding:16px 0;border-bottom:1px solid var(--track)}.record b{display:block}.brand .add{display:none}.large .tabs button{flex-basis:100%}.large .scroll{scroll-padding:12px}.large .dock{padding:6px}.large .add{font-size:.875em}
+@container(min-width:740px){.cards{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}.inside{padding:24px 6%}.tabs{justify-content:start;padding:6px 6%;gap:20px}.tabs button{flex:0 1 auto;padding-inline:8px}.brand{padding:16px 6%}.brand .add{display:block;width:auto}.dock{display:none}.large .tabs button{flex-basis:auto}}
+dialog{background:var(--bg);color:var(--ink);border:none;border-radius:16px;padding:24px;width:min(400px,92vw)}dialog::backdrop{background:#031913aa}footer{margin:20px 0;color:var(--sub);font-size:14px}
+</style>
+<header><strong><svg width="86" height="32" viewBox="0 0 320 112" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-label="Tally"><path d="M20 12V44 M20 86V100 M44 12V34.4 M44 76.4V100 M68 12V24.8 M68 66.8V100 M92 12V15.2 M92 57.2V100 M9 69.4L103 31.8 M128 28H176 M152 28V84 M216 47V84 M238 19V84 M260 19V84 M278 47L294 82 M311 47L285 103"/><circle cx="197" cy="65.5" r="18.5"/></svg></strong><b>4.10 · Responsive design</b><button id="theme">Dark mode</button></header>
+<h1>How should navigation scroll?</h1>
+<p>Scroll inside either preview, open a subject or use Tab to move through controls. Add session stays within reach on phones.</p>
+<div class="controls" id="modes"><button>Compare</button><button>A</button><button>B</button><select id="width" aria-label="Preview width"><option value="320">320 px · Phone</option><option value="390">390 px · Phone</option><option value="768">768 px · Tablet</option><option value="1280">1280 px · Laptop</option></select></div>
+<div class="controls"><label><input id="zoom" type="checkbox">200% text</label><label><input id="long" type="checkbox">Long labels</label><label><input id="tools" type="checkbox" checked>Study tools</label><label><input id="focus" type="checkbox">Show focus rings</label></div>
+<p id="size"></p><main></main>
+<dialog><h2>Add session</h2><p>This action opens the approved B+ form in the app. This preview only demonstrates navigation and focus return.</p><form method="dialog"><button autofocus>Return to preview</button></form></dialog>
+<footer>Recommendation · B keeps navigation close on long lists. Both options release sticky navigation at 200% text so it cannot cover the content. These previews resize to fit smaller windows. Text scaling is a simulation, not a browser zoom audit.</footer>
+<template id="shell"><div class="screen"><div class="scroll" tabindex="0" role="region" aria-label="Scrollable preview"><div class="brand"><svg width="86" height="32" viewBox="0 0 320 112" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-label="Tally"><path d="M20 12V44 M20 86V100 M44 12V34.4 M44 76.4V100 M68 12V24.8 M68 66.8V100 M92 12V15.2 M92 57.2V100 M9 69.4L103 31.8 M128 28H176 M152 28V84 M216 47V84 M238 19V84 M260 19V84 M278 47L294 82 M311 47L285 103"/><circle cx="197" cy="65.5" r="18.5"/></svg><button class="add">+ Add session</button></div><nav class="tabs"><button aria-current="page">Dashboard</button><button>History</button><button>Study tools</button></nav><div class="inside"></div></div><div class="dock"><button class="add">+ Add session</button></div></div></template>
+<script>
+const id=x=>document.getElementById(x),root=document.querySelector('main')
+let mode='Compare'
+function bar(n){return '<svg aria-hidden="true"><rect width="100%" height="9" fill="currentColor" opacity=".22"/><rect width="'+n+'%" height="9" fill="currentColor"/></svg>'}
+function screen(page){
+ const labels=[id('long').checked?'Mathematical methods for physics and engineering applications':'Maths','English','Science']
+ if(page==='History')return '<h3>History</h3>'+labels.map((s,i)=>'<div class="record"><small>'+[17,16,14][i]+' Dec 2026</small><b>'+s+'</b>'+[90,60,30][i]+' min · Confidence '+[4,3,1][i]+'/5</div>').join('')
+ if(page==='Study tools')return '<h3>Study tools</h3><div class="goal">Focus timer<br><strong>25:00</strong></div><h4>Exams</h4><div class="record">Maths · 20 Dec · 3 days left</div>'
+ return '<h3>Your week</h3><div class="cards"><div class="goal"><small>Last 7 days</small><div class="row"><strong>3 h</strong><span>of 10 h · 30%</span></div>'+bar(30)+'7 hours short of your goal</div><div class="alert"><small>Time to revise</small><h4>Science</h4>Last studied 3 days ago<hr>Lowest confidence · All time<br><b>1/5 on 14 Dec</b></div></div><div class="chart"><h4>Time by subject</h4><small>11–17 Dec 2026</small>'+labels.map((s,i)=>'<details><summary><b>'+s+'</b><span>'+['1 h 30 min','1 h','30 min'][i]+'</span></summary><p>'+[17,16,14][i]+' Dec · '+[90,60,30][i]+' min. No other sessions this week.</p></details>'+bar((3-i)*100/3)).join('')+'</div>'
+}
+function measure(){id('size').textContent='Rendered width: '+Math.round(root.querySelector('.screen').getBoundingClientRect().width)+' px'}
+function draw(){
+ root.replaceChildren();root.style.setProperty('--width',id('width').value+'px');root.style.setProperty('--height',id('width').value==='320'?'640px':'720px')
+ root.className=(id('zoom').checked?'large ':'')+(id('focus').checked?'rings':'');root.style.setProperty('--scale',id('zoom').checked?'32px':'16px')
+ document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===mode))
+ for(const v of ['A','B']){
+ if(mode!=='Compare'&&v!==mode)continue
+ const a=document.createElement('article')
+ a.innerHTML=v==='A'?'<h2>A · Scroll away</h2><p>More room for study records.</p>':'<h2>B · Keep tabs visible</h2><p>Switch destinations from any scroll position.</p>'
+ a.append(id('shell').content.cloneNode(true));root.append(a)
+ if(v==='B')a.className='sticky'
+ const nav=a.querySelector('nav'),inside=a.querySelector('.inside'),scroll=a.querySelector('.scroll')
+ if(!id('tools').checked)nav.lastElementChild.remove()
+ nav.setAttribute('aria-label','Preview '+v)
+ inside.innerHTML=screen('Dashboard')
+ nav.onclick=e=>{if(e.target.tagName!=='BUTTON')return;nav.querySelector('[aria-current]').removeAttribute('aria-current');e.target.setAttribute('aria-current','page');inside.innerHTML=screen(e.target.textContent);scroll.scrollTop=0}
+ a.querySelectorAll('.add').forEach(b=>b.onclick=()=>document.querySelector('dialog').showModal())
+ }
+ measure()
+}
+id('theme').onclick=()=>id('theme').textContent=document.body.classList.toggle('dark')?'Light mode':'Dark mode'
+id('modes').onclick=e=>{if(e.target.tagName==='BUTTON'){mode=e.target.textContent;draw()}}
+document.querySelectorAll('input,select').forEach(e=>e.onchange=draw)
+window.addEventListener('resize',measure);draw()
+</script></html>

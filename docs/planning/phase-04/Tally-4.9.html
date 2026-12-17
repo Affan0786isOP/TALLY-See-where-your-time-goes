@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tally • Study tools</title>
+<style>
+*{box-sizing:border-box}body{--bg:#f6f5ef;--ink:#172f2b;--g:#006854;--on:#fff;--sub:#51665e;--track:#e2e6dd;--page:#e8eae2;--edge:#788c83;--hint:#f6e7c3;--note:#714400;background:var(--page);color:var(--ink);margin:auto;max-width:1400px;font:16px/1.45 'DM Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:clamp(8px,3vw,44px)}body.dark{--bg:#10241f;--ink:#ecf8ee;--g:#69dfb9;--on:#10241f;--sub:#b0c9be;--track:#304a42;--page:#071915;--edge:#809c91;--hint:#40341e;--note:#f9d787}header,nav,.line,.options{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid var(--edge);padding-bottom:16px}header strong{display:flex;align-items:center;gap:15px;color:var(--g)}button,select{font:inherit;font-weight:600;min-height:44px;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:10px;padding:8px 14px;max-width:100%}button,select,summary{cursor:pointer}button[aria-pressed=true]{color:var(--on);background:var(--g);border-color:var(--g)}:focus-visible{outline:2px solid var(--g);outline-offset:3px}h1{font-size:clamp(28px,4vw,40px);letter-spacing:-.04em;margin:26px 0 3px}p{margin:0 0 18px;color:var(--sub)}nav{justify-content:flex-start;margin-bottom:25px}.options{gap:6px;justify-content:flex-start}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,450px),1fr));gap:22px}main.phone{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),320px));justify-content:center}article{min-width:0}h2{font-size:18px;margin:0 0 10px}.panel{padding:clamp(16px,2.3vw,32px);background:var(--bg);border-radius:16px}.phone .panel{padding:16px}h3{font-size:22px;letter-spacing:-.03em;margin:0}small,.sub{font-size:14px;color:var(--sub)}.total{font-size:32px;letter-spacing:-.04em}.line{gap:6px}.summary{border-bottom:1px solid var(--track);margin:20px 0;padding-bottom:14px}.name{overflow-wrap:anywhere;min-width:0;flex:1}.value{white-space:nowrap}
+.goal{color:var(--on);background:var(--g);padding:20px;border-radius:16px;margin-bottom:16px}.goal small{color:inherit}.goal strong{font-size:28px}.goal svg{width:100%;display:block;margin:12px 0 17px;height:9px;border-radius:8px}.goal b{font-size:21px}.focus{padding:20px;background:var(--hint);color:var(--note);border-radius:16px}.focus h3{font-size:28px;margin:9px 0}.focus .low{border-top:1px solid currentColor;margin:16px 0 0;padding:12px 0 0;color:inherit}.low{margin-top:18px;font-size:15px;color:var(--sub)}.alert{border-bottom:1px solid var(--track);padding:14px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}.alert b{overflow-wrap:anywhere}.alert span{font-size:14px;white-space:nowrap;color:var(--note);background:var(--hint);border-radius:6px;padding:5px 8px}summary{min-height:44px;padding:14px 0;color:var(--g);font-weight:600}footer{color:var(--sub);margin-top:24px;font-size:14px}.note{margin:8px 2px 0;font-size:14px}.phone .goal,.phone .focus{padding:16px}#sim{padding:16px 0;margin-bottom:12px;border-top:1px solid var(--edge)}#status{font-size:14px}#log{font-weight:700;color:var(--on);background:var(--g)}@media(max-width:560px){button,select{font-size:14px;padding:8px 10px}}
+</style>
+<header><strong><svg width="86" height="32" viewBox="0 0 320 112" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-label="Tally"><path d="M20 12V44 M20 86V100 M44 12V34.4 M44 76.4V100 M68 12V24.8 M68 66.8V100 M92 12V15.2 M92 57.2V100 M9 69.4L103 31.8 M128 28H176 M152 28V84 M216 47V84 M238 19V84 M260 19V84 M278 47L294 82 M311 47L285 103"/><circle cx="197" cy="65.5" r="18.5"/></svg>4.9 / Design review</strong><button id="theme">Dark mode</button></header>
+<style>
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:18px 0}.day{display:grid;text-align:center;justify-items:center;gap:7px;font-size:14px;color:var(--sub)}.day b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--track);color:var(--ink)}.day.done b,.primary{background:var(--g);color:var(--on)}.day:last-child b{outline:2px solid var(--g);outline-offset:2px}.next{background:var(--hint);color:var(--note);padding:16px;border-radius:12px;margin-top:18px}.next strong{display:block;font-size:21px}.meta{font-size:14px;font-weight:600;color:var(--sub);margin-bottom:12px}.compact{margin-top:16px;padding:14px 0;border-block:1px solid var(--track)}.toolbox{border-top:1px solid var(--track);margin-top:20px;padding-top:18px}.exam{padding:14px 0;border-bottom:1px solid var(--track)}.clock{font-weight:700;letter-spacing:-2px;font-size:40px;line-height:1.3;margin:6px 0}.phone .clock{font-size:32px}.primary{border:1px solid var(--g)}.panel button{padding:8px 11px}.toolbox .line{margin-bottom:10px}.panel p{font-size:15px;margin:8px 0}.goal strong{font-size:24px}.tabs{display:flex;flex-wrap:wrap;gap:16px;color:var(--sub);font-size:14px;margin-bottom:20px}.tabs b{color:var(--g);border-bottom:2px solid var(--g)}.goal{margin-top:16px}details summary{cursor:pointer}.phone .panel{padding:16px}h3{line-height:1.25}article .meta{letter-spacing:.03em}button:disabled{opacity:.65;cursor:default}
+</style>
+<h1>Study streaks, exams &amp; focus</h1><p>Compare two dashboard layouts. Switch to Study tools to try the timer and exam views.</p>
+<nav><div id="layouts" class="options"><button>A+B</button><button>Compare</button><button>A</button><button>B</button></div><div id="devices" class="options"><button>Desktop</button><button>Phone</button></div></nav>
+<nav><select id="features" aria-label="Shipped features"><option>All three bonuses</option><option>Streak + exams</option><option>Streak only</option><option>Exams only</option><option>Core only</option></select><select id="scenario" aria-label="Streak example"><option>Studied today</option><option>Last studied yesterday</option><option>Gap yesterday</option><option>First visit</option></select><button id="reset">Reset</button></nav>
+<main></main><footer>Offline design preview · 17 December 2026 · Fictional records. Changing one panel updates both. Timer steps simulate elapsed time. No study data is stored. The timer is conditional on Gate 10 and the bonus cutoff.</footer>
+<script>
+const get=id=>document.getElementById(id)
+const examples=[[0,0,0,0,60,60,60],[0,0,0,60,60,60,0],[0,60,60,0,0,0,60],[0,0,0,0,0,0,0]]
+function stats(i){
+ const v=examples[i],total=v.reduce((a,b)=>a+b,0)
+ let count=0,longest=0,current=0
+ v.forEach((n,j)=>{count=n?count+1:0;longest=Math.max(longest,count);if(j===5||j===6&&n)current=count})
+ return {v,total,longest,current}
+}
+let layout='A+B',device=innerWidth<660?'Phone':'Desktop',tools=false,elapsed=0,running=false,review=false
+function button(text,action,primary=false){return '<button data-act="'+action+'" class="'+(primary?'primary':'')+'">'+text+'</button>'}
+function timer(){
+ let left=25-elapsed
+ const actions=left===0?button(review?'Back to timer':'Review session','review',true):button(running?'Pause':elapsed?'Resume':'Start','run',true)+(running?button('+5 min','step')+button('Finish','finish'):'')
+ return '<div class="toolbox"><div class="meta">Focus timer · Maths</div><div class="clock">'+String(left).padStart(2,'0')+':00</div><p>'+(left===0?'Complete · Not logged':running?'Running · Use +5 min to advance':elapsed?'Paused':'25-minute session')+'</p><div class="options">'+actions+button('Reset','timerreset')+'</div>'+(review?'<div class="next"><b>Maths · 25 min</b><br>Choose confidence and confirm in the B+ form before saving.</div>':'')+'</div>'
+}
+function countdown(compact){
+ return compact?'<div class="line compact"><b>Maths · 20 Dec</b><span>3 days left</span></div>':'<div class="next">Next exam · 20 Dec<strong>Maths in 3 days</strong></div>'
+}
+function draw(){
+ const f=get('features').selectedIndex,i=get('scenario').selectedIndex,streak=f<3,exam=[0,1,3].includes(f),focus=f===0,empty=i===3
+ if(!exam&&!focus)tools=false
+ get('scenario').disabled=!streak
+ let {v,total,longest,current}=stats(i)
+ const root=document.querySelector('main');root.className=device==='Phone'?'phone':'';root.replaceChildren()
+ document.querySelectorAll('nav div button').forEach(b=>b.setAttribute('aria-pressed',String([layout,device].includes(b.textContent))))
+ for(let variant of (layout==='A+B'?['A+B']:['A','B'])){
+ if(layout!=='Compare'&&layout!==variant)continue
+ const a=variant!=='B',article=document.createElement('article')
+ let content='<h2>'+(variant==='A+B'?'A+B · Approved':a?'A · Seven-day strip':'B · Compact summary')+'</h2><div class="panel"><div class="tabs">'+(tools?'Dashboard':'<b>Dashboard</b>')+'<span>History</span>'+((exam||focus)?tools?'<b>Study tools</b>':'Study tools':'')+'</div>'
+ if(!tools){
+ content+='<h3>Your week</h3><div class="goal"><small>Last 7 days · 11–17 Dec</small><div class="line"><strong>'+total/60+' h of 10 h</strong><b>'+total/6+'%</b></div><svg aria-hidden="true"><rect width="100%" height="9" fill="currentColor" opacity=".25"/><rect width="'+total/6+'%" height="9" fill="currentColor"/></svg>'+(10-total/60)+' hours short of your goal</div>'
+ if(streak){
+ content+='<div class="line"><b>'+current+'-day streak</b><small>Best · '+longest+' days</small></div>'
+ if(a)content+='<div class="week">'+v.map((n,j)=>'<div class="day '+(n?'done':'')+'"><span>'+['Fri','Sat','Sun','Mon','Tue','Wed','Thu'][j]+'</span><b>'+(n?'✓':j+11)+'</b></div>').join('')+'</div>'
+ content+='<p>'+(empty?'Log your first session to start a streak.':v[6]?'Today counts toward your streak.':'Studied through yesterday. Log a session today to continue.')+'</p>'
+ }
+ if(exam)content+=empty?'<p>No exams added yet.</p>':countdown(!a)
+ if(exam||focus)content+='<div style="margin-top:16px">'+button('Open study tools →','tools')+'</div>'
+ if(!streak&&!exam&&!focus)content+='<p>Only Dashboard and History are available.</p>'
+ }else{
+ content+=button('← Dashboard','back')
+ const exams='<div class="toolbox"><h3>Exams</h3>'+(empty?'<p>No exams scheduled.</p>':'<div class="line exam"><b>Maths · 20 Dec</b>3 days left</div><div class="line exam"><b>Science · 23 Dec</b>6 days left</div><details><summary>Past exams (1)</summary>English · 15 Dec</details>')+'</div>'
+ content+=variant==='A'?exams+(focus?timer():''):(focus?timer():'')+exams
+ }
+ article.innerHTML=content+'</div><p class="note">'+(variant==='A+B'?'Seven-day strip and exam summary. Timer first when available.':a?'Recommended · See study days and gaps at a glance. Exams appear first in Study tools.':'Save vertical space and put the timer first when available.')+'</p>'
+ root.append(article)
+ }
+}
+function resetTimer(){elapsed=0;running=false;review=false}
+document.querySelector('main').onclick=e=>{
+ const k=e.target.dataset.act;if(!k)return
+ if(k==='tools'||k==='back')tools=k==='tools'
+ if(k==='run')running=!running
+ if(k==='step'||k==='finish'){elapsed=k==='step'?Math.min(25,elapsed+5):25;if(elapsed===25)running=false}
+ if(k==='review')review=!review
+ if(k==='timerreset')resetTimer()
+ draw()
+}
+get('layouts').onclick=e=>{if(e.target.tagName==='BUTTON'){layout=e.target.textContent;draw()}}
+get('devices').onclick=e=>{if(e.target.tagName==='BUTTON'){device=e.target.textContent;draw()}}
+get('theme').onclick=()=>get('theme').textContent=document.body.classList.toggle('dark')?'Light mode':'Dark mode'
+get('features').onchange=()=>{tools=false;resetTimer();if(get('features').selectedIndex>2)get('scenario').selectedIndex=0;draw()}
+get('scenario').onchange=()=>{tools=false;resetTimer();draw()}
+get('reset').onclick=()=>{tools=false;resetTimer();get('features').selectedIndex=0;get('scenario').selectedIndex=0;draw()}
+draw()
+</script></html>

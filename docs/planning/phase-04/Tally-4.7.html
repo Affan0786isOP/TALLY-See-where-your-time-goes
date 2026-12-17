@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tally • Subject analytics</title>
+<style>
+*{box-sizing:border-box}body{--bg:#f6f5ef;--ink:#172f2b;--g:#006854;--on:#fff;--sub:#51665e;--track:#e2e6dd;--page:#e8eae2;--edge:#788c83;--hint:#f6e7c3;--note:#714400;background:var(--page);color:var(--ink);margin:auto;max-width:1400px;font:16px/1.45 'DM Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:clamp(8px,3vw,44px)}body.dark{--bg:#10241f;--ink:#ecf8ee;--g:#69dfb9;--on:#10241f;--sub:#b0c9be;--track:#304a42;--page:#071915;--edge:#809c91;--hint:#40341e;--note:#f9d787}header,nav,.line,.options{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid var(--edge);padding-bottom:16px}header strong{display:flex;align-items:center;gap:15px;color:var(--g)}button,select{font:inherit;font-weight:600;min-height:44px;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:10px;padding:8px 14px;max-width:100%}button,select,summary{cursor:pointer}button[aria-pressed=true]{color:var(--on);background:var(--g);border-color:var(--g)}:focus-visible{outline:2px solid var(--g);outline-offset:3px}h1{font-size:clamp(28px,4vw,40px);letter-spacing:-.04em;margin:26px 0 3px}p{margin:0 0 18px;color:var(--sub)}nav{justify-content:flex-start;margin-bottom:25px}.options{gap:6px;justify-content:flex-start}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,450px),1fr));gap:22px}main.phone{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),320px));justify-content:center}article{min-width:0}h2{font-size:18px;margin:0 0 10px}.panel{padding:clamp(16px,2.3vw,32px);background:var(--bg);border-radius:16px}.phone .panel{padding:16px}h3{font-size:22px;letter-spacing:-.03em;margin:0}small,.sub{font-size:14px;color:var(--sub)}.total{font-size:32px;letter-spacing:-.04em}.line{gap:6px}.summary{border-bottom:1px solid var(--track);margin:20px 0;padding-bottom:14px}.name{overflow-wrap:anywhere;min-width:0;flex:1}.value{white-space:nowrap}.bar{display:block;width:100%;height:9px;margin:10px 0 24px;border-radius:8px}details{margin-bottom:14px;border-bottom:1px solid var(--track)}summary{list-style:none;min-height:44px}summary::-webkit-details-marker{display:none}summary .bar{margin-bottom:16px}summary .name:before{content:'+';color:var(--g);margin-right:10px}details[open] summary .name:before{content:'−'}aside{padding:15px;background:var(--hint);color:var(--note);border-radius:12px;margin-top:20px;overflow-wrap:anywhere}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;padding:8px 0 18px;font-size:14px}.days div{min-width:0}.days svg{display:block;margin:6px auto;width:12px;height:52px}.note{margin:12px 2px;font-size:14px}footer{margin-top:18px;border-top:1px solid var(--edge);padding:16px 0;color:var(--sub)}@media(max-width:560px){button,select{font-size:14px;padding:8px 11px}.panel{padding:16px}}
+</style>
+<header><strong><svg width="86" height="32" viewBox="0 0 320 112" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-label="Tally"><path d="M20 12V44 M20 86V100 M44 12V34.4 M44 76.4V100 M68 12V24.8 M68 66.8V100 M92 12V15.2 M92 57.2V100 M9 69.4L103 31.8 M128 28H176 M152 28V84 M216 47V84 M238 19V84 M260 19V84 M278 47L294 82 M311 47L285 103"/><circle cx="197" cy="65.5" r="18.5"/></svg>4.7 / Design review</strong><button id="theme">Dark mode</button></header>
+<h1>Where did your study time go?</h1><p>Compare the same seven days in two layouts. Open a subject in B to see when you studied it.</p>
+<nav><div class="options" id="modes"><button>Compare</button><button>A</button><button>B</button></div><div class="options" id="sizes"><button>Desktop</button><button>Phone</button></div><select id="data" aria-label="Fictional records"><option>Typical week</option><option>Approved sample</option><option>Long subject names</option><option>Older records only</option><option>First visit</option></select></nav>
+<main></main><footer>My pick is <b>B</b> if you want to spot cramming. A 90-minute bar could mean one long session or three short ones. Choose <b>A</b> for the simplest dashboard. Both use the same weekly scale. Fictional records only.</footer>
+<script>
+const sets=[
+[['Maths',30,0,0,30,0,0,30],['English',0,0,0,0,0,60,0],['Science',0,0,0,30,0,0,0]],
+[['Maths',0,0,0,0,0,0,60],['English',0,0,0,0,0,60,0],['Science',0,0,0,60,0,0,0]],
+[['Physics and applied mathematics for engineering students'.slice(0,60),15,30,45,0,0,30,0],['Chemistry',0,0,20,0,0,50,0],['English',0,0,0,0,0,0,25],['History',0,0,0,10,0,0,0]],[],[]]
+function fmt(n){return [n>=60?Math.floor(n/60)+' h':'',n%60?n%60+' min':''].filter(Boolean).join(' ')||'0 min'}
+function stats(i){const rows=sets[i].map(([name,...days])=>({name,days,n:days.reduce((a,b)=>a+b,0)})).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name,'en'));return {rows,total:rows.reduce((s,r)=>s+r.n,0),max:rows[0]?.n||1}}
+const el=id=>document.getElementById(id),main=document.querySelector('main')
+let mode='Compare',size=innerWidth<650?'Phone':'Desktop'
+function node(tag,parent,msg,cls){const v=document.createElement(tag);if(msg!=null)v.textContent=msg;if(cls)v.className=cls;parent.append(v);return v}
+function bar(parent,n,max,vertical=false){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('aria-hidden','true');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('preserveAspectRatio','none')
+ if(!vertical)svg.classList.add('bar')
+ for(let f of [1,n/max]){const rect=document.createElementNS(svg.namespaceURI,'rect');rect.setAttribute('width',vertical?100:f*100);rect.setAttribute('height',vertical?f*100:100);rect.setAttribute('y',vertical?100-f*100:0);rect.setAttribute('fill',svg.childElementCount?'var(--g)':'var(--track)');svg.append(rect)}
+ parent.append(svg)
+}
+function render(){
+ const i=el('data').selectedIndex,{rows,total,max}=stats(i)
+ main.className=size==='Phone'?'phone':'';main.replaceChildren()
+ for(let b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String([mode,size].includes(b.textContent)))
+ for(const name of ['A','B']){
+ if(mode!=='Compare'&&mode!==name)continue
+ const detail=name==='B',a=node('article',main)
+ node('h2',a,detail?'B · Expand by day':'A · Ranked bars')
+ const box=node('div',a,null,'panel'),head=node('div',box,null,'line')
+ node('h3',head,'Time by subject');node('small',head,'Last 7 days')
+ const totals=node('div',box,null,'line summary');node('strong',totals,fmt(total),'total');node('small',totals,'11–17 Dec 2026')
+ if(!total)node('p',box,i===4?'Log your first session or load fictional samples to see your study time.':'No sessions in the last seven days. Earlier sessions are still in History.')
+ for(const r of rows){
+ const group=node(detail?'details':'div',box),row=detail?node('summary',group):group
+ const l=node('div',row,null,'line');node('strong',l,r.name,'name');node('strong',l,fmt(r.n),'value');bar(row,r.n,max)
+ if(detail){
+ group.open=r===rows[0]
+ node('small',group,'Minutes per day · '+r.days.filter(Boolean).length+' of 7 days studied')
+ const panel=node('div',group,null,'days')
+ r.days.forEach((n,k)=>{const d=node('div',panel);node('span',d,n);bar(d,n,Math.max(...r.days),true);node('small',d,['Fri','Sat','Sun','Mon','Tue','Wed','Thu'][k])})
+ }
+ }
+ if(i!==4){const aside=node('aside',box);node('strong',aside,'Lowest confidence · All time');node('div',aside,i===2?'History · 1/5 on 14 Dec':i===3?'Science · 1/5 on 4 Dec':'Science · 1/5 on 14 Dec')}
+ node('p',a,detail?'Expand any row for daily minutes. Each mini chart scales to that subject’s busiest day.':'Compare weekly totals at a glance. The longest bar represents the most studied subject.','note')
+ }}
+el('theme').onclick=()=>{el('theme').textContent=document.body.classList.toggle('dark')?'Light mode':'Dark mode'}
+el('modes').onclick=e=>{if(e.target.tagName==='BUTTON'){mode=e.target.textContent;render()}}
+el('sizes').onclick=e=>{if(e.target.tagName==='BUTTON'){size=e.target.textContent;render()}}
+el('data').onchange=render;render()
+</script></html>

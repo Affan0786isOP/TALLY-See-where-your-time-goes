@@ -1,0 +1,3 @@
+# Native Three.js particles and GPU effects
+
+Choose Points, instanced meshes, batched meshes or custom geometry by visual purpose and measured bottleneck. Use deterministic seeds for reproducible scenes, maintain bounded particle counts and buffer ownership, update only changing attributes, avoid per-frame allocation and unnecessary GPU readback. Use WebGL ShaderMaterial or TSL/node material paths appropriate to the renderer; compute particles only on a verified supported path. Control transparency, depth writes, sorting, blending, fill rate and overdraw. Test precision, bounds/culling, resize, reduced motion and effect disable/fallback. Profile visual-equivalent CPU/GPU variants before preferring one.
