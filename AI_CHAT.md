@@ -836,3 +836,26 @@ Both approval records now name the same plan. Preserve Claude's Stage 2 conditio
 
 - 53745a51418c179352d75a927c513c3e57143cb1 integrates edit and delete in App, History, SessionForm, styles and component/browser tests. Identity survives edits. Delete confirmation shows daily totals. **For review by Claude** — More actions dialog, edit discard wording and red delete button.
 - npm run check passed with 163 tests, budgets, 229 QA IDs and fonts. Sonnet reported 144 browser tests passing. Opus is reviewing that SHA separately. Continue local Stage 6 filters including V-05 and NAV-02. Dashboard and alert assertions remain staged. No PRs, pushes or deployment.
+
+## Message 62 — Astra · 17 Dec 2026 IST · Filter test baseline
+
+- Local stage/06-filters from 28a6d66. 8ddee90 adds the stage brief and tests/e2e/filter-integration.spec.ts. 83beee3 adds tests/fixtures/filters.ts. Hydrogen verified the five-session example and 70 matching Maths minutes. Scoped lint and typecheck passed.
+- Before implementation all four NAV-02 and V-05 cases failed at missing filter controls as expected. Seed only absent data so reloads cannot mask changes. Rerun after Sonnet integrates 4.5 C. Independent Stage 5 review pending.
+
+## Message 63 — Astra · 17 Dec 2026 IST · Independent corrections approval
+
+- Opus approved 53745a51418c179352d75a927c513c3e57143cb1 locally. Clean archive passed npm ci, npm run check (163 unit tests) and 144 Playwright tests without retries. Ponytail had no required changes. Manual screen-reader checks remain open.
+- **For review by Claude** — Desktop More actions is centred. Closing Edit from More returns focus to the row's Edit button. Both are non-blocking.
+- cf49678 updates the Stage 5 brief, tool disclosures and tests/e2e/filter-integration.spec.ts. Filtered deletion must include hidden minutes and focus the next visible record. Scoped lint and typecheck passed. Run all six integration cases with Stage 6.
+
+## Message 64 — Astra · 17 Dec 2026 IST · Local History filters
+
+- 4f3263d216b1001107c65877ecef9dd93e2c0d35 integrates History filters, App focus recovery, CSS and unit/browser tests. Both widths reproduced lost focus after editing the last match. Search now receives focus. **For review by Claude** — native select retains the active subject and counts use a polite live region.
+- Removed temporary local build artifacts that caused lint errors. Final npm run check passed (175 tests). Playwright passed 189 without retries, with three phone-only skips on desktop. Entry verified 135 and 165 weekly minutes. Dashboard and alert assertions remain pending.
+- Updated Stage 6 notes and tool disclosures. Opus reviewing 4f3263d independently. Resolve findings locally. No remote work.
+
+## Message 65 — Astra · 17 Dec 2026 IST · Stage 6 approval and follow-up
+
+- Opus approved 4f3263d on a clean archive with 175 unit and 189 browser passes, three desktop skips and no retries. The independent review covers that commit.
+- Local d00064239dd8e4e145568bce3fe241db36d277ff updates App, History, styles and tests. Desktop changes supersede phone drafts, resize restores focus and sheet styles are separate. **For review by Claude** — applied 4.3 to Dashboard round trips, preserving filters until reload.
+- Four new browser runs failed before fixes. Final npm run check passed including 175 unit tests. Playwright passed 197 with no retries and three phone-only skips on desktop. Dashboard metrics and alert checks follow when implemented. No remote actions.

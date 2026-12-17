@@ -1,8 +1,14 @@
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
+import { subjectSuggestions } from '../../domain/entry';
 import type { Session } from '../../domain/session';
 import { formatDuration } from '../../domain/week';
+import { Modal } from '../../ui/Modal';
+import { type Criteria, NO_CRITERIA, RANGE_ERROR, filterSessions, isFiltered, rangeInvalid } from './filter';
 import { dayText, groupByDay, sessionLabel } from './group';
 
 interface Props {
+  active: boolean;
   sessions: readonly Session[];
   today: string;
   /** Saved data could not be loaded, so an empty list is not the user's real history. */
@@ -12,7 +18,74 @@ interface Props {
   onMore: (session: Session) => void;
 }
 
-export function History({ sessions, today, unavailable, onAdd, onEdit, onMore }: Props) {
+// 4.5 C: inline fields on laptops, a Filters sheet on phones (the 768px layout break).
+const PHONE = '(max-width: 767.98px)';
+const subscribePhone = (notify: () => void) => {
+  const query = window.matchMedia?.(PHONE);
+  query?.addEventListener('change', notify);
+  return () => query?.removeEventListener('change', notify);
+};
+const isPhone = () => window.matchMedia?.(PHONE).matches ?? false;
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const sumMinutes = (list: readonly Session[]) => list.reduce((sum, s) => sum + s.minutes, 0);
+
+function criteriaText(c: Criteria) {
+  return [c.subject, c.from && `From ${dayText(c.from)}`, c.to && `To ${dayText(c.to)}`].filter(Boolean).join(' · ');
+}
+
+interface FieldsProps {
+  id: string;
+  value: Criteria;
+  subjects: readonly string[];
+  invalid: boolean;
+  onChange: (patch: Partial<Criteria>) => void;
+}
+
+function Fields({ id, value, subjects, invalid, onChange }: FieldsProps) {
+  // Keep a subject that no longer has records selectable so the choice is never dropped silently.
+  const match = subjects.find((s) => s.toLowerCase() === value.subject.toLowerCase());
+  const options = match || !value.subject ? subjects : [...subjects, value.subject];
+  const dateProps = { type: 'date', 'aria-invalid': invalid || undefined, 'aria-describedby': invalid ? `${id}-error` : undefined } as const;
+  return (
+    <div className="filter-fields">
+      <div className="field">
+        <label htmlFor={`${id}-subject`}>Subject</label>
+        <select id={`${id}-subject`} value={match ?? value.subject} onChange={(e) => onChange({ subject: e.target.value })}>
+          <option value="">All subjects</option>
+          {options.map((s) => <option key={s} value={s}>{s}</option>)}
+        </select>
+      </div>
+      <div className="field">
+        <label htmlFor={`${id}-from`}>From</label>
+        <input id={`${id}-from`} {...dateProps} value={value.from} onChange={(e) => onChange({ from: e.target.value })} />
+      </div>
+      <div className="field">
+        <label htmlFor={`${id}-to`}>To</label>
+        <input id={`${id}-to`} {...dateProps} value={value.to} onChange={(e) => onChange({ to: e.target.value })} />
+      </div>
+      {invalid && <p id={`${id}-error`} role="alert" className="field-error filter-error">{RANGE_ERROR}</p>}
+    </div>
+  );
+}
+
+export function History({ active, sessions, today, unavailable, onAdd, onEdit, onMore }: Props) {
+  const phone = useSyncExternalStore(subscribePhone, isPhone, () => false);
+  const [query, setQuery] = useState('');
+  // `form` is what the fields show, `applied` the last valid set the results use,
+  // `draft` the phone sheet's unapplied copy (open while non-null, kept across a resize).
+  const [form, setForm] = useState<Criteria>(NO_CRITERIA);
+  const [applied, setApplied] = useState<Criteria>(NO_CRITERIA);
+  const [draft, setDraft] = useState<Criteria | null>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    // The sheet's opener disappears when the inline fields replace it.
+    if (!phone && draft && document.activeElement === document.body) searchRef.current?.focus();
+  }, [phone, draft]);
+
+  // Keep filters in memory across route changes without rendering hidden rows.
+  if (!active) return null;
   if (unavailable) {
     return (
       <section className="history-empty">
@@ -30,17 +103,69 @@ export function History({ sessions, today, unavailable, onAdd, onEdit, onMore }:
       </section>
     );
   }
+
+  const subjects = subjectSuggestions(sessions);
+  const filtered = isFiltered(applied, query);
+  const shown = filterSessions(sessions, applied, query);
+  const formInvalid = rangeInvalid(form);
+  const draftInvalid = draft !== null && rangeInvalid(draft);
+  const preview = draft ? filterSessions(sessions, draftInvalid ? applied : draft, query) : [];
+
+  const edit = (patch: Partial<Criteria>) => {
+    setDraft(null);
+    const next = { ...form, ...patch };
+    setForm(next);
+    if (!rangeInvalid(next)) setApplied(next);
+  };
+  const clearAll = () => {
+    flushSync(() => { setQuery(''); setForm(NO_CRITERIA); setApplied(NO_CRITERIA); setDraft(null); });
+    searchRef.current?.focus();
+  };
+  const showResults = () => {
+    if (!draft) return;
+    if (draftInvalid) { document.getElementById('sheet-from')?.focus(); return; }
+    setForm(draft);
+    setApplied(draft);
+    setDraft(null);
+  };
+
   return (
     <>
-      <p className="history-count">{sessions.length} {sessions.length === 1 ? 'session' : 'sessions'}</p>
-      {groupByDay(sessions).map((day) => (
+      <div role="search" aria-label="Filter history" className="history-filters">
+        <div className="field filter-search">
+          <label htmlFor="history-search">Search subject or topic</label>
+          <input ref={searchRef} id="history-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
+        </div>
+        {phone ? (
+          <button type="button" className="text-button filters-open" onClick={() => setDraft(form)}>Filters</button>
+        ) : (
+          <Fields id="inline" value={form} subjects={subjects} invalid={formInvalid} onChange={edit} />
+        )}
+        {(filtered || formInvalid) && (
+          <div className="filters-active">
+            {phone && <span>{criteriaText(applied)}</span>}
+            <button type="button" className="text-button" onClick={clearAll}>Clear all</button>
+          </div>
+        )}
+        {phone && formInvalid && <p role="alert" className="field-error filter-error">{RANGE_ERROR}</p>}
+      </div>
+      <p className="history-count" aria-live="polite">
+        {filtered
+          ? `${plural(shown.length, 'match', 'matches')} · ${formatDuration(sumMinutes(shown))}`
+          : plural(sessions.length, 'session', 'sessions')}
+      </p>
+      {shown.length === 0 && <p className="history-none">No matching sessions. Try another subject or date range.</p>}
+      {groupByDay(shown).map((day) => (
         <section key={day.date} className="history-day" aria-labelledby={`day-${day.date}`}>
           <div className="history-day-head">
             <h2 id={`day-${day.date}`}>
               {day.date === today && 'Today · '}
               <time dateTime={day.date}>{dayText(day.date)}</time>
             </h2>
-            <span className="history-total"><span className="sr-only">Total </span>{formatDuration(day.minutes)}</span>
+            <span className="history-total">
+              {filtered ? 'Matched time · ' : <span className="sr-only">Total </span>}
+              {formatDuration(day.minutes)}
+            </span>
           </div>
           <ul>
             {day.sessions.map((s) => (
@@ -62,6 +187,22 @@ export function History({ sessions, today, unavailable, onAdd, onEdit, onMore }:
           </ul>
         </section>
       ))}
+      {phone && draft && (
+        <Modal labelledBy="filters-title" className="confirm filters" onEscape={() => setDraft(null)}>
+          <div className="sheet-head">
+            <h2 id="filters-title">Filters</h2>
+            <button type="button" className="text-button" onClick={() => setDraft(null)}>Cancel</button>
+          </div>
+          <Fields id="sheet" value={draft} subjects={subjects} invalid={draftInvalid} onChange={(patch) => setDraft({ ...draft, ...patch })} />
+          <p className="filters-preview" aria-live="polite">
+            {plural(preview.length, 'match', 'matches')} · {formatDuration(sumMinutes(preview))}
+          </p>
+          <div className="confirm-actions">
+            <button type="button" className="primary-button" onClick={showResults}>Show results</button>
+            <button type="button" className="text-button" onClick={clearAll}>Clear all</button>
+          </div>
+        </Modal>
+      )}
     </>
   );
 }

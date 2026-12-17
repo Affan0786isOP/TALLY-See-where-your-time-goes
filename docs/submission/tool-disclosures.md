@@ -1,12 +1,12 @@
 # Tally tool disclosures
 
-Working ledger through Stage 4, with Stage 5 tests underway. README and submission form inclusion are pending for every row except the README font attribution. Nothing has shipped. Reconcile with the lockfile and [8B](../planning/phase-08/8B-submission-plan.md) before release.
+Working ledger through Stage 6. README and submission form inclusion are pending for every row except the README font attribution. Nothing has shipped. Reconcile with the lockfile and [8B](../planning/phase-08/8B-submission-plan.md) before release.
 
 | Tool and revision | Category and use | Evidence | Status |
 | --- | --- | --- | --- |
-| T3 Code, Codex GPT-6.3 Astra and GPT-6.2 Sol | Orchestration, storage, calendar and goal logic, domain and restart tests | Stage briefs 2–5, 9c6fe49, edc87c3 | Executed |
-| Claude Sonnet 5.5 | Shell, session entry, History and browser tests | cce7ac7, 0de2d76, c1bae2a | Executed |
-| Claude Opus 5.5 | Independent code reviews and clean local reruns | a45c9c6, 0de2d76, c1bae2a | Executed |
+| T3 Code, Codex GPT-6.3 Astra and GPT-6.2 Sol | Orchestration, storage, calendar and goal logic, focus recovery, domain and integration tests | Stage briefs 2–6, 9c6fe49, edc87c3, cf49678 | Executed |
+| Claude Sonnet 5.5 | Shell, session entry, History, corrections, filters and browser tests | cce7ac7, 0de2d76, c1bae2a, 53745a5, Stage 6 brief | Executed |
+| Claude Opus 5.5 | Independent code reviews and clean local reruns | a45c9c6, 0de2d76, c1bae2a, 53745a5, 4f3263d | Executed |
 | Gemini 4 Hydrogen | Scaffold, workflow, fonts, tokens and test fixtures | Stage 2 brief, tooling files and tests/fixtures | Executed |
 | codebase-memory-mcp 0.13.0 | Repository index and coverage | 17 Dec local index | Executed |
 | Ponytail 5.3.3 | Coding guidance and Sonnet self-check | Stage 2 brief and shell report | Consulted, self-check executed |

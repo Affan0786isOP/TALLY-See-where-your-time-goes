@@ -22,7 +22,7 @@ const open = async (page: Page) => {
   await expect(form(page)).toBeVisible();
 };
 async function fillValid(page: Page, subject = 'Maths') {
-  await page.getByLabel('Subject').fill(subject);
+  await page.getByRole('dialog').getByLabel('Subject').fill(subject);
   await page.getByRole('button', { name: '45 minutes' }).click();
   await page.getByRole('radio', { name: '3', exact: true }).check({ force: true });
 }
@@ -32,7 +32,7 @@ const noOverflow = (page: Page) =>
 test('NAV-01 / F1-01: one tap opens the form; default entry saves one record and shows the result', async ({ page }) => {
   await start(page);
   await open(page);
-  await expect(page.getByLabel('Subject')).toBeFocused();
+  await expect(page.getByRole('dialog').getByLabel('Subject')).toBeFocused();
   await expect(page.getByLabel('Study date')).toHaveValue('2026-12-16');
   await expect(page.getByLabel('Minutes studied')).toHaveValue('');
   await expect(page.getByRole('radio', { checked: true })).toHaveCount(0);
@@ -54,8 +54,8 @@ test('F1-02 / MOB-F1: blank submit shows every message, focuses the first invali
   for (const text of ['Subject is required.', 'Study duration is required.', 'Select a confidence rating.']) {
     await expect(form(page).getByText(text)).toBeVisible();
   }
-  await expect(page.getByLabel('Subject')).toBeFocused();
-  await expect(page.getByLabel('Subject')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByRole('dialog').getByLabel('Subject')).toBeFocused();
+  await expect(page.getByRole('dialog').getByLabel('Subject')).toHaveAttribute('aria-invalid', 'true');
   expect(await noOverflow(page)).toBe(true);
   expect(await stored(page)).toEqual([]);
   await fillValid(page);
@@ -100,7 +100,7 @@ test('clicking the date text invokes the native picker in one tap', async ({ pag
 test('F1-17 / F1-18: the daily capacity applies across subjects', async ({ page }) => {
   await start(page, [{ ...MATHS, minutes: 1000, subject: 'Maths' }]);
   await open(page);
-  await page.getByLabel('Subject').fill('Science');
+  await page.getByRole('dialog').getByLabel('Subject').fill('Science');
   await page.getByLabel('Minutes studied').fill('441');
   await page.getByRole('radio', { name: '4', exact: true }).check({ force: true });
   await form(page).getByRole('button', { name: 'Save session' }).click();
@@ -147,7 +147,7 @@ test('missing secure UUID support preserves the draft without a write', async ({
   await fillValid(page);
   await form(page).getByRole('button', { name: 'Save session' }).click();
   await expect(form(page).getByRole('alert')).toBeVisible();
-  await expect(page.getByLabel('Subject')).toHaveValue('Maths');
+  await expect(page.getByRole('dialog').getByLabel('Subject')).toHaveValue('Maths');
   expect(await stored(page)).toEqual([]);
 });
 
@@ -160,7 +160,7 @@ test('ST-05: a failed write keeps the draft, says so, and saves nothing', async 
   await fillValid(page, 'Science');
   await form(page).getByRole('button', { name: 'Save session' }).click();
   await expect(form(page).getByRole('alert')).toContainText('could not be saved');
-  await expect(page.getByLabel('Subject')).toHaveValue('Science');
+  await expect(page.getByRole('dialog').getByLabel('Subject')).toHaveValue('Science');
   await expect(page.getByLabel('Minutes studied')).toHaveValue('45');
   expect(await stored(page)).toHaveLength(1);
 });
@@ -279,7 +279,7 @@ test('both widths: no horizontal overflow, save button reachable, 44px targets',
   const save = form(page).getByRole('button', { name: 'Save session' });
   await save.scrollIntoViewIfNeeded();
   await expect(save).toBeInViewport();
-  for (const control of [save, page.getByRole('button', { name: '30 minutes' }), page.getByLabel('Subject')]) {
+  for (const control of [save, page.getByRole('button', { name: '30 minutes' }), page.getByRole('dialog').getByLabel('Subject')]) {
     const box = await control.boundingBox();
     expect(box!.height).toBeGreaterThanOrEqual(43.5);
   }

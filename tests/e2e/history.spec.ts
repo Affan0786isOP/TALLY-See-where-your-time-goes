@@ -86,7 +86,7 @@ test('MOB-F2: sample S stays readable at the project width after a refresh', asy
   await page.reload();
   await expect(rows(page)).toHaveCount(3);
   for (const text of ['Maths', 'Algebra', 'Confidence 4/5', 'English', 'Grammar', 'Science', 'Motion', 'Confidence 1/5']) {
-    await expect(page.getByRole('main').getByText(text, { exact: true }).first()).toBeVisible();
+    await expect(page.locator('.history-day').getByText(text, { exact: true }).first()).toBeVisible();
   }
   await expect(days(page)).toHaveText(['Today · 16 Dec 2026', '15 Dec 2026', '13 Dec 2026']);
   expect(await noOverflow(page)).toBe(true);
@@ -122,7 +122,7 @@ test('SEC-01/02/04: markup is shown literally after saving, and again after reop
   page.on('dialog', (d) => { dialogs.push(d.message()); void d.dismiss(); });
   await start(page);
   await page.getByRole('button', { name: 'Add session', exact: true }).click();
-  await page.getByLabel('Subject').fill('<b>Maths</b>');
+  await page.getByRole('dialog').getByLabel('Subject').fill('<b>Maths</b>');
   await page.getByLabel('Topic (optional)').fill('<img src=x onerror=alert(1)>');
   await page.getByRole('button', { name: '45 minutes' }).click();
   await page.getByRole('radio', { name: '3', exact: true }).check({ force: true });
@@ -131,7 +131,7 @@ test('SEC-01/02/04: markup is shown literally after saving, and again after reop
   const main = page.getByRole('main');
   for (const reopened of [false, true]) {
     if (reopened) await page.reload();
-    await expect(main.getByText('<b>Maths</b>', { exact: true })).toBeVisible();
+    await expect(main.locator('.history-subject').getByText('<b>Maths</b>', { exact: true })).toBeVisible();
     await expect(main.getByText('<img src=x onerror=alert(1)>', { exact: true })).toBeVisible();
     await expect(main.locator('b, img')).toHaveCount(0);
   }
