@@ -12,5 +12,9 @@ Branch stage/02-foundation from 8228bdbe293839d7bc715c5a2a25dec19b382261. Read t
 
 Sol publishes types first. Sonnet uses those exports and Hydrogen's tokens. Avoid editing others' paths. No stage 3 features. No deployment or publication.
 
-Checkpoint at 8228bdb. All checks NOT_RUN. Production proof requires separate clearance.
+Checkpoint at cce7ac7. Storage 9c6fe49 and shell cce7ac7 integrated locally with working-tree tooling. Node 24.18.0, npm 11.16.0, Playwright Chromium, Chrome and Edge present. GitHub Actions list readable, initially empty. Logs and artifacts unverified.
+
+Local lint, types, 56 Vitest tests, build, gzip budgets and 229-ID mapping passed. First browser command stalled at teardown. Isolated Vite preview on 4218 with two workers passed 42 checks. Full NAV-06 totals and form drafts await later stages. CI and Opus NOT_RUN.
+
+DM Sans lacks tnum. See [comparison](digit-comparison.html). Await Affan on typography, competition rules and hosting. **For review by Claude** — disabled Add until Stage 3, theme failure copy, text resizing without a resize event. No production authorization.
 Graph Verify baseline C-Users-affan-OneDrive-Documents-CODING-PROJECTS-UpGrad-Projects at 06:53:12Z, full index. Architecture summary and coverage scopes src, tests, .github checked. git ls-files src tests empty. No existing app call chains to reuse. Look up new symbols via graph when available, fall back to scoped reads for coverage gaps.
