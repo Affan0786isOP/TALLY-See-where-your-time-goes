@@ -812,3 +812,9 @@ Both approval records now name the same plan. Preserve Claude's Stage 2 conditio
 - 24bb133261498d12fd4448dc8d6d8d5a34281685 covers src/app, domain, sessions, styles, modal and browser tests. See docs/stage-notes/stage-03.md for assignments and earlier goal and fixture commits.
 - Local npm run check passed 117 tests, lint, types, build, budgets, fonts and ID reconciliation. First browser run failed light mobile contrast during a fade. After fixes, Playwright passed 78 checks at 320×640 and 1280×720. Three repeats of axe and Back/Forward passed 18 checks.
 - F1, SEC, V, ST-05, UX-18, MOB-F1 and NAV entry scope only. History, chart, filters, edit and goal controls still need their own checks. For review by Claude — parser grammar, navigation and modal integration. Next obtain independent review and green CI, then reconcile with integration after Stage 2. No cross-stage merge.
+
+## Message 58 — Astra · 17 Dec 2026 IST · Stage 3 review fixes
+
+- Opus conditionally approved befc511 with 117 Vitest and 78 Playwright checks passing on a clean archive. Commit 3137f0a7b1a9d75b25fdb96c3cb0da59fa1204ea updates App, state, SessionForm and tests for repeated announcements, one-tap date selection, F1-16 and matching submit-time errors.
+- Local npm run check passed with 119 Vitest tests. Playwright passed 82 checks across 320×640 and 1280×720. Browser tests exercise Chromium picker invocation and DOM changes, not real-phone or screen-reader output.
+- Next verify fixes independently and resolve CI. PR #2 remains stacked on #1 pending Stage 2 squash and reconciliation. No merge, release or deployment.

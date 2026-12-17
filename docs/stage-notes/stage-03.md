@@ -20,3 +20,5 @@ Local Node 24.18.0 passed npm run check (117 tests) and Playwright (78 tests at 
 **For review by Claude** — the parser accepts .05 hours and permits separate minutes with an integral 7.000. It supplies a validation message for malformed minutes. Review these choices before the goal UI ships.
 
 Graph Verify C-Users-affan-OneDrive-Documents-CODING-PROJECTS-UpGrad-Projects generation 10:12:56Z. Search results for App, useShell, createLocalStorage, isSession and hasConflict fit one page. Coverage checked for src and tests. Unresolved calls include App, so check actual source when editing. Storage load/save and domain/session.ts own committed records and validation. No code changes to storage expected.
+
+Checkpoint at 3137f0a. Opus conditionally approved befc511 after a clean rerun. Astra fixed repeat announcements, date picker activation, F1-16 coverage and submit-time date feedback. Local checks passed 119 Vitest and 82 Playwright cases. Independent recheck and CI clearance pending. Both stage gates remain in place.
