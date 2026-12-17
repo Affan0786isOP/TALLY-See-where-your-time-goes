@@ -119,6 +119,19 @@ describe('session entry form (4.2 B+)', () => {
     expect(screen.getByRole('button', { name: 'Add session' })).toHaveFocus();
   });
 
+  it('clears the status before announcing an identical save again', async () => {
+    const { user, store } = setup();
+    const status = screen.getByRole('status');
+    for (let count = 1; count <= 2; count++) {
+      await open(user);
+      expect(status).not.toHaveTextContent('Session saved');
+      await fillValid(user);
+      await user.click(screen.getByRole('button', { name: 'Save session' }));
+      expect(status).toHaveTextContent('Session saved · Maths · 45 min');
+      expect(store.sessions).toHaveLength(count);
+    }
+  });
+
   it('F1-16: keeps three differently spelled subjects as three sessions', async () => {
     const { user, store } = setup();
     for (const subject of ['Maths', 'maths', ' Maths ']) {
@@ -241,6 +254,19 @@ describe('leaving the form (2.5, UX-18)', () => {
 });
 
 describe('local midnight (5.3)', () => {
+  it('shows the submit-time date limit before the midnight timer fires', async () => {
+    let now = NOW;
+    const { user } = setup([], { now: () => now });
+    await open(user);
+    await fillValid(user);
+    const date = screen.getByLabelText('Study date');
+    fireEvent.change(date, { target: { value: '2026-12-18' } });
+    now = new Date(2026, 11, 17);
+    await user.click(screen.getByRole('button', { name: 'Save session' }));
+    expect(date).toHaveFocus();
+    expect(date).toHaveAccessibleDescription('Enter a valid date from 1 January 2000 to 17 December 2026.');
+  });
+
   it('rolls the prefilled date forward when the day changes while the app is open', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     let now = new Date(2026, 11, 16, 23, 59, 59);

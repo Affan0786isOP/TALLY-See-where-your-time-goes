@@ -41,7 +41,7 @@ export function useHashRoute(guard?: (resume: () => void) => boolean): Route {
 }
 
 // Local date key that rolls over at local midnight and on return to the tab (5.3).
-export function useToday(now: () => Date): string {
+export function useToday(now: () => Date) {
   const [today, setToday] = useState(() => toDateKey(now()));
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
@@ -62,7 +62,12 @@ export function useToday(now: () => Date): string {
       removeEventListener('pageshow', refresh);
     };
   }, [now]);
-  return today;
+  function refreshToday() {
+    const current = toDateKey(now());
+    setToday(current);
+    return current;
+  }
+  return { today, refreshToday };
 }
 
 export function useShell(storage: ShellStorage) {

@@ -64,7 +64,40 @@ test('F1-02 / MOB-F1: blank submit shows every message, focuses the first invali
   expect(await stored(page)).toHaveLength(1);
 });
 
-test('F1-16 / F1-18 / V-05: subjects stay distinct, and the daily capacity message is exact', async ({ page }) => {
+test('F1-16: three Maths spellings save separately but share one suggestion and total', async ({ page }) => {
+  await start(page);
+  const status = page.getByRole('status');
+  for (const subject of ['Maths', 'maths', ' Maths ']) {
+    await open(page);
+    await expect(status).not.toContainText('Session saved');
+    await fillValid(page, subject);
+    await form(page).getByRole('button', { name: 'Save session' }).click();
+    await expect(status).toContainText('Session saved · ' + subject.trim() + ' · 45 min');
+  }
+  const sessions = await stored(page);
+  expect(sessions).toMatchObject(['Maths', 'maths', 'Maths'].map(subject => ({ subject, minutes: 45 })));
+  await open(page);
+  await expect(page.locator('#entry-subjects option')).toHaveCount(1);
+  await expect(form(page)).toContainText('This week · 2 h 15 min');
+});
+
+test('clicking the date text invokes the native picker in one tap', async ({ page }) => {
+  await start(page);
+  await open(page);
+  const date = page.getByLabel('Study date');
+  await date.evaluate((input: HTMLInputElement) => {
+    const openPicker = input.showPicker.bind(input);
+    input.showPicker = () => {
+      openPicker();
+      input.dataset.pickerOpened = 'true';
+    };
+  });
+  await date.click({ position: { x: 24, y: 22 } });
+  await expect(date).toHaveAttribute('data-picker-opened', 'true');
+  await page.keyboard.press('Escape');
+});
+
+test('F1-17 / F1-18: the daily capacity applies across subjects', async ({ page }) => {
   await start(page, [{ ...MATHS, minutes: 1000, subject: 'Maths' }]);
   await open(page);
   await page.getByLabel('Subject').fill('Science');

@@ -1,6 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { toDateKey } from '../../domain/calendar';
 import { type Draft, type Entry, type Field, FIELDS, subjectSuggestions, validateDraft } from '../../domain/entry';
 import type { Session } from '../../domain/session';
 import { formatDuration, percentText, projectWeek, weekMinutes } from '../../domain/week';
@@ -13,7 +12,7 @@ type Props = {
   sessions: readonly Session[];
   goalMinutes: number;
   today: string;
-  now: () => Date;
+  refreshToday: () => string;
   // Persists and reports honestly; the form closes only when this returns true.
   onSave: (entry: Entry) => boolean;
   onCancel: () => void;
@@ -37,7 +36,7 @@ const Check = () => (
   </svg>
 );
 
-export function SessionForm({ sessions, goalMinutes, today, now, onSave, onCancel, onDirtyChange, paused }: Props) {
+export function SessionForm({ sessions, goalMinutes, today, refreshToday, onSave, onCancel, onDirtyChange, paused }: Props) {
   const [initial] = useState<Draft>(() => ({ subject: '', topic: '', minutes: '', date: today, confidence: '' }));
   const [draft, setDraft] = useState(initial);
   const [submitted, setSubmitted] = useState(false);
@@ -62,8 +61,11 @@ export function SessionForm({ sessions, goalMinutes, today, now, onSave, onCance
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     // Recheck at submission: the day may have rolled over since the form opened (5.3).
-    const fresh = validateDraft(draft, sessions, toDateKey(now()));
-    flushSync(() => setSubmitted(true));
+    const current = flushSync(() => {
+      setSubmitted(true);
+      return refreshToday();
+    });
+    const fresh = validateDraft(draft, sessions, current);
     if (!fresh.ok) {
       const first = FIELDS.find((f) => fresh.errors[f])!;
       (refs.current[first] as HTMLElement | null)?.focus();
@@ -125,6 +127,10 @@ export function SessionForm({ sessions, goalMinutes, today, now, onSave, onCance
         <Field_ id="entry-date" label="Study date" error={errors.date}>
           <input
             id="entry-date" ref={(el) => { refs.current.date = el; }} type="date" min="2000-01-01" max={today}
+            onClick={(event) => {
+              // The native indicator may already have consumed the activation.
+              if (navigator.userActivation?.isActive) event.currentTarget.showPicker?.();
+            }}
             value={draft.date === 'invalid' ? '' : draft.date}
             onChange={(e) => set({ date: e.target.value || (e.target.validity.badInput ? 'invalid' : '') })}
             {...describe('date', 'entry-date')}

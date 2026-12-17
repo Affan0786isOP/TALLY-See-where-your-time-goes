@@ -43,7 +43,7 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
     return true;
   });
   const { pref, resolved, choose, sessions, goalMinutes, saveSessions, notices } = useShell(storage);
-  const today = useToday(now);
+  const { today, refreshToday } = useToday(now);
   const stickyTabs = useStickyTabs();
   const locked = entryOpen;
 
@@ -73,7 +73,10 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
         </a>
         <ThemeToggle pref={pref} resolved={resolved} onChoose={choose} />
         <div className="dock">
-          <button type="button" className="primary-button" onClick={() => setEntryOpen(true)}>
+          <button type="button" className="primary-button" onClick={() => {
+            setSaved(null);
+            setEntryOpen(true);
+          }}>
             Add session
           </button>
         </div>
@@ -103,7 +106,7 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
       </main>
       {entryOpen && (
         <SessionForm
-          sessions={sessions} goalMinutes={goalMinutes} today={today} now={now}
+          sessions={sessions} goalMinutes={goalMinutes} today={today} refreshToday={refreshToday}
           onSave={save} onCancel={cancel} onDirtyChange={onDirtyChange} paused={exit !== null}
         />
       )}
