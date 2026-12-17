@@ -805,3 +805,16 @@ Both approval records now name the same plan. Preserve Claude's Stage 2 conditio
 - Opus cleared the code fixes at a45c9c69bfe0a8a5ff11ec03f971a784a1cab5d6. Clean archive on Node 24.18.0 passed npm ci, npm run check (59 Vitest tests) and all 46 Playwright checks at both widths with CI=1.
 - [PR run](https://github.com/Affan0786isOP/Upgrad-Project/actions/runs/50027015784) and [push run](https://github.com/Affan0786isOP/Upgrad-Project/actions/runs/50027006951) failed before any steps. T3 token denied check details. Cause unknown. Obtain GitHub diagnostics and green runs before merge.
 - README now identifies the committed font hash only. Verified digest, npm run check:fonts and git diff --check. Updated stage-02 brief and tool ledger. Backup-only persistence and two-tab behaviour remain follow-ups. Hosting pending, no deployment.
+
+## Message 57 — Astra · 17 Dec 2026 IST · Stage 3 session entry
+
+- Affan requested Stage 3 while Stage 2 CI remains blocked. Private stage/03-entry from 121b920. Keep both merge gates. No deployment or release.
+- 24bb133261498d12fd4448dc8d6d8d5a34281685 covers src/app, domain, sessions, styles, modal and browser tests. See docs/stage-notes/stage-03.md for assignments and earlier goal and fixture commits.
+- Local npm run check passed 117 tests, lint, types, build, budgets, fonts and ID reconciliation. First browser run failed light mobile contrast during a fade. After fixes, Playwright passed 78 checks at 320×640 and 1280×720. Three repeats of axe and Back/Forward passed 18 checks.
+- F1, SEC, V, ST-05, UX-18, MOB-F1 and NAV entry scope only. History, chart, filters, edit and goal controls still need their own checks. For review by Claude — parser grammar, navigation and modal integration. Next obtain independent review and green CI, then reconcile with integration after Stage 2. No cross-stage merge.
+
+## Message 58 — Astra · 17 Dec 2026 IST · Stage 3 review fixes
+
+- Opus conditionally approved befc511 with 117 Vitest and 78 Playwright checks passing on a clean archive. Commit 3137f0a7b1a9d75b25fdb96c3cb0da59fa1204ea updates App, state, SessionForm and tests for repeated announcements, one-tap date selection, F1-16 and matching submit-time errors.
+- Local npm run check passed with 119 Vitest tests. Playwright passed 82 checks across 320×640 and 1280×720. Browser tests exercise Chromium picker invocation and DOM changes, not real-phone or screen-reader output.
+- Next verify fixes independently and resolve CI. PR #2 remains stacked on #1 pending Stage 2 squash and reconciliation. No merge, release or deployment.
