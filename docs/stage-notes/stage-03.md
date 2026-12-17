@@ -11,6 +11,12 @@ Read the Stage 3 row in docs/README.md, 6A, 7B layers and relevant 1.5 cases. Te
 | Mechanical F1, SEC and V case data | Hydrogen | tests/fixtures/entry.ts |
 | Integration and evidence | Astra | Stage notes, docs, handoff and PR |
 
-F1, SEC, V, ST-05, UX-18a–c, NAV-01–02, MOB-F1. Keep History filters, full Dashboard and goal editor for their stages. All checks initially NOT_RUN. Independent review by Opus.
+F1, SEC, V, ST-05, UX-18a–c, NAV-01–02, MOB-F1. Keep History filters, full Dashboard and goal editor for their stages. Independent review by Opus.
+
+Checkpoint at 24bb133. Sol completed goal parsing at 9370676. Hydrogen extracted 39 acceptance rows and Astra checked literal persistence with a fresh adapter at 7388bf8. Sonnet implemented the drawer, full-screen form, validation, week projection and browser tests. Astra fixed a transient contrast failure, modal focus and scroll restoration, Back/Forward handling, clock rescheduling and the missing UUID path.
+
+Local Node 24.18.0 passed npm run check (117 tests) and Playwright (78 tests at two widths). Three repeats of the entry axe and traversal tests passed all 18 runs. CI and Opus pending. F1-23/24, downstream SEC rendering, filtered NAV-02 and goal editor outcomes need later screens.
+
+**For review by Claude** — the parser accepts .05 hours and permits separate minutes with an integral 7.000. It supplies a validation message for malformed minutes. Review these choices before the goal UI ships.
 
 Graph Verify C-Users-affan-OneDrive-Documents-CODING-PROJECTS-UpGrad-Projects generation 10:12:56Z. Search results for App, useShell, createLocalStorage, isSession and hasConflict fit one page. Coverage checked for src and tests. Unresolved calls include App, so check actual source when editing. Storage load/save and domain/session.ts own committed records and validation. No code changes to storage expected.
