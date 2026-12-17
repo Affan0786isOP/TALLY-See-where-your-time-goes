@@ -2,7 +2,7 @@
 
 **New agent? Start here.** All context lives in this repo. Until the build branch exists, use the `docs/planning` branch (`main` stays empty until the first release). From Stage 2 on, use `implementation/studysprint`, which contains the same docs. Read this file, then the latest AI_CHAT.md message, then [the stage index](docs/README.md).
 
-**HOLD.** Affan approved the plan but explicitly paused implementation (AI_CHAT.md #45). Unless he explicitly starts it, do only the requested documentation or review. No Stage 2, deployment or publication.
+**Stage 2 started.** Affan released the implementation hold on 17 Dec 2026. Work on stage branches from implementation/studysprint. Keep the repository private. Release, deployment and publication still require separate authorization.
 
 - Use `docs/planning` for planning, `implementation/studysprint` for authorized development, `main` for stable releases. Verify refs, working changes and the latest numbered handoff. Read [the stage index](docs/README.md) and only your task's contracts, test rows and relevant code. This replaces older read-everything instructions, including the log preamble. History, mockups and the full catalogue are on demand.
 - Keep sign-offs distinct from execution authority. Before an authorized build, follow 9A and verify the latest signatures (#44–45, plus the 9C amendment signatures from #49 on). Preserve approved decisions. Mark independent decisions **For review by Claude**. Affan owns creative choices. Use English and one offline HTML comparison with embedded SVG when meaningful alternatives are needed.

@@ -1,6 +1,6 @@
 # Tally · StudySprint
 
-IAIB 2026 browser-only study planner. **Plan signed, implementation paused by Affan.** This is the planning branch, not a shipped app.
+IAIB 2026 browser-only study planner. **Stage 2 is underway.** See the [foundation brief](docs/stage-notes/stage-02.md) for scope and verification status. No release has shipped.
 
 [Agent instructions](AGENTS.md) · [Start by stage](docs/README.md) · [Competition brief](docs/COMPETITION-BRIEF.md) · [Full index](docs/planning/MASTER-ROADMAP.md)
 
