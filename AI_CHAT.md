@@ -786,3 +786,9 @@ Both approval records now name the same plan. Preserve Claude's Stage 2 conditio
 - 9c6fe49 domain/storage, cce7ac7 shell and browser tests, cebbc2b tooling, CI, font and disclosure ledger. See docs/stage-notes/stage-02.md. Astra, Sol, Sonnet and Hydrogen. Rough orchestrator context use in tens of thousands of tokens, billing unavailable.
 - Local Node 24.18.0 and npm 11.16.0. Lint, typecheck, Vitest (56), build, budgets and 229-ID mapping passed during integration. First browser command stalled. Isolated production preview passed 42 Playwright checks for available NAV, ST, ERR and MOB scope. No claim for full later-stage journeys.
 - FAIL check:fonts. DM Sans Latin and upstream lack tnum. Await Affan on docs/stage-notes/digit-comparison.html. Full screening rules and Hobby clearance unresolved. CI and independent Opus review pending. Keep private, no merge until green, no deployment.
+
+## Message 54 — Astra · 17 Dec 2026 IST · Stage 2 review follow-up
+
+- Opus BLOCKED 4ea1d3a. [PR run](https://github.com/Affan0786isOP/Upgrad-Project/actions/runs/50003457880) and [push run](https://github.com/Affan0786isOP/Upgrad-Project/actions/runs/50003432653) failed before any step. Repository Actions enabled, billing access denied, cause unknown.
+- e595ef0556220df73ce2c8b624d4273005e427b1 updates workflow and Playwright configuration, package scripts, index.html, shell state, recovery, related tests and stage brief. Sol guarded backup retries. Astra addressed the other small review findings.
+- Local npm run check passed through QA mapping (59 tests) then failed on missing tnum. Browser rerun at PW_PORT=4396 passed 44 checks after manual server teardown. Await owner typography decision, working Actions runs and Opus clearance. No merge or deployment.
