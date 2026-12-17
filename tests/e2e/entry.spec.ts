@@ -1,0 +1,253 @@
+import AxeBuilder from '@axe-core/playwright';
+import type { Page } from '@playwright/test';
+import { SEED, expect, test } from './fixtures';
+
+const NOW = new Date('2026-12-16T12:00:00+05:30');
+const MATHS = {
+  id: '30d61822-d199-495c-a48f-6857ba3c88ac', createdAt: 1, studyDate: '2026-12-16', minutes: 180, confidence: 3, subject: 'Maths',
+};
+
+async function start(page: Page, sessions: object[] = [], theme = 'light') {
+  await page.clock.setFixedTime(NOW);
+  await page.addInitScript(
+    ([key, value]) => { if (!localStorage.getItem(key)) localStorage.setItem(key, value); },
+    ['tally.data', JSON.stringify({ ...SEED, theme, sessions })] as const,
+  );
+  await page.goto('/');
+}
+const stored = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('tally.data')!).sessions);
+const form = (page: Page) => page.getByRole('dialog', { name: 'Add session' });
+const open = async (page: Page) => {
+  await page.getByRole('button', { name: 'Add session' }).click();
+  await expect(form(page)).toBeVisible();
+};
+async function fillValid(page: Page, subject = 'Maths') {
+  await page.getByLabel('Subject').fill(subject);
+  await page.getByRole('button', { name: '45 minutes' }).click();
+  await page.getByRole('radio', { name: '3', exact: true }).check({ force: true });
+}
+const noOverflow = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+
+test('NAV-01 / F1-01: one tap opens the form; default entry saves one record and shows the result', async ({ page }) => {
+  await start(page);
+  await open(page);
+  await expect(page.getByLabel('Subject')).toBeFocused();
+  await expect(page.getByLabel('Study date')).toHaveValue('2026-12-16');
+  await expect(page.getByLabel('Minutes studied')).toHaveValue('');
+  await expect(page.getByRole('radio', { checked: true })).toHaveCount(0);
+  await fillValid(page);
+  await expect(form(page).getByText('After saving · 45 min · 7%')).toBeVisible();
+  await form(page).getByRole('button', { name: 'Save session' }).click();
+  await expect(form(page)).toBeHidden();
+  await expect(page.getByRole('status')).toContainText('Session saved · Maths · 45 min');
+  await expect(page.getByRole('button', { name: 'Add session' })).toBeFocused();
+  expect(await stored(page)).toMatchObject([{ subject: 'Maths', minutes: 45, confidence: 3, studyDate: '2026-12-16' }]);
+  await page.reload();
+  expect(await stored(page)).toHaveLength(1);
+});
+
+test('F1-02 / MOB-F1: blank submit shows every message, focuses the first invalid field, then a valid entry saves', async ({ page }) => {
+  await start(page);
+  await open(page);
+  await form(page).getByRole('button', { name: 'Save session' }).click();
+  for (const text of ['Subject is required.', 'Study duration is required.', 'Select a confidence rating.']) {
+    await expect(form(page).getByText(text)).toBeVisible();
+  }
+  await expect(page.getByLabel('Subject')).toBeFocused();
+  await expect(page.getByLabel('Subject')).toHaveAttribute('aria-invalid', 'true');
+  expect(await noOverflow(page)).toBe(true);
+  expect(await stored(page)).toEqual([]);
+  await fillValid(page);
+  await form(page).getByRole('button', { name: 'Save session' }).click();
+  await expect(form(page)).toBeHidden();
+  expect(await stored(page)).toHaveLength(1);
+});
+
+test('F1-16 / F1-18 / V-05: subjects stay distinct, and the daily capacity message is exact', async ({ page }) => {
+  await start(page, [{ ...MATHS, minutes: 1000, subject: 'Maths' }]);
+  await open(page);
+  await page.getByLabel('Subject').fill('Science');
+  await page.getByLabel('Minutes studied').fill('441');
+  await page.getByRole('radio', { name: '4', exact: true }).check({ force: true });
+  await form(page).getByRole('button', { name: 'Save session' }).click();
+  await expect(form(page).getByText('Total study time for this date cannot exceed 1,440 minutes. You can add up to 440 more minutes.')).toBeVisible();
+  await expect(page.getByLabel('Minutes studied')).toBeFocused();
+  await page.getByLabel('Minutes studied').fill('440');
+  await form(page).getByRole('button', { name: 'Save session' }).click();
+  await expect(form(page)).toBeHidden();
+  expect(await stored(page)).toHaveLength(2);
+});
+
+test('F1-09 / F1-10: out-of-range dates are rejected with the permitted range', async ({ page }) => {
+  await start(page);
+  await open(page);
+  await fillValid(page);
+  await page.getByLabel('Study date').fill('2026-12-17');
+  await form(page).getByRole('button', { name: 'Save session' }).click();
+  await expect(form(page).getByText('Enter a valid date from 1 January 2000 to 16 December 2026.')).toBeVisible();
+  await page.getByLabel('Study date').fill('');
+  await form(page).getByRole('button', { name: 'Save session' }).click();
+  await expect(form(page).getByText('Study date is required.')).toBeVisible();
+  await page.getByLabel('Study date').fill('2000-01-01');
+  await form(page).getByRole('button', { name: 'Save session' }).click();
+  await expect(form(page)).toBeHidden();
+  expect(await stored(page)).toMatchObject([{ studyDate: '2000-01-01' }]);
+});
+
+test('SEC-01 / SEC-02: markup stays literal text after a reload', async ({ page }) => {
+  await start(page);
+  await open(page);
+  await fillValid(page, '<b>Maths</b>');
+  await page.getByLabel('Topic (optional)').fill('<img src=x onerror=alert(1)>');
+  await form(page).getByRole('button', { name: 'Save session' }).click();
+  await expect(page.getByRole('status')).toContainText('<b>Maths</b>');
+  await expect(page.locator('b, img')).toHaveCount(0);
+  await page.reload();
+  expect(await stored(page)).toMatchObject([{ subject: '<b>Maths</b>', topic: '<img src=x onerror=alert(1)>' }]);
+});
+
+test('missing secure UUID support preserves the draft without a write', async ({ page }) => {
+  await start(page);
+  await page.evaluate(() => Object.defineProperty(crypto, 'randomUUID', { value: undefined }));
+  await open(page);
+  await fillValid(page);
+  await form(page).getByRole('button', { name: 'Save session' }).click();
+  await expect(form(page).getByRole('alert')).toBeVisible();
+  await expect(page.getByLabel('Subject')).toHaveValue('Maths');
+  expect(await stored(page)).toEqual([]);
+});
+
+test('ST-05: a failed write keeps the draft, says so, and saves nothing', async ({ page }) => {
+  await start(page, [MATHS]);
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); };
+  });
+  await open(page);
+  await fillValid(page, 'Science');
+  await form(page).getByRole('button', { name: 'Save session' }).click();
+  await expect(form(page).getByRole('alert')).toContainText('could not be saved');
+  await expect(page.getByLabel('Subject')).toHaveValue('Science');
+  await expect(page.getByLabel('Minutes studied')).toHaveValue('45');
+  expect(await stored(page)).toHaveLength(1);
+});
+
+test.describe('UX-18 discard rules', () => {
+  const discard = (page: Page) => page.getByRole('dialog', { name: 'Discard this session?' });
+
+  test('pristine Cancel and Escape close at once; no beforeunload prompt', async ({ page }) => {
+    await start(page);
+    await open(page);
+    await form(page).getByRole('button', { name: 'Cancel' }).click();
+    await expect(form(page)).toBeHidden();
+    await open(page);
+    await page.keyboard.press('Escape');
+    await expect(form(page)).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Add session' })).toBeFocused();
+    await open(page);
+    await page.getByLabel('Minutes studied').fill('45');
+    let prompted = false;
+    page.on('dialog', async (d) => { prompted = true; await d.dismiss(); });
+    await page.reload();
+    expect(prompted).toBe(false);
+  });
+
+  test('a changed draft asks before Cancel; staying keeps it, discarding closes', async ({ page }) => {
+    await start(page);
+    await open(page);
+    await page.getByLabel('Minutes studied').fill('45');
+    await form(page).getByRole('button', { name: 'Cancel' }).click();
+    await expect(discard(page)).toBeVisible();
+    await discard(page).getByRole('button', { name: 'Keep editing' }).click();
+    await expect(page.getByLabel('Minutes studied')).toHaveValue('45');
+    await page.keyboard.press('Escape');
+    await expect(discard(page)).toBeVisible();
+    await discard(page).getByRole('button', { name: 'Discard' }).click();
+    await expect(form(page)).toBeHidden();
+    expect(await stored(page)).toEqual([]);
+  });
+
+  test('restoring the prefilled values makes the form pristine again', async ({ page }) => {
+    await start(page);
+    await open(page);
+    await page.getByLabel('Minutes studied').fill('45');
+    await page.getByLabel('Minutes studied').fill('');
+    await form(page).getByRole('button', { name: 'Cancel' }).click();
+    await expect(form(page)).toBeHidden();
+  });
+
+  test('Back preserves the previous route when staying and Forward works after discard', async ({ page }) => {
+    await start(page);
+    await page.getByRole('link', { name: 'History' }).click();
+    await expect(page).toHaveURL(/#\/history$/);
+    await open(page);
+    await page.getByLabel('Minutes studied').fill('45');
+    await page.goBack();
+    const keep = discard(page).getByRole('button', { name: 'Keep editing' });
+    await expect(keep).toBeFocused();
+    await expect(page).toHaveURL(/#\/history$/);
+    await keep.click();
+    await expect(page.getByLabel('Minutes studied')).toHaveValue('45');
+    await page.goBack();
+    await expect(discard(page)).toBeVisible();
+    await expect(page).toHaveURL(/#\/history$/);
+    await discard(page).getByRole('button', { name: 'Discard' }).click();
+    await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('');
+    await page.goForward();
+    await expect(page.getByRole('heading', { name: 'History' })).toBeVisible();
+  });
+
+  test('dirty in-app navigation is held until discarded, then continues', async ({ page }) => {
+    await start(page);
+    await open(page);
+    await page.getByLabel('Minutes studied').fill('45');
+    await page.evaluate(() => { location.hash = '#/history'; });
+    await expect(discard(page)).toBeVisible();
+    await expect(page).toHaveURL(/#\/dashboard$|\/$/);
+    await discard(page).getByRole('button', { name: 'Discard' }).click();
+    await expect(form(page)).toBeHidden();
+    await expect(page).toHaveURL(/#\/history$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'History' })).toBeVisible();
+  });
+});
+
+test('focus stays inside the form and returns to the opener', async ({ page }) => {
+  await start(page);
+  await open(page);
+  for (let i = 0; i < 25; i += 1) {
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => !!document.activeElement?.closest('[role=dialog]'))).toBe(true);
+  }
+  await page.keyboard.press('Shift+Tab');
+  expect(await page.evaluate(() => !!document.activeElement?.closest('[role=dialog]'))).toBe(true);
+});
+
+for (const theme of ['light', 'dark']) {
+  test(`axe: the entry form, its errors and the discard dialog pass in ${theme}`, async ({ page }) => {
+    await start(page, [MATHS], theme);
+    await open(page);
+    const check = async () => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await check();
+    await form(page).getByRole('button', { name: 'Save session' }).click();
+    await expect(form(page).getByText('Subject is required.')).toBeVisible();
+    await check();
+    await page.getByLabel('Minutes studied').fill('45');
+    await form(page).getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.getByRole('dialog', { name: 'Discard this session?' })).toBeVisible();
+    await check();
+  });
+}
+
+test('both widths: no horizontal overflow, save button reachable, 44px targets', async ({ page }) => {
+  await start(page);
+  await open(page);
+  expect(await noOverflow(page)).toBe(true);
+  const save = form(page).getByRole('button', { name: 'Save session' });
+  await save.scrollIntoViewIfNeeded();
+  await expect(save).toBeInViewport();
+  for (const control of [save, page.getByRole('button', { name: '30 minutes' }), page.getByLabel('Subject')]) {
+    const box = await control.boundingBox();
+    expect(box!.height).toBeGreaterThanOrEqual(43.5);
+  }
+});

@@ -1,22 +1,68 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { toDateKey } from '../domain/calendar';
+import type { Session } from '../domain/session';
 import { type Route, parseHash } from './route';
 import { type ThemePref, applyTheme, changeTheme, resolveTheme, systemPrefersDark } from './theme';
 
-// Narrow seam to src/storage/local.ts (Sol). The shell only needs the saved
-// theme, any startup notice and a write that reports success honestly.
+// Keep the shell independent of the browser storage adapter.
 export type ShellStorage = {
-  load(): { theme: ThemePref; notice: string | null };
+  load(): { theme: ThemePref; notice: string | null; sessions: Session[]; goalMinutes: number };
   saveTheme(theme: ThemePref): boolean;
+  saveSessions(sessions: Session[]): boolean;
 };
 
-export function useHashRoute(): Route {
+// Undo a blocked traversal without overwriting either history entry.
+export function useHashRoute(guard?: (resume: () => void) => boolean): Route {
   const [route, setRoute] = useState(() => parseHash(location.hash));
+  const guardRef = useRef(guard);
+  useEffect(() => { guardRef.current = guard; });
+  const shown = useRef(location.hash);
   useEffect(() => {
-    const sync = () => setRoute(parseHash(location.hash));
+    let position = history.state?.tallyPosition ?? 0;
+    const mark = () => history.replaceState({ ...history.state, tallyPosition: position }, '');
+    mark();
+    const sync = () => {
+      const next = location.hash;
+      const target = history.state?.tallyPosition ?? position + 1;
+      const delta = target - position;
+      if (next !== shown.current && delta && guardRef.current && !guardRef.current(() => history.go(delta))) {
+        history.go(-delta);
+        return;
+      }
+      position = target;
+      if (history.state?.tallyPosition == null) mark();
+      shown.current = next;
+      setRoute(parseHash(next));
+    };
     addEventListener('hashchange', sync);
     return () => removeEventListener('hashchange', sync);
   }, []);
   return route;
+}
+
+// Local date key that rolls over at local midnight and on return to the tab (5.3).
+export function useToday(now: () => Date): string {
+  const [today, setToday] = useState(() => toDateKey(now()));
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const refresh = () => {
+      clearTimeout(timer);
+      const t = now();
+      setToday(toDateKey(t));
+      timer = setTimeout(refresh, new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1).getTime() - t.getTime() + 50);
+    };
+    refresh();
+    document.addEventListener('visibilitychange', refresh);
+    addEventListener('focus', refresh);
+    addEventListener('pageshow', refresh);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', refresh);
+      removeEventListener('focus', refresh);
+      removeEventListener('pageshow', refresh);
+    };
+  }, [now]);
+  return today;
 }
 
 export function useShell(storage: ShellStorage) {
@@ -24,6 +70,8 @@ export function useShell(storage: ShellStorage) {
   const [pref, setPref] = useState<ThemePref>(initial.theme);
   const [systemDark, setSystemDark] = useState(systemPrefersDark);
   const [themeNotice, setThemeNotice] = useState<string | null>(null);
+  const [sessions, setSessions] = useState(initial.sessions);
+  const [writeNotice, setWriteNotice] = useState<string | null>(null);
 
   // Device changes apply only in System (3.5.2).
   useEffect(() => {
@@ -55,5 +103,23 @@ export function useShell(storage: ShellStorage) {
     [initial.notice, resolved, storage, systemDark],
   );
 
-  return { pref, resolved, choose, notices: [initial.notice, themeNotice].filter((n): n is string => !!n) };
+  // Persist first; publish to the screen only once the write succeeded (6A: validate, propose, persist, publish).
+  const saveSessions = useCallback(
+    (next: Session[]) => {
+      if (!storage.saveSessions(next)) {
+        const notice = storage.load().notice;
+        setWriteNotice(notice && notice !== initial.notice ? notice : null);
+        return false;
+      }
+      setWriteNotice(null);
+      setSessions(next);
+      return true;
+    },
+    [initial.notice, storage],
+  );
+
+  return {
+    pref, resolved, choose, sessions, goalMinutes: initial.goalMinutes, saveSessions,
+    notices: [initial.notice, themeNotice, writeNotice].filter((n): n is string => !!n),
+  };
 }
