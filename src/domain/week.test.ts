@@ -1,3 +1,4 @@
+import { fullDay, splitDays } from '../../tests/fixtures/corrections';
 import { addDays, formatDateLong, toDateKey } from './calendar';
 import { formatDuration, percentText, projectWeek, weekMinutes } from './week';
 import type { Session } from './session';
@@ -45,5 +46,30 @@ describe('weekly figures (5.3, 5.7)', () => {
   });
   it('shows no projection for dates outside the window', () => {
     expect(projectWeek([], 600, TODAY, { date: '2026-12-09', minutes: 45 })).toBeNull();
+  });
+  it.each([{ sessions: fullDay }, { sessions: splitDays }])('counts the edited session once on a full day (#%#)', ({ sessions }) => {
+    expect(projectWeek(sessions, 600, TODAY, { date: TODAY, minutes: 440 }, sessions[1].id)).toEqual({
+      minutes: 1440,
+      percent: '240%',
+    });
+  });
+  it('hides the preview when moving an edit from the first day of the week to the day before', () => {
+    const original = make('2026-12-10', 45, 'a');
+    const retained = make(TODAY, 60);
+    const sessions = [original, retained];
+
+    expect(projectWeek(sessions, 600, TODAY, { date: '2026-12-09', minutes: 45 }, original.id)).toBeNull();
+    expect(weekMinutes(sessions, TODAY)).toBe(105);
+    expect(weekMinutes([{ ...original, studyDate: '2026-12-09' }, retained], TODAY)).toBe(60);
+  });
+  it('counts the replacement once when moving an edit into the first day of the week', () => {
+    const original = make('2026-12-09', 45, 'a');
+    const sessions = [original, make(TODAY, 60)];
+
+    expect(projectWeek(sessions, 600, TODAY, { date: '2026-12-10', minutes: 90 }, original.id)).toEqual({
+      minutes: 150,
+      percent: '25%',
+    });
+    expect(weekMinutes(sessions, TODAY)).toBe(60);
   });
 });

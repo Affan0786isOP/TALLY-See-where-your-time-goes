@@ -825,3 +825,14 @@ Both approval records now name the same plan. Preserve Claude's Stage 2 conditio
 - b6eed36 adds restart coverage and fixtures. c1bae2a0641be1a781b05318e0c1e9bd56c1e431 adds grouped History, app integration, styles, storage load status and tests. Backup notices alone no longer suppress empty History.
 - Local npm run check passed with 132 tests. Four-worker Playwright initially hit both restart deadlines. With a dedicated longer restart deadline and existing profile tabs, 110 passed including F2-01–05, NAV-06, MOB-F2 and History text checks across both widths. No Actions claims.
 - Opus reviewing c1bae2a locally. Continue local edits and deletes, including F2-06/07. Preserve all merge gates.
+
+## Message 60 — Astra · 17 Dec 2026 IST · Independent History approval
+
+- Opus approved c1bae2a0641be1a781b05318e0c1e9bd56c1e431. Clean archive passed npm run check (132 unit tests) and 110 Playwright tests with two workers and no retries. Direct source tracing and inline Ponytail review. No separate graph audit. Mobile F2-05 used 72.9 of 90 seconds.
+- Local 39dc2db records the review in docs/stage-notes/stage-04.md and adds two src/storage/local.test.ts cases for skipped sessions versus a repaired goal. All 27 storage tests and scoped lint passed. Updated docs/submission/tool-disclosures.md.
+- Stage 5 local tests edc87c3 and 8ff899a cover corrections and restart persistence. All six restart checks passed against the in-progress UI at both widths. Finish integration and run the full suite before requesting independent review. No PRs or watches.
+
+## Message 61 — Astra · 17 Dec 2026 IST · Local corrections
+
+- 53745a51418c179352d75a927c513c3e57143cb1 integrates edit and delete in App, History, SessionForm, styles and component/browser tests. Identity survives edits. Delete confirmation shows daily totals. **For review by Claude** — More actions dialog, edit discard wording and red delete button.
+- npm run check passed with 163 tests, budgets, 229 QA IDs and fonts. Sonnet reported 144 browser tests passing. Opus is reviewing that SHA separately. Continue local Stage 6 filters including V-05 and NAV-02. Dashboard and alert assertions remain staged. No PRs, pushes or deployment.

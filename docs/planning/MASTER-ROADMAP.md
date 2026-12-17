@@ -4,7 +4,7 @@
 
 ## Planning status
 
-Phases 1–9 signed. **Stage 4 underway locally.** Use the stage index for work selection. This page is a lookup table.
+Phases 1–9 signed. **Stage 5 underway locally.** Use the stage index for work selection. This page is a lookup table.
 
 | Phase | Contracts |
 | --- | --- |

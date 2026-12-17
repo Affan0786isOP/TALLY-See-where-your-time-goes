@@ -1,6 +1,6 @@
 # Tally · Stage index
 
-**17 Dec 2026 · Stage 4 underway locally.** Affan requested continued development without new pull requests. See [History](stage-notes/stage-04.md) and [AGENTS.md](../AGENTS.md). Release, deployment and publication require separate approval.
+**17 Dec 2026 · Stage 5 underway locally.** Affan requested continued development without new pull requests. See [Corrections](stage-notes/stage-05.md) and [AGENTS.md](../AGENTS.md). Release, deployment and publication require separate approval.
 
 ## Read only what you need
 

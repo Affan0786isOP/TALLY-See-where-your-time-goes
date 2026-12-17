@@ -1,4 +1,5 @@
 import type { Session } from '../../domain/session';
+import { formatDuration } from '../../domain/week';
 
 export interface DayGroup { date: string; minutes: number; sessions: Session[] }
 
@@ -21,3 +22,13 @@ export function groupByDay(sessions: readonly Session[]): DayGroup[] {
       sessions: list.sort(newestFirst),
     }));
 }
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const dayText = (key: string) => {
+  const [y, m, d] = key.split('-').map(Number);
+  return `${d} ${MONTHS[m! - 1]} ${y}`;
+};
+
+// One-line identity for accessible names and dialogs: subject, topic, date, duration.
+export const sessionLabel = (s: Session) =>
+  [s.subject, s.topic, dayText(s.studyDate), formatDuration(s.minutes)].filter(Boolean).join(' · ');

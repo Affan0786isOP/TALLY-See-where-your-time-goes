@@ -493,3 +493,61 @@ html:has(.modal-backdrop) {
     animation: none;
   }
 }
+
+/* Edit and delete (4.4 A) */
+.history-actions {
+  display: flex;
+  gap: var(--space-1);
+}
+.danger-button {
+  background: var(--color-error);
+  color: var(--color-canvas);
+}
+.delete-what {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 var(--space-3);
+  overflow-wrap: anywhere;
+}
+.actions-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.actions-list .text-button {
+  justify-content: start;
+  color: var(--color-ink);
+  text-align: left;
+}
+.actions h2 {
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 767.98px) {
+  /* Phones: the whole row opens Edit; More actions sits above the stretched target. */
+  .history-day li {
+    position: relative;
+  }
+  .row-edit::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .row-more {
+    position: relative;
+    z-index: 1;
+  }
+  .history-actions {
+    align-self: flex-end;
+  }
+  /* Actions open as a bottom sheet. */
+  .modal-backdrop:has(.actions) {
+    align-items: flex-end;
+  }
+  .confirm.actions {
+    margin: 0;
+    width: 100%;
+    border-radius: var(--radius-surface) var(--radius-surface) 0 0;
+    border-width: 2px 0 0;
+  }
+}

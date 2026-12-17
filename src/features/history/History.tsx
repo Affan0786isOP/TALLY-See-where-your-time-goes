@@ -1,12 +1,6 @@
 import type { Session } from '../../domain/session';
 import { formatDuration } from '../../domain/week';
-import { groupByDay } from './group';
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const dayText = (key: string) => {
-  const [y, m, d] = key.split('-').map(Number);
-  return `${d} ${MONTHS[m! - 1]} ${y}`;
-};
+import { dayText, groupByDay, sessionLabel } from './group';
 
 interface Props {
   sessions: readonly Session[];
@@ -14,9 +8,11 @@ interface Props {
   /** Saved data could not be loaded, so an empty list is not the user's real history. */
   unavailable: boolean;
   onAdd: () => void;
+  onEdit: (session: Session) => void;
+  onMore: (session: Session) => void;
 }
 
-export function History({ sessions, today, unavailable, onAdd }: Props) {
+export function History({ sessions, today, unavailable, onAdd, onEdit, onMore }: Props) {
   if (unavailable) {
     return (
       <section className="history-empty">
@@ -56,6 +52,10 @@ export function History({ sessions, today, unavailable, onAdd }: Props) {
                 <span className="history-meta">
                   <span>{s.minutes} min</span>
                   <span>Confidence {s.confidence}/5</span>
+                </span>
+                <span className="history-actions">
+                  <button type="button" className="text-button row-edit" data-edit={s.id} aria-label={`Edit ${sessionLabel(s)}`} onClick={() => onEdit(s)}>Edit</button>
+                  <button type="button" className="text-button row-more" data-more={s.id} aria-label={`More actions for ${sessionLabel(s)}`} onClick={() => onMore(s)}>More</button>
                 </span>
               </li>
             ))}

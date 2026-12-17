@@ -1,3 +1,5 @@
+import { fullDay, splitDays } from '../../tests/fixtures/corrections';
+import { sampleS } from '../../tests/fixtures/history';
 import { type Draft, subjectSuggestions, validateDraft } from './entry';
 import type { Session } from './session';
 
@@ -66,8 +68,37 @@ describe('validateDraft (5.2)', () => {
       'Total study time for this date cannot exceed 1,440 minutes. No minutes remain on this date.',
     );
   });
-  it('excludes the edited session from capacity', () => {
-    expect(errors(draft({ minutes: '1440' }), [session()], 'a')).toEqual({});
+  it('F3-04: rejects a same-day replacement above the remaining capacity', () => {
+    expect(errors(draft({ subject: 'Science', minutes: '441' }), fullDay, fullDay[1].id).minutes).toBe(
+      'Total study time for this date cannot exceed 1,440 minutes. You can add up to 440 more minutes.',
+    );
+  });
+  it('F3-05: accepts an unchanged replacement on a full day', () => {
+    expect(validateDraft(draft({ subject: 'Science', minutes: '440' }), fullDay, TODAY, fullDay[1].id)).toMatchObject({
+      ok: true, value: { studyDate: TODAY, minutes: 440 },
+    });
+  });
+  it('F3-06: rejects moving a session onto a full destination date', () => {
+    const sessions = [
+      session({ id: 'other', subject: 'Science', minutes: 1440 }),
+      session({ studyDate: '2026-12-15' }),
+    ];
+    expect(errors(draft(), sessions, 'a').minutes).toBe(
+      'Total study time for this date cannot exceed 1,440 minutes. No minutes remain on this date.',
+    );
+  });
+  it('F3-07: accepts moving a session that fills the destination date', () => {
+    const original = splitDays[1];
+    const result = validateDraft(draft({ subject: 'Science', minutes: '440' }), splitDays, TODAY, original.id);
+    expect(result.ok).toBe(true);
+    if (result.ok) expect({ ...original, ...result.value }).toEqual(fullDay[1]);
+    expect(original.studyDate).toBe('2026-12-15');
+  });
+  it('F3-16: rejects a negative replacement duration for Sample S', () => {
+    const mathsId = sampleS.find((s) => s.subject === 'Maths')?.id;
+    expect(errors(draft({ minutes: '-30' }), sampleS, mathsId).minutes).toBe(
+      'Enter a whole number from 1 to 1,440 minutes.',
+    );
   });
 });
 

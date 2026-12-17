@@ -8,10 +8,23 @@ const make = (over: Partial<Session> = {}): Session => ({
   id: `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`,
   studyDate: '2026-12-16', createdAt: 1, subject: 'Maths', minutes: 45, confidence: 3, ...over,
 });
+// Row text without the Edit / More controls.
+const details = (li: HTMLElement) => [...li.querySelectorAll('.history-what, .history-meta')].map((e) => e.textContent).join('');
 const show = (sessions: Session[], extra: Partial<Parameters<typeof History>[0]> = {}) =>
-  render(<History sessions={sessions} today="2026-12-16" unavailable={false} onAdd={() => {}} {...extra} />);
+  render(<History sessions={sessions} today="2026-12-16" unavailable={false} onAdd={() => {}} onEdit={() => {}} onMore={() => {}} {...extra} />);
 
 describe('History', () => {
+  it('names each row control by session and reports the chosen session', async () => {
+    const onEdit = vi.fn();
+    const onMore = vi.fn();
+    const s = make({ topic: 'Algebra' });
+    show([s], { onEdit, onMore });
+    await userEvent.click(screen.getByRole('button', { name: 'Edit Maths · Algebra · 16 Dec 2026 · 45 min' }));
+    await userEvent.click(screen.getByRole('button', { name: 'More actions for Maths · Algebra · 16 Dec 2026 · 45 min' }));
+    expect(onEdit).toHaveBeenCalledWith(s);
+    expect(onMore).toHaveBeenCalledWith(s);
+  });
+
   it('groups by day with a semantic date, a subtotal and the session count', () => {
     show([
       make({ subject: 'Science', topic: 'Motion', minutes: 30, confidence: 2, createdAt: 2 }),
@@ -23,7 +36,7 @@ describe('History', () => {
     expect(today.querySelector('time')).toHaveAttribute('datetime', '2026-12-16');
     const group = today.closest('section')!;
     expect(within(group).getByText('1 h 15 min')).toBeInTheDocument();
-    expect(within(group).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+    expect(within(group).getAllByRole('listitem').map(details)).toEqual([
       'ScienceMotion30 minConfidence 2/5', 'MathsAlgebra45 minConfidence 4/5',
     ]);
     const earlier = screen.getByRole('heading', { level: 2, name: '15 Dec 2026' });
@@ -34,7 +47,7 @@ describe('History', () => {
   it('says "1 session" for a single record and omits a missing topic', () => {
     show([make()]);
     expect(screen.getByText('1 session')).toBeInTheDocument();
-    expect(screen.getByRole('listitem')).toHaveTextContent(/^Maths45 minConfidence 3\/5$/);
+    expect(details(screen.getByRole('listitem'))).toBe('Maths45 minConfidence 3/5');
   });
 
   it('SEC-01/02: renders markup in subject and topic as literal text', () => {
