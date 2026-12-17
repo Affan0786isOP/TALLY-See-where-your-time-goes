@@ -1,6 +1,6 @@
 # Tally · StudySprint
 
-IAIB 2026 browser-only study planner. **Stage 2 is underway.** See the [foundation brief](docs/stage-notes/stage-02.md) for scope and verification status. No release has shipped.
+IAIB 2026 browser-only study planner. **Stage 3 session entry is underway.** The [foundation](docs/stage-notes/stage-02.md) passed independent local review and awaits green CI. See the [entry brief](docs/stage-notes/stage-03.md) for current work. No release has shipped.
 
 [Agent instructions](AGENTS.md) · [Start by stage](docs/README.md) · [Competition brief](docs/COMPETITION-BRIEF.md) · [Full index](docs/planning/MASTER-ROADMAP.md)
 
