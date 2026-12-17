@@ -104,7 +104,7 @@ export function History({ active, sessions, today, unavailable, onAdd, onEdit, o
     );
   }
 
-  const subjects = subjectSuggestions(sessions);
+  const subjects = subjectSuggestions(sessions, today);
   const filtered = isFiltered(applied, query);
   const shown = filterSessions(sessions, applied, query);
   const formInvalid = rangeInvalid(form);

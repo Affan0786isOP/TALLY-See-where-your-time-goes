@@ -1,6 +1,6 @@
 import { fullDay, splitDays } from '../../tests/fixtures/corrections';
 import { addDays, formatDateLong, toDateKey } from './calendar';
-import { formatDuration, percentText, projectWeek, weekMinutes } from './week';
+import { formatDuration, goalProgress, percentText, projectWeek, weekDates, weekMinutes } from './week';
 import type { Session } from './session';
 
 const TODAY = '2026-12-16';
@@ -28,10 +28,36 @@ describe('weekly figures (5.3, 5.7)', () => {
     const sessions = [make('2026-12-09', 50), make('2026-12-10', 30), make(TODAY, 15), make('2026-12-17', 99)];
     expect(weekMinutes(sessions, TODAY)).toBe(45);
   });
+  it('DT-03–04: returns seven calendar keys across a year boundary and leap day', () => {
+    expect(weekDates('2027-01-03')).toEqual([
+      '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03',
+    ]);
+    expect(weekDates('2028-03-01')).toEqual([
+      '2028-02-24', '2028-02-25', '2028-02-26', '2028-02-27', '2028-02-28', '2028-02-29', '2028-03-01',
+    ]);
+  });
   it('floors the percentage and does not cap it', () => {
     expect(percentText(405, 600)).toBe('67%');
     expect(percentText(2, 600)).toBe('0%');
     expect(percentText(1200, 600)).toBe('200%');
+  });
+  it.each([
+    [0, 600, '0%', 0, 600, false],
+    [45, 600, '7%', 7.5, 555, false],
+    [599, 600, '99%', 59900 / 600, 1, false],
+    [600, 600, '100%', 100, 0, true],
+    [601, 600, '100%', 100, 0, true],
+    [720, 600, '120%', 100, 0, true],
+    [1, 10080, '0%', 100 / 10080, 10079, false],
+    [10080, 1, '1,008,000%', 100, 0, true],
+  ])('calculates %i studied minutes against a %i minute goal', (minutes, goal, percent, fill, remaining, reached) => {
+    expect(goalProgress(minutes, goal)).toEqual({ percent, fill, remaining, reached });
+  });
+  it('MOB-09: uses the same grouped percentage in projections', () => {
+    const sessions = weekDates(TODAY).slice(0, -1).map((date) => make(date, 1440));
+    expect(projectWeek(sessions, 1, TODAY, { date: TODAY, minutes: 1440 })).toEqual({
+      minutes: 10080, percent: '1,008,000%',
+    });
   });
   it('formats durations and omits zero parts', () => {
     expect(formatDuration(225)).toBe('3 h 45 min');

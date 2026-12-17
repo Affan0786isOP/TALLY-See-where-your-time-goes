@@ -2,13 +2,25 @@ import { addDays } from './calendar';
 import type { Session } from './session';
 
 // Rolling window: today plus the six preceding local dates (5.3).
-const inWindow = (date: string, today: string) => date <= today && date >= addDays(today, -6);
+export const weekDates = (today: string) => Array.from({ length: 7 }, (_, day) => addDays(today, day - 6));
 
 export function weekMinutes(sessions: readonly Session[], today: string): number {
-  return sessions.reduce((sum, s) => (inWindow(s.studyDate, today) ? sum + s.minutes : sum), 0);
+  const dates = new Set(weekDates(today));
+  return sessions.reduce((sum, session) => dates.has(session.studyDate) ? sum + session.minutes : sum, 0);
 }
 
-export const percentText = (minutes: number, goal: number) => `${Math.floor((100 * minutes) / goal)}%`;
+const percentOfGoal = (minutes: number, goal: number) => (100 * minutes) / goal;
+
+export const percentText = (minutes: number, goal: number) => `${Math.floor(percentOfGoal(minutes, goal)).toLocaleString('en-US')}%`;
+
+export function goalProgress(minutes: number, goal: number) {
+  return {
+    percent: percentText(minutes, goal),
+    fill: Math.min(100, percentOfGoal(minutes, goal)),
+    remaining: Math.max(0, goal - minutes),
+    reached: minutes >= goal,
+  };
+}
 
 export function formatDuration(minutes: number): string {
   const h = Math.floor(minutes / 60);
@@ -25,7 +37,7 @@ export function projectWeek(
   proposal: { date: string; minutes: number },
   excludeId?: string,
 ): { minutes: number; percent: string } | null {
-  if (!inWindow(proposal.date, today)) return null;
+  if (!weekDates(today).includes(proposal.date)) return null;
   const minutes = weekMinutes(sessions.filter((s) => s.id !== excludeId), today) + proposal.minutes;
   return { minutes, percent: percentText(minutes, goal) };
 }

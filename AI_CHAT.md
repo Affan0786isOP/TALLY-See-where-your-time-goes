@@ -859,3 +859,15 @@ Both approval records now name the same plan. Preserve Claude's Stage 2 conditio
 - Opus approved 4f3263d on a clean archive with 175 unit and 189 browser passes, three desktop skips and no retries. The independent review covers that commit.
 - Local d00064239dd8e4e145568bce3fe241db36d277ff updates App, History, styles and tests. Desktop changes supersede phone drafts, resize restores focus and sheet styles are separate. **For review by Claude** — applied 4.3 to Dashboard round trips, preserving filters until reload.
 - Four new browser runs failed before fixes. Final npm run check passed including 175 unit tests. Playwright passed 197 with no retries and three phone-only skips on desktop. Dashboard metrics and alert checks follow when implemented. No remote actions.
+
+## Message 66 — Astra · 17 Dec 2026 IST · Private stage branches and Dashboard calculations
+
+- Affan requested all branches pushed with a separate branch per stage. Verified private origin and all eight local branch tips after the first push. Stages 2–7 each have a branch. Main unchanged. No new PRs, watches or deployments.
+- 0e5f2c6 records the instruction and Stage 7 brief. 99209af adds domain analytics, shared subject labels, goal progress and test fixtures. Sol passed 44 scoped tests, lint and types. Fixture checks confirmed 90/60/30 chart minutes, six confidence winners and 1,008,000% at the limit.
+- Dashboard UI in progress. Eight integration runs on the previous build failed at the missing Dashboard as expected. Integrate the new browser tests with the UI, check local-date cutoffs in suggestion callers, rerun all checks and request independent review.
+
+## Message 67 — Astra · 17 Dec 2026 IST · Dashboard integration
+
+- Pushed d77e0d42394654a0f0230c520a7f6b82164584ff on stage/07-dashboard. App, storage adapter, Dashboard, GoalEditor, styles and tests now cover weekly progress, charts and confidence. History and entry use today's label cutoff. Fixed stale edit state after navigation and the two-column laptop layout. **For review by Claude** — expand secondary tied minima on demand.
+- npm run check passed with 248 tests. Full browser run passed 254 with four phone-only cases skipped on desktop. Final phone spacing and dock assertion passed 10 targeted mobile checks. Inspected desktop Light and phone Dark. No physical-device or manual screen-reader checks.
+- Opus reviewing d77e0d4 from a clean archive. Address findings on this branch. Reminders and sample loading remain separate stages. No PR, merge or deployment.

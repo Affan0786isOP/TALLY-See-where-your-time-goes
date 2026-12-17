@@ -9,6 +9,7 @@ export type ShellStorage = {
   load(): { theme: ThemePref; notice: string | null; sessions: Session[]; goalMinutes: number; loadFailed?: boolean };
   saveTheme(theme: ThemePref): boolean;
   saveSessions(sessions: Session[]): boolean;
+  saveGoal(goalMinutes: number): boolean;
 };
 
 // Undo a blocked traversal without overwriting either history entry.
@@ -76,6 +77,7 @@ export function useShell(storage: ShellStorage) {
   const [systemDark, setSystemDark] = useState(systemPrefersDark);
   const [themeNotice, setThemeNotice] = useState<string | null>(null);
   const [sessions, setSessions] = useState(initial.sessions);
+  const [goalMinutes, setGoalMinutes] = useState(initial.goalMinutes);
   const [writeNotice, setWriteNotice] = useState<string | null>(null);
 
   // Device changes apply only in System (3.5.2).
@@ -123,8 +125,22 @@ export function useShell(storage: ShellStorage) {
     [initial.notice, storage],
   );
 
+  const saveGoal = useCallback(
+    (next: number) => {
+      if (!storage.saveGoal(next)) {
+        const notice = storage.load().notice;
+        setWriteNotice(notice && notice !== initial.notice ? notice : null);
+        return false;
+      }
+      setWriteNotice(null);
+      setGoalMinutes(next);
+      return true;
+    },
+    [initial.notice, storage],
+  );
+
   return {
-    pref, resolved, choose, sessions, goalMinutes: initial.goalMinutes, saveSessions,
+    pref, resolved, choose, sessions, goalMinutes, saveSessions, saveGoal,
     loadFailed: initial.loadFailed ?? false,
     notices: [initial.notice, themeNotice, writeNotice].filter((n): n is string => !!n),
   };
