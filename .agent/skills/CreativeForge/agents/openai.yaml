@@ -1,0 +1,4 @@
+interface:
+  display_name: "CreativeForge"
+  short_description: "Develop project-specific creative direction"
+  default_prompt: "Explore distinctive creative directions grounded in the project's real context."

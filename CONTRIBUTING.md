@@ -35,6 +35,12 @@ Use `vMAJOR.MINOR.PATCH-short-description`. Choose a few lowercase words that de
 | Package and lockfile version | `1.0.1` |
 | Git tag | `v1.0.1` |
 
+## Work on an open version
+
+Keep related changes on the same version branch until the release is ready. Add each change to the unreleased section of the [changelog](CHANGELOG.md) and record the work commits in [version history](HISTORY.md). Push work in progress without tagging it. At release time, update the package and lockfile, then follow the merge steps below.
+
+For agent-assisted changes, start with the [agent guide](.agent/README.md). Review scripts before running them and keep the license and provenance files with each collection. Record the tools you actually used in the [tool ledger](docs/submission/tool-disclosures.md).
+
 ## Build the version
 
 1. Start with a clean working tree. Replace the example name and number throughout these commands with the version you chose.

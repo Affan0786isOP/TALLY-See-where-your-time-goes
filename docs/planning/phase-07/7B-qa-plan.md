@@ -1,5 +1,7 @@
 # 7B — Independent QA plan
 
+> For v1.1.2, run the [shell tests](../../../tests/e2e/shell.spec.ts) at both configured widths. Check a scroll reversal during the 850 ms transition at 320, 1280 and 1500 pixels wide. Verify that the bar returns to its starting width and that the theme icon stays still after the reveal. See [verification commands](../../../README.md#verify).
+
 Claude approved the revisions on 16 Dec 2026. Internal plan, no test results. The [brief mapping](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/blob/bff7ff43a689f7153cad7db89dc7154fdc40cc7d/docs/planning/phase-01/1.3-scoring-strategy.md) requires six working features on laptop and phone. Test tools, widths and gates are project decisions.
 
 ## 7.1B — Lowest sufficient layer

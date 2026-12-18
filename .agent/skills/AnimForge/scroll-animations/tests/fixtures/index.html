@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Original scroll regression fixture</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#18212a;color:#fff;font:18px system-ui}header{position:sticky;top:0;background:#18212a;z-index:2;padding:12px}a{color:#cdefff}main{display:block}section{padding:24px}.stage{height:300vh;padding:0}.pin{position:sticky;top:48px;height:calc(100vh - 48px);display:grid;place-content:center;text-align:center;overflow:hidden}.dot{width:48px;height:48px;background:#80d4ea;border-radius:50%;margin:24px auto}.end{min-height:100vh}html[data-enhanced] .dot{transform:translateX(var(--travel,0px))}@media(prefers-reduced-motion:reduce){.stage{height:auto}.pin{position:static;height:auto;padding:24px}.dot{transform:none!important}}
+</style></head><body><header><a href="#end">Skip to end</a></header><main><section class="stage"><div class="pin"><h1>Scroll regression fixture</h1><div class="dot" aria-hidden="true"></div><p>All essential text is always available.</p></div></section><section class="end" id="end"><h2>End of story</h2><a href="#">Back to top</a></section></main>
+<script>
+const stage=document.querySelector('.stage'),dot=document.querySelector('.dot'),pref=matchMedia('(prefers-reduced-motion: reduce)');
+function render(){if(pref.matches){delete document.documentElement.dataset.enhanced;return}document.documentElement.dataset.enhanced='';const rect=stage.getBoundingClientRect();const p=Math.max(0,Math.min(1,-rect.top/Math.max(1,rect.height-innerHeight)));dot.style.setProperty('--travel',((p-.5)*Math.min(innerWidth*.5,360))+'px')}
+addEventListener('scroll',render,{passive:true});addEventListener('resize',render);pref.addEventListener('change',render);render();
+</script></body></html>

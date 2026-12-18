@@ -6,6 +6,10 @@ Tally helps students log study sessions, track a weekly goal and decide what to 
 
 Version 1.1.1 adds a single light and dark mode toggle with a circular reveal from the point you click or tap.
 
+### Navigation in v1.1.2
+
+Scroll past 40 pixels to shrink the header into a floating bar. Scroll back to 40 pixels or less to expand it. With reduced motion enabled, the bar stays expanded. On short screens or with enlarged text, it scrolls away to leave room for the page. The theme icon stays still when the circular reveal finishes.
+
 ## Try it in 60 seconds
 
 1. Open Dashboard in an empty browser profile. Choose **Load sample data**. The three fictional sessions total 3 hours, or 30% of the 10-hour goal. Science has the lowest confidence and is due for revision.
@@ -60,6 +64,7 @@ The production build includes the [MIT licence and copyright notice for React, R
 
 ## Assets and tools
 
+The [agent guide](.agent/README.md) lists optional project rules and skill collections. You can run and test Tally without installing an agent.
 
 Tally uses React, React DOM, TypeScript, Vite, CSS and SVG. Development and review used T3 Code, Codex (Astra and Sol), Claude (Sonnet and Opus), Gemini Hydrogen, Ponytail and codebase-memory-mcp. Tests use Vitest, Testing Library, jsdom, Playwright and axe. See the [tool ledger](docs/submission/tool-disclosures.md) for details and evidence.
 
