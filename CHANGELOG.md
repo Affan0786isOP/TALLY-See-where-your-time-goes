@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2 - Unreleased
+
+- Added a [commit history](HISTORY.md#commit-history-through-v111) covering repository setup, the Git workflow and all 14 version branches through v1.1.1. Each release links to its pull request and merge commit.
+
 ## 1.1.1 - Theme toggle
 
 - Switch between light and dark with one button. Tally follows the device theme until you make a choice.
