@@ -250,31 +250,40 @@ export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailabl
             : sessions.length === 0 ? 'Log your first session to see how your time adds up.'
             : 'No sessions in the last 7 days. Earlier sessions remain in History.'}</p>
         ) : (
-          rows.map((row) => {
-            const dayMax = Math.max(...row.daily);
-            return (
-              <details key={row.subject} className="subject-row">
-                <summary>
-                  <span className="subject">{row.subject}</span>
-                  <span className="duration">{formatDuration(row.minutes)}</span>
-                  <Bar value={row.minutes} max={widest} />
-                </summary>
-                <ul className="daily">
-                  {dates.map((date, i) => (
-                    <li key={date}>
-                      <span>{dayLabel(date)}</span>
-                      <span>{formatDuration(row.daily[i]!)}</span>
-                      <Bar value={row.daily[i]!} max={dayMax} />
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            );
-          })
+          rows.map(row => <SubjectRow key={row.subject} row={row} dates={dates} widest={widest} />)
         )}
       </section>
 
       <DataControls {...data} />
     </div>
+  );
+}
+
+function SubjectRow({ row, dates, widest }: {
+  row: ReturnType<typeof analytics>['rows'][number];
+  dates: string[];
+  widest: number;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const dayMax = expanded ? Math.max(...row.daily) : 0;
+  return (
+    <details className="subject-row" onToggle={event => setExpanded(event.currentTarget.open)}>
+      <summary>
+        <span className="subject">{row.subject}</span>
+        <span className="duration">{formatDuration(row.minutes)}</span>
+        <Bar value={row.minutes} max={widest} />
+      </summary>
+      {expanded && (
+        <ul className="daily">
+          {dates.map((date, i) => (
+            <li key={date}>
+              <span>{dayLabel(date)}</span>
+              <span>{formatDuration(row.daily[i]!)}</span>
+              <Bar value={row.daily[i]!} max={dayMax} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </details>
   );
 }
