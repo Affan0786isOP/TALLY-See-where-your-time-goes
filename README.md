@@ -2,7 +2,7 @@
 
 Tally is a browser-based study planner.
 
-Version 0.2.0 adds the following capability. Navigate between Dashboard and History, choose a theme and recover from local storage errors.
+Version 0.3.0 adds the following capability. Log subjects, topics, dates, minutes and confidence. Preview the effect on weekly progress before saving.
 
 ## Run locally
 

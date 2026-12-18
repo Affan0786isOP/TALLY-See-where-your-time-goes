@@ -3,11 +3,16 @@ import userEvent from '@testing-library/user-event';
 import { App } from './App';
 import type { ShellStorage } from './state';
 
-const storage = (overrides: Partial<ShellStorage> = {}): ShellStorage => ({
-  load: () => ({ theme: 'system', notice: null }),
-  saveTheme: () => true,
-  ...overrides,
-});
+type ShellLoad = { theme: 'system' | 'light' | 'dark'; notice: string | null };
+const storage = (overrides: Partial<Omit<ShellStorage, 'load'>> & { load?: () => ShellLoad } = {}): ShellStorage => {
+  const { load = (): ShellLoad => ({ theme: 'system', notice: null }), ...rest } = overrides;
+  return {
+    load: () => ({ sessions: [], goalMinutes: 600, ...load() }),
+    saveTheme: () => true,
+    saveSessions: () => true,
+    ...rest,
+  };
+};
 
 describe('App shell', () => {
   afterEach(() => {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 - study logging
+
+Log subjects, topics, dates, minutes and confidence. Preview the effect on weekly progress before saving.
+
+Source revision 558a81d.
+
 ## 0.2.0 - application shell
 
 Navigate between Dashboard and History, choose a theme and recover from local storage errors.
