@@ -12,6 +12,7 @@ List the commands, results and any checks still open. Include screenshots for vi
 
 <!-- Remove this section for documentation-only maintenance. -->
 
+- [ ] Changelog and version history cover the changes. Update the gallery or tool ledger when relevant.
 - [ ] Branch and PR title match the chosen version and description.
 - [ ] Package, lockfile and changelog agree on the version.
 - [ ] The reviewer can identify the change and its tests in separate commits.

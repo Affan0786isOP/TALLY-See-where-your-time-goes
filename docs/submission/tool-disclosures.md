@@ -1,5 +1,11 @@
 # Tally tool disclosures
 
+## v1.1.2 development
+
+T3 Code and Codex updated the navbar, theme toggle and documentation. Affan Portfolio V3 supplied the scroll behavior reference. Local checks used npm, Vitest and Playwright, including Chromium tests and Firefox and WebKit layout checks. The [agent collections](../../.agent/README.md) are available for development. Inclusion alone does not indicate that a skill ran or that its assets ship in Tally.
+
+## Original development and migration
+
 This ledger covers original development and verification. The version migration used Codex Astra to organize and test the existing code and Claude Opus for independent review. Original version references below refer to the archived tags under legacy/. See the [original submission plan](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/blob/bff7ff43a689f7153cad7db89dc7154fdc40cc7d/docs/planning/phase-08/8B-submission-plan.md) for the planning ledger.
 
 | Tool and revision | Category and use | Evidence | Status |

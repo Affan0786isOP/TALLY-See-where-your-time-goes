@@ -1,5 +1,7 @@
 # Tally · Candidate gallery
 
+> These images show v1.1.0. The [v1.1.2 changes](../../../CHANGELOG.md) include a floating navbar and a stationary icon at the end of the theme reveal. The gallery predates both changes.
+
 Local redesign build 04e7d3a. These Chromium captures use fictional records dated 16 December 2026, reduced motion and double pixel density. Desktop views are 1280 CSS pixels wide and mobile views are 390. The viewport expands vertically for long pages so the fixed controls do not cover the content.
 
 ## First visit with an editable ten-hour goal

@@ -10,6 +10,16 @@ The Dashboard source at c6ed3de contains two milestones. Version 0.6.0 includes 
 
 The former main commit is preserved by the tag `legacy/v0.7.0`. The original v0.1.0 through v0.7.0 tags are under legacy/. The [source handoff](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/blob/bff7ff43a689f7153cad7db89dc7154fdc40cc7d/AI_CHAT.md) and [QA record](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/blob/bff7ff43a689f7153cad7db89dc7154fdc40cc7d/docs/stage-notes/stage-12.md) retain the earlier development timeline. Version branches were prepared in sequence and integrated with merge commits. The owner excluded GitHub Actions from the migration decision after both jobs on PR #3 stopped before their first step. Local results are recorded in the pull requests.
 
+## v1.1.2-project-updates (unreleased)
+
+Work started from v1.1.1 at `fd8e090`. The package version stays at 1.1.1 during development.
+
+- [`244a06a`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/244a06a5d389ed58b1807a617723bf82f5ede8d1) Index all 88 commits through v1.1.1, including the 14 release merges.
+- [`10e3e9a`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/10e3e9a01caf624069dff194872b8b71a1e1b70a) Remove the extra sun and moon rotation after the theme reveal.
+- [`011f8b8`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/011f8b8f70914d14902a3934e79430ff285a785f) Keep the header and tabs together on scroll and test the compact state, dock position and theme animation.
+- [`d3647b3`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/d3647b315ce683608b740c35157e134663a00101) Smooth the width, tint and blur changes when the navbar shrinks or expands.
+- [`855eb6c`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/855eb6c062f5d45e40b78c7ebe3ed5e98edadef4) Add seven project rules and twelve skill collections under [`.agent`](.agent/README.md).
+
 ## Commit history through v1.1.1
 
 Each release lists its version branch, merged pull request and tagged merge commit. Work commits appear in branch order. The setup and Git workflow changes landed outside the version branches.
