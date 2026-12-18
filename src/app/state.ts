@@ -31,8 +31,11 @@ function sampleRestriction(data: ReturnType<ShellStorage['load']>) {
 }
 
 // Undo a blocked traversal without overwriting either history entry.
-export function useHashRoute(guard?: (resume: () => void) => boolean): Route {
-  const [route, setRoute] = useState(() => parseHash(location.hash));
+const readRoute = (hash: string): Route | 'home' =>
+  hash === '#/home' ? 'home' : parseHash(hash);
+
+export function useHashRoute(guard?: (resume: () => void) => boolean): Route | 'home' {
+  const [route, setRoute] = useState(() => readRoute(location.hash));
   const guardRef = useRef(guard);
   useEffect(() => { guardRef.current = guard; });
   const shown = useRef(location.hash);
@@ -51,7 +54,7 @@ export function useHashRoute(guard?: (resume: () => void) => boolean): Route {
       position = target;
       if (history.state?.tallyPosition == null) mark();
       shown.current = next;
-      setRoute(parseHash(next));
+      setRoute(readRoute(next));
     };
     addEventListener('hashchange', sync);
     return () => removeEventListener('hashchange', sync);

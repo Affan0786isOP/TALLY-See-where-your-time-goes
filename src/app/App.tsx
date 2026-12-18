@@ -14,6 +14,8 @@ import { Logo } from '../ui/Logo';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { AVAILABLE_ROUTES, ROUTE_LABEL, hrefFor } from './route';
 import { type ShellStorage, useHashRoute, useShell, useToday } from './state';
+import { Home } from '../features/home/Home';
+import type { Route } from './route';
 import { shellStorage } from './shellStorage';
 
 // Tabs are sticky only while the viewport is tall enough and text is not enlarged (4.10 B, MOB-07–08).
@@ -31,6 +33,30 @@ function useStickyTabs(): boolean {
 const realNow = () => new Date();
 
 export function App({ storage = shellStorage, now = realNow }: { storage?: ShellStorage; now?: () => Date }) {
+  const guardRef = useRef<ExitGuard | null>(null);
+  const route = useHashRoute(resume => guardRef.current?.(resume) ?? true);
+  const home = route === 'home';
+  const previous = useRef(home);
+  useEffect(() => {
+    if (previous.current !== home) {
+      window.scrollTo(0, 0);
+      document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true });
+      previous.current = home;
+    }
+  }, [home]);
+
+  return home ? <Home storage={storage} /> :
+    <StudyApp storage={storage} now={now} route={route} guardRef={guardRef} />;
+}
+
+type ExitGuard = (resume: () => void) => boolean;
+
+function StudyApp({ storage, now, route, guardRef }: {
+  storage: ShellStorage;
+  now: () => Date;
+  route: Route;
+  guardRef: React.RefObject<ExitGuard | null>;
+}) {
   const [entryOpen, setEntryOpen] = useState(false);
   const [goalOpen, setGoalOpen] = useState(false);
   // What to do once a held exit is confirmed; non-null while the discard dialog shows (2.5).
@@ -67,24 +93,27 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
   };
 
   const focusDestination = useRef(false);
-  const route = useHashRoute((resume) => {
-    if (!open.current) {
-      if (document.querySelector('[role="dialog"]')) {
-        focusDestination.current = true;
-        setActions(null);
-        setRemoving(null);
-        setDeleteFailed(false);
-        setClearOpen(false);
-        setClearFailed(false);
+  useEffect(() => {
+    guardRef.current = (resume) => {
+      if (!open.current) {
+        if (document.querySelector('[role="dialog"]')) {
+          focusDestination.current = true;
+          setActions(null);
+          setRemoving(null);
+          setDeleteFailed(false);
+          setClearOpen(false);
+          setClearFailed(false);
+        }
+        return true;
       }
+      if (dirty.current) {
+        setExit(() => () => { closeEditor(); resume(); });
+        return false;
+      }
+      closeEditor();
       return true;
-    }
-    if (dirty.current) {
-      setExit(() => () => { closeEditor(); resume(); });
-      return false;
-    }
-    closeEditor();
-    return true;
+    };
+    return () => { guardRef.current = null; };
   });
   const {
     resolved, choose, sessions, goalMinutes, saveSessions, saveGoal, exams, saveExams, examsReadable, loadFailed, notices,

@@ -21,6 +21,7 @@
     "check": "npm run lint && npm run typecheck && npm run test && npm run build && npm run check:budgets && npm run check:qa-ids && npm run check:fonts"
   },
   "dependencies": {
+    "@fontsource-variable/newsreader": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

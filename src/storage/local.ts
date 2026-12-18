@@ -22,6 +22,23 @@ const fresh = (): Envelope => ({
 const validTheme = (value: unknown): value is Theme =>
   value === 'system' || value === 'light' || value === 'dark';
 
+// Public entry must never trigger the app's backup and recovery writes.
+export function readEntry() {
+  try {
+    const data = JSON.parse(localStorage.getItem(primary) ?? 'null');
+    if (data && (data.schemaVersion === undefined || data.schemaVersion === 1)) {
+      return {
+        theme: validTheme(data.theme) ? data.theme : 'system' as const,
+        hasRecords: Boolean((Array.isArray(data.sessions) && data.sessions.some(isSession))
+          || parseExams(data.exams)?.length),
+      };
+    }
+  } catch {
+    // Leave invalid or inaccessible data for the Dashboard recovery flow.
+  }
+  return { theme: 'system' as const, hasRecords: false };
+}
+
 export function createLocalStorage(access: () => Port = () => window.localStorage) {
   let raw: string | null = null;
   let data = fresh();
