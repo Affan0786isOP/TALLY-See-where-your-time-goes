@@ -40,7 +40,7 @@ Source revision c6ed3de.
 
 Set a weekly goal and see the last seven days of study against it.
 
-Source revision c6ed3de.
+Source revision c6ed3de. Subject analytics and chart tests follow in 0.7.0.
 
 ## 0.5.0 - search and filters
 

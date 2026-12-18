@@ -1,6 +1,6 @@
 # Tally tool disclosures
 
-This ledger covers original development and verification. The version migration used Codex Astra to organize and test the existing code and Claude Opus for independent review. Original version references below refer to the archived tags under legacy/. See the [original submission plan](https://github.com/Affan0786isOP/Upgrad-Project/blob/bff7ff43a689f7153cad7db89dc7154fdc40cc7d/docs/planning/phase-08/8B-submission-plan.md) for the planning ledger.
+This ledger covers original development and verification. The version migration used Codex Astra to organize and test the existing code and Claude Opus for independent review. Original version references below refer to the archived tags under legacy/. See the [original submission plan](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/blob/bff7ff43a689f7153cad7db89dc7154fdc40cc7d/docs/planning/phase-08/8B-submission-plan.md) for the planning ledger.
 
 | Tool and revision | Category and use | Evidence | Status |
 | --- | --- | --- | --- |

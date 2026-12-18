@@ -1,6 +1,6 @@
-# Tally — StudySprint
+# TALLY - See where your time goes
 
-**See where your time goes.** Tally helps students log study sessions, track a weekly goal and decide what to revise. It runs in the browser without an account.
+Tally helps students log study sessions, track a weekly goal and decide what to revise. It runs in the browser without an account.
 
 [Screenshot gallery](docs/assets/screenshots/README.md) · [Changelog](CHANGELOG.md) · [Version history](HISTORY.md) · [Tools and credits](docs/submission/tool-disclosures.md)
 
