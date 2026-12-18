@@ -137,9 +137,11 @@ describe('Time by subject (4.7 A+B)', () => {
     show(dashboardExample);
     const details = screen.getByText('Maths').closest('details')!;
     expect(details).not.toHaveAttribute('open');
+    expect(document.querySelectorAll('.daily li')).toHaveLength(0);
     await userEvent.click(within(details).getByText('Maths'));
     expect(details).toHaveAttribute('open');
-    const rows = within(details).getAllByRole('listitem').map((li) => li.textContent);
+    const rows = (await within(details).findAllByRole('listitem')).map((li) => li.textContent);
+    expect(document.querySelectorAll('.daily li')).toHaveLength(7);
     expect(rows).toEqual([
       'Thu 10 Dec0 min', 'Fri 11 Dec0 min', 'Sat 12 Dec0 min', 'Sun 13 Dec0 min',
       'Mon 14 Dec0 min', 'Tue 15 Dec0 min', 'Wed 16 Dec1 h 30 min',

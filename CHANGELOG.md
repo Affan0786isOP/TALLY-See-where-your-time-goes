@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.0 - quality assurance
+
+Defer hidden chart details and locale setup. Verify the keyboard walkthrough and cross-browser behavior.
+
+Source revision bff7ff4.
+
 ## 0.10.0 - user experience
 
 Keep keyboard focus predictable when leaving dialogs, editing exams and returning to History.

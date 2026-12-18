@@ -11,7 +11,10 @@ export function weekMinutes(sessions: readonly Session[], today: string): number
 
 const percentOfGoal = (minutes: number, goal: number) => (100 * minutes) / goal;
 
-export const percentText = (minutes: number, goal: number) => `${Math.floor(percentOfGoal(minutes, goal)).toLocaleString('en-US')}%`;
+export function percentText(minutes: number, goal: number): string {
+  const whole = Math.floor(percentOfGoal(minutes, goal));
+  return `${whole < 1000 ? whole : whole.toLocaleString('en-US')}%`;
+}
 
 export function goalProgress(minutes: number, goal: number) {
   return {

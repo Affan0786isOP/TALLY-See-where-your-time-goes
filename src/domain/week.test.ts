@@ -62,6 +62,8 @@ describe('weekly figures (5.3, 5.7)', () => {
     expect(percentText(405, 600)).toBe('67%');
     expect(percentText(2, 600)).toBe('0%');
     expect(percentText(1200, 600)).toBe('200%');
+    expect(percentText(999, 100)).toBe('999%');
+    expect(percentText(1000, 100)).toBe('1,000%');
   });
   it.each([
     [0, 600, '0%', 0, 600, false],

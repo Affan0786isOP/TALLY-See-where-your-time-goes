@@ -58,12 +58,14 @@ test('shows the week, goal progress and subjects from the stored sessions', asyn
 test('subject rows open natively and list seven days as text', async ({ page }) => {
   await start(page);
   const first = main(page).locator('details').first();
+  await expect(main(page).locator('.daily li')).toHaveCount(0);
   await first.locator('summary').focus();
   await page.keyboard.press('Enter');
   await expect(first).toHaveAttribute('open', '');
   await expect(first.locator('.daily li')).toHaveCount(7);
   await page.keyboard.press('Space');
   await expect(first).not.toHaveAttribute('open', '');
+  await expect(first.locator('.daily li')).toHaveCount(0);
 });
 
 test('F5-11: saving a goal persists it across reload and leaves sessions untouched', async ({ page }) => {
