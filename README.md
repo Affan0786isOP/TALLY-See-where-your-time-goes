@@ -6,7 +6,7 @@ Tally helps students log study sessions, track a weekly goal and decide what to 
 
 Version 1.1.1 adds a single light and dark mode toggle with a circular reveal from the point you click or tap.
 
-### On the v1.1.2 development branch
+### Navigation in v1.1.2
 
 Scroll past 40 pixels to shrink the header into a floating bar. Scroll back to 40 pixels or less to expand it. With reduced motion enabled, the bar stays expanded. On short screens or with enlarged text, it scrolls away to leave room for the page. The theme icon stays still when the circular reveal finishes.
 
