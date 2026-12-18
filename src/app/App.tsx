@@ -2,7 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { type Entry } from '../domain/entry';
 import type { Session } from '../domain/session';
-import { formatDuration } from '../domain/week';
+import { formatDuration, weekMinutes } from '../domain/week';
+import { Dashboard } from '../features/dashboard/Dashboard';
+import { GoalEditor } from '../features/dashboard/GoalEditor';
 import { dayText, sessionLabel } from '../features/history/group';
 import { History } from '../features/history/History';
 import { SessionForm } from '../features/sessions/SessionForm';
@@ -29,6 +31,7 @@ const realNow = () => new Date();
 
 export function App({ storage = shellStorage, now = realNow }: { storage?: ShellStorage; now?: () => Date }) {
   const [entryOpen, setEntryOpen] = useState(false);
+  const [goalOpen, setGoalOpen] = useState(false);
   // What to do once a held exit is confirmed; non-null while the discard dialog shows (2.5).
   const [exit, setExit] = useState<null | (() => void)>(null);
   const [saved, setSaved] = useState<string | null>(null);
@@ -39,27 +42,35 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
   const [deleteFailed, setDeleteFailed] = useState(false);
   const dirty = useRef(false);
   const open = useRef(false);
-  useEffect(() => { open.current = entryOpen; }, [entryOpen]);
+  useEffect(() => { open.current = entryOpen || goalOpen; }, [entryOpen, goalOpen]);
+
+  const closeEditor = () => {
+    dirty.current = false;
+    open.current = false;
+    setEditing(null);
+    setEntryOpen(false);
+    setGoalOpen(false);
+  };
 
   const route = useHashRoute((resume) => {
     if (!open.current) return true;
     if (dirty.current) {
-      setExit(() => () => { open.current = false; setEntryOpen(false); resume(); });
+      setExit(() => () => { closeEditor(); resume(); });
       return false;
     }
-    setEntryOpen(false);
+    closeEditor();
     return true;
   });
-  const { pref, resolved, choose, sessions, goalMinutes, saveSessions, loadFailed, notices } = useShell(storage);
+  const { pref, resolved, choose, sessions, goalMinutes, saveSessions, saveGoal, loadFailed, notices } = useShell(storage);
   const { today, refreshToday } = useToday(now);
   const stickyTabs = useStickyTabs();
   const dayBefore = removing ? sessions.filter((s) => s.studyDate === removing.studyDate).reduce((sum, s) => sum + s.minutes, 0) : 0;
-  const locked = entryOpen || actions !== null || removing !== null;
+  const locked = entryOpen || goalOpen || actions !== null || removing !== null;
 
   const onDirtyChange = useCallback((value: boolean) => { dirty.current = value; }, []);
   const closeEntry = () => {
     const id = editing?.id;
-    flushSync(() => { setEntryOpen(false); setEditing(null); });
+    flushSync(closeEditor);
     // Modal restores focus to its opener; when that was a dialog already closed, fall back to the row.
     if (id && document.activeElement === document.body) {
       const row = document.querySelector<HTMLElement>(`[data-edit="${id}"]`);
@@ -69,6 +80,17 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
   const cancel = () => {
     if (!dirty.current) closeEntry();
     else setExit(() => closeEntry);
+  };
+  const closeGoal = () => flushSync(closeEditor);
+  const cancelGoal = () => {
+    if (!dirty.current) closeGoal();
+    else setExit(() => closeGoal);
+  };
+  const saveGoalEntry = (goal: number) => {
+    if (!saveGoal(goal)) return false;
+    setSaved(`Weekly goal saved · ${formatDuration(goal)}`);
+    closeGoal();
+    return true;
   };
   const startEdit = (session: Session) => {
     setSaved(null);
@@ -155,6 +177,12 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
       </div>
       <main className="page" inert={locked}>
         <h1>{ROUTE_LABEL[route]}</h1>
+        {route === 'dashboard' && (
+          <Dashboard
+            sessions={sessions} goalMinutes={goalMinutes} today={today} unavailable={loadFailed && sessions.length === 0}
+            onEditGoal={() => { setSaved(null); setGoalOpen(true); }}
+          />
+        )}
         <History
           active={route === 'history'}
           sessions={sessions} today={today} unavailable={loadFailed && sessions.length === 0}
@@ -166,6 +194,12 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
         <SessionForm
           sessions={sessions} goalMinutes={goalMinutes} today={today} refreshToday={refreshToday}
           onSave={save} onCancel={cancel} onDirtyChange={onDirtyChange} paused={exit !== null} editing={editing ?? undefined}
+        />
+      )}
+      {goalOpen && (
+        <GoalEditor
+          goalMinutes={goalMinutes} studied={weekMinutes(sessions, today)} onSave={saveGoalEntry}
+          onCancel={cancelGoal} onDirtyChange={onDirtyChange} paused={exit !== null}
         />
       )}
       {actions && (
@@ -196,8 +230,8 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
       )}
       {exit && (
         <Modal labelledBy="discard-title" className="confirm" onEscape={() => setExit(null)}>
-          <h2 id="discard-title">{editing ? 'Discard changes?' : 'Discard this session?'}</h2>
-          <p>{editing ? 'Your changes have not been saved.' : 'Your entry has not been saved.'}</p>
+          <h2 id="discard-title">{editing || goalOpen ? 'Discard changes?' : 'Discard this session?'}</h2>
+          <p>{editing || goalOpen ? 'Your changes have not been saved.' : 'Your entry has not been saved.'}</p>
           <div className="confirm-actions">
             <button type="button" className="text-button" onClick={() => setExit(null)}>Keep editing</button>
             <button type="button" className="primary-button" onClick={() => { const go = exit; setExit(null); go(); }}>Discard</button>

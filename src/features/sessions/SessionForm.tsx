@@ -100,7 +100,7 @@ export function SessionForm({ sessions, goalMinutes, today, refreshToday, onSave
             autoComplete="off" onChange={(e) => set({ subject: e.target.value })} {...describe('subject', 'entry-subject')}
           />
           <datalist id="entry-subjects">
-            {subjectSuggestions(sessions).map((name) => <option key={name} value={name} />)}
+            {subjectSuggestions(sessions, today).map((name) => <option key={name} value={name} />)}
           </datalist>
         </Field_>
 
