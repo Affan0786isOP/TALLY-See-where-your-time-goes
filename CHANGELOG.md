@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 - session management
+
+Browse sessions by local date, correct a record or confirm its deletion.
+
+Source revision b849742.
+
 ## 0.3.0 - study logging
 
 Log subjects, topics, dates, minutes and confidence. Preview the effect on weekly progress before saving.
