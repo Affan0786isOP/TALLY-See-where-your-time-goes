@@ -1,0 +1,63 @@
+# Tally · Candidate gallery
+
+Local build e235cad. Fictional records on 16 December 2026, rendered at double pixel density with reduced motion. These full-page captures document features. Viewport checks are recorded separately.
+
+## First visit with an editable ten-hour goal
+
+![First visit with an editable ten-hour goal · desktop · light](empty-desktop-light.png)
+
+![First visit with an editable ten-hour goal · desktop · dark](empty-desktop-dark.png)
+
+![First visit with an editable ten-hour goal · mobile · light](empty-mobile-light.png)
+
+![First visit with an editable ten-hour goal · mobile · dark](empty-mobile-dark.png)
+
+## Three hours studied, Science due and a daily breakdown
+
+![Three hours studied, Science due and a daily breakdown · desktop · light](dashboard-desktop-light.png)
+
+![Three hours studied, Science due and a daily breakdown · desktop · dark](dashboard-desktop-dark.png)
+
+![Three hours studied, Science due and a daily breakdown · mobile · light](dashboard-mobile-light.png)
+
+![Three hours studied, Science due and a daily breakdown · mobile · dark](dashboard-mobile-dark.png)
+
+## Maths and Algebra draft with a 45-minute projection
+
+![Maths and Algebra draft with a 45-minute projection · desktop · light](session-entry-desktop-light.png)
+
+![Maths and Algebra draft with a 45-minute projection · desktop · dark](session-entry-desktop-dark.png)
+
+![Maths and Algebra draft with a 45-minute projection · mobile · light](session-entry-mobile-light.png)
+
+![Maths and Algebra draft with a 45-minute projection · mobile · dark](session-entry-mobile-dark.png)
+
+## Four sessions grouped by study date, including 9 December
+
+![Four sessions grouped by study date, including 9 December · desktop · light](history-desktop-light.png)
+
+![Four sessions grouped by study date, including 9 December · desktop · dark](history-desktop-dark.png)
+
+![Four sessions grouped by study date, including 9 December · mobile · light](history-mobile-light.png)
+
+![Four sessions grouped by study date, including 9 December · mobile · dark](history-mobile-dark.png)
+
+## One hour of Maths matching Algebra on 10–16 December
+
+![One hour of Maths matching Algebra on 10–16 December · desktop · light](filtered-history-desktop-light.png)
+
+![One hour of Maths matching Algebra on 10–16 December · desktop · dark](filtered-history-desktop-dark.png)
+
+![One hour of Maths matching Algebra on 10–16 December · mobile · light](filtered-history-mobile-light.png)
+
+![One hour of Maths matching Algebra on 10–16 December · mobile · dark](filtered-history-mobile-dark.png)
+
+## Maths assessment in four days
+
+![Maths assessment in four days · desktop · light](study-tools-desktop-light.png)
+
+![Maths assessment in four days · desktop · dark](study-tools-desktop-dark.png)
+
+![Maths assessment in four days · mobile · light](study-tools-mobile-light.png)
+
+![Maths assessment in four days · mobile · dark](study-tools-mobile-dark.png)

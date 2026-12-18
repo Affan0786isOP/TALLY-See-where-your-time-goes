@@ -1,11 +1,70 @@
-# Tally
+# TALLY - See where your time goes
 
-Tally is a browser-based study planner.
+Tally helps students log study sessions, track a weekly goal and decide what to revise. It runs in the browser without an account.
 
-Version 0.11.0 adds the following capability. Defer hidden chart details and locale setup. Verify the keyboard walkthrough and cross-browser behavior.
+[Screenshot gallery](docs/assets/screenshots/README.md) · [Changelog](CHANGELOG.md) · [Version history](HISTORY.md) · [Tools and credits](docs/submission/tool-disclosures.md)
+
+Version 1.0.0 packages the verified local application for private review. Deployment and competition submission are separate steps.
+
+## Try it in 60 seconds
+
+1. Open Dashboard in an empty browser profile. Choose **Load sample data**. The three fictional sessions total 3 hours, or 30% of the 10-hour goal. Science has the lowest confidence and is due for revision.
+2. Choose **Add session**, enter Science for today, select 30 minutes and confidence 4, then save. The total rises to 3 hours 30 minutes, or 35%, with 6 hours 30 minutes left. The Science reminder clears. The earlier 1/5 remains in the all-time confidence summary.
+3. Open **History**. Search for Science, filter by date or subject, and edit the newest session. Use **More** to delete it after checking the daily total.
+4. Open **Study tools** to add an exam. The next upcoming exam appears on Dashboard. Past exams stay available in Study tools.
+
+![Tally Dashboard with three sample hours and a Science reminder](docs/assets/screenshots/dashboard-desktop-light.png)
+
+## How Tally calculates progress
+
+| Feature | Rule |
+| --- | --- |
+| Weekly goal | Today and the previous six local calendar dates. The default is 10 hours. Edit the hours and minutes on Dashboard. Progress rounds down. At 12 h of 10 h the bar is full and the text shows 120%, 2 hours over. |
+| Subject chart | Normalize case and repeated spaces. Use the newest surviving spelling. Each bar compares the subject's minutes with the largest weekly subject total. Expand it for daily values. |
+| Confidence | Start with the lowest individual rating across all eligible history. Resolve ties by lower average, then the more recent minimum, then subject name. |
+| Revision | A subject is due after three calendar days without a session. Meeting the weekly goal leaves these reminders active. |
+| Streak | Count distinct consecutive study dates ending today or yesterday. Longest streak includes earlier runs. |
+| Exams | Show the earliest upcoming exam, including today. A countdown changes with the local date. Exams add no study minutes. |
+
+History filters only affect the displayed list. Session entry validates dates, whole minutes, confidence and a maximum of 1,440 minutes per day. Light, dark and system themes are available.
 
 ## Run locally
 
-Use Node.js 24.18.0 and run `npm ci`, then `npm run dev`. Run `npm run check` for local verification. Install Chromium with `npx playwright install chromium` before running `npm run test:e2e` against the build.
+Use Node.js 24.18.0 and npm 11.16.0, the versions used for local verification.
 
-See the [changelog](CHANGELOG.md), [migration record](HISTORY.md), [runtime notices](public/THIRD-PARTY-NOTICES.txt) and [font licence](public/fonts/OFL.txt).
+```sh
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. Stop the server with Ctrl+C. For a production preview run `npm run build` followed by `npm run preview`. Use localhost or HTTPS for secure browser identifiers.
+
+## Verify
+
+```sh
+npm run check
+npx playwright install chromium firefox webkit
+npm run test:e2e
+npx playwright test --config playwright.qa.config.ts
+```
+
+The first command runs lint, type checks, unit and component tests, build, bundle budgets, acceptance ID checks and font verification. Playwright starts its own server against that build. Run the suites separately with port 4174 free or set `PW_PORT` to another free port. The second suite includes Firefox, WebKit and Chromium with reduced motion.
+
+## Privacy and limitations
+
+Study records stay in this browser profile on this site. There is no account, cloud backup or cross-device sync. Private browsing, clearing site storage or changing the origin can make records unavailable. Reload after another tab makes changes. Confirming **Clear all data** removes Tally records and the recovery copy, restores the 10-hour goal and resets the theme. Check any backup removal warning before assuming the reset finished.
+
+A focus timer is a possible future addition. See the [dependency inventory](docs/submission/dependencies.tsv) for lockfile versions, including optional packages.
+
+The production build includes the [MIT licence and copyright notice for React, React DOM and Scheduler](public/THIRD-PARTY-NOTICES.txt). When updating runtime dependencies, compare the package versions and licence texts against the notice before rebuilding.
+
+## Assets and tools
+
+
+Tally uses React, React DOM, TypeScript, Vite, CSS and SVG. Development and review used T3 Code, Codex (Astra and Sol), Claude (Sonnet and Opus), Gemini Hydrogen, Ponytail and codebase-memory-mcp. Tests use Vitest, Testing Library, jsdom, Playwright and axe. See the [tool ledger](docs/submission/tool-disclosures.md) for details and evidence.
+
+DM Sans — Copyright 2014 The DM Sans Project Authors. The local Tally DM Sans variant is distributed under the [SIL Open Font License 1.1](public/fonts/OFL.txt). It adds a tabular alternative for each digit, reusing the original shapes. The source is the Latin variable WOFF2 from @fontsource-variable/dm-sans 5.3.1 (v17).
+
+The [checked-in WOFF2](public/fonts/dm-sans-latin-wght-normal.woff2) has SHA-256 `0408a77ceaec1866e66d2798938959fa161a840566c110e23fb0450c2deedd70`. Rebuilding can produce a different hash even when the glyphs, spacing and OpenType features match.
+
+To regenerate the font after `npm ci`, use Python with fontTools 4.62.1 and Brotli 1.2.0. Run `python scripts/build-tabular-font.py` to verify the source hash and generate the variant. Run `npm run check:fonts` to check glyph coverage and digit widths, then `npm run build` and `npm run test:e2e -- typography.spec.ts` to verify alignment in the browser.
