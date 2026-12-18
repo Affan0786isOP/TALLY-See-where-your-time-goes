@@ -10,25 +10,12 @@ import { History } from '../features/history/History';
 import { type ExamMode, StudyTools } from '../features/tools/StudyTools';
 import { SessionForm } from '../features/sessions/SessionForm';
 import { Modal } from '../ui/Modal';
-import { Logo } from '../ui/Logo';
-import { ThemeToggle } from '../ui/ThemeToggle';
-import { AVAILABLE_ROUTES, ROUTE_LABEL, hrefFor } from './route';
+import { Navbar } from '../ui/Navbar';
+import { ROUTE_LABEL } from './route';
 import { type ShellStorage, useHashRoute, useShell, useToday } from './state';
 import { Home } from '../features/home/Home';
 import type { Route } from './route';
 import { shellStorage } from './shellStorage';
-
-// Tabs are sticky only while the viewport is tall enough and text is not enlarged (4.10 B, MOB-07–08).
-function useStickyTabs(): boolean {
-  const measure = () => innerHeight >= 560 && parseFloat(getComputedStyle(document.documentElement).fontSize) <= 16;
-  const [sticky, setSticky] = useState(measure);
-  useEffect(() => {
-    const sync = () => setSticky(measure());
-    addEventListener('resize', sync);
-    return () => removeEventListener('resize', sync);
-  }, []);
-  return sticky;
-}
 
 const realNow = () => new Date();
 
@@ -120,27 +107,6 @@ function StudyApp({ storage, now, route, guardRef }: {
     sampleBlock, loadSample, clearData, backupPending, retryBackup,
   } = useShell(storage);
   const { today, refreshToday } = useToday(now);
-  const stickyTabs = useStickyTabs();
-  const navbar = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const header = navbar.current;
-    if (!header || !stickyTabs) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const sync = () => {
-      const compact = String(!motion.matches && window.scrollY > 40);
-      if (header.dataset.navbarCompact !== compact) header.dataset.navbarCompact = compact;
-    };
-    sync();
-    window.addEventListener('scroll', sync, { passive: true });
-    window.addEventListener('pageshow', sync);
-    motion.addEventListener('change', sync);
-    return () => {
-      window.removeEventListener('scroll', sync);
-      window.removeEventListener('pageshow', sync);
-      motion.removeEventListener('change', sync);
-      delete header.dataset.navbarCompact;
-    };
-  }, [stickyTabs]);
   const dayBefore = removing ? sessions.filter((s) => s.studyDate === removing.studyDate).reduce((sum, s) => sum + s.minutes, 0) : 0;
   const locked = entryOpen || goalOpen || actions !== null || removing !== null || clearOpen || examMode !== null;
   useEffect(() => {
@@ -275,37 +241,8 @@ function StudyApp({ storage, now, route, guardRef }: {
 
   return (
     <>
-      <header ref={navbar} className={stickyTabs ? 'navbar tabs-sticky' : 'navbar'} inert={locked}>
-        <div className="app-header">
-          <a className="brand" href={hrefFor('dashboard')} aria-label="Tally, go to Dashboard">
-            <Logo />
-          </a>
-          <ThemeToggle resolved={resolved} onChoose={choose} />
-          <div className="dock">
-            <button type="button" className="primary-button" onClick={() => {
-              setSaved(null);
-              setEntryOpen(true);
-            }}>
-              <svg width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                <path d="M3 10h14M10 3v14" />
-              </svg>
-              Add session
-            </button>
-          </div>
-        </div>
-        <nav className="tabs" aria-label="Primary" inert={locked}>
-          {AVAILABLE_ROUTES.map((name) => (
-            <a key={name} href={hrefFor(name)} aria-current={name === route ? 'page' : undefined}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
-                {name === 'dashboard' && <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" />}
-                {name === 'history' && <path d="M3 5v5h5M3.5 10a9 9 0 1 1 1 7M12 7v5l3 2" />}
-                {name === 'study-tools' && <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" />}
-              </svg>
-              {ROUTE_LABEL[name]}
-            </a>
-          ))}
-        </nav>
-      </header>
+      <Navbar route={route} resolved={resolved} onChoose={choose} locked={locked}
+        onAdd={() => { setSaved(null); setEntryOpen(true); }} />
       <div className="notices" role="status">
         {notices.map((text) => (
           <p key={text} className="notice">

@@ -1,0 +1,141 @@
+/* Shared portfolio navigation. Keep the phone dock out of transformed layouts. */
+.navbar, .nav-drawer {
+  --nav-paper: var(--paper, var(--color-canvas));
+  --nav-ink: var(--ink, var(--color-ink));
+  --nav-sheet: var(--sheet, var(--surface));
+  --nav-muted: var(--muted, var(--color-secondary));
+  --nav-line: var(--rule, var(--line));
+  font: 500 .875rem/1.4 var(--font-sans);
+  color: var(--nav-ink);
+  background: var(--nav-paper);
+}
+.navbar {
+  width: min(100%, 1280px);
+  margin-inline: auto;
+  position: relative;
+  z-index: 20;
+}
+.navbar.tabs-sticky { position: sticky; top: 0; }
+.navbar .app-header {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: .5rem;
+  padding: calc(.5rem + env(safe-area-inset-top)) max(.75rem, env(safe-area-inset-right)) .5rem max(.75rem, env(safe-area-inset-left));
+}
+.navbar .brand, .navbar-tools, .drawer-heading {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+}
+.navbar .brand { color: inherit; width: fit-content; min-height: 44px; }
+.navbar .tabs { display: none; }
+.navbar-tools .icon-button.theme-toggle, .menu-toggle, .drawer-heading button {
+  display: inline-grid;
+  place-items: center;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  font-size: 1.6rem;
+}
+.navbar .menu-toggle {
+  border: 1px solid var(--nav-line);
+  background: var(--nav-sheet);
+}
+:is(.navbar,.nav-drawer) nav :is(a,button), .navbar .nav-action {
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 44px;
+  padding: 0 .75rem;
+  border-radius: 6px;
+  border: 0;
+  text-decoration: none;
+  background: transparent;
+  color: var(--nav-muted);
+  cursor: pointer;
+}
+:is(.navbar,.nav-drawer) nav :is(a,button):is([aria-current],:hover) {
+  color: var(--nav-ink);
+  background: var(--nav-sheet);
+}
+.navbar-tools .nav-action, .nav-drawer nav a.nav-action {
+  background: var(--nav-ink);
+  color: var(--nav-paper);
+  border-radius: 10px;
+  padding: .55rem .95rem;
+  font-weight: 600;
+  justify-content: center;
+  gap: .4rem;
+}
+.navbar-tools > a.nav-action { display: none; }
+.navbar-tools > button:hover, .navbar .nav-action:hover { opacity: .82; }
+.navbar .dock {
+  position: fixed;
+  inset: auto 0 0;
+  padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom));
+  background: var(--nav-paper);
+  border-top: 1px solid var(--nav-line);
+}
+.navbar .dock button { width: 100%; }
+.nav-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(100%,20rem);
+  max-width: 100%;
+  height: 100dvh;
+  max-height: none;
+  border: 0;
+  border-inline-start: 1px solid var(--nav-line);
+  padding: max(1.5rem,env(safe-area-inset-top)) 1.5rem max(1.5rem,env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow: -12px 0 40px #00000029;
+}
+.nav-drawer::backdrop { background: #00000073; }
+html:has(.nav-drawer[open]) { overflow: hidden; }
+.drawer-heading, .nav-drawer nav a.nav-action { justify-content: space-between; }
+.nav-drawer nav { display: grid; gap: .25rem; margin-top: 1rem; }
+.nav-drawer nav :is(a,button) { min-height: 48px; }
+@media (min-width: 48rem) {
+  .navbar .dock { position: static; padding: 0; border: 0; background: none; }
+}
+@media (min-width: 60rem) {
+  .navbar .app-header {
+    grid-template-columns: auto minmax(0,1fr) auto;
+    padding: .7rem 1.5rem;
+    gap: .75rem;
+  }
+  .navbar .tabs { display: flex; justify-content: center; flex-wrap: wrap; gap: .25rem; }
+  .navbar .menu-toggle { display: none; }
+  .navbar-tools > a.nav-action { display: inline-flex; }
+}
+@media (prefers-reduced-transparency: no-preference) and (forced-colors: none) and (min-width: 48rem) {
+  .navbar {
+    background: color-mix(in srgb, var(--nav-paper) 95%, transparent);
+    backdrop-filter: blur(8px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .navbar.tabs-sticky {
+    transition: width .85s, top .85s, border-radius .85s, box-shadow .85s;
+    transition-timing-function: cubic-bezier(.22,0,.15,1);
+  }
+  .navbar[data-navbar-compact='true'] {
+    width: min(94%,1120px);
+    top: 10px;
+    border-radius: 16px;
+    box-shadow: 0 14px 34px -10px #00000024, 0 4px 10px -4px #0000000f;
+  }
+  .nav-drawer[open] { animation: nav-slide-in .18s ease-out; }
+  .nav-action span { transition: transform .16s ease-out; }
+  a.nav-action:is(:hover,:focus-visible) span { transform: translate(2px,-2px); }
+}
+@keyframes nav-slide-in { from { transform: translateX(100%); } }

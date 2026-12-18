@@ -5,8 +5,7 @@ import { hrefFor } from '../../app/route';
 import { formatDuration, goalProgress } from '../../domain/week';
 import { DUE_AFTER_DAYS } from '../../domain/reminders';
 import { readEntry } from '../../storage/local';
-import { Logo } from '../../ui/Logo';
-import { ThemeToggle } from '../../ui/ThemeToggle';
+import { Navbar } from '../../ui/Navbar';
 import './home.css';
 
 // Illustration only. Never load or mutate the student's sessions here.
@@ -80,15 +79,7 @@ export function Home({ storage }: { storage: ShellStorage }) {
 
   return (
     <div className="home">
-      <header>
-        <a className="home-brand" aria-label="Tally home" href="#/home"><Logo /></a>
-        <nav aria-label="Main">
-          <a href="#/home" aria-current="page">Home</a>
-          <button popoverTarget="about-tally">About</button>
-        </nav>
-        <ThemeToggle resolved={resolveTheme(pref, dark)} onChoose={choose} />
-        <OpenTally />
-      </header>
+      <Navbar route="home" resolved={resolveTheme(pref, dark)} onChoose={choose} />
       {failed && <p role="status">Your theme choice could not be saved.</p>}
       <main>
         <div className="home-intro">

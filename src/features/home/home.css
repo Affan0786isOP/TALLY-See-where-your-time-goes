@@ -40,7 +40,7 @@
   --note-ink: #ffd39c;
 }
 .home :focus-visible { outline-color: var(--accent); outline-offset: 4px; }
-.home :is(a, button), .home .icon-button.theme-toggle {
+.home :is(main, [popover]) :is(a, button) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -55,7 +55,7 @@
   font-weight: 650;
   cursor: pointer;
 }
-.home :is(a, button):hover, .home a[aria-current], .home [popover] button { color: var(--accent); }
+.home main :is(a, button):hover, .home [popover] button { color: var(--accent); }
 .home a.open-tally {
   background: var(--accent);
   color: var(--contrast);
@@ -63,16 +63,11 @@
   padding: .62em 1em;
 }
 .home a.open-tally:hover { background: color-mix(in srgb, var(--accent), var(--ink) 22%); }
-.home header, .home nav, .home-actions, .sample-metric, .week-note, .sample-week figcaption {
+.home-actions, .sample-metric, .week-note, .sample-week figcaption {
   display: flex;
   align-items: center;
 }
-.home header, .home main { width: var(--width); margin-inline: auto; }
-.home header, .home nav { gap: clamp(1rem, 2.5vw, 2.25rem); }
-.home header { font-size: .875rem; padding-block: .65rem; border-bottom: 1px solid var(--rule); }
-.home-brand { margin-right: auto; }
-.home .logo { height: 2rem; }
-.home .theme-toggle svg { width: 1.36em; height: 1.36em; }
+.home main { width: var(--width); margin-inline: auto; }
 .home main {
   display: grid;
   grid-template-columns: minmax(0, 1.23fr) minmax(0, 1fr);
@@ -162,13 +157,9 @@
   .home-intro p { font-size: 1rem; }
   .home-actions { font-size: .9375rem; gap: .5rem 1.4rem; }
   .home-actions a.open-tally { padding-inline: 1em; }
-  .home header { gap: .7rem; }
 }
 @media (max-width: 34rem) {
-  .home header { flex-wrap: wrap; row-gap: 0; padding-bottom: 0; }
-  .home nav { order: 1; width: 100%; gap: 1.6rem; }
-  .home header, .sample-week { font-size: .875rem; }
-  .home .logo { height: 1.625rem; }
+  .sample-week { font-size: .875rem; }
   .week-sheet { padding: 1em; }
   .week-note { font-size: 1em; }
   .home-actions { font-size: .94rem; column-gap: 1rem; }
