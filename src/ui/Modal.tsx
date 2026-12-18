@@ -27,12 +27,20 @@ export function Modal({ labelledBy, className, onEscape, paused, children }: Pro
     };
   }, [opener]);
 
-  const onKeyDown = (event: KeyboardEvent) => {
+  // Clicking non-focusable dialog text can move focus to the document body.
+  useEffect(() => {
     if (paused) return;
-    if (event.key === 'Escape') {
-      event.stopPropagation();
+    const escape = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+      event.preventDefault();
       onEscape();
-    } else if (event.key === 'Tab') {
+    };
+    document.addEventListener('keydown', escape);
+    return () => document.removeEventListener('keydown', escape);
+  }, [paused, onEscape]);
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (!paused && event.key === 'Tab') {
       const items = [...ref.current!.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.getClientRects().length > 0 || el === document.activeElement);
       const first = items[0];
       const last = items[items.length - 1];

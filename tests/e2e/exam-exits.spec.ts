@@ -97,6 +97,29 @@ test.describe('exam editor exits (UX-18a, 2.5)', () => {
 });
 
 test.describe('exam deletion lock and focus', () => {
+  test('Escape after clicking a heading respects the topmost dialog', async ({ page }) => {
+    await openTools(page);
+    await button(page, 'Add exam').click();
+    await page.getByLabel('Exam name').fill('Keep this draft');
+    await page.getByRole('heading', { name: 'Add exam' }).click();
+    await page.keyboard.press('Escape');
+    const discard = page.getByRole('dialog', { name: 'Discard this exam?' });
+    await expect(discard).toBeVisible();
+    await discard.getByRole('heading').click();
+    await page.keyboard.press('Escape');
+    await expect(discard).toBeHidden();
+    await expect(page.getByLabel('Exam name')).toHaveValue('Keep this draft');
+  });
+
+  test('Back cancels deletion without losing focus or data', async ({ page }) => {
+    await openTools(page);
+    await button(page, 'Delete Term test').click();
+    await page.goBack();
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeFocused();
+    expect((await saved(page)).exams).toEqual(exams);
+  });
+
   test('locks the page, restores focus on Keep exam and moves it to a survivor after Delete', async ({ page }) => {
     await openTools(page);
     const del = page.getByRole('button', { name: 'Delete Term test' });

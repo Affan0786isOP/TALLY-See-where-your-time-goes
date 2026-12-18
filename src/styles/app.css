@@ -336,6 +336,9 @@ html:has(.modal-backdrop) {
   border-radius: var(--radius-surface);
   padding: var(--space-6);
 }
+.modal-backdrop:has(#discard-title) {
+  z-index: 41;
+}
 .modal-backdrop:has(.confirm) {
   justify-content: center;
 }
