@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 - Interface redesign
+
+- See weekly progress, revision reminders, subject charts and study streaks together on the Dashboard.
+- Search History and review confidence scores alongside each session.
+- Track exams with countdowns and use the updated session, goal and exam forms in light and dark modes.
+
 ## 1.0.0 - production release package
 
 Package the application, screenshot gallery, dependency inventory and contributor guide for private review.

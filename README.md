@@ -4,7 +4,7 @@ Tally helps students log study sessions, track a weekly goal and decide what to 
 
 [Screenshot gallery](docs/assets/screenshots/README.md) · [Changelog](CHANGELOG.md) · [Version history](HISTORY.md) · [Git workflow and naming](CONTRIBUTING.md) · [Tools and credits](docs/submission/tool-disclosures.md)
 
-Version 1.0.0 packages the verified local application for private review. Deployment and competition submission are separate steps.
+Version 1.1.0 brings a redesigned Dashboard, History, Study tools and editing experience to desktop and mobile.
 
 ## Try it in 60 seconds
 
