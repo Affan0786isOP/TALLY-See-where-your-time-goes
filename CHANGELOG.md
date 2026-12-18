@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 - progress dashboard
+
+Set a weekly goal and see the last seven days of study against it.
+
+Source revision c6ed3de.
+
 ## 0.5.0 - search and filters
 
 Find sessions by text, subject and date without changing weekly totals.
