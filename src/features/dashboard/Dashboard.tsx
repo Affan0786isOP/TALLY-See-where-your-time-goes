@@ -140,6 +140,25 @@ export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailabl
     <div className="dashboard">
       <div className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</div>
       <section className="goal-card" aria-labelledby="week-title">
+        <svg className="week-art" viewBox="0 0 220 138" fill="none" aria-hidden="true">
+          <circle cx="128" cy="68" r="61" fill="#367566" />
+          <g stroke="#103e35" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
+            <path fill="#82d5b3" d="M26 100h147v25H26a12.5 12.5 0 0 1 0-25Z" />
+            <path fill="#fff4d7" d="M173 105H28a7.5 7.5 0 0 0 0 15h145" />
+            <path fill="#efaf57" d="M45 74h136a13 13 0 0 1 0 26H45Z" />
+            <path fill="#fff4d7" d="M45 79h133a8 8 0 0 1 0 16H45" />
+            <path fill="#f18f74" d="M148 85h13v25l-6-6-7 6Z" />
+            <g transform="rotate(-9 30 62)">
+              <path fill="#b5dcd1" d="M40 44h100v30H40a15 15 0 0 1 0-30Z" />
+              <path fill="#fff4d7" d="M140 50H42a9 9 0 0 0 0 18h98" />
+              <path d="M48 59h80" stroke="#d5c7a9" strokeWidth="2" />
+            </g>
+            <path fill="#ffcd76" d="m153 66 33-54q4-6 10-2l3 2q5 3 2 9l-34 54-18 11Z" />
+            <path fill="#fff4d7" d="m153 66 14 9-18 11Z" />
+            <path d="m183 18 15 9m-18-4 15 9m-41 45 4 3" />
+          </g>
+          <path fill="#ffe39a" d="m49 9 3 10 10 3-10 3-3 10-3-10-10-3 10-3zm151 41 2 7 7 2-7 2-2 7-2-7-7-2 7-2zM87 1l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" />
+        </svg>
         <div className="section-head">
           <div>
             <h2 id="week-title">Your week</h2>
@@ -233,7 +252,9 @@ export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailabl
             {weekStrip(sessions, today).map(({ date, studied }) => (
               <li key={date} className={studied ? 'studied' : undefined}>
                 <span className="streak-dot" aria-hidden="true" />
-                <span className="streak-day">{dayLabel(date)}</span>
+                <time className="streak-day" dateTime={date}>
+                  {dayLabel(date).split(' ').map(part => <span key={part}>{part} </span>)}
+                </time>
                 <span className="sr-only"> {studied ? 'Studied' : 'No study'}</span>
               </li>
             ))}
