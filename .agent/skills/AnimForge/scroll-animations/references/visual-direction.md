@@ -1,0 +1,5 @@
+# Optional cinematic visual direction
+
+Adapted from the MIT-licensed [Scrolltide house style](https://github.com/scrolltide/ai-studio-skill/blob/c8f31ea93ee21ffc1531f7acdcc9a76d9775f062/skills/scrolltide-ai-studio/house-style.md). This is an optional reference, not a universal design system. Upstream reports observations from its own 317-build corpus; these are not independent measurements or performance targets.
+
+Use one narrative moment, a calm ground, well-composed media, restrained accent, deliberate typography and a seamless handoff between stages. Choose ink/paper or another background from the approved brand; set it before first paint. Use existing tokenized fonts, colours, spacing, curves and radii rather than reproducing the upstream palette or typography. Keep copy readable over every frame, no fabricated facts, and do not apply one-accent, long pinned lengths, fixed font sizes, or template-specific timings as mandatory. Hand off static and mobile compositions with rights-cleared media. UIForge owns the design direction; [motion policy](../../references/motion-policy.md) owns engineering limits.
