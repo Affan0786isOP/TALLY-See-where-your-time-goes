@@ -1,6 +1,6 @@
 # Tally · Candidate gallery
 
-Local build e235cad. Fictional records on 16 December 2026, rendered at double pixel density with reduced motion. These full-page captures document features. Viewport checks are recorded separately.
+Local redesign build 04e7d3a. These Chromium captures use fictional records dated 16 December 2026, reduced motion and double pixel density. Desktop views are 1280 CSS pixels wide and mobile views are 390. The viewport expands vertically for long pages so the fixed controls do not cover the content.
 
 ## First visit with an editable ten-hour goal
 
