@@ -18,6 +18,8 @@ type Props = {
   onCancel: () => void;
   onDirtyChange: (dirty: boolean) => void;
   paused: boolean;
+  // Set when editing: prefills the form and excludes this record from daily and weekly totals.
+  editing?: Session;
 };
 
 function Field_({ id, label, error, children }: { id: string; label: ReactNode; error?: string; children: ReactNode }) {
@@ -36,8 +38,10 @@ const Check = () => (
   </svg>
 );
 
-export function SessionForm({ sessions, goalMinutes, today, refreshToday, onSave, onCancel, onDirtyChange, paused }: Props) {
-  const [initial] = useState<Draft>(() => ({ subject: '', topic: '', minutes: '', date: today, confidence: '' }));
+export function SessionForm({ sessions, goalMinutes, today, refreshToday, onSave, onCancel, onDirtyChange, paused, editing }: Props) {
+  const [initial] = useState<Draft>(() => editing
+    ? { subject: editing.subject, topic: editing.topic ?? '', minutes: String(editing.minutes), date: editing.studyDate, confidence: String(editing.confidence) }
+    : { subject: '', topic: '', minutes: '', date: today, confidence: '' });
   const [draft, setDraft] = useState(initial);
   const [submitted, setSubmitted] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -48,10 +52,10 @@ export function SessionForm({ sessions, goalMinutes, today, refreshToday, onSave
   const dirty = FIELDS.some((f) => draft[f] !== initial[f]);
   useEffect(() => { onDirtyChange(dirty); }, [dirty, onDirtyChange]);
 
-  const result = validateDraft(draft, sessions, today);
+  const result = validateDraft(draft, sessions, today, editing?.id);
   const errors = submitted && !result.ok ? result.errors : {};
   const week = weekMinutes(sessions, today);
-  const projection = result.ok ? projectWeek(sessions, goalMinutes, today, { date: result.value.studyDate, minutes: result.value.minutes }) : null;
+  const projection = result.ok ? projectWeek(sessions, goalMinutes, today, { date: result.value.studyDate, minutes: result.value.minutes }, editing?.id) : null;
 
   const describe = (field: Field, id: string) => ({
     'aria-invalid': errors[field] ? true : undefined,
@@ -65,7 +69,7 @@ export function SessionForm({ sessions, goalMinutes, today, refreshToday, onSave
       setSubmitted(true);
       return refreshToday();
     });
-    const fresh = validateDraft(draft, sessions, current);
+    const fresh = validateDraft(draft, sessions, current, editing?.id);
     if (!fresh.ok) {
       const first = FIELDS.find((f) => fresh.errors[f])!;
       (refs.current[first] as HTMLElement | null)?.focus();
@@ -78,7 +82,7 @@ export function SessionForm({ sessions, goalMinutes, today, refreshToday, onSave
     <Modal labelledBy="entry-title" className="sheet" onEscape={onCancel} paused={paused}>
       <form noValidate onSubmit={submit}>
         <div className="sheet-head">
-          <h2 id="entry-title">Add session</h2>
+          <h2 id="entry-title">{editing ? 'Edit session' : 'Add session'}</h2>
           <button type="button" className="text-button" onClick={onCancel}>Cancel</button>
         </div>
         <p className="week-line">
@@ -156,7 +160,7 @@ export function SessionForm({ sessions, goalMinutes, today, refreshToday, onSave
         </fieldset>
 
         {projection && <p className="projection">After saving · {formatDuration(projection.minutes)} · {projection.percent}</p>}
-        <button type="submit" className="primary-button">Save session</button>
+        <button type="submit" className="primary-button">{editing ? 'Save changes' : 'Save session'}</button>
       </form>
     </Modal>
   );

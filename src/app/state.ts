@@ -6,7 +6,7 @@ import { type ThemePref, applyTheme, changeTheme, resolveTheme, systemPrefersDar
 
 // Keep the shell independent of the browser storage adapter.
 export type ShellStorage = {
-  load(): { theme: ThemePref; notice: string | null; sessions: Session[]; goalMinutes: number };
+  load(): { theme: ThemePref; notice: string | null; sessions: Session[]; goalMinutes: number; loadFailed?: boolean };
   saveTheme(theme: ThemePref): boolean;
   saveSessions(sessions: Session[]): boolean;
 };
@@ -125,6 +125,7 @@ export function useShell(storage: ShellStorage) {
 
   return {
     pref, resolved, choose, sessions, goalMinutes: initial.goalMinutes, saveSessions,
+    loadFailed: initial.loadFailed ?? false,
     notices: [initial.notice, themeNotice, writeNotice].filter((n): n is string => !!n),
   };
 }
