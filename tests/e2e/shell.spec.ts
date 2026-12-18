@@ -197,7 +197,8 @@ test.describe('MOB-07/08 layout', () => {
     await page.goto('/');
     expect(await tabsPosition(page)).not.toBe('sticky');
     await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
-    const last = (await page.locator('main.page').boundingBox())!;
+    // Last content block, not the page box: the box's bottom padding is the reserve under the dock.
+    const last = (await page.locator('main.page > *').last().boundingBox())!;
     const dock = (await page.getByRole('button', { name: 'Add session' }).boundingBox())!;
     if (width < 768) expect(last.y + last.height).toBeLessThanOrEqual(dock.y);
   });
