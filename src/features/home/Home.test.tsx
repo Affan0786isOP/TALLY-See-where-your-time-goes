@@ -15,8 +15,13 @@ it('preserves unreadable records and shows only the fictional week on explicit H
   localStorage.setItem('tally.data', 'broken');
   history.replaceState(null, '', '/#/home');
   render(<App />);
-  expect(screen.getByText('Science is due for revision')).toBeVisible();
-  expect(screen.getByText('30%')).toBeVisible();
+  expect(screen.getAllByText('Science is due for revision')).toHaveLength(2);
+  expect(screen.getAllByText('30%')).toHaveLength(2);
+  const days = screen.getByRole('list', { name: 'Sample study time by day' }).children;
+  expect(days).toHaveLength(7);
+  expect(days[3]).toHaveTextContent('Science30 min3 days agoThu');
+  expect(days[5]).toHaveTextContent('English1 hSat');
+  expect(days[6]).toHaveTextContent('Maths1 h 30 minToday');
   expect(screen.queryByText('Add session')).toBeNull();
   expect(screen.getAllByRole('link', { name: 'Open TALLY' })).toHaveLength(2);
   expect(localStorage.getItem('tally.data')).toBe('broken');
