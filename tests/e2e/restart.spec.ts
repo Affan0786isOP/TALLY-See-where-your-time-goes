@@ -1,0 +1,107 @@
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { type BrowserContext, type Page, chromium, expect, test as base } from '@playwright/test';
+import { getChromiumLaunchOptions } from '../../playwright.config';
+import { restartSessions } from '../fixtures/history';
+import { observeErrors, SEED } from './fixtures';
+
+const test = base.extend<{ openProfile: () => Promise<Page> }>({
+  openProfile: async ({ baseURL }, use, info) => {
+    // Each call closes Chromium completely before launching with the same profile.
+    info.slow();
+    const profile = await mkdtemp(join(tmpdir(), 'tally-history-'));
+    const problems: string[] = [];
+    const { viewport, isMobile, hasTouch, timezoneId } = info.project.use;
+    const launch = () => chromium.launchPersistentContext(profile, {
+      ...getChromiumLaunchOptions(), baseURL, viewport, isMobile, hasTouch, timezoneId,
+    });
+    let context: BrowserContext | undefined;
+    try {
+      await use(async () => {
+        await context?.close();
+        context = await launch();
+        const page = context.pages()[0] ?? await context.newPage();
+        await observeErrors(page, problems);
+        await page.clock.setFixedTime(new Date('2026-12-16T09:00:00+05:30'));
+        await page.goto('/#/history');
+        return page;
+      });
+      expect(problems).toEqual([]);
+    } finally {
+      try {
+        await (context as BrowserContext | undefined)?.close();
+      } finally {
+        await rm(profile, { recursive: true, force: true, maxRetries: 3 });
+      }
+    }
+  },
+});
+
+test('F2-05: a full browser restart preserves saved sessions and goal', async ({ openProfile }) => {
+  const page = await openProfile();
+  // Only the goal is seeded. Both records must come through the actual save path.
+  await page.evaluate(seed => localStorage.setItem('tally.data', JSON.stringify(seed)), {
+    ...SEED, goalMinutes: 480,
+  });
+  await page.reload();
+  for (const session of [...restartSessions].reverse()) {
+    await page.clock.setFixedTime(new Date(session.createdAt));
+    await page.getByRole('button', { name: 'Add session', exact: true }).first().click();
+    const form = page.getByRole('dialog', { name: 'Add session' });
+    await form.getByLabel('Subject').fill(session.subject);
+    await form.getByLabel('Minutes studied').fill(String(session.minutes));
+    await form.getByRole('radio', { name: String(session.confidence), exact: true }).check({ force: true });
+    await form.getByRole('button', { name: 'Save session' }).click();
+    await expect(form).toBeHidden();
+  }
+  const saved = await page.evaluate(() => localStorage.getItem('tally.data'));
+  expect(JSON.parse(saved!)).toMatchObject({
+    goalMinutes: 480,
+    sessions: [...restartSessions].reverse().map(({ subject, minutes, studyDate, createdAt }) =>
+      ({ subject, minutes, studyDate, createdAt, id: expect.any(String) })),
+  });
+  const reopened = await openProfile();
+  expect(await reopened.evaluate(() => localStorage.getItem('tally.data'))).toBe(saved);
+  await expect(reopened.getByRole('main')).toContainText(/Maths[\s\S]*Science/);
+  await reopened.getByRole('button', { name: 'Add session', exact: true }).first().click();
+  await expect(reopened.getByRole('dialog')).toContainText('This week · 1 h 30 min of 8 h');
+});
+
+test('F3-11: a moved session keeps its identity after a full browser restart', async ({ openProfile }) => {
+  const page = await openProfile();
+  const original = { ...restartSessions[0]!, minutes: 45 };
+  await page.evaluate(seed => localStorage.setItem('tally.data', JSON.stringify(seed)), {
+    ...SEED, sessions: [original],
+  });
+  await page.reload();
+  await page.getByRole('button', { name: /more actions/i }).click();
+  await page.getByText('Edit session', { exact: true }).click();
+  const form = page.getByRole('dialog', { name: /edit session/i });
+  await form.getByLabel('Minutes studied').fill('60');
+  await form.getByLabel('Study date').fill('2026-12-15');
+  await form.getByRole('button', { name: 'Save changes' }).click();
+  await expect(form).toBeHidden();
+
+  const reopened = await openProfile();
+  const saved = await reopened.evaluate(() => JSON.parse(localStorage.getItem('tally.data')!));
+  expect(saved.sessions).toEqual([{ ...original, studyDate: '2026-12-15', minutes: 60 }]);
+  await expect(reopened.getByRole('main').locator('time')).toHaveAttribute('datetime', '2026-12-15');
+  await expect(reopened.getByRole('listitem')).toContainText('60 min');
+});
+
+test('F2-07: deleting the last session survives a full browser restart', async ({ openProfile }) => {
+  const page = await openProfile();
+  await page.evaluate(seed => localStorage.setItem('tally.data', JSON.stringify(seed)), {
+    ...SEED, sessions: restartSessions.slice(0, 1), goalMinutes: 480,
+  });
+  await page.reload();
+  await page.getByRole('button', { name: /more actions/i }).click();
+  await page.getByText('Delete session', { exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /^delete/i }).click();
+  await expect(page.getByRole('heading', { name: 'No sessions yet' })).toBeVisible();
+  const reopened = await openProfile();
+  await expect(reopened.getByRole('heading', { name: 'No sessions yet' })).toBeVisible();
+  expect(await reopened.evaluate(() => JSON.parse(localStorage.getItem('tally.data')!)))
+    .toMatchObject({ sessions: [], goalMinutes: 480 });
+});
