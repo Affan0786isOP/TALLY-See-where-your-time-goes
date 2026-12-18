@@ -2,7 +2,7 @@ export type ThemePref = 'system' | 'light' | 'dark';
 export type ResolvedTheme = 'light' | 'dark';
 
 // Browser theme colour = canvas role of palette A (3.3).
-const CANVAS: Record<ResolvedTheme, string> = { light: '#F6F5EF', dark: '#10241F' };
+const CANVAS: Record<ResolvedTheme, string> = { light: '#F5F6FC', dark: '#141423' };
 
 export const parsePref = (value: unknown): ThemePref =>
   value === 'light' || value === 'dark' ? value : 'system';

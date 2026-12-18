@@ -146,13 +146,13 @@ export function StudyTools({ exams, readable, today, onSave, paused, onEditor, o
       }}>
       <div className="section-head">
         <svg className="exam-art" viewBox="0 0 120 96" fill="none" aria-hidden="true">
-          <g stroke="#103e35" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" transform="rotate(-6 60 48)">
-            <rect x="14" y="15" width="88" height="73" rx="10" fill="#82d5b3"/>
-            <rect x="14" y="10" width="88" height="73" rx="10" fill="#fff4d7"/>
-            <path fill="#f3b35c" d="M14 31V20q0-10 10-10h68q10 0 10 10v11Z"/>
+          <g stroke="#191931" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" transform="rotate(-6 60 48)">
+            <rect x="14" y="15" width="88" height="73" rx="10" fill="#B6B5FF"/>
+            <rect x="14" y="10" width="88" height="73" rx="10" fill="#F4F3FF"/>
+            <path fill="#FFACC1" d="M14 31V20q0-10 10-10h68q10 0 10 10v11Z"/>
             <path d="M33 4v15M58 4v15M83 4v15"/>
-            <path stroke="#80aa96" strokeWidth="7" d="M31 45h3m14 0h3m14 0h3m14 0h3M31 62h3m14 0h3"/>
-            <circle cx="88" cy="69" r="20" fill="#90dfb6"/>
+            <path stroke="#777992" strokeWidth="7" d="M31 45h3m14 0h3m14 0h3m14 0h3M31 62h3m14 0h3"/>
+            <circle cx="88" cy="69" r="20" fill="#76DFEA"/>
             <path d="m78 69 7 7 13-15"/>
           </g>
         </svg>

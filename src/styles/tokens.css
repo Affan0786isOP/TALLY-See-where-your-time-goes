@@ -21,20 +21,22 @@
 
   --font-sans: 'DM Sans', 'DM Sans Fallback', system-ui, sans-serif;
 
-  /* 3.3 Fountain Pen (Light) & 3.6 semantic ink roles */
-  --color-canvas: #F6F5EF;
-  --color-ink: #172F2B;
-  --color-primary: #006854;
+  /* Indigo Ink and Berry */
+  --color-canvas: #F5F6FC;
+  --color-surface: #FFFFFF;
+  --color-ink: #191931;
+  --color-secondary: #51546C;
+  --color-primary: #3739A8;
   --color-on-primary: #FFFFFF;
-  --color-track: #E2E6DD;
-  --color-reminder: #F6E7C3;
-  --color-on-reminder: #714400;
-  --color-secondary: #51665E;
-  --color-error: #A12432;
-  --color-success: #226540;
+  --color-annotation: #993851;
+  --color-track: #E0E2F3;
+  --color-border: #777992;
+  --color-reminder: #FFECCF;
+  --color-on-reminder: #774000;
+  --color-error: #B01832;
+  --color-success: #00636D;
   --color-focus: var(--color-primary);
-  --color-border: #788C83;
-  --color-backdrop: rgba(3, 25, 19, 0.67);
+  --color-backdrop: rgb(20 20 35 / 67%);
 
   /* 3.6 Spacing & layout */
   --space-1: 4px;
@@ -104,17 +106,21 @@
 :root.dark {
   color-scheme: dark;
 
-  --color-canvas: #10241F;
-  --color-ink: #ECF8EE;
-  --color-primary: #69DFB9;
-  --color-on-primary: #10241F;
-  --color-track: #304A42;
-  --color-reminder: #40341E;
-  --color-on-reminder: #F9D787;
-  --color-secondary: #B0C9BE;
-  --color-error: #FFADB4;
-  --color-success: #89DFAD;
-  --color-border: #809C91;
+  --color-canvas: #141423;
+  --color-surface: #202036;
+  --color-ink: #F4F3FF;
+  --color-secondary: #BDBED7;
+  --color-primary: #B6B5FF;
+  --color-on-primary: #171638;
+  --color-annotation: #FFACC1;
+  --color-track: #383854;
+  --color-border: #8385A6;
+  --color-reminder: #432C16;
+  --color-on-reminder: #FFD39C;
+  --color-error: #FF98A4;
+  --color-success: #76DFEA;
+  --color-focus: var(--color-primary);
+  --color-backdrop: rgb(20 20 35 / 67%);
 }
 
 @media (prefers-reduced-motion: reduce) {

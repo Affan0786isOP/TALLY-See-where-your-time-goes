@@ -76,16 +76,13 @@ h1 {
 }
 
 :root {
-  --surface: #fffefa;
-  --line: #dbe2d9;
-  --tint: #e3f0e7;
-  --forest: #104b40;
+  --surface: var(--color-surface);
+  --line: color-mix(in srgb, var(--color-ink) 24%, transparent);
+  --tint: color-mix(in srgb, var(--color-primary) 9%, var(--surface));
+  --panel: #25265F;
+  --panel-ink: #F4F3FF;
+  --panel-accent: #B6B5FF;
   --page-width: 1120px;
-}
-:root[data-theme='dark'], :root.dark {
-  --surface: #19332c;
-  --line: #355148;
-  --tint: #23483c;
 }
 .page, .notices {
   max-width: calc(var(--page-width) + 2 * var(--gutter));
@@ -240,7 +237,7 @@ html:has(.tabs-sticky) { scroll-padding-top: 90px; }
 .journal-art {
   width: 148px;
   margin-bottom: 16px;
-  background: var(--forest);
+  background: var(--panel);
   border-radius: 24px;
   padding: 12px;
 }
@@ -315,7 +312,7 @@ html:has(.modal-backdrop) {
   border: 1px solid var(--line);
   border-radius: 22px;
   padding: clamp(16px, 4vw, 28px);
-  box-shadow: 0 18px 64px #001f1933;
+  box-shadow: 0 18px 64px #14142333;
 }
 .modal-backdrop:has(#discard-title) {
   z-index: 41;
@@ -362,8 +359,8 @@ html:has(.modal-backdrop) {
 .week-line {
   display: none;
   margin: 0;
-  color: #fffefa;
-  background: var(--forest);
+  color: var(--panel-ink);
+  background: var(--panel);
   padding: 12px 16px;
   border-radius: 12px;
   font-weight: 600;
@@ -707,12 +704,12 @@ html:has(.modal-backdrop) {
   position: relative;
   padding: 14px 16px 18px;
   border-radius: 20px;
-  background: var(--forest);
-  color: #fffefa;
-  --color-secondary: #d4ebe0;
-  --color-track: #427469;
-  --color-primary: #b9efb2;
-  --color-success: #b9efb2;
+  background: var(--panel);
+  color: var(--panel-ink);
+  --color-secondary: #BDBED7;
+  --color-track: #51527B;
+  --color-primary: var(--panel-accent);
+  --color-success: #76DFEA;
 }
 .goal-card .text-button {
   font-size: 14px;
@@ -965,10 +962,6 @@ html:has(.modal-backdrop) {
 .subject-row:last-child { border: 0; }
 .subject-row summary { gap: 8px 12px; }
 .subject-row summary .bar { border-radius: 6px; overflow: hidden; }
-.subject-row:nth-of-type(3n + 2) .bar-fill { fill: #b47023; }
-.subject-row:nth-of-type(3n) .bar-fill { fill: #7069b4; }
-:root[data-theme='dark'] .subject-row:nth-of-type(3n + 2) .bar-fill { fill: #f5ba62; }
-:root[data-theme='dark'] .subject-row:nth-of-type(3n) .bar-fill { fill: #b9b2fa; }
 .streak-day { display: grid; gap: 2px; }
 .streak-days .studied .streak-dot { box-shadow: 0 0 0 4px var(--color-track); }
 
@@ -1030,15 +1023,15 @@ html:has(.modal-backdrop) {
   justify-content: flex-start;
   margin-top: 20px;
   padding: clamp(14px, 3vw, 28px);
-  background: var(--forest);
-  color: #fffefa;
+  background: var(--panel);
+  color: var(--panel-ink);
   border-radius: 20px;
 }
 .exam-art { width: clamp(48px, 8vw, 96px); }
 .tools [data-exam-add] {
   margin-left: auto;
-  background: #b9efb2;
-  color: #103e35;
+  background: var(--panel-accent);
+  color: var(--panel);
   padding-inline: 16px;
 }
 .tools h2 {

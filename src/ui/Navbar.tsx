@@ -78,7 +78,7 @@ export function Navbar({ route, resolved, onChoose, locked, onAdd }: Props) {
         <div className="app-header">
           <a className="brand" href={home ? '#/home' : hrefFor('dashboard')}
             aria-label={home ? 'Tally home' : 'Tally, go to Dashboard'}><Logo /></a>
-          <nav className="tabs" aria-label="Primary">{links}</nav>
+          <nav inert={locked} className="tabs" aria-label="Primary">{links}</nav>
           <div className="navbar-tools">
             {home ? openTally : (
               <div className="dock">

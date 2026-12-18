@@ -7,16 +7,16 @@
 }
 
 .home {
-  --paper: #f5f6fc;
-  --sheet: #fff;
-  --ink: #191931;
-  --muted: #51546c;
-  --accent: #3739a8;
-  --contrast: #fff;
-  --berry: #993851;
-  --track: #e0e2f3;
-  --note: #ffeccf;
-  --note-ink: #774000;
+  --paper: var(--color-canvas);
+  --sheet: var(--color-surface);
+  --ink: var(--color-ink);
+  --muted: var(--color-secondary);
+  --accent: var(--color-primary);
+  --contrast: var(--color-on-primary);
+  --berry: var(--color-annotation);
+  --track: var(--color-track);
+  --note: var(--color-reminder);
+  --note-ink: var(--color-on-reminder);
   --rule: color-mix(in srgb, var(--ink) 24%, transparent);
   --width: min(78%, 69rem);
   color: var(--ink);
@@ -26,18 +26,6 @@
   grid-template-rows: auto 1fr;
   font-size: clamp(.875rem, 1.12vw, .9375rem);
   line-height: 1.35;
-}
-[data-theme='dark'] .home {
-  --paper: #141423;
-  --sheet: #202036;
-  --ink: #f4f3ff;
-  --muted: #bdbed7;
-  --accent: #b6b5ff;
-  --contrast: #171638;
-  --berry: #ffacc1;
-  --track: #383854;
-  --note: #432c16;
-  --note-ink: #ffd39c;
 }
 .home :focus-visible { outline-color: var(--accent); outline-offset: 4px; }
 .home :is(main, [popover]) :is(a, button) {
