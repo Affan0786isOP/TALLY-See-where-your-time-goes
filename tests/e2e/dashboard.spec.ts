@@ -167,6 +167,7 @@ test('phone: no horizontal scroll, 44px targets, Add session reachable and goal 
 for (const theme of ['light', 'dark']) {
   test(`axe: Dashboard and goal dialog have no violations in ${theme}`, async ({ page }) => {
     await start(page, dashboardExample, { theme });
+    await main(page).locator('summary').first().click();
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await page.getByRole('button', { name: 'Edit goal' }).click();
     await expect(page.getByRole('dialog', { name: 'Edit weekly goal' })).toBeVisible();
