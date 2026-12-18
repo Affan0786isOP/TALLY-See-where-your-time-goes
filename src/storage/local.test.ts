@@ -30,6 +30,55 @@ it('ST-01 opens missing data in memory only', () => {
   expect(io.setItem).not.toHaveBeenCalled();
 });
 
+it.each([
+  [{}, false], [{ exams: [], timer: null }, false],
+  [{ exams: [{ name: 'Past' }] }, true], [{ timer: { status: 'completed' } }, true],
+] as const)('SD2 reports persisted study tools for %j', (tools, expected) => {
+  const { store } = fixture(JSON.stringify({ ...data, sessions: [], ...tools }));
+  expect(store.load().hasStudyToolsData).toBe(expected);
+  expect(store.saveTheme('dark')).toBe(true);
+  expect(store.load().hasStudyToolsData).toBe(expected);
+  expect(store.resetConfirmed()).toBe('success');
+  expect(store.load().hasStudyToolsData).toBe(false);
+});
+
+it.each([undefined, JSON.stringify(data)])('protects a changed primary after opening %s', original => {
+  const { store, keys, io } = fixture(original);
+  keys.set(backup, mixed);
+  store.load();
+  keys.set(primary, 'changed');
+  expect(store.resetConfirmed()).toBe('failed');
+  expect(store.load()).toMatchObject({ writable: false, backupPending: false, notice: expect.stringMatching(/reload/i) });
+  expect(io.removeItem).not.toHaveBeenCalled();
+  expect(keys.get(backup)).toBe(mixed);
+});
+
+it('preserves the opened backup-only snapshot if primary removal fails', () => {
+  const { store, io, keys } = fixture();
+  keys.set(backup, mixed);
+  const before = store.load();
+  io.removeItem.mockImplementationOnce(fail);
+  expect(store.resetConfirmed()).toBe('failed');
+  expect(store.load()).toBe(before);
+  expect(keys.get(backup)).toBe(mixed);
+});
+
+it('protects a changed backup on a backup-only reset', () => {
+  const { store, io, keys } = fixture();
+  keys.set(backup, mixed);
+  store.load();
+  keys.set(backup, 'changed');
+  expect(store.resetConfirmed()).toBe('failed');
+  expect(io.removeItem).not.toHaveBeenCalled();
+});
+
+it('protects an unsupported version on reset', () => {
+  const { store, io } = fixture('{"schemaVersion":2}');
+  store.load();
+  expect(store.resetConfirmed()).toBe('failed');
+  expect(io.removeItem).not.toHaveBeenCalled();
+});
+
 it.each([primary, backup])('ST-14 refuses a stale retry when %s changes', key => {
   const { store, io, keys } = fixture();
   keys.set(backup, '');
@@ -38,6 +87,7 @@ it.each([primary, backup])('ST-14 refuses a stale retry when %s changes', key =>
   expect(io.removeItem).not.toHaveBeenCalled();
   keys.set(key, 'changed');
   expect(store.retryBackupRemoval()).toBe(false);
+  expect(store.load().backupPending).toBe(false);
   expect(io.removeItem).not.toHaveBeenCalled();
 });
 
@@ -114,10 +164,14 @@ it.each(['write', 'mismatch', 'occupied', 'read', 'verify', 'replace'])(
 it.each([{ schemaVersion: 2 }, { schemaVersion: 0 }, { sessions: [maths, maths] },
   { sessions: [maths, { ...science, minutes: 1440 }] }])(
   'ST-13 protects incompatible versions and conflicts %j', (change) => {
-    const { store, io } = fixture(JSON.stringify({ ...data, ...change }));
+    const original = JSON.stringify({ ...data, ...change });
+    const { store, io, keys } = fixture(original);
+    keys.set(backup, 'prior recovery');
     expect(store.load().writable).toBe(false);
     expect(store.saveTheme('light')).toBe(false);
     expect(io.setItem).not.toHaveBeenCalled();
+    expect(keys.get(primary)).toBe(original);
+    expect(keys.get(backup)).toBe('prior recovery');
   },
 );
 
@@ -148,20 +202,94 @@ it.each(['success', 'primary', 'backup'])('ST-11/14 reset order and retry %s', (
   store.load();
   if (fault === 'primary') io.removeItem.mockImplementationOnce(fail);
   if (fault === 'backup') io.removeItem.mockImplementationOnce(key => { keys.delete(key); }).mockImplementationOnce(fail);
-  expect(store.resetConfirmed()).toBe(fault === 'success');
+  expect(store.resetConfirmed()).toBe(fault === 'success' ? 'success' : fault === 'backup' ? 'incomplete' : 'failed');
   expect(io.removeItem).toHaveBeenNthCalledWith(1, primary);
   expect(keys.has(primary)).toBe(fault === 'primary');
   expect(keys.has(backup)).toBe(fault !== 'success');
   if (fault === 'backup') {
+    expect(store.load().backupPending).toBe(true);
     expect(store.load().notice).toMatch(/incomplete/i);
     const reopened = createLocalStorage(() => io);
     expect(reopened.load().notice).toMatch(/backup/i);
+    expect(reopened.load().backupPending).toBe(true);
     expect(reopened.load().notice).not.toMatch(/reset/i);
     expect(keys.get(backup)).toBe(mixed);
     expect(reopened.retryBackupRemoval()).toBe(true);
+    expect(reopened.load().backupPending).toBe(false);
     expect(reopened.load().notice).toBeNull();
     expect(io.removeItem.mock.calls).toEqual([[primary], [backup], [backup]]);
     expect(keys.has(backup)).toBe(false);
   }
   expect(keys.get('other')).toBe('keep');
+});
+
+const exam = { id: '3fa1f704-99e8-48cc-87c5-53916e84be8a', name: 'Term test', subject: 'Maths', examDate: '2026-12-20' };
+const pastExam = { ...exam, id: '4fa1f704-99e8-48cc-87c5-53916e84be8a', name: 'Mock', examDate: '2026-12-15' };
+
+it('B1: loads saved exams, including past ones, without writing', () => {
+  const { store, io } = fixture(JSON.stringify({ ...data, exams: [exam, pastExam], timer: null }));
+  expect(store.load()).toMatchObject({ exams: [exam, pastExam], examsReadable: true, hasStudyToolsData: true });
+  expect(io.setItem).not.toHaveBeenCalled();
+});
+
+it('B1: missing exams read as an empty readable list', () => {
+  const { store } = fixture(JSON.stringify(data));
+  expect(store.load()).toMatchObject({ exams: [], examsReadable: true, hasStudyToolsData: false });
+});
+
+it('B1: saveExams writes only exams and keeps sessions, timer and unknown fields', () => {
+  const original = { ...data, exams: [], timer: { status: 'paused' }, extra: true };
+  const { store, keys } = fixture(JSON.stringify(original));
+  expect(store.saveExams([exam])).toBe(true);
+  expect(JSON.parse(keys.get(primary)!)).toEqual({ ...original, exams: [exam] });
+  expect(store.load().exams).toEqual([exam]);
+});
+
+it('B1: saveExams on fresh storage creates the full envelope', () => {
+  const { store, keys } = fixture();
+  expect(store.saveExams([exam])).toBe(true);
+  expect(JSON.parse(keys.get(primary)!)).toEqual({
+    schemaVersion: 1, sessions: [], goalMinutes: 600, theme: 'system', exams: [exam], timer: null,
+  });
+});
+
+it.each([
+  ['an invalid entry', [{ ...exam, name: '' }]],
+  ['duplicate ids', [exam, exam]],
+])('B1: saveExams rejects %s without writing', (_label, exams) => {
+  const { store, io } = fixture(JSON.stringify(data));
+  expect(store.saveExams(exams as never)).toBe(false);
+  expect(io.setItem).not.toHaveBeenCalled();
+});
+
+it('B1: unsupported saved exams stay untouched; saving sessions and refusing exam writes both keep them', () => {
+  const odd = [{ name: 'Future shape' }];
+  const original = { ...data, exams: odd };
+  const { store, keys } = fixture(JSON.stringify(original));
+  expect(store.load()).toMatchObject({ exams: [], examsReadable: false, hasStudyToolsData: true });
+  expect(store.saveExams([exam])).toBe(false);
+  expect(store.save({ ...store.load(), sessions: [maths, science] })).toBe(true);
+  expect(JSON.parse(keys.get(primary)!)).toEqual({ ...original, sessions: [maths, science] });
+});
+
+it('B1: saving sessions or the goal keeps saved exams', () => {
+  const original = { ...data, exams: [exam, pastExam], timer: null };
+  const { store, keys } = fixture(JSON.stringify(original));
+  expect(store.save({ ...store.load(), goalMinutes: 300 })).toBe(true);
+  expect(JSON.parse(keys.get(primary)!)).toEqual({ ...original, goalMinutes: 300 });
+});
+
+it('B1: saveExams refuses a stale primary', () => {
+  const { store, keys } = fixture(JSON.stringify(data));
+  store.load();
+  keys.set(primary, 'changed');
+  expect(store.saveExams([exam])).toBe(false);
+  expect(keys.get(primary)).toBe('changed');
+});
+
+it('B1: confirmed reset clears exams', () => {
+  const { store, keys } = fixture(JSON.stringify({ ...data, exams: [exam] }));
+  expect(store.resetConfirmed()).toBe('success');
+  expect(keys.has(primary)).toBe(false);
+  expect(store.load()).toMatchObject({ exams: [], hasStudyToolsData: false });
 });

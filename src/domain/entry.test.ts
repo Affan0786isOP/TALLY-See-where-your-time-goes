@@ -68,6 +68,46 @@ describe('validateDraft (5.2)', () => {
       'Total study time for this date cannot exceed 1,440 minutes. No minutes remain on this date.',
     );
   });
+  it('F1-12: accepts the leap day 29 Feb 2024 as a valid past study date', () => {
+    expect(validateDraft(draft({ date: '2024-02-29' }), [], TODAY)).toMatchObject({ ok: true, value: { studyDate: '2024-02-29', minutes: 45 } });
+    expect(errors(draft({ date: '2023-02-29' })).date).toBe('Enter a valid date from 1 January 2000 to 16 December 2026.');
+  });
+  it('F1-13/14: rejects confidence 0, 6 and 3.5 with the range message, and blank with the required message', () => {
+    for (const bad of ['0', '6', '3.5']) expect(errors(draft({ confidence: bad })).confidence).toBe('Select a rating from 1 to 5.');
+    expect(errors(draft({ confidence: '' })).confidence).toBe('Select a confidence rating.');
+    expect(errors(draft({ confidence: '1' }))).toEqual({});
+  });
+  it('F1-17/18: with 1,000 minutes today, 440 reaches 1,440 and 441 is rejected with 440 remaining', () => {
+    const existing = [session({ minutes: 1000 })];
+    expect(validateDraft(draft({ subject: 'Science', minutes: '440' }), existing, TODAY)).toMatchObject({ ok: true, value: { minutes: 440 } });
+    expect(errors(draft({ subject: 'Science', minutes: '441' }), existing).minutes).toBe(
+      'Total study time for this date cannot exceed 1,440 minutes. You can add up to 440 more minutes.',
+    );
+  });
+  it('F1-19/20: a 60-character ASCII subject is saved in full and 61 is rejected', () => {
+    const result = validateDraft(draft({ subject: 'A'.repeat(60) }), [], TODAY);
+    expect(result.ok && result.value.subject).toBe('A'.repeat(60));
+    expect(errors(draft({ subject: 'A'.repeat(61) })).subject).toBe('Use 60 characters or fewer for the subject.');
+  });
+  it('F1-21/22: a 120-character topic is saved in full and 121 is rejected', () => {
+    const result = validateDraft(draft({ topic: 'A'.repeat(120) }), [], TODAY);
+    expect(result.ok && result.value.topic).toBe('A'.repeat(120));
+    expect(errors(draft({ topic: 'A'.repeat(121) })).topic).toBe('Use 120 characters or fewer for the topic.');
+  });
+  it('V-06: 60 repetitions of U+1F4DA are saved and the 61st is rejected', () => {
+    const book = '\u{1F4DA}';
+    const result = validateDraft(draft({ subject: book.repeat(60) }), [], TODAY);
+    expect(result.ok && result.value.subject).toBe(book.repeat(60));
+    expect([...book.repeat(60)]).toHaveLength(60);
+    expect(book.repeat(60)).toHaveLength(120); // UTF-16 length would wrongly reject 60
+    expect(errors(draft({ subject: book.repeat(61) })).subject).toBe('Use 60 characters or fewer for the subject.');
+  });
+  it('V-05 (domain): capacity counts every subject on the date, so 1 Maths minute fails beside 1,440 Science', () => {
+    const full = [session({ id: 'sci', subject: 'Science', minutes: 1440 })];
+    expect(errors(draft({ subject: 'Maths', minutes: '1' }), full).minutes).toBe(
+      'Total study time for this date cannot exceed 1,440 minutes. No minutes remain on this date.',
+    );
+  });
   it('F3-04: rejects a same-day replacement above the remaining capacity', () => {
     expect(errors(draft({ subject: 'Science', minutes: '441' }), fullDay, fullDay[1].id).minutes).toBe(
       'Total study time for this date cannot exceed 1,440 minutes. You can add up to 440 more minutes.',

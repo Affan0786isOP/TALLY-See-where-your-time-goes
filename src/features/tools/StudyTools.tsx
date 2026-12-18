@@ -1,0 +1,193 @@
+import { useEffect, useRef, useState } from 'react';
+import { createPortal, flushSync } from 'react-dom';
+import { formatDateLong } from '../../domain/calendar';
+import { type Exam, type ExamDraft, countdownLabel, daysUntil, sortExams, validateExam } from '../../domain/exam';
+import { Field_ } from '../../ui/Field';
+import { Modal } from '../../ui/Modal';
+
+type Props = {
+  exams: readonly Exam[];
+  // False when saved exams use an unsupported shape: they stay untouched and cannot be edited here.
+  readable: boolean;
+  today: string;
+  // Persists and reports honestly; a form or confirmation closes only when this returns true.
+  onSave: (exams: Exam[]) => boolean;
+  // Stacked dialog on top (the discard confirmation): the exam dialogs neither trap nor react.
+  paused: boolean;
+  // Tells the shell which exam dialog is open so it can lock the page behind it and guard navigation (2.5).
+  onEditor: (mode: ExamMode | null) => void;
+  onDirtyChange: (dirty: boolean) => void;
+  // Asks the shell to confirm before running `proceed` (a dirty form being left).
+  onHold: (proceed: () => void) => void;
+};
+
+export type ExamMode = 'add' | 'edit' | 'delete';
+type Editing = { exam?: Exam } | null;
+
+const startDraft = (exam?: Exam): ExamDraft => ({ name: exam?.name ?? '', subject: exam?.subject ?? '', examDate: exam?.examDate ?? '' });
+
+function ExamForm({ exam, exams, today, onSave, onClose, onHold, onDirtyChange, paused }: {
+  exam?: Exam; exams: readonly Exam[]; today: string; onSave: (exams: Exam[]) => boolean; onClose: () => void;
+  onHold: (proceed: () => void) => void; onDirtyChange: (dirty: boolean) => void; paused: boolean;
+}) {
+  const [draft, setDraft] = useState<ExamDraft>(() => startDraft(exam));
+  const [errors, setErrors] = useState<Partial<Record<keyof ExamDraft, string>>>({});
+  const [failed, setFailed] = useState(false);
+  const refs = useRef<Partial<Record<keyof ExamDraft, HTMLInputElement | null>>>({});
+  const set = (patch: Partial<ExamDraft>) => { setDraft((d) => ({ ...d, ...patch })); setFailed(false); };
+  useEffect(() => { refs.current.name?.focus(); }, []);
+
+  // A restored draft is pristine again, so leaving never asks needlessly (UX-18b).
+  const initial = startDraft(exam);
+  const dirty = (['name', 'subject', 'examDate'] as const).some((f) => draft[f] !== initial[f]);
+  useEffect(() => { onDirtyChange(dirty); }, [dirty, onDirtyChange]);
+  useEffect(() => () => onDirtyChange(false), [onDirtyChange]);
+  const cancel = () => (dirty ? onHold(onClose) : onClose());
+
+  const describe = (field: keyof ExamDraft, id: string) => ({
+    'aria-invalid': errors[field] ? true : undefined,
+    'aria-describedby': errors[field] ? `${id}-error` : undefined,
+  });
+
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    const result = validateExam(draft, today, exam);
+    if (!result.ok) {
+      setErrors(result.errors);
+      refs.current[(['name', 'subject', 'examDate'] as const).find((f) => result.errors[f])!]?.focus();
+      return;
+    }
+    setErrors({});
+    // New ids need a secure context; fail honestly and keep the draft rather than throw.
+    if (!exam && (!window.isSecureContext || typeof crypto.randomUUID !== 'function')) { setFailed(true); return; }
+    const next = exam
+      ? exams.map((e) => (e.id === exam.id ? { ...e, ...result.value } : e))
+      : [...exams, { id: crypto.randomUUID(), ...result.value }];
+    if (!onSave(next)) setFailed(true);
+  };
+
+  return (
+    <Modal labelledBy="exam-title" className="sheet" onEscape={cancel} paused={paused}>
+      <form noValidate onSubmit={submit}>
+        <div className="sheet-head">
+          <h2 id="exam-title">{exam ? 'Edit exam' : 'Add exam'}</h2>
+          <button type="button" className="text-button" onClick={cancel}>Cancel</button>
+        </div>
+        {failed && <p role="alert" className="form-error">Your exam could not be saved. Your entry is still here, so you can try again.</p>}
+        <Field_ id="exam-name" label="Exam name" error={errors.name}>
+          <input
+            id="exam-name" ref={(el) => { refs.current.name = el; }} value={draft.name} autoComplete="off"
+            onChange={(e) => set({ name: e.target.value })} {...describe('name', 'exam-name')}
+          />
+        </Field_>
+        <Field_ id="exam-subject" label="Subject (optional)" error={errors.subject}>
+          <input
+            id="exam-subject" ref={(el) => { refs.current.subject = el; }} value={draft.subject} autoComplete="off"
+            onChange={(e) => set({ subject: e.target.value })} {...describe('subject', 'exam-subject')}
+          />
+        </Field_>
+        <Field_ id="exam-date" label="Exam date" error={errors.examDate}>
+          <input
+            id="exam-date" ref={(el) => { refs.current.examDate = el; }} type="date"
+            min={exam && exam.examDate < today ? undefined : today}
+            value={draft.examDate === 'invalid' ? '' : draft.examDate}
+            onChange={(e) => set({ examDate: e.target.value || (e.target.validity.badInput ? 'invalid' : '') })}
+            {...describe('examDate', 'exam-date')}
+          />
+        </Field_>
+        <button type="submit" className="primary-button">{exam ? 'Save changes' : 'Save exam'}</button>
+      </form>
+    </Modal>
+  );
+}
+
+export function StudyTools({ exams, readable, today, onSave, paused, onEditor, onDirtyChange, onHold }: Props) {
+  const [editing, setEditing] = useState<Editing>(null);
+  const [removing, setRemoving] = useState<Exam | null>(null);
+  const [deleteFailed, setDeleteFailed] = useState(false);
+  const [message, setMessage] = useState('');
+  const root = useRef<HTMLElement>(null);
+
+  // Leaving the route (or a remount) must not leave the page locked behind a dialog that is gone.
+  useEffect(() => () => onEditor(null), [onEditor]);
+
+  const open = (next: Editing, mode: ExamMode) => { setMessage(''); setEditing(next); onEditor(mode); };
+  const closeForm = () => { setEditing(null); onEditor(null); };
+  const save = (next: Exam[]) => {
+    const was = editing?.exam ? 'Exam updated.' : 'Exam saved.';
+    if (!onSave(next)) return false;
+    closeForm();
+    setMessage(was);
+    return true;
+  };
+  const remove = (exam: Exam) => {
+    // Next surviving row as displayed, else the previous one (focus target after deletion).
+    const order = sortExams(exams, today).map((e) => e.id);
+    const at = order.indexOf(exam.id);
+    const survivor = order[at + 1] ?? order[at - 1];
+    if (!onSave(exams.filter((e) => e.id !== exam.id))) { setDeleteFailed(true); return; }
+    flushSync(() => {
+      setRemoving(null);
+      setMessage('Exam deleted.');
+      onEditor(null);
+    });
+    // The opener is gone; hand focus to a surviving row, else to Add exam.
+    const target = (survivor && root.current?.querySelector<HTMLElement>(`[data-exam-edit="${survivor}"]`)) || root.current?.querySelector<HTMLElement>('[data-exam-add]');
+    target?.focus();
+  };
+  const cancelRemove = () => { setRemoving(null); setDeleteFailed(false); onEditor(null); };
+
+  return (
+    <section className="tools" aria-labelledby="exams-title" ref={root}>
+      <div className="section-head">
+        <h2 id="exams-title">Exams</h2>
+        {readable && <button type="button" className="primary-button" data-exam-add onClick={() => open({}, 'add')}>Add exam</button>}
+      </div>
+      <p role="status" className="tools-message">{message}</p>
+      {!readable ? (
+        <p className="empty">Saved exams use a format this version cannot read. They are kept unchanged and cannot be edited here.</p>
+      ) : exams.length === 0 ? (
+        <p className="empty">No exams yet. Add one to see a countdown on your Dashboard.</p>
+      ) : (
+        <ul className="exam-list">
+          {sortExams(exams, today).map((exam) => {
+            const days = daysUntil(exam.examDate, today);
+            return (
+              <li key={exam.id} className={days < 0 ? 'exam exam-past' : 'exam'}>
+                <div className="exam-main">
+                  <strong className="exam-name">{exam.name}</strong>
+                  <span className="exam-meta">{[exam.subject, formatDateLong(exam.examDate)].filter(Boolean).join(' · ')}</span>
+                </div>
+                <span className="exam-count">{countdownLabel(days)}</span>
+                <div className="exam-actions">
+                  <button type="button" className="text-button" aria-label={`Edit ${exam.name}`} data-exam-edit={exam.id} onClick={() => open({ exam }, 'edit')}>Edit</button>
+                  <button type="button" className="text-button" aria-label={`Delete ${exam.name}`} onClick={() => { setMessage(''); setRemoving(exam); onEditor('delete'); }}>Delete</button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {/* Portaled: the page behind the dialogs is inert while one is open. */}
+      {editing && createPortal(
+        <ExamForm exam={editing.exam} exams={exams} today={today} onSave={save} onClose={closeForm} onHold={onHold} onDirtyChange={onDirtyChange} paused={paused} />,
+        document.body,
+      )}
+      {removing && createPortal(
+        <Modal labelledBy="exam-delete-title" className="confirm" onEscape={cancelRemove}>
+          <h2 id="exam-delete-title">Delete this exam?</h2>
+          <p className="delete-what">
+            <strong>{removing.name}</strong>
+            <span>{[removing.subject, formatDateLong(removing.examDate)].filter(Boolean).join(' · ')}</span>
+          </p>
+          {deleteFailed && <p role="alert" className="form-error">The exam could not be deleted. It is still saved.</p>}
+          <div className="confirm-actions">
+            <button type="button" className="text-button" onClick={cancelRemove}>Keep exam</button>
+            <button type="button" className="primary-button danger-button" onClick={() => remove(removing)}>Delete exam</button>
+          </div>
+        </Modal>,
+        document.body,
+      )}
+    </section>
+  );
+}

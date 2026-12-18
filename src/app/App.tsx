@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { type Entry } from '../domain/entry';
 import type { Session } from '../domain/session';
 import { formatDuration, weekMinutes } from '../domain/week';
@@ -7,6 +7,7 @@ import { Dashboard } from '../features/dashboard/Dashboard';
 import { GoalEditor } from '../features/dashboard/GoalEditor';
 import { dayText, sessionLabel } from '../features/history/group';
 import { History } from '../features/history/History';
+import { type ExamMode, StudyTools } from '../features/tools/StudyTools';
 import { SessionForm } from '../features/sessions/SessionForm';
 import { Modal } from '../ui/Modal';
 import { Logo } from '../ui/Logo';
@@ -40,9 +41,21 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
   const [actions, setActions] = useState<Session | null>(null);
   const [removing, setRemoving] = useState<Session | null>(null);
   const [deleteFailed, setDeleteFailed] = useState(false);
+  const [clearOpen, setClearOpen] = useState(false);
+  // Which Study tools exam dialog is open; add and edit forms are guarded like the session form (2.5).
+  const [examMode, setExamMode] = useState<ExamMode | null>(null);
+  const [clearFailed, setClearFailed] = useState(false);
+  const [retryConfirmed, setRetryConfirmed] = useState(false);
+  const [sampleFailed, setSampleFailed] = useState(false);
+  const [backupRetryFailed, setBackupRetryFailed] = useState(false);
+  // Bumped when the data set is replaced wholesale so History drops filters that described the old data.
+  const [epoch, setEpoch] = useState(0);
+  // Bumped to drop an open exam form when a held exit is confirmed without leaving Study tools.
+  const [toolsKey, setToolsKey] = useState(0);
   const dirty = useRef(false);
   const open = useRef(false);
-  useEffect(() => { open.current = entryOpen || goalOpen; }, [entryOpen, goalOpen]);
+  const examForm = examMode === 'add' || examMode === 'edit';
+  useEffect(() => { open.current = entryOpen || goalOpen || examForm; }, [entryOpen, goalOpen, examForm]);
 
   const closeEditor = () => {
     dirty.current = false;
@@ -50,6 +63,7 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
     setEditing(null);
     setEntryOpen(false);
     setGoalOpen(false);
+    if (examMode) { setExamMode(null); setToolsKey((k) => k + 1); }
   };
 
   const route = useHashRoute((resume) => {
@@ -61,13 +75,17 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
     closeEditor();
     return true;
   });
-  const { pref, resolved, choose, sessions, goalMinutes, saveSessions, saveGoal, loadFailed, notices } = useShell(storage);
+  const {
+    pref, resolved, choose, sessions, goalMinutes, saveSessions, saveGoal, exams, saveExams, examsReadable, loadFailed, notices,
+    sampleBlock, loadSample, clearData, backupPending, retryBackup,
+  } = useShell(storage);
   const { today, refreshToday } = useToday(now);
   const stickyTabs = useStickyTabs();
   const dayBefore = removing ? sessions.filter((s) => s.studyDate === removing.studyDate).reduce((sum, s) => sum + s.minutes, 0) : 0;
-  const locked = entryOpen || goalOpen || actions !== null || removing !== null;
+  const locked = entryOpen || goalOpen || actions !== null || removing !== null || clearOpen || examMode !== null;
 
   const onDirtyChange = useCallback((value: boolean) => { dirty.current = value; }, []);
+  const onHold = useCallback((proceed: () => void) => setExit(() => proceed), []);
   const closeEntry = () => {
     const id = editing?.id;
     flushSync(closeEditor);
@@ -135,6 +153,52 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
     document.querySelector<HTMLElement>(`[data-more="${id}"]`)?.focus();
   };
 
+  // The sample button disables itself on success, so focus moves to the section heading instead of being lost.
+  const focusDataHeading = () => document.getElementById('data-title')?.focus();
+  const loadSampleEntry = () => {
+    setSaved(null);
+    const ok = loadSample(now());
+    refreshToday();
+    if (!ok) { setSampleFailed(true); return; }
+    flushSync(() => {
+      setSampleFailed(false);
+      setEpoch((n) => n + 1);
+      setSaved('Fictional sample data loaded · 3 sessions · Clear all data removes it');
+    });
+    focusDataHeading();
+  };
+  const clearEntry = () => {
+    const result = clearData();
+    if (result === 'failed') { setClearFailed(true); return; }
+    // An incomplete reset is not a success: the leftover backup is reported by the Dashboard, not here.
+    flushSync(() => {
+      setClearOpen(false);
+      setClearFailed(false);
+      setRetryConfirmed(result === 'incomplete');
+      setSampleFailed(false);
+      setBackupRetryFailed(false);
+      setEpoch((n) => n + 1);
+      setSaved(result === 'success' ? 'All data cleared · Weekly goal back to 10 h' : null);
+    });
+  };
+  const cancelClear = () => flushSync(() => { setClearOpen(false); setClearFailed(false); });
+  const retryBackupEntry = () => {
+    if (!retryConfirmed) {
+      setSaved(null);
+      setClearOpen(true);
+      return;
+    }
+    const ok = retryBackup();
+    flushSync(() => {
+      setBackupRetryFailed(!ok);
+      setSaved(ok ? 'Recovery backup removed' : null);
+    });
+    // The retry button disappears once nothing is left to retry.
+    if (document.activeElement === document.body) focusDataHeading();
+  };
+
+  const changes = editing || goalOpen || examMode === 'edit';
+
   useEffect(() => {
     document.title = `${ROUTE_LABEL[route]} · Tally`;
   }, [route]);
@@ -180,11 +244,23 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
         {route === 'dashboard' && (
           <Dashboard
             paused={locked}
-            sessions={sessions} goalMinutes={goalMinutes} today={today} unavailable={loadFailed && sessions.length === 0}
+            sessions={sessions} exams={exams} goalMinutes={goalMinutes} today={today} unavailable={loadFailed && sessions.length === 0}
             onEditGoal={() => { setSaved(null); setGoalOpen(true); }}
+            data={{
+              sampleBlock, sampleFailed, backupPending, backupRetryFailed,
+              onLoadSample: loadSampleEntry,
+              onClear: () => { setSaved(null); setClearOpen(true); },
+              onRetryBackup: retryBackupEntry,
+            }}
+          />
+        )}
+        {route === 'study-tools' && (
+          <StudyTools key={`tools-${epoch}-${toolsKey}`} exams={exams} readable={examsReadable} today={today} onSave={saveExams} paused={exit !== null}
+            onEditor={setExamMode} onDirtyChange={onDirtyChange} onHold={onHold}
           />
         )}
         <History
+          key={epoch}
           active={route === 'history'}
           sessions={sessions} today={today} unavailable={loadFailed && sessions.length === 0}
           onAdd={() => { setSaved(null); setEntryOpen(true); }}
@@ -229,15 +305,32 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
             </div>
           </Modal>
       )}
-      {exit && (
+      {clearOpen && (
+        <Modal labelledBy="clear-title" className="confirm" onEscape={cancelClear}>
+          <h2 id="clear-title">Clear all data?</h2>
+          <p>This permanently deletes all Tally data in this browser, including sessions, saved study tools and any recovery backup. Your weekly goal returns to 10 hours and your theme to System. You cannot undo this.</p>
+          {clearFailed && <p role="alert" className="form-error">
+            {storage.load().writable === false
+              ? storage.load().notice ?? 'Storage is read-only. Reload to check your data.'
+              : 'Your data could not be cleared. It is still saved.'}
+          </p>}
+          <div className="confirm-actions">
+            <button type="button" className="text-button" onClick={cancelClear}>Cancel</button>
+            <button type="button" className="primary-button danger-button" onClick={clearEntry}>Clear all data</button>
+          </div>
+        </Modal>
+      )}
+      {/* Portaled so it mounts after, and so stacks above, the portaled exam dialogs (equal z-index). */}
+      {exit && createPortal(
         <Modal labelledBy="discard-title" className="confirm" onEscape={() => setExit(null)}>
-          <h2 id="discard-title">{editing || goalOpen ? 'Discard changes?' : 'Discard this session?'}</h2>
-          <p>{editing || goalOpen ? 'Your changes have not been saved.' : 'Your entry has not been saved.'}</p>
+          <h2 id="discard-title">{changes ? 'Discard changes?' : `Discard this ${examMode === 'add' ? 'exam' : 'session'}?`}</h2>
+          <p>{changes ? 'Your changes have not been saved.' : 'Your entry has not been saved.'}</p>
           <div className="confirm-actions">
             <button type="button" className="text-button" onClick={() => setExit(null)}>Keep editing</button>
             <button type="button" className="primary-button" onClick={() => { const go = exit; setExit(null); go(); }}>Discard</button>
           </div>
-        </Modal>
+        </Modal>,
+        document.body,
       )}
     </>
   );

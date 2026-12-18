@@ -1,8 +1,9 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { type Draft, type Entry, type Field, FIELDS, subjectSuggestions, validateDraft } from '../../domain/entry';
 import type { Session } from '../../domain/session';
 import { formatDuration, percentText, projectWeek, weekMinutes } from '../../domain/week';
+import { Field_ } from '../../ui/Field';
 import { Modal } from '../../ui/Modal';
 
 const PRESETS = [15, 30, 45, 60];
@@ -21,16 +22,6 @@ type Props = {
   // Set when editing: prefills the form and excludes this record from daily and weekly totals.
   editing?: Session;
 };
-
-function Field_({ id, label, error, children }: { id: string; label: ReactNode; error?: string; children: ReactNode }) {
-  return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      {children}
-      {error && <p id={`${id}-error`} className="field-error">{error}</p>}
-    </div>
-  );
-}
 
 const Check = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

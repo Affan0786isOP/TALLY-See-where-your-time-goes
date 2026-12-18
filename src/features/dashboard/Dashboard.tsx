@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { type Exam, countdownLabel, daysUntil, nextExam } from '../../domain/exam';
+import { computeStreak, weekStrip } from '../../domain/streak';
+import { formatDateLong } from '../../domain/calendar';
 import { analytics } from '../../domain/analytics';
 import { dueSentence, dueSubjects, goalFeedback } from '../../domain/reminders';
 import { formatDuration, goalProgress, weekDates, weekMinutes } from '../../domain/week';
@@ -6,12 +9,25 @@ import type { Session } from '../../domain/session';
 
 type Props = {
   sessions: readonly Session[];
+  exams?: readonly Exam[];
   goalMinutes: number;
   today: string;
   // Saved sessions could not be loaded: say so instead of showing an empty week.
   unavailable: boolean;
   paused?: boolean;
   onEditGoal: () => void;
+  data: DataProps;
+};
+
+// First-open sample and full reset controls (SD2). `sampleBlock` is the reason loading is unavailable.
+export type DataProps = {
+  sampleBlock: string | null;
+  sampleFailed: boolean;
+  backupPending: boolean;
+  backupRetryFailed: boolean;
+  onLoadSample: () => void;
+  onClear: () => void;
+  onRetryBackup: () => void;
 };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -67,7 +83,31 @@ function useFeedbackAnnouncement(ready: boolean, paused: boolean, goalText: stri
   return message && <span key={message.key}>{message.text}</span>;
 }
 
-export function Dashboard({ sessions, goalMinutes, today, unavailable, paused = false, onEditGoal }: Props) {
+function DataControls({ sampleBlock, sampleFailed, backupPending, backupRetryFailed, onLoadSample, onClear, onRetryBackup }: DataProps) {
+  return (
+    <section className="data-controls" aria-labelledby="data-title">
+      <h2 id="data-title" tabIndex={-1}>Sample data and reset</h2>
+      <p>Load three fictional sessions for Maths, English and Science. Their dates are set when you load them.</p>
+      {sampleBlock && <p id="sample-note" className="muted">{sampleBlock}</p>}
+      {sampleFailed && <p role="alert" className="form-error">The sample could not be saved. Nothing was added.</p>}
+      <div className="data-actions">
+        <button type="button" className="primary-button" disabled={sampleBlock !== null} aria-describedby={sampleBlock ? 'sample-note' : undefined} onClick={onLoadSample}>
+          Load sample data
+        </button>
+        <button type="button" className="text-button" onClick={onClear}>Clear all data</button>
+      </div>
+      {backupPending && (
+        <div className="backup-pending">
+          <p>A recovery backup remains in this browser. Removing it permanently deletes that copy.</p>
+          {backupRetryFailed && <p role="alert" className="form-error">The backup could not be removed. Try again.</p>}
+          <button type="button" className="text-button" onClick={onRetryBackup}>Retry removing backup</button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailable, paused = false, onEditGoal, data }: Props) {
   const studied = weekMinutes(sessions, today);
   const feedback = goalFeedback(studied, goalMinutes);
   const due = dueSubjects(sessions, today);
@@ -77,10 +117,13 @@ export function Dashboard({ sessions, goalMinutes, today, unavailable, paused = 
 
   if (unavailable) {
     return (
-      <section className="history-empty">
-        <h2>Saved sessions could not be shown</h2>
-        <p>Your saved sessions could not be loaded, so no progress is shown here. See the notice above.</p>
-      </section>
+      <>
+        <section className="history-empty">
+          <h2>Saved sessions could not be shown</h2>
+          <p>Your saved sessions could not be loaded, so no progress is shown here. See the notice above.</p>
+        </section>
+        <DataControls {...data} />
+      </>
     );
   }
 
@@ -89,6 +132,9 @@ export function Dashboard({ sessions, goalMinutes, today, unavailable, paused = 
   const { rows, lowest } = analytics(sessions, today);
   const futureOnly = sessions.length > 0 && lowest.length === 0;
   const widest = Math.max(0, ...rows.map((row) => row.minutes));
+  const streak = computeStreak(sessions, today);
+  const upcoming = nextExam(exams, today);
+  const plural = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`;
 
   return (
     <div className="dashboard">
@@ -166,6 +212,35 @@ export function Dashboard({ sessions, goalMinutes, today, unavailable, paused = 
         </section>
       </div>
 
+      {upcoming && (
+        <section className="next-exam" aria-labelledby="next-exam-title">
+          <div className="section-head">
+            <h2 id="next-exam-title">Next exam</h2>
+            <a className="text-button" href="#/study-tools">Manage exams</a>
+          </div>
+          <p className="next-exam-count">{countdownLabel(daysUntil(upcoming.examDate, today))}</p>
+          <p className="next-exam-name"><strong>{upcoming.name}</strong></p>
+          <p className="muted">{[upcoming.subject, formatDateLong(upcoming.examDate)].filter(Boolean).join(' · ')}</p>
+        </section>
+      )}
+
+      {streak.longest > 0 && (
+        <section className="streak" aria-labelledby="streak-title">
+          <h2 id="streak-title">Study streak</h2>
+          <p className="streak-count"><span className="metric">{plural(streak.current)}</span></p>
+          <p className="muted">Longest: {plural(streak.longest)}</p>
+          <ol className="streak-days">
+            {weekStrip(sessions, today).map(({ date, studied }) => (
+              <li key={date} className={studied ? 'studied' : undefined}>
+                <span className="streak-dot" aria-hidden="true" />
+                <span className="streak-day">{dayLabel(date)}</span>
+                <span className="sr-only"> {studied ? 'Studied' : 'No study'}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
       <section aria-labelledby="subjects-title">
         <h2 id="subjects-title" className="section-head">
           Study time by subject <span className="muted">Last 7 days</span>
@@ -198,6 +273,8 @@ export function Dashboard({ sessions, goalMinutes, today, unavailable, paused = 
           })
         )}
       </section>
+
+      <DataControls {...data} />
     </div>
   );
 }

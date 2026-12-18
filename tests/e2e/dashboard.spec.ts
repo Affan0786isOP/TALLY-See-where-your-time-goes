@@ -134,6 +134,8 @@ test('MOB-09: an extreme ratio stays readable and the bar stays capped', async (
   await start(page, maxWeek, { goal: 1 });
   await expect(main(page).getByText('1,008,000%')).toBeVisible();
   await expect(bar(page)).toHaveAttribute('aria-valuenow', '1');
+  await expect(bar(page)).toHaveAttribute('aria-valuetext', /^1,008,000%/);
+  expect(await bar(page).locator('.progress-fill').evaluate(el => (el as HTMLElement).style.width)).toBe('100%');
   expect(await noOverflow(page)).toBe(true);
 });
 

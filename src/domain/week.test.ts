@@ -36,6 +36,28 @@ describe('weekly figures (5.3, 5.7)', () => {
       '2028-02-24', '2028-02-25', '2028-02-26', '2028-02-27', '2028-02-28', '2028-02-29', '2028-03-01',
     ]);
   });
+  it('F5-01: counts 45 min on the first day of the window with 60 today as 105', () => {
+    expect(weekMinutes([make('2026-12-10', 45), make(TODAY, 60)], TODAY)).toBe(105);
+  });
+  it('F5-02: leaves out 45 min dated the day before the window', () => {
+    expect(weekMinutes([make('2026-12-09', 45), make(TODAY, 60)], TODAY)).toBe(60);
+  });
+  it('DT-02: just after local midnight the window is 11–17 December and 10 December drops out', () => {
+    const today = toDateKey(new Date(2026, 11, 17, 0, 1));
+    expect(today).toBe('2026-12-17');
+    expect(weekDates(today)).toEqual([
+      '2026-12-11', '2026-12-12', '2026-12-13', '2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17',
+    ]);
+    expect(weekMinutes([make('2026-12-10', 45), make(TODAY, 60)], today)).toBe(60);
+  });
+  it('DT-06: dates either side of a 23-hour DST day stay consecutive calendar days', () => {
+    const midnight = Date.parse('2026-03-08T00:00:00-05:00');
+    const next = Date.parse('2026-03-09T00:00:00-04:00');
+    expect(next - midnight).toBe(23 * 60 * 60 * 1000);
+    const local = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/New_York' });
+    expect(weekDates(local.format(next)).slice(-2)).toEqual([local.format(midnight), '2026-03-09']);
+    expect(weekMinutes([make('2026-03-08', 30), make('2026-03-09', 30)], local.format(next))).toBe(60);
+  });
   it('floors the percentage and does not cap it', () => {
     expect(percentText(405, 600)).toBe('67%');
     expect(percentText(2, 600)).toBe('0%');
@@ -44,6 +66,9 @@ describe('weekly figures (5.3, 5.7)', () => {
   it.each([
     [0, 600, '0%', 0, 600, false],
     [45, 600, '7%', 7.5, 555, false],
+    [180, 600, '30%', 30, 420, false],
+    [200, 600, '33%', 200 / 6, 400, false],
+    [450, 600, '75%', 75, 150, false],
     [599, 600, '99%', 59900 / 600, 1, false],
     [600, 600, '100%', 100, 0, true],
     [601, 600, '100%', 100, 0, true],

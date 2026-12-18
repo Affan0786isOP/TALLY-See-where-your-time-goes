@@ -82,7 +82,7 @@ test('UX-19 / F5-23: fresh state invites a first session; 45 minutes leaves 9 h 
   await expect(main.getByRole('region', { name: 'Time to revise' })).toContainText('No revision due');
 });
 
-test('SEC-03: a markup-like subject name is literal in the chart, the weakest cue and the alert', async ({ page }) => {
+test('SEC-03: a markup-like subject stays literal in the chart, confidence, alert and filter', async ({ page, isMobile }) => {
   const session: Session = { ...historyH[0]!, subject: '<b>Maths</b>', studyDate: '2026-12-13', confidence: 1 };
   await start(page, [session]);
   const main = page.getByRole('main');
@@ -90,6 +90,12 @@ test('SEC-03: a markup-like subject name is literal in the chart, the weakest cu
   await expect(main.getByRole('region', { name: 'Weakest subject' })).toContainText('<b>Maths</b>');
   await expect(main.locator('summary').first()).toContainText('<b>Maths</b>');
   await expect(main.locator('b')).toHaveCount(0);
+  await page.getByRole('navigation').getByRole('link', { name: 'History' }).click();
+  if (isMobile) await page.getByRole('button', { name: /^Filters/ }).click();
+  const subject = page.getByRole('combobox', { name: 'Subject' });
+  await subject.selectOption({ label: session.subject });
+  await expect(subject.locator('option:checked')).toHaveText(session.subject);
+  await expect(subject.locator('b')).toHaveCount(0);
 });
 
 test('the announcer is silent at load, then says one polite message after a change', async ({ page }) => {

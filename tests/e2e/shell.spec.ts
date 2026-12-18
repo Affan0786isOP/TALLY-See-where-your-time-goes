@@ -4,11 +4,11 @@ import { SEED, expect, test } from './fixtures';
 const seed = (theme: string) => JSON.stringify({ ...SEED, theme });
 
 test.describe('navigation', () => {
-  test('NAV: empty hash opens Dashboard and only two tabs exist', async ({ page }) => {
+  test('NAV: empty hash opens Dashboard; Study tools joins the tabs because exams ship', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
     const tabs = page.getByRole('navigation', { name: 'Primary' }).getByRole('link');
-    await expect(tabs).toHaveText(['Dashboard', 'History']);
+    await expect(tabs).toHaveText(['Dashboard', 'History', 'Study tools']);
     await expect(page.getByRole('link', { name: 'Dashboard' }).last()).toHaveAttribute('aria-current', 'page');
   });
 
@@ -17,7 +17,7 @@ test.describe('navigation', () => {
     await page.getByRole('link', { name: 'History', exact: true }).click();
     await expect(page).toHaveURL(/#\/history$/);
     await expect(page.getByRole('heading', { level: 1, name: 'History' })).toBeVisible();
-    for (const hash of ['#/nope', '#/study-tools', '#']) {
+    for (const hash of ['#/nope', '#/timer', '#']) {
       await page.goto(`/${hash}`);
       await page.reload();
       await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();

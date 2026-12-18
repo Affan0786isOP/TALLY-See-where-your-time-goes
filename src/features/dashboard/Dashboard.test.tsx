@@ -3,11 +3,15 @@ import userEvent from '@testing-library/user-event';
 import { confidenceCases, dashboardExample, maxWeek } from '../../../tests/fixtures/dashboard';
 import { fourDue } from '../../../tests/fixtures/reminders';
 import type { Session } from '../../domain/session';
-import { Dashboard } from './Dashboard';
+import { Dashboard, type DataProps } from './Dashboard';
 
 const TODAY = '2026-12-16';
-const show = (sessions: Session[], goalMinutes = 600, extra: { unavailable?: boolean; onEditGoal?: () => void } = {}) =>
-  render(<Dashboard sessions={sessions} goalMinutes={goalMinutes} today={TODAY} unavailable={extra.unavailable ?? false} onEditGoal={extra.onEditGoal ?? (() => {})} />);
+const DATA: DataProps = {
+  sampleBlock: null, sampleFailed: false, backupPending: false, backupRetryFailed: false,
+  onLoadSample: () => {}, onClear: () => {}, onRetryBackup: () => {},
+};
+const show = (sessions: Session[], goalMinutes = 600, extra: { unavailable?: boolean; onEditGoal?: () => void; data?: Partial<DataProps> } = {}) =>
+  render(<Dashboard sessions={sessions} goalMinutes={goalMinutes} today={TODAY} unavailable={extra.unavailable ?? false} onEditGoal={extra.onEditGoal ?? (() => {})} data={{ ...DATA, ...extra.data }} />);
 
 const summaries = () => within(screen.getByRole('region', { name: /Study time by subject/ }))
   .getAllByText((_, el) => el?.tagName === 'SUMMARY').map((el) => el.textContent);
@@ -95,7 +99,8 @@ describe('Dashboard empty and failure states', () => {
     expect(screen.getByText('Insufficient data')).toBeInTheDocument();
     expect(screen.queryByText(/Lowest confidence/)).toBeNull();
     expect(screen.queryByText(/haven't studied/)).toBeNull();
-    expect(screen.queryByText(/sample/i)).toBeNull();
+    // Stage 9: the sample is only offered; nothing is loaded without the button.
+    expect(screen.getByRole('button', { name: 'Load sample data' })).toBeEnabled();
     expect(screen.queryAllByRole('group')).toHaveLength(0);
   });
 
@@ -275,7 +280,7 @@ describe('Revision reminders (4.8 A+B, 5.6)', () => {
 describe('Live feedback announcements (5.8)', () => {
   it('updates the live region when only a shorter gap changes, once per change', () => {
     const view = show(fourDue);
-    const props = { goalMinutes: 600, today: TODAY, unavailable: false, onEditGoal: () => {} };
+    const props = { goalMinutes: 600, today: TODAY, unavailable: false, onEditGoal: () => {}, data: DATA };
     const update = (date: string) => view.rerender(<Dashboard {...props} sessions={
       fourDue.map(item => item.subject === 'Art' ? { ...item, studyDate: date } : item)
     } />);
@@ -297,7 +302,7 @@ describe('Live feedback announcements (5.8)', () => {
 
   it('announces a changed goal and the number of due subjects once, and not again on a rerender', () => {
     const view = show([session({ minutes: 60 })]);
-    const props = { goalMinutes: 600, today: TODAY, unavailable: false, onEditGoal: () => {} };
+    const props = { goalMinutes: 600, today: TODAY, unavailable: false, onEditGoal: () => {}, data: DATA };
     view.rerender(<Dashboard {...props} sessions={[session({ minutes: 60 }), session({ subject: 'Science', studyDate: '2026-12-13', minutes: 30 })]} />);
     const text = live(view.container).textContent;
     expect(text).toBe("Updated: You're 8 h 30 min short of this week's target. 1 subject due for revision, longest gap 3 days");
@@ -307,7 +312,7 @@ describe('Live feedback announcements (5.8)', () => {
 
   it('announces only the part that changed', () => {
     const view = show(fourDue);
-    const props = { goalMinutes: 600, today: TODAY, unavailable: false, onEditGoal: () => {} };
+    const props = { goalMinutes: 600, today: TODAY, unavailable: false, onEditGoal: () => {}, data: DATA };
     view.rerender(<Dashboard {...props} sessions={fourDue.slice(1)} />);
     expect(live(view.container).textContent).toBe("Updated: You're 7 h 45 min short of this week's target. 3 subjects due for revision, longest gap 5 days");
     view.rerender(<Dashboard {...props} sessions={[]} />);
@@ -322,7 +327,197 @@ describe('Live feedback announcements (5.8)', () => {
 
   it('does not announce when saved sessions become available after an unavailable first render', () => {
     const view = show([], 600, { unavailable: true });
-    view.rerender(<Dashboard sessions={fourDue} goalMinutes={600} today={TODAY} unavailable={false} onEditGoal={() => {}} />);
+    view.rerender(<Dashboard sessions={fourDue} goalMinutes={600} today={TODAY} unavailable={false} onEditGoal={() => {}} data={DATA} />);
     expect(live(view.container)).toBeEmptyDOMElement();
+  });
+});
+
+describe('Sample data and reset controls (SD2)', () => {
+  it('offers an enabled sample button that says the sample is fictional', async () => {
+    const onLoadSample = vi.fn();
+    show([], 600, { data: { onLoadSample } });
+    const region = screen.getByRole('region', { name: 'Sample data and reset' });
+    expect(within(region).getByText(/fictional/)).toBeInTheDocument();
+    await userEvent.click(within(region).getByRole('button', { name: 'Load sample data' }));
+    expect(onLoadSample).toHaveBeenCalledTimes(1);
+  });
+
+  it('disables the sample button and explains why when data exists', () => {
+    show([], 600, { data: { sampleBlock: 'Sample data is available only with no sessions.' } });
+    const button = screen.getByRole('button', { name: 'Load sample data' });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAccessibleDescription('Sample data is available only with no sessions.');
+  });
+
+  it('shows the controls with the sample disabled when saved sessions could not be loaded', () => {
+    show([], 600, { unavailable: true, data: { sampleBlock: 'Sample data is unavailable because storage cannot be updated.' } });
+    expect(screen.getByRole('button', { name: 'Load sample data' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Clear all data' })).toBeEnabled();
+  });
+
+  it('reports a failed sample load as an alert', () => {
+    show([], 600, { data: { sampleFailed: true } });
+    expect(screen.getByRole('alert')).toHaveTextContent('Nothing was added');
+  });
+
+  it('asks for clear confirmation through the callback, and offers backup retry only while pending', async () => {
+    const onClear = vi.fn();
+    const onRetryBackup = vi.fn();
+    const view = show([], 600, { data: { onClear, onRetryBackup } });
+    await userEvent.click(screen.getByRole('button', { name: 'Clear all data' }));
+    expect(onClear).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button', { name: 'Retry removing backup' })).toBeNull();
+    view.unmount();
+    show([], 600, { data: { onRetryBackup, backupPending: true, backupRetryFailed: true } });
+    expect(screen.getByRole('alert')).toHaveTextContent('could not be removed');
+    await userEvent.click(screen.getByRole('button', { name: 'Retry removing backup' }));
+    expect(onRetryBackup).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Dashboard exact 1.5 scenarios (F5-03..09, F5-16..20, F5-25, F5-32)', () => {
+  const fill = () => (screen.getByRole('progressbar', { name: 'Weekly goal progress' }).firstElementChild as HTMLElement).style.width;
+  const headline = () => within(screen.getByRole('region', { name: 'Weakest subject' }));
+
+  it('F5-03: Maths 60, Science 30, English 45 today give 2 h 15 min and chart rows 60/45/30', () => {
+    show([session({ subject: 'Maths', minutes: 60 }), session({ subject: 'Science', minutes: 30 }), session({ subject: 'English', minutes: 45 })]);
+    expect(screen.getByText('2 h 15 min')).toBeInTheDocument();
+    expect(summaries()).toEqual(['Maths1 h', 'English45 min', 'Science30 min']);
+  });
+
+  it('F5-04: a session before the window adds nothing to the chart or total', () => {
+    show([session({ subject: 'Science', minutes: 60, studyDate: '2026-12-09' }), session({ subject: 'Maths', minutes: 30 })]);
+    expect(summaries()).toEqual(['Maths30 min']);
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '30');
+  });
+
+  it('F5-05: a fresh start shows the empty chart, 0 min, a 10 h goal, 0% and 10 hours short', () => {
+    show([]);
+    expect(screen.getByText('Log your first session to see how your time adds up.')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '0% · 0 min of 10 h');
+    expect(screen.getByText('of 10 h')).toBeInTheDocument();
+    expect(screen.getByText('0%')).toBeInTheDocument();
+    expect(screen.getByText("You're 10 hours short of this week's target.")).toBeInTheDocument();
+  });
+
+  it.each([
+    ['F5-06', 180, 600, '30%', '30%', "You're 7 hours short of this week's target."],
+    ['F5-07', 450, 600, '75%', '75%', "You're 2 h 30 min short of this week's target."],
+    ['F5-25', 200, 600, '33%', '33.333333333333336%', "You're 6 h 40 min short of this week's target."],
+    ['F5-08', 600, 600, '100%', '100%', 'Weekly goal reached!'],
+    ['F5-09', 720, 600, '120%', '100%', 'Weekly goal reached! 2 hours over'],
+  ])('%s: %i of %i minutes shows %s, bar %s and its message', (_id, minutes, goal, percent, width, text) => {
+    show([session({ minutes })], goal);
+    expect(screen.getByText(percent)).toBeInTheDocument();
+    expect(fill()).toBe(width);
+    expect(screen.getByText(text)).toBeInTheDocument();
+  });
+
+  it('F5-16: Maths 1,5,5 and Science 2,2,2 name Maths at 1/5', () => {
+    show([1, 5, 5].map((confidence, i) => session({ subject: 'Maths', confidence, studyDate: `2026-12-1${i}` }))
+      .concat([2, 2, 2].map((confidence) => session({ subject: 'Science', confidence }))));
+    expect(headline().getByText('Maths')).toBeInTheDocument();
+    expect(headline().getByText('1/5 on 10 Dec 2026')).toBeInTheDocument();
+    expect(headline().queryByText(/Others with the same low score/)).toBeNull();
+  });
+
+  it('F5-17: an older low rating outside the week still names Science with its date', () => {
+    show([session({ subject: 'Science', confidence: 1, studyDate: '2026-12-01', minutes: 20 }), session({ subject: 'Maths', confidence: 3, minutes: 45 })]);
+    expect(headline().getByText('Science')).toBeInTheDocument();
+    expect(headline().getByText('1/5 on 1 Dec 2026')).toBeInTheDocument();
+    expect(summaries()).toEqual(['Maths45 min']);
+  });
+
+  it('F5-18: equal lows break by the lower average, so Science (mean 2) beats Maths (mean 3)', () => {
+    show([
+      session({ subject: 'Maths', confidence: 1, studyDate: '2026-12-10' }), session({ subject: 'Maths', confidence: 5, studyDate: '2026-12-11' }),
+      session({ subject: 'Science', confidence: 1, studyDate: '2026-12-10' }), session({ subject: 'Science', confidence: 3, studyDate: '2026-12-11' }),
+    ]);
+    expect(headline().getByText('Science')).toBeInTheDocument();
+    expect(headline().getByText('Maths · 1/5 on 10 Dec 2026')).not.toBeVisible();
+  });
+
+  it('F5-20: a full tie on rating, mean and date is ordered alphabetically', () => {
+    show([session({ subject: 'Maths', confidence: 1, studyDate: '2026-12-15' }), session({ subject: 'English', confidence: 1, studyDate: '2026-12-15' })]);
+    expect(headline().getByText('English')).toBeInTheDocument();
+    expect(headline().getByText('Maths · 1/5 on 15 Dec 2026')).not.toBeVisible();
+  });
+
+  it('F5-32: the all-time low keeps its own date, not the latest session', () => {
+    show([
+      session({ subject: 'Science', confidence: 1, studyDate: '2026-12-01' }), session({ subject: 'Science', confidence: 1, studyDate: '2026-12-08' }),
+      session({ subject: 'Science', confidence: 4, studyDate: '2026-12-15' }),
+    ]);
+    expect(headline().getByText('1/5 on 8 Dec 2026')).toBeInTheDocument();
+  });
+
+  it('F5-33: the label comes from the newest created record, and the reminder uses it', () => {
+    const both = [
+      session({ subject: 'maths', studyDate: '2026-12-13', createdAt: 1 }),
+      session({ subject: 'Maths', studyDate: '2026-12-12', createdAt: 2 }),
+    ];
+    const { unmount } = show(both);
+    expect(summaries()).toEqual(['Maths1 h']);
+    expect(dueTexts()).toEqual([sentence('Maths', 3)]);
+    unmount();
+    show(both.slice(0, 1));
+    expect(summaries()).toEqual(['maths30 min']);
+    expect(dueTexts()).toEqual([sentence('maths', 3)]);
+  });
+});
+
+describe('Dashboard streak and next exam (B3, B1)', () => {
+  const run = (...days: string[]) => days.map((studyDate) => session({ studyDate }));
+  const exam = (examDate: string, name = 'Term test') => ({ id: crypto.randomUUID(), name, subject: 'Maths', examDate });
+  const showWith = (sessions: Session[], exams: ReturnType<typeof exam>[] = []) =>
+    render(<Dashboard sessions={sessions} exams={exams} goalMinutes={600} today={TODAY} unavailable={false} onEditGoal={() => {}} data={DATA} />);
+  const streak = () => screen.getByRole('region', { name: 'Study streak' });
+
+  it('shows the current and longest streak with a labelled seven-day strip (B3-01)', () => {
+    showWith(run('2026-12-14', '2026-12-15', TODAY));
+    expect(within(streak()).getByText('3 days')).toBeInTheDocument();
+    expect(within(streak()).getByText(/Longest: 3 days/)).toBeInTheDocument();
+    const days = within(streak()).getAllByRole('listitem');
+    expect(days).toHaveLength(7);
+    expect(days.at(-1)).toHaveTextContent('Wed 16 Dec');
+    expect(days.at(-1)).toHaveTextContent('Studied');
+    expect(days[0]).toHaveTextContent('No study');
+  });
+
+  it('keeps yesterday-ending runs alive and shows a gap as no current streak (B3-02, B3-03)', () => {
+    const { unmount } = showWith(run('2026-12-13', '2026-12-14', '2026-12-15'));
+    expect(within(streak()).getByText('3 days')).toBeInTheDocument();
+    unmount();
+    showWith(run('2026-12-12', '2026-12-13', '2026-12-14', TODAY));
+    expect(within(streak()).getByText('1 day')).toBeInTheDocument();
+    expect(within(streak()).getByText(/Longest: 3 days/)).toBeInTheDocument();
+  });
+
+  it('says there is no current streak when the last study day was before yesterday', () => {
+    showWith(run('2026-12-13', '2026-12-14'));
+    expect(within(streak()).getByText('0 days')).toBeInTheDocument();
+    expect(within(streak()).getByText(/Longest: 2 days/)).toBeInTheDocument();
+  });
+
+  it('hides the streak when nothing was ever studied (B3-10)', () => {
+    showWith([]);
+    expect(screen.queryByRole('region', { name: 'Study streak' })).toBeNull();
+  });
+
+  it('shows the next exam prominently with its countdown and subject (B1-01)', () => {
+    showWith([], [exam('2026-12-20'), exam('2026-12-18', 'Soon')]);
+    const next = screen.getByRole('region', { name: 'Next exam' });
+    expect(next).toHaveTextContent('Soon');
+    expect(next).toHaveTextContent('2 days left');
+    expect(next).toHaveTextContent('Maths · 18 December 2026');
+    expect(within(next).getByRole('link', { name: 'Manage exams' })).toHaveAttribute('href', '#/study-tools');
+  });
+
+  it('shows Today on the exam day and omits the card when every exam is past (B1-02, B1-03)', () => {
+    const { unmount } = showWith([], [exam(TODAY)]);
+    expect(screen.getByRole('region', { name: 'Next exam' })).toHaveTextContent('Today');
+    unmount();
+    showWith([], [exam('2026-12-15')]);
+    expect(screen.queryByRole('region', { name: 'Next exam' })).toBeNull();
   });
 });
