@@ -138,7 +138,12 @@ export function StudyTools({ exams, readable, today, onSave, paused, onEditor, o
   const cancelRemove = () => { setRemoving(null); setDeleteFailed(false); onEditor(null); };
 
   return (
-    <section className="tools" aria-labelledby="exams-title" ref={root}>
+    <section className="tools" aria-labelledby="exams-title" ref={root}
+      onClickCapture={(event) => {
+        // WebKit leaves pointer-activated buttons unfocused. Capture the opener
+        // before Modal mounts, including Cancel inside the portaled editor.
+        if (event.target instanceof HTMLButtonElement) event.target.focus();
+      }}>
       <div className="section-head">
         <h2 id="exams-title">Exams</h2>
         {readable && <button type="button" className="primary-button" data-exam-add onClick={() => open({}, 'add')}>Add exam</button>}

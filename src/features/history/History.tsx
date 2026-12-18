@@ -85,6 +85,7 @@ export function History({ active, sessions, today, unavailable, onAdd, onEdit, o
   }, [phone, draft]);
 
   // Keep filters in memory across route changes without rendering hidden rows.
+  if (!active && draft) setDraft(null);
   if (!active) return null;
   if (unavailable) {
     return (

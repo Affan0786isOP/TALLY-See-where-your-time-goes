@@ -66,8 +66,19 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
     if (examMode) { setExamMode(null); setToolsKey((k) => k + 1); }
   };
 
+  const focusDestination = useRef(false);
   const route = useHashRoute((resume) => {
-    if (!open.current) return true;
+    if (!open.current) {
+      if (document.querySelector('[role="dialog"]')) {
+        focusDestination.current = true;
+        setActions(null);
+        setRemoving(null);
+        setDeleteFailed(false);
+        setClearOpen(false);
+        setClearFailed(false);
+      }
+      return true;
+    }
     if (dirty.current) {
       setExit(() => () => { closeEditor(); resume(); });
       return false;
@@ -83,6 +94,12 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
   const stickyTabs = useStickyTabs();
   const dayBefore = removing ? sessions.filter((s) => s.studyDate === removing.studyDate).reduce((sum, s) => sum + s.minutes, 0) : 0;
   const locked = entryOpen || goalOpen || actions !== null || removing !== null || clearOpen || examMode !== null;
+  useEffect(() => {
+    if (focusDestination.current && !locked) {
+      focusDestination.current = false;
+      document.querySelector<HTMLElement>('main h1')?.focus();
+    }
+  }, [route, locked]);
 
   const onDirtyChange = useCallback((value: boolean) => { dirty.current = value; }, []);
   const onHold = useCallback((proceed: () => void) => setExit(() => proceed), []);
@@ -130,6 +147,9 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
     if (!saveSessions([...sessions, session])) return false;
     setSaved(`Session saved · ${session.subject} · ${formatDuration(session.minutes)}`);
     closeEntry();
+    if (route === 'history' && document.activeElement === document.body) {
+      document.getElementById('history-search')?.focus();
+    }
     return true;
   };
   const remove = (session: Session) => {
@@ -180,6 +200,7 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
       setEpoch((n) => n + 1);
       setSaved(result === 'success' ? 'All data cleared · Weekly goal back to 10 h' : null);
     });
+    if (document.activeElement === document.body) focusDataHeading();
   };
   const cancelClear = () => flushSync(() => { setClearOpen(false); setClearFailed(false); });
   const retryBackupEntry = () => {
@@ -240,7 +261,7 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
         )}
       </div>
       <main className="page" inert={locked}>
-        <h1>{ROUTE_LABEL[route]}</h1>
+        <h1 tabIndex={-1}>{ROUTE_LABEL[route]}</h1>
         {route === 'dashboard' && (
           <Dashboard
             paused={locked}
@@ -320,7 +341,6 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
           </div>
         </Modal>
       )}
-      {/* Portaled so it mounts after, and so stacks above, the portaled exam dialogs (equal z-index). */}
       {exit && createPortal(
         <Modal labelledBy="discard-title" className="confirm" onEscape={() => setExit(null)}>
           <h2 id="discard-title">{changes ? 'Discard changes?' : `Discard this ${examMode === 'add' ? 'exam' : 'session'}?`}</h2>
