@@ -2,7 +2,7 @@
 
 Tally is a browser-based study planner.
 
-Version 0.4.0 adds the following capability. Browse sessions by local date, correct a record or confirm its deletion.
+Version 0.5.0 adds the following capability. Find sessions by text, subject and date without changing weekly totals.
 
 ## Run locally
 

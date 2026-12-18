@@ -54,8 +54,8 @@ describe('edit (4.4 A)', () => {
   it('F3-01: opens the form prefilled and saves a changed duration to the same record', async () => {
     const { user, store } = setup([sampleS[0]!]);
     const dialog = await openEdit(user);
-    expect(screen.getByLabelText('Subject')).toHaveFocus();
-    expect(screen.getByLabelText('Subject')).toHaveValue('Maths');
+    expect(within(dialog).getByLabelText('Subject')).toHaveFocus();
+    expect(within(dialog).getByLabelText('Subject')).toHaveValue('Maths');
     expect(screen.getByLabelText('Topic (optional)')).toHaveValue('Algebra');
     expect(screen.getByLabelText('Minutes studied')).toHaveValue('60');
     expect(screen.getByLabelText('Study date')).toHaveValue('2026-12-16');
@@ -82,9 +82,9 @@ describe('edit (4.4 A)', () => {
 
   it('F3-02: changing the subject moves the minutes to the new subject', async () => {
     const { user, store } = setup([sampleS[0]!]);
-    await openEdit(user);
-    await user.clear(screen.getByLabelText('Subject'));
-    await user.type(screen.getByLabelText('Subject'), 'Science');
+    const dialog = await openEdit(user);
+    await user.clear(within(dialog).getByLabelText('Subject'));
+    await user.type(within(dialog).getByLabelText('Subject'), 'Science');
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
     expect(store.sessions.map((s) => [s.subject, s.minutes])).toEqual([['Science', 60]]);
   });
@@ -148,12 +148,12 @@ describe('edit (4.4 A)', () => {
 
   it('SEC-05: an edited subject containing markup stays literal text', async () => {
     const { user, store } = setup([sampleS[0]!]);
-    await openEdit(user);
-    await user.clear(screen.getByLabelText('Subject'));
-    await user.type(screen.getByLabelText('Subject'), '<b>Maths</b>');
+    const dialog = await openEdit(user);
+    await user.clear(within(dialog).getByLabelText('Subject'));
+    await user.type(within(dialog).getByLabelText('Subject'), '<b>Maths</b>');
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
     expect(store.sessions[0]!.subject).toBe('<b>Maths</b>');
-    expect(screen.getByText('<b>Maths</b>')).toBeInTheDocument();
+    expect(screen.getByText('<b>Maths</b>', { selector: '.history-subject' })).toBeInTheDocument();
     expect(document.querySelector('main b')).toBeNull();
   });
 

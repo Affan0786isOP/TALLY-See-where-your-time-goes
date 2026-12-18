@@ -98,7 +98,7 @@ test('SEC-05: markup typed into an edited subject renders as text', async ({ pag
   await edit(page, 'Maths').click();
   await form(page).getByLabel('Subject').fill('<b>Maths</b>');
   await form(page).getByRole('button', { name: 'Save changes' }).click();
-  await expect(page.getByRole('main').getByText('<b>Maths</b>')).toBeVisible();
+  await expect(page.getByRole('main').locator('.history-subject').getByText('<b>Maths</b>')).toBeVisible();
   await expect(page.locator('main b')).toHaveCount(0);
 });
 

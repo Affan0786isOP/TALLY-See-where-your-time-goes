@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 import { type Entry } from '../domain/entry';
 import type { Session } from '../domain/session';
 import { formatDuration } from '../domain/week';
-import { dayText, groupByDay, sessionLabel } from '../features/history/group';
+import { dayText, sessionLabel } from '../features/history/group';
 import { History } from '../features/history/History';
 import { SessionForm } from '../features/sessions/SessionForm';
 import { Modal } from '../ui/Modal';
@@ -61,7 +61,10 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
     const id = editing?.id;
     flushSync(() => { setEntryOpen(false); setEditing(null); });
     // Modal restores focus to its opener; when that was a dialog already closed, fall back to the row.
-    if (id && document.activeElement === document.body) document.querySelector<HTMLElement>(`[data-edit="${id}"]`)?.focus();
+    if (id && document.activeElement === document.body) {
+      const row = document.querySelector<HTMLElement>(`[data-edit="${id}"]`);
+      (row ?? document.getElementById('history-search'))?.focus();
+    }
   };
   const cancel = () => {
     if (!dirty.current) closeEntry();
@@ -90,9 +93,9 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
     return true;
   };
   const remove = (session: Session) => {
-    // Next surviving row in display order, else the previous one (focus target after deletion).
-    const order = groupByDay(sessions).flatMap((d) => d.sessions);
-    const at = order.findIndex((s) => s.id === session.id);
+    // Next surviving row as displayed (a filter may hide some), else the previous one (focus target after deletion).
+    const order = [...document.querySelectorAll<HTMLElement>('[data-edit]')].map((el) => el.dataset.edit!);
+    const at = order.indexOf(session.id);
     const survivor = order[at + 1] ?? order[at - 1];
     if (!saveSessions(sessions.filter((s) => s.id !== session.id))) { setDeleteFailed(true); return; }
     flushSync(() => {
@@ -100,7 +103,7 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
       setRemoving(null);
       setDeleteFailed(false);
     });
-    const target = survivor ? document.querySelector<HTMLElement>(`[data-edit="${survivor.id}"]`) : document.querySelector<HTMLElement>('.history-empty button');
+    const target = survivor ? document.querySelector<HTMLElement>(`[data-edit="${survivor}"]`) : document.querySelector<HTMLElement>('.history-empty button, #history-search');
     target?.focus();
   };
   const cancelRemove = () => {
@@ -152,13 +155,12 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
       </div>
       <main className="page" inert={locked}>
         <h1>{ROUTE_LABEL[route]}</h1>
-        {route === 'history' && (
-          <History
-            sessions={sessions} today={today} unavailable={loadFailed && sessions.length === 0}
-            onAdd={() => { setSaved(null); setEntryOpen(true); }}
-            onEdit={startEdit} onMore={setActions}
-          />
-        )}
+        <History
+          active={route === 'history'}
+          sessions={sessions} today={today} unavailable={loadFailed && sessions.length === 0}
+          onAdd={() => { setSaved(null); setEntryOpen(true); }}
+          onEdit={startEdit} onMore={setActions}
+        />
       </main>
       {entryOpen && (
         <SessionForm
