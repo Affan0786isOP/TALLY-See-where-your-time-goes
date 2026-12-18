@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Open Home on a first visit and Dashboard when sessions or exams are saved. Existing direct study links still work.
+- Follow a fictional Science session from a seven-day chart to its updated weekly goal and revision reminder. Read About for the calculation rules and where records live.
+- Share the responsive navigation and Indigo Ink and Berry colours across public pages, study screens and dialogs.
+
 ## 1.1.2 - Floating navigation and theme polish
 
 - Scroll past 40 pixels to bring the header and tabs together in a narrower floating bar. Scroll back to the top to expand it. The bar stays expanded with reduced motion enabled.

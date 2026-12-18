@@ -1,5 +1,11 @@
 # Tally tool disclosures
 
+## v1.2.0 working branch
+
+Affan supplied the visual references. T3 Code coordinated Codex Astra for integration and tests, Claude Sonnet for the Home story and Gemini Hydrogen for About. Codebase Memory supported source navigation. The checked-in DevForge collections guided layout, reference comparison, motion and review. The application ships no generation service or reference screenshots.
+
+Newsreader comes from Fontsource Variable under the [SIL Open Font License](../../public/fonts/newsreader-license.txt). DM Sans remains the app and numeric face. Verification uses local npm, Vitest, Playwright, axe and Lighthouse. See the [handoff](../planning/v1.2.0-handoff.md) for results.
+
 ## v1.1.2 development
 
 T3 Code and Codex updated the navbar, theme toggle and documentation. Affan Portfolio V3 supplied the scroll behavior reference. Local checks used npm, Vitest and Playwright, including Chromium tests and Firefox and WebKit layout checks. The [agent collections](../../.agent/README.md) are available for development. Inclusion alone does not indicate that a skill ran or that its assets ship in Tally.

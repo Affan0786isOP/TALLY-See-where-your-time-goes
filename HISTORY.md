@@ -6,6 +6,18 @@ The repository is private. Passing a milestone does not authorize deployment or 
 
 The Dashboard source at c6ed3de contains two milestones. Version 0.6.0 includes weekly goals and their regression tests. Version 0.7.0 restores the subject charts, confidence rankings and their test cases.
 
+## v1.2.0-home-and-about (unreleased)
+
+The [working plan](docs/planning/v1.2.0-home-and-about.md) and [review handoff](docs/planning/v1.2.0-handoff.md) track the public pages. The approved opening, shared navbar and seven-day review are at 1b841e3, 7c348e0 and 9016d93 with subsequent refinements included in the baseline.
+
+| Commit | Work |
+| --- | --- |
+| da495f8 | Shared theme roles, study illustrations, initial theme paint and navigation locks |
+| 6d58ca7 | Home story, About, shared footer, entry and recovery safeguards |
+| d801ec0 | Public journeys, drawer-aware browser checks and cross-browser test selection |
+| ed80ee4 | Twenty local production screenshots with fictional records |
+| 6f27003 | Minimum 44px footer links, regression coverage and refreshed captures |
+
 ## Source records
 
 The former main commit is preserved by the tag `legacy/v0.7.0`. The original v0.1.0 through v0.7.0 tags are under legacy/. The [source handoff](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/blob/bff7ff43a689f7153cad7db89dc7154fdc40cc7d/AI_CHAT.md) and [QA record](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/blob/bff7ff43a689f7153cad7db89dc7154fdc40cc7d/docs/stage-notes/stage-12.md) retain the earlier development timeline. Version branches were prepared in sequence and integrated with merge commits. The owner excluded GitHub Actions from the migration decision after both jobs on PR #3 stopped before their first step. Local results are recorded in the pull requests.
