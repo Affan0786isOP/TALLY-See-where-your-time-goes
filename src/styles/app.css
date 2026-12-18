@@ -171,6 +171,97 @@ h1 {
   }
 }
 
+/* History (4.3 A): day band with subtotal, then one divided row per session. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.history-count {
+  margin: 4px 0 0;
+  color: var(--color-secondary);
+}
+.history-day {
+  margin-top: var(--space-6);
+}
+.history-day-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-track);
+  border-radius: 7px;
+  font-size: var(--text-label-size);
+  line-height: var(--text-label-lh);
+  font-weight: 700;
+}
+.history-day-head h2 {
+  margin: 0;
+  font: inherit;
+}
+.history-day ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.history-day li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-top: 1px solid var(--color-track);
+}
+.history-day li:first-child {
+  border-top: 0;
+}
+.history-what,
+.history-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.history-subject {
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 700;
+}
+.history-topic,
+.history-meta {
+  color: var(--color-secondary);
+  font-size: var(--text-label-size);
+  line-height: var(--text-label-lh);
+}
+.history-meta span:first-child {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+@media (min-width: 768px) {
+  .history-day li {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+  .history-subject {
+    font-size: 18px;
+  }
+  .history-meta {
+    flex: none;
+    align-items: flex-end;
+    text-align: right;
+  }
+}
+.history-empty {
+  max-width: 480px;
+  margin-top: var(--space-6);
+}
+.history-empty p {
+  margin: var(--space-2) 0 var(--space-4);
+}
+
 .crash {
   max-width: 480px;
   margin: 0 auto;
@@ -400,5 +491,63 @@ html:has(.modal-backdrop) {
   .sheet,
   .confirm {
     animation: none;
+  }
+}
+
+/* Edit and delete (4.4 A) */
+.history-actions {
+  display: flex;
+  gap: var(--space-1);
+}
+.danger-button {
+  background: var(--color-error);
+  color: var(--color-canvas);
+}
+.delete-what {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 var(--space-3);
+  overflow-wrap: anywhere;
+}
+.actions-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.actions-list .text-button {
+  justify-content: start;
+  color: var(--color-ink);
+  text-align: left;
+}
+.actions h2 {
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 767.98px) {
+  /* Phones: the whole row opens Edit; More actions sits above the stretched target. */
+  .history-day li {
+    position: relative;
+  }
+  .row-edit::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .row-more {
+    position: relative;
+    z-index: 1;
+  }
+  .history-actions {
+    align-self: flex-end;
+  }
+  /* Actions open as a bottom sheet. */
+  .modal-backdrop:has(.actions) {
+    align-items: flex-end;
+  }
+  .confirm.actions {
+    margin: 0;
+    width: 100%;
+    border-radius: var(--radius-surface) var(--radius-surface) 0 0;
+    border-width: 2px 0 0;
   }
 }

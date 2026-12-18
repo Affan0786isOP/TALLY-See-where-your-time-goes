@@ -1,19 +1,23 @@
-import { test as base, expect } from '@playwright/test';
+import { test as base, expect, type Page } from '@playwright/test';
 
 // Observers register before any page script runs; any console.error, pageerror,
 // window error or unhandled rejection fails the test at teardown (no allowlist, 6B).
+export async function observeErrors(page: Page, problems: string[]) {
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') problems.push(`console.error: ${msg.text()}`);
+  });
+  page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`));
+  await page.addInitScript(() => {
+    addEventListener('error', (event) => console.error(`window error: ${event.message}`));
+    addEventListener('unhandledrejection', (event) => console.error(`unhandledrejection: ${String(event.reason)}`));
+  });
+}
+
 export const test = base.extend<{ problems: string[] }>({
   problems: [
     async ({ page }, use) => {
       const problems: string[] = [];
-      page.on('console', (msg) => {
-        if (msg.type() === 'error') problems.push(`console.error: ${msg.text()}`);
-      });
-      page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`));
-      await page.addInitScript(() => {
-        addEventListener('error', (event) => console.error(`window error: ${event.message}`));
-        addEventListener('unhandledrejection', (event) => console.error(`unhandledrejection: ${String(event.reason)}`));
-      });
+      await observeErrors(page, problems);
       await use(problems);
       expect(problems, 'browser errors during test').toEqual([]);
     },

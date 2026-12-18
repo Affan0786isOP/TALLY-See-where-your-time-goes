@@ -59,6 +59,18 @@ it.each([[malformed, 0], ['', 0], [mixed, 1]] as const)(
   },
 );
 
+it('flags incomplete History when repair skips a session', () => {
+  const { store } = fixture(mixed);
+  expect(store.load()).toMatchObject({ sessions: [maths], writable: true, loadFailed: true });
+});
+
+it('keeps empty History available when repair only resets the goal', () => {
+  const raw = JSON.stringify({ ...data, sessions: [], goalMinutes: -1 });
+  const { store, keys } = fixture(raw);
+  expect(store.load()).toMatchObject({ sessions: [], goalMinutes: 600, writable: true, loadFailed: false });
+  expect(keys.get(backup)).toBe(raw);
+});
+
 it('ST-04 blocks access and read errors', () => {
   const { io, store } = fixture();
   io.getItem.mockImplementation(fail);
