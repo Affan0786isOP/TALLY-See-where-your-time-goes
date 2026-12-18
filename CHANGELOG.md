@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 - search and filters
+
+Find sessions by text, subject and date without changing weekly totals.
+
+Source revision 5b117aa.
+
 ## 0.4.0 - session management
 
 Browse sessions by local date, correct a record or confirm its deletion.
