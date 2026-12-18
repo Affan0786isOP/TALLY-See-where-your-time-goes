@@ -2,7 +2,7 @@
 
 Tally is a browser-based study planner.
 
-Version 0.10.0 adds the following capability. Keep keyboard focus predictable when leaving dialogs, editing exams and returning to History.
+Version 0.11.0 adds the following capability. Defer hidden chart details and locale setup. Verify the keyboard walkthrough and cross-browser behavior.
 
 ## Run locally
 
