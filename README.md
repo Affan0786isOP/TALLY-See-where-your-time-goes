@@ -4,7 +4,7 @@ Tally helps students log study sessions, track a weekly goal and decide what to 
 
 [Screenshot gallery](docs/assets/screenshots/README.md) · [Changelog](CHANGELOG.md) · [Version history](HISTORY.md) · [Git workflow and naming](CONTRIBUTING.md) · [Tools and credits](docs/submission/tool-disclosures.md)
 
-Version 1.1.0 brings a redesigned Dashboard, History, Study tools and editing experience to desktop and mobile.
+Version 1.1.1 adds a single light and dark mode toggle with a circular reveal from the point you click or tap.
 
 ## Try it in 60 seconds
 
@@ -26,7 +26,7 @@ Version 1.1.0 brings a redesigned Dashboard, History, Study tools and editing ex
 | Streak | Count distinct consecutive study dates ending today or yesterday. Longest streak includes earlier runs. |
 | Exams | Show the earliest upcoming exam, including today. A countdown changes with the local date. Exams add no study minutes. |
 
-History filters only affect the displayed list. Session entry validates dates, whole minutes, confidence and a maximum of 1,440 minutes per day. Light, dark and system themes are available.
+History filters only affect the displayed list. Session entry validates dates, whole minutes, confidence and a maximum of 1,440 minutes per day. Tally follows your device theme until you choose light or dark mode, then remembers your choice on this device.
 
 ## Run locally
 
