@@ -31,13 +31,39 @@ async function setGoal(page: Page, hours: string, minutes = '') {
   return dialog;
 }
 
-test('shows the week, goal progress from the stored sessions', async ({ page }) => {
+test('4.1 A: the confidence cue sits beside progress on laptop and below it on phone', async ({ page, isMobile }) => {
+  await start(page);
+  const goal = (await page.getByRole('region', { name: 'Your week' }).boundingBox())!;
+  const cue = (await page.getByRole('region', { name: 'Weakest subject' }).boundingBox())!;
+  if (isMobile) {
+    expect(cue.y).toBeGreaterThanOrEqual(goal.y + goal.height);
+    const dock = (await page.locator('.dock').boundingBox())!;
+    expect(cue.y + cue.height).toBeLessThanOrEqual(dock.y);
+  } else {
+    expect(cue.x).toBeGreaterThanOrEqual(goal.x + goal.width);
+    expect(cue.y).toBeCloseTo(goal.y, 0);
+  }
+});
+
+test('shows the week, goal progress and subjects from the stored sessions', async ({ page }) => {
   await start(page);
   await expect(page).toHaveTitle('Dashboard · Tally');
   await expect(main(page).getByText('10–16 Dec 2026 · Last 7 days')).toBeVisible();
   await expect(bar(page)).toHaveAttribute('aria-valuenow', '180');
   await expect(bar(page)).toHaveAttribute('aria-valuetext', '30% · 3 h of 10 h');
   await expect(main(page).getByText('7 h short of your goal')).toBeVisible();
+  await expect(main(page).locator('summary').first()).toBeVisible();
+});
+
+test('subject rows open natively and list seven days as text', async ({ page }) => {
+  await start(page);
+  const first = main(page).locator('details').first();
+  await first.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await expect(first).toHaveAttribute('open', '');
+  await expect(first.locator('.daily li')).toHaveCount(7);
+  await page.keyboard.press('Space');
+  await expect(first).not.toHaveAttribute('open', '');
 });
 
 test('F5-11: saving a goal persists it across reload and leaves sessions untouched', async ({ page }) => {
@@ -111,6 +137,12 @@ test('MOB-09: an extreme ratio stays readable and the bar stays capped', async (
   expect(await noOverflow(page)).toBe(true);
 });
 
+test('an empty week points to the first session and shows no weakest section', async ({ page }) => {
+  await start(page, []);
+  await expect(main(page).getByText('Log your first session to see how your time adds up.')).toBeVisible();
+  await expect(main(page).getByRole('heading', { name: /Weakest/ })).toHaveCount(0);
+});
+
 test('unreadable saved data shows the unavailable state, not zero progress', async ({ page }) => {
   await start(page, [], { raw: '{not json' });
   await expect(main(page).getByRole('heading', { name: 'Saved sessions could not be shown' })).toBeVisible();
@@ -122,7 +154,7 @@ test('phone: no horizontal scroll, 44px targets, Add session reachable and goal 
   await start(page, maxWeek, { goal: 1 });
   expect(await noOverflow(page)).toBe(true);
   await expect(page.getByRole('button', { name: 'Add session' })).toBeInViewport();
-  for (const target of [page.getByRole('button', { name: 'Edit goal' }), page.getByRole('button', { name: 'Add session' })]) {
+  for (const target of [page.getByRole('button', { name: 'Edit goal' }), main(page).locator('summary').first()]) {
     const box = (await target.boundingBox())!;
     expect(box.height).toBeGreaterThanOrEqual(44);
   }
