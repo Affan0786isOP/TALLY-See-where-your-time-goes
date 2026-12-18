@@ -102,7 +102,7 @@ h1 {
   padding-block: 8px;
 }
 .brand .logo { color: var(--color-primary); }
-.theme-controls .icon-button { border: 1px solid var(--line); border-radius: 50%; }
+.icon-button.theme-toggle { border: 1px solid var(--line); border-radius: 50%; }
 .dock .primary-button {
   display: inline-flex;
   align-items: center;
@@ -129,13 +129,9 @@ h1 {
   height: 28px;
   width: auto;
 }
-.theme-controls {
-  display: flex;
-  align-items: center;
-}
-@media (max-width: 390px) {
-  .theme-controls .text-button { padding-inline: 6px; font-size: 14px; }
-}
+/* Both snapshots use the icon for their own palette. */
+:root[data-theme='dark'] .theme-moon,
+:root:not([data-theme='dark']) .theme-sun { display: none; }
 
 /* Add session: phone bottom dock (never stacked with sticky tabs), header action from 768px. */
 .dock {

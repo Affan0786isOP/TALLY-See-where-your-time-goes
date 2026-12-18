@@ -4,7 +4,7 @@ import type { Exam } from '../domain/exam';
 import { sampleData } from '../domain/sampleData';
 import type { Session } from '../domain/session';
 import { type Route, parseHash } from './route';
-import { type ThemePref, applyTheme, changeTheme, resolveTheme, systemPrefersDark } from './theme';
+import { type ThemePref, type ResolvedTheme, resolveTheme, systemPrefersDark } from './theme';
 
 // Keep the shell independent of the browser storage adapter.
 export type ShellStorage = {
@@ -109,12 +109,9 @@ export function useShell(storage: ShellStorage) {
   }, []);
 
   const resolved = resolveTheme(pref, systemDark);
-  useEffect(() => applyTheme(resolved), [resolved]);
 
   const choose = useCallback(
-    (next: ThemePref, origin?: { x: number; y: number }) => {
-      const target = resolveTheme(next, systemDark);
-      if (origin && target !== resolved) changeTheme(target, origin);
+    (next: ResolvedTheme) => {
       setPref(next);
       // Keep the choice in memory when the write fails and say so.
       if (storage.saveTheme(next)) {
@@ -126,7 +123,7 @@ export function useShell(storage: ShellStorage) {
           : 'Your theme choice could not be saved. It applies until you close this tab.');
       }
     },
-    [initial.notice, resolved, storage, systemDark],
+    [initial.notice, storage],
   );
 
   // Persist first; publish to the screen only once the write succeeded (6A: validate, propose, persist, publish).
