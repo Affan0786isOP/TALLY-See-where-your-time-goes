@@ -2,7 +2,7 @@
 
 Tally helps students log study sessions, track a weekly goal and decide what to revise. It runs in the browser without an account.
 
-[Screenshot gallery](docs/assets/screenshots/README.md) · [Changelog](CHANGELOG.md) · [Version history](HISTORY.md) · [Tools and credits](docs/submission/tool-disclosures.md)
+[Screenshot gallery](docs/assets/screenshots/README.md) · [Changelog](CHANGELOG.md) · [Version history](HISTORY.md) · [Git workflow and naming](CONTRIBUTING.md) · [Tools and credits](docs/submission/tool-disclosures.md)
 
 Version 1.0.0 packages the verified local application for private review. Deployment and competition submission are separate steps.
 
