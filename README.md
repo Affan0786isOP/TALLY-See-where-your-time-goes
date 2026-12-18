@@ -2,7 +2,7 @@
 
 Tally is a browser-based study planner.
 
-Version 0.9.0 adds the following capability. Start with sample sessions or an empty planner, reset local data, track streaks and manage exam countdowns.
+Version 0.10.0 adds the following capability. Keep keyboard focus predictable when leaving dialogs, editing exams and returning to History.
 
 ## Run locally
 

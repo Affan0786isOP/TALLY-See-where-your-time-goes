@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0 - user experience
+
+Keep keyboard focus predictable when leaving dialogs, editing exams and returning to History.
+
+Source revision 7bc5566.
+
 ## 0.9.0 - study tools
 
 Start with sample sessions or an empty planner, reset local data, track streaks and manage exam countdowns.
