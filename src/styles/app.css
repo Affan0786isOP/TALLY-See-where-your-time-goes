@@ -1,0 +1,199 @@
+/* Shell styles. Palette, spacing, type and motion tokens come from tokens.css. */
+:root {
+  --dock-h: 76px;
+}
+@media (min-width: 768px) {
+  :root {
+    --gutter: var(--space-6);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font: 400 16px/24px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+h1 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 700;
+}
+@media (min-width: 768px) {
+  h1 {
+    font-size: 32px;
+    line-height: 40px;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Controls: 44px targets, radius 10, 140 ms feedback. */
+.icon-button,
+.text-button,
+.primary-button,
+.crash button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  font: 600 16px/24px var(--font-sans);
+  cursor: pointer;
+  transition: background-color var(--motion-feedback), opacity var(--motion-feedback);
+}
+.icon-button,
+.text-button {
+  background: transparent;
+  color: var(--color-ink);
+  display: inline-grid;
+  place-items: center;
+}
+.text-button {
+  padding: 0 12px;
+  color: var(--color-secondary);
+}
+.icon-button:hover,
+.text-button:hover {
+  background: var(--color-track);
+}
+.primary-button,
+.crash button {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  padding: 0 24px;
+}
+.primary-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px var(--gutter);
+}
+.brand {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--color-ink);
+  border-radius: 10px;
+  margin-right: auto;
+}
+.logo {
+  height: 28px;
+  width: auto;
+}
+.theme-controls {
+  display: flex;
+  align-items: center;
+}
+
+/* Add session: phone bottom dock (never stacked with sticky tabs), header action from 768px. */
+.dock {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 20;
+  display: flex;
+  padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom));
+  background: var(--color-canvas);
+  border-top: 1px solid var(--color-track);
+}
+.dock .primary-button {
+  flex: 1;
+}
+@media (min-width: 768px) {
+  .dock {
+    position: static;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+  .dock .primary-button {
+    flex: none;
+  }
+}
+
+/* Tabs stick at the top only; the JS class is dropped on short viewports and enlarged text. */
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 var(--gutter);
+  background: var(--color-canvas);
+  border-bottom: 1px solid var(--color-track);
+}
+.tabs-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--color-secondary);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+.tabs a[aria-current='page'] {
+  color: var(--color-ink);
+  border-bottom-color: var(--color-primary);
+}
+
+.notices {
+  padding: 0 var(--gutter);
+}
+.notice {
+  margin: 8px 0 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--color-secondary);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.page {
+  padding: 24px var(--gutter) calc(var(--dock-h) + 24px + env(safe-area-inset-bottom));
+}
+@media (min-width: 768px) {
+  .page {
+    padding-bottom: 48px;
+  }
+}
+
+.crash {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 48px var(--gutter);
+}
+.crash p {
+  margin: 8px 0 24px;
+}
+
+/* Radial reveal drives the new snapshot; stop the default cross-fade (3.5). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 0;
+}
+::view-transition-new(root) {
+  z-index: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
