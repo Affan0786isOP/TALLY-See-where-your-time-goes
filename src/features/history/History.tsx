@@ -98,6 +98,17 @@ export function History({ active, sessions, today, unavailable, onAdd, onEdit, o
   if (sessions.length === 0) {
     return (
       <section className="history-empty">
+        <svg className="journal-art" viewBox="0 0 160 110" fill="none" aria-hidden="true">
+          <ellipse cx="79" cy="97" rx="61" ry="7" fill="#367566" />
+          <g stroke="#103e35" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
+            <path fill="#82d5b3" d="M9 29h142v65H9z" />
+            <path fill="#fff4d7" d="M80 25Q50 9 15 19v68q35-9 65 6 30-15 65-6V19q-35-10-65 6Z" />
+            <path d="M80 25v68M28 36q19-4 37 2m-37 12q19-4 37 2m-37 12q11-2 22 0" />
+            <path fill="#efaf57" d="m92 61 36-53q4-6 10-2l5 4q4 3 1 8L107 71l-20 8Z" />
+            <path fill="#fff4d7" d="m92 61 15 10-20 8Z" />
+            <path d="m124 14 15 10" />
+          </g>
+        </svg>
         <h2>No sessions yet</h2>
         <p>Sessions you add will be listed here by day.</p>
         <button type="button" className="primary-button" onClick={onAdd}>Add your first session</button>
@@ -135,7 +146,12 @@ export function History({ active, sessions, today, unavailable, onAdd, onEdit, o
       <div role="search" aria-label="Filter history" className="history-filters">
         <div className="field filter-search">
           <label htmlFor="history-search">Search subject or topic</label>
-          <input ref={searchRef} id="history-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <div className="search-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
+            </svg>
+            <input ref={searchRef} id="history-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
+          </div>
         </div>
         {phone ? (
           <button type="button" className="text-button filters-open" onClick={() => setDraft(form)}>Filters</button>
@@ -177,7 +193,14 @@ export function History({ active, sessions, today, unavailable, onAdd, onEdit, o
                 </span>
                 <span className="history-meta">
                   <span>{s.minutes} min</span>
-                  <span>Confidence {s.confidence}/5</span>
+                  <span className="history-confidence">
+                    <svg width="48" height="8" viewBox="0 0 48 8" aria-hidden="true">
+                      {[1, 2, 3, 4, 5].map(n => (
+                        <circle key={n} cx={n * 10 - 6} cy="4" r="3" stroke="currentColor" fill={n <= s.confidence ? 'currentColor' : 'none'} />
+                      ))}
+                    </svg>
+                    Confidence {s.confidence}/5
+                  </span>
                 </span>
                 <span className="history-actions">
                   <button type="button" className="text-button row-edit" data-edit={s.id} aria-label={`Edit ${sessionLabel(s)}`} onClick={() => onEdit(s)}>Edit</button>

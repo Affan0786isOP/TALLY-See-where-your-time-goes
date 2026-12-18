@@ -313,7 +313,7 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
           <h2 id="actions-title">{sessionLabel(actions)}</h2>
           <div className="actions-list">
             <button type="button" className="text-button" onClick={() => startEdit(actions)}>Edit session</button>
-            <button type="button" className="text-button" onClick={() => { setRemoving(actions); setActions(null); }}>Delete session</button>
+            <button type="button" className="text-button destructive" onClick={() => { setRemoving(actions); setActions(null); }}>Delete session</button>
             <button type="button" className="text-button" onClick={() => setActions(null)}>Cancel</button>
           </div>
         </Modal>
