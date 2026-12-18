@@ -272,6 +272,16 @@ for (const theme of ['light', 'dark']) {
   });
 }
 
+test('a completed session fits on a 720px laptop without scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await start(page);
+  await open(page);
+  await fillValid(page);
+  await expect(form(page).getByText(/After saving/)).toBeVisible();
+  await expect(form(page).getByRole('heading', { name: 'Add session' })).toBeInViewport({ ratio: 1 });
+  await expect(form(page).getByRole('button', { name: 'Save session' })).toBeInViewport({ ratio: 1 });
+});
+
 test('both widths: no horizontal overflow, save button reachable, 44px targets', async ({ page }) => {
   await start(page);
   await open(page);

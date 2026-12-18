@@ -236,6 +236,9 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
             setSaved(null);
             setEntryOpen(true);
           }}>
+            <svg width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M3 10h14M10 3v14" />
+            </svg>
             Add session
           </button>
         </div>
@@ -243,6 +246,11 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
       <nav className={stickyTabs ? 'tabs tabs-sticky' : 'tabs'} aria-label="Primary" inert={locked}>
         {AVAILABLE_ROUTES.map((name) => (
           <a key={name} href={hrefFor(name)} aria-current={name === route ? 'page' : undefined}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+              {name === 'dashboard' && <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" />}
+              {name === 'history' && <path d="M3 5v5h5M3.5 10a9 9 0 1 1 1 7M12 7v5l3 2" />}
+              {name === 'study-tools' && <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" />}
+            </svg>
             {ROUTE_LABEL[name]}
           </a>
         ))}
@@ -305,7 +313,7 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
           <h2 id="actions-title">{sessionLabel(actions)}</h2>
           <div className="actions-list">
             <button type="button" className="text-button" onClick={() => startEdit(actions)}>Edit session</button>
-            <button type="button" className="text-button" onClick={() => { setRemoving(actions); setActions(null); }}>Delete session</button>
+            <button type="button" className="text-button destructive" onClick={() => { setRemoving(actions); setActions(null); }}>Delete session</button>
             <button type="button" className="text-button" onClick={() => setActions(null)}>Cancel</button>
           </div>
         </Modal>

@@ -145,6 +145,17 @@ export function StudyTools({ exams, readable, today, onSave, paused, onEditor, o
         if (event.target instanceof HTMLButtonElement) event.target.focus();
       }}>
       <div className="section-head">
+        <svg className="exam-art" viewBox="0 0 120 96" fill="none" aria-hidden="true">
+          <g stroke="#103e35" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" transform="rotate(-6 60 48)">
+            <rect x="14" y="15" width="88" height="73" rx="10" fill="#82d5b3"/>
+            <rect x="14" y="10" width="88" height="73" rx="10" fill="#fff4d7"/>
+            <path fill="#f3b35c" d="M14 31V20q0-10 10-10h68q10 0 10 10v11Z"/>
+            <path d="M33 4v15M58 4v15M83 4v15"/>
+            <path stroke="#80aa96" strokeWidth="7" d="M31 45h3m14 0h3m14 0h3m14 0h3M31 62h3m14 0h3"/>
+            <circle cx="88" cy="69" r="20" fill="#90dfb6"/>
+            <path d="m78 69 7 7 13-15"/>
+          </g>
+        </svg>
         <h2 id="exams-title">Exams</h2>
         {readable && <button type="button" className="primary-button" data-exam-add onClick={() => open({}, 'add')}>Add exam</button>}
       </div>
@@ -163,10 +174,10 @@ export function StudyTools({ exams, readable, today, onSave, paused, onEditor, o
                   <strong className="exam-name">{exam.name}</strong>
                   <span className="exam-meta">{[exam.subject, formatDateLong(exam.examDate)].filter(Boolean).join(' · ')}</span>
                 </div>
-                <span className="exam-count">{countdownLabel(days)}</span>
+                <span className="exam-count" data-today={days === 0}>{countdownLabel(days)}</span>
                 <div className="exam-actions">
                   <button type="button" className="text-button" aria-label={`Edit ${exam.name}`} data-exam-edit={exam.id} onClick={() => open({ exam }, 'edit')}>Edit</button>
-                  <button type="button" className="text-button" aria-label={`Delete ${exam.name}`} onClick={() => { setMessage(''); setRemoving(exam); onEditor('delete'); }}>Delete</button>
+                  <button type="button" className="text-button destructive" aria-label={`Delete ${exam.name}`} onClick={() => { setMessage(''); setRemoving(exam); onEditor('delete'); }}>Delete</button>
                 </div>
               </li>
             );
