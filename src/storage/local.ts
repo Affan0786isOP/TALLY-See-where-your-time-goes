@@ -4,7 +4,7 @@ type Theme = 'system' | 'light' | 'dark';
 type Port = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 type Data = { sessions: Session[]; goalMinutes: number; theme: Theme };
 type Envelope = Data & { schemaVersion: 1; exams?: unknown[]; timer?: unknown };
-type Snapshot = Data & { writable: boolean; notice: string | null };
+type Snapshot = Data & { writable: boolean; notice: string | null; loadFailed: boolean };
 const primary = 'tally.data';
 const backup = 'tally.recovery';
 const fresh = (): Envelope => ({
@@ -19,8 +19,8 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
   let snapshot: Snapshot | undefined;
   let pendingBackup: string | null = null;
 
-  function publish(writable: boolean, notice: string | null): Snapshot {
-    snapshot = { sessions: data.sessions, goalMinutes: data.goalMinutes, theme: data.theme, writable, notice };
+  function publish(writable: boolean, notice: string | null, loadFailed = false): Snapshot {
+    snapshot = { sessions: data.sessions, goalMinutes: data.goalMinutes, theme: data.theme, writable, notice, loadFailed };
     return snapshot;
   }
 
@@ -34,7 +34,7 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
         return publish(true, pendingBackup === null ? null : 'A recovery backup is stored on this device.');
       }
     } catch {
-      return publish(false, 'Storage is unavailable. Your saved data could not be loaded.');
+      return publish(false, 'Storage is unavailable. Your saved data could not be loaded.', true);
     }
     let parsed: unknown;
     try {
@@ -45,7 +45,7 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
     const source: Record<string, unknown> = parsed && typeof parsed === 'object' && !Array.isArray(parsed)
       ? parsed as Record<string, unknown> : {};
     if ('schemaVersion' in source && source.schemaVersion !== 1) {
-      return publish(false, 'This data version is unsupported. Storage is read-only.');
+      return publish(false, 'This data version is unsupported. Storage is read-only.', true);
     }
     const rows: unknown[] = Array.isArray(source.sessions) ? source.sessions : [];
     const sessions = rows.filter(isSession);
@@ -66,11 +66,11 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
     const counts = 'Sessions: ' + sessions.length + ' recovered, ' + skipped + ' skipped.';
     try {
       if (io.getItem(backup) !== null) {
-        return publish(false, counts + ' A backup already exists. Storage is read-only.');
+        return publish(false, counts + ' A backup already exists. Storage is read-only.', true);
       }
       io.setItem(backup, raw);
       if (io.getItem(backup) !== raw) {
-        return publish(false, counts + ' Backup verification failed. Storage is read-only.');
+        return publish(false, counts + ' Backup verification failed. Storage is read-only.', true);
       }
       if (io.getItem(primary) !== raw) {
         data = fresh();
@@ -79,9 +79,9 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
       const repaired = JSON.stringify(data);
       io.setItem(primary, repaired);
       raw = repaired;
-      return publish(true, counts + ' The original data was backed up.');
+      return publish(true, counts + ' The original data was backed up.', !Array.isArray(source.sessions) || skipped > 0);
     } catch {
-      return publish(false, counts + ' Recovery could not finish. Storage is read-only.');
+      return publish(false, counts + ' Recovery could not finish. Storage is read-only.', true);
     }
   }
 
