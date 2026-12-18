@@ -21,11 +21,15 @@ const codePoints = (value: string) => [...value].length;
 export const normalizeSubject = (value: string) => value.trim().replace(/\s+/g, ' ');
 export const subjectKey = (subject: string) => normalizeSubject(subject).toLowerCase();
 
-const subjectOrder = new Intl.Collator('en');
+let subjectOrder: Intl.Collator | undefined;
 
 export function compareSubjectKeys(a: string, b: string): number {
+  if (a === b) return 0;
+  // Lowercase English letters have the same code point and English sort order.
+  if (/^[a-z]+$/.test(a) && /^[a-z]+$/.test(b)) return a < b ? -1 : 1;
+  subjectOrder ??= new Intl.Collator('en');
   const alphabetical = subjectOrder.compare(a, b);
-  if (alphabetical || a === b) return alphabetical;
+  if (alphabetical) return alphabetical;
 
   // English collation can equate distinct keys, such as composed and decomposed accents.
   const left = [...a];
