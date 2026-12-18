@@ -18,13 +18,13 @@
   --note: #ffeccf;
   --note-ink: #774000;
   --rule: color-mix(in srgb, var(--ink) 24%, transparent);
-  --width: min(92%, 90rem);
+  --width: min(83%, 80rem);
   color: var(--ink);
   background: var(--paper);
   min-height: 100svh;
   display: grid;
   grid-template-rows: auto 1fr;
-  font-size: clamp(1rem, 1.46vw, 1.45rem);
+  font-size: clamp(1rem, 1.29vw, 1.22rem);
   line-height: 1.35;
 }
 [data-theme='dark'] .home {
@@ -69,9 +69,9 @@
 }
 .home header, .home main { width: var(--width); margin-inline: auto; }
 .home header, .home nav { gap: clamp(1rem, 3.6vw, 3.6rem); }
-.home header { padding-block: clamp(.8rem, 1.55vw, 1.6rem); border-bottom: 1px solid var(--rule); }
+.home header { padding-block: clamp(.8rem, 1.3vw, 1.35rem); border-bottom: 1px solid var(--rule); }
 .home-brand { margin-right: auto; }
-.home .logo { height: clamp(2.2rem, 4vw, 4rem); }
+.home .logo { height: clamp(2.2rem, 3.4vw, 3.25rem); }
 .home .theme-toggle svg { width: 1.36em; height: 1.36em; }
 .home main {
   display: grid;
@@ -81,13 +81,13 @@
   padding-block: clamp(3rem, 7vh, 7rem);
 }
 .home h1 {
-  font: 540 min(7.92vw, 7.74rem)/1.02 Newsreader, Georgia, serif;
+  font: 540 min(7vw, 6.75rem)/1.02 Newsreader, Georgia, serif;
   letter-spacing: -.045em;
   margin: .28em 0 0;
 }
 .home h1 span, .sample-total strong { color: var(--accent); }
 .home-intro p {
-  font-size: clamp(1.13rem, 2.25vw, 2.2rem);
+  font-size: clamp(1.13rem, 1.95vw, 1.85rem);
   line-height: 1.38;
   color: var(--muted);
   margin: .95em 0 1.55em;
@@ -157,9 +157,9 @@
 .home [popover]::backdrop { background: #10102460; }
 @media (max-width: 58rem) {
   .home { --width: min(90%, 35rem); }
-  .home main { grid-template-columns: 100%; gap: 2.7rem; align-content: center; }
-  .home h1 { font-size: min(14.3vw, 5.55rem); margin: 0; }
-  .home-intro p { font-size: clamp(1.05rem, 4.6vw, 1.45rem); }
+  .home main { grid-template-columns: 100%; gap: 2rem; padding-block: 2rem; align-content: center; }
+  .home h1 { font-size: min(12.8vw, 4.9rem); margin: 0; }
+  .home-intro p { font-size: clamp(1rem, 4.15vw, 1.25rem); }
   .home-actions { font-size: 1rem; gap: .5rem 1.4rem; }
   .home-actions a.open-tally { padding-inline: 1em; }
   .home header { gap: .7rem; }
@@ -168,7 +168,7 @@
   .home header { flex-wrap: wrap; row-gap: 0; padding-bottom: 0; }
   .home nav { order: 1; width: 100%; gap: 1.6rem; }
   .home header, .sample-week { font-size: .9rem; }
-  .home .logo { height: 1.9rem; }
+  .home .logo { height: 1.75rem; }
   .week-sheet { padding: 1em; }
   .week-note { font-size: 1em; }
   .home-actions { font-size: .94rem; column-gap: 1rem; }
