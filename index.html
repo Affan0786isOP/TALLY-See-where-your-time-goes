@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#F6F5EF" />
+    <title>Tally</title>
+    <link rel="preload" href="/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // Pre-paint theme: read-only, same envelope as the app (5.10). Never writes or repairs storage.
+      (function () {
+        var pref = 'system';
+        try {
+          var raw = localStorage.getItem('tally.data');
+          var saved = raw && JSON.parse(raw);
+          var theme = saved && (saved.schemaVersion === undefined || saved.schemaVersion === 1) && saved.theme;
+          if (theme === 'light' || theme === 'dark') pref = theme;
+        } catch (e) {}
+        var dark = pref === 'dark';
+        if (pref === 'system') {
+          try { dark = matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
+        }
+        var resolved = dark ? 'dark' : 'light';
+        var root = document.documentElement;
+        root.dataset.theme = resolved;
+        root.style.colorScheme = resolved;
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#10241F' : '#F6F5EF');
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
