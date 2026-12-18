@@ -8,13 +8,12 @@ type Props = {
 
 export function ThemeToggle({ resolved, onChoose }: Props) {
   const next = resolved === 'dark' ? 'light' : 'dark';
-  const glyph = useRef<SVGSVGElement>(null);
   const activation = useRef<{ x: number; y: number } | 'keyboard' | null>(null);
 
   useLayoutEffect(() => {
     const origin = activation.current;
     activation.current = null;
-    return changeTheme(resolved, origin, glyph.current);
+    return changeTheme(resolved, origin);
   }, [resolved]);
 
   return (
@@ -27,7 +26,7 @@ export function ThemeToggle({ resolved, onChoose }: Props) {
         onChoose(next);
       }}
     >
-      <svg ref={glyph} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
         strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <g className="theme-sun">
           <circle cx="12" cy="12" r="4" />

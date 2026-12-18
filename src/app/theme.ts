@@ -27,7 +27,6 @@ export function applyTheme(theme: ResolvedTheme): void {
 export function changeTheme(
   theme: ResolvedTheme,
   origin: { x: number; y: number } | 'keyboard' | null,
-  glyph: SVGSVGElement | null,
 ) {
   if (!origin || typeof matchMedia !== 'function') {
     applyTheme(theme);
@@ -35,20 +34,10 @@ export function changeTheme(
   }
   const motion = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
   let transition: ViewTransition | undefined;
-  let icon: Animation | undefined;
   let cancelled = false;
-
-  function settle() {
-    if (cancelled || motion.matches) return;
-    icon = glyph?.animate?.([
-      { transform: 'rotate(-30deg) scale(.84)', opacity: 0.6 },
-      { transform: 'rotate(0deg) scale(1)', opacity: 1 },
-    ], { duration: 220, easing: 'cubic-bezier(.23,1,.32,1)' });
-  }
 
   function cancel() {
     cancelled = true;
-    icon?.cancel();
     transition?.skipTransition();
   }
   function reduce() {
@@ -80,13 +69,11 @@ export function changeTheme(
       if (!cancelled) applyTheme(theme);
     }
     transition = undefined;
-    settle();
   }
 
   motion.addEventListener('change', reduce);
   if (origin === 'keyboard' || motion.matches || typeof document.startViewTransition !== 'function') {
     applyTheme(theme);
-    settle();
   } else {
     void reveal(origin);
   }
