@@ -1,6 +1,8 @@
 # Tally
 
-Tally is a browser-based study planner. This first milestone displays the logo and loads the local font. The data model and recovery adapter are tested independently. Session entry arrives in v0.3.0.
+Tally is a browser-based study planner.
+
+Version 0.2.0 adds the following capability. Navigate between Dashboard and History, choose a theme and recover from local storage errors.
 
 ## Run locally
 
