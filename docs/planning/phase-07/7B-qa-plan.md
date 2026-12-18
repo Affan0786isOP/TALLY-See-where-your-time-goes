@@ -1,6 +1,6 @@
 # 7B — Independent QA plan
 
-Claude approved the revisions on 16 Dec 2026. Internal plan, no test results. The [brief mapping](../phase-01/1.3-scoring-strategy.md) requires six working features on laptop and phone. Test tools, widths and gates are project decisions.
+Claude approved the revisions on 16 Dec 2026. Internal plan, no test results. The [brief mapping](https://github.com/Affan0786isOP/Upgrad-Project/blob/bff7ff43a689f7153cad7db89dc7154fdc40cc7d/docs/planning/phase-01/1.3-scoring-strategy.md) requires six working features on laptop and phone. Test tools, widths and gates are project decisions.
 
 ## 7.1B — Lowest sufficient layer
 
@@ -107,7 +107,7 @@ F2-05 uses a temporary persistent profile, saves 90 min and goal 8 h, closes bro
 
 ## 7.8B — Gates and evidence
 
-Trace the six features (36) to the 12 cells, correctness (12) to oracles, usefulness (12) to journeys, design (12) to device and accessibility evidence, code (10) to CI and public repo, video (13) to timed signed-out review, extras (5) to shipped tests. See [scope](../phase-01/1.6-final-scope.md).
+Trace the six features (36) to the 12 cells, correctness (12) to oracles, usefulness (12) to journeys, design (12) to device and accessibility evidence, code (10) to CI and public repo, video (13) to timed signed-out review, extras (5) to shipped tests. See [scope](https://github.com/Affan0786isOP/Upgrad-Project/blob/bff7ff43a689f7153cad7db89dc7154fdc40cc7d/docs/planning/phase-01/1.6-final-scope.md).
 
 S0 = loss, exposure or unavailable app. S1 = wrong required result or blocked journey. S2 = localized issue with usable workaround. S3 = cosmetic. Log ID, SHA, environment, evidence, expected/actual, reproduction, severity, owner, fix and retest. Any failed required assertion blocks its gate regardless of severity. Neither gate credits blocked, skipped or unrun work.
 
@@ -130,4 +130,4 @@ Plan tests alongside features. Five hours for mandatory verification and fixes: 
 - [ ] Check Stage 2 v0.1.0 anonymous production evidence for access, hash refresh and assets. Before release verify UX-01 on stable production domain in clean signed-out contexts at both widths. No preview credentials. Record URL and SHA. Gate remains open until verified.
 - [ ] Review statuses and artifacts against final build. Record release sign-off separately from submission receipt.
 
-See [7A](7A-verification.md) for the additional case bindings and mobile measurements.
+See [7A](https://github.com/Affan0786isOP/Upgrad-Project/blob/bff7ff43a689f7153cad7db89dc7154fdc40cc7d/docs/planning/phase-07/7A-verification.md) for the additional case bindings and mobile measurements.

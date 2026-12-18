@@ -1,0 +1,34 @@
+# Tally tool disclosures
+
+This ledger covers original development and verification. The version migration used Codex Astra to organize and test the existing code and Claude Opus for independent review. Original version references below refer to the archived tags under legacy/. See the [original submission plan](https://github.com/Affan0786isOP/Upgrad-Project/blob/bff7ff43a689f7153cad7db89dc7154fdc40cc7d/docs/planning/phase-08/8B-submission-plan.md) for the planning ledger.
+
+| Tool and revision | Category and use | Evidence | Status |
+| --- | --- | --- | --- |
+| T3 Code, Codex GPT-6.3 Astra and GPT-6.2 Sol | Orchestration, storage, calendar, analytics and goal logic, Dashboard integration, focus recovery, clock, reminders, samples and reset tests | Stage briefs 2–9, v0.2.0–v0.7.0, 7489be0, 1966c03, 39b7ee6 | Executed |
+| Claude Sonnet 5.5 | Shell, session entry, History, corrections, filters, Dashboard, goal editing, reminders, first-open controls and browser tests | v0.2.0–v0.7.0 and Stage 8–9 briefs | Executed |
+| Claude Opus 5.5 | Independent code reviews and clean local reruns | Stage 2–8 review records in AI_CHAT.md, including original pre-rebase commit IDs | Executed |
+| Gemini 4 Hydrogen | Scaffold, workflow, fonts, tokens, test fixtures, fictional sample constants and Git history preparation | Stage 2 brief, tooling files, tests/fixtures, src/domain/sampleData.ts and v0.0.0–v0.7.0 | Executed |
+| codebase-memory-mcp 0.13.0 | Repository index and coverage | 17 Dec local index | Executed |
+| Ponytail 5.3.3 | Coding guidance and Sonnet self-check | Stage 2 brief and shell report | Consulted, self-check executed |
+| Node 24.18.0, npm 11.16.0, TypeScript 5.9.3, Vite 8.4.4, ESLint 10.17.0 | Local build and static checks | Lockfile and local runs | Executed |
+| React and React DOM 19.3.1, CSS, SVG | Browser UI and approved logo | src/app, src/ui and production build | Executed |
+| Vitest 5.1.2, Testing Library, jsdom, Playwright 1.66.0, Chromium, axe Playwright 4.14.1 | Component, browser and accessibility checks | Lockfile, src tests and tests/e2e | Executed |
+| Fontsource Variable DM Sans 5.3.1, Google Fonts v17, OFL 1.1 | Source for Tally DM Sans | public/fonts, README | Modified and tested locally |
+| Python, fontTools 4.62.1, Brotli 1.2.0 | Generate tabular figures and compare outlines | scripts/build-tabular-font.py | Executed |
+| Claude Opus 5.5 | Independent Stage 2 review and clean rerun | Handoffs 54 and 56 | Executed on 4ea1d3a and a45c9c6 |
+| opentype.js 2.0.2, wawoff2 2.0.1 | Inspect font and digit metrics | scripts/verify-dm-sans.mjs | Executed |
+| Git, GitHub and GitHub CLI | Private branch setup and Actions access | 8228bdb and repository metadata | Executed |
+| Web research | Organizer information and hosting terms | [IAIB](https://sot.upgrad.com/events/iaib), [Vercel §4](https://vercel.com/legal/terms) | Consulted |
+
+## Private candidate checks
+
+The corrected build at e235cad includes the Sonnet exam lifecycle fix and Astra's WebKit focus correction. Astra deferred rendering of closed daily breakdowns and checked keyboard access in three engines. Astra used the Chromium CPU profiler and Lighthouse to check the subject sorting and percentage formatting changes. The Stage 12 notes distinguish the partial AutoForge and QualityForge review from independent approval. The browser evidence includes reruns. The video, hosting and submission tools remain unconfirmed.
+
+| Tool | Use | Evidence | Status |
+| --- | --- | --- | --- |
+| T3 Code, Codex Astra, Claude Sonnet 5.5 and Opus 5.5 | B3 and B1 implementation, tests, review and coordination | Stage 11 handoff | Executed |
+| Playwright 1.66.0, Chromium, Firefox, WebKit | Core and bonus tests, local screenshot collection with Chromium | Stage 12 notes and gallery | Executed |
+| Lighthouse 13.8.0 and Chromium 160.0.8195.19 | Three mobile and three desktop Dashboard audits per recorded revision | Stage 12 archive | Executed |
+| Python and Node.js | Dependency inventory and evidence packaging | dependencies.tsv and Stage 12 archive | Executed |
+
+Planning tools and earlier research are recorded in 8B §8.3B. Carry those forward separately from implementation evidence.
