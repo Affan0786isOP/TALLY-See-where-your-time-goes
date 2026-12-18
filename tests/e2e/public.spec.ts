@@ -5,6 +5,13 @@ test('empty entry, fictional week, About and Dashboard share navigation without 
   await page.goto('/');
   await expect(page).toHaveURL(/#\/home$/);
   await expect(page.locator('.dock')).toHaveCount(0);
+  const links = page.locator('.public-footer a');
+  await expect(links).toHaveCount(3);
+  for (const link of await links.all()) {
+    const box = await link.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+  }
   await expect(page.locator('.story-meter')).toContainText('6 h 30 min left');
   await expect(page.locator('.story-meter')).toContainText('35%');
   await expect(page.locator('.story-facts')).toContainText('1/5 on Thursday');

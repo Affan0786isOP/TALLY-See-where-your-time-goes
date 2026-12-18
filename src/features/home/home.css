@@ -299,6 +299,8 @@
 .public-footer div:last-child { justify-self: end; }
 .public-footer a, .study-footer a {
   display: inline-flex;
+  justify-content: center;
+  min-width: var(--target-min);
   align-items: center;
   gap: .3em;
   min-height: 44px;

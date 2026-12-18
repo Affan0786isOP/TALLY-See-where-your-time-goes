@@ -2,7 +2,7 @@
 
 ## Home, About and the study app on the v1.2.0 branch
 
-Local Chromium production build at 6d58ca7, with reduced motion. The public pages show the fictional week. The study screens use Load sample data. The phone captures expand vertically to keep the dock clear of the records.
+Local Chromium production captures with reduced motion, including the updated public footer. The public pages show the fictional week. The study screens use Load sample data. The phone captures expand vertically to keep the dock clear of the records.
 
 | Page | Desktop light | Desktop dark | Phone light | Phone dark |
 | --- | --- | --- | --- | --- |
