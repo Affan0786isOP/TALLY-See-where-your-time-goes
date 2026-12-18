@@ -188,7 +188,10 @@ test.describe('MOB-07/08 layout', () => {
     const tabs = (await page.getByRole('navigation', { name: 'Primary' }).boundingBox())!;
     const add = (await page.getByRole('button', { name: 'Add session' }).boundingBox())!;
     expect(tabs.y).toBeGreaterThanOrEqual(0);
-    expect(tabs.y + tabs.height <= add.y || add.y + add.height <= tabs.y).toBe(true);
+    // Wide screens share one header row. On phones the dock sits below the tabs.
+    const separateRows = tabs.y + tabs.height <= add.y || add.y + add.height <= tabs.y;
+    const separateColumns = tabs.x + tabs.width <= add.x || add.x + add.width <= tabs.x;
+    expect(separateRows || separateColumns).toBe(true);
   });
 
   test('MOB-08: short viewport releases sticky tabs; content stays reachable', async ({ page }) => {
