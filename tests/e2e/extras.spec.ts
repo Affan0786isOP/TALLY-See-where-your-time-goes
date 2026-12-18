@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, SEED, test } from './fixtures';
+import { expect, SEED, test, followTab, primaryNavigation } from './fixtures';
 
 const id = (n: number) => `${String(n).padStart(2, '0')}a1f704-99e8-48cc-87c5-53916e84be8a`;
 const session = (n: number, studyDate: string) => ({
@@ -26,7 +26,7 @@ test.describe('B3 streak', () => {
     await expect(streak(page)).toContainText('Longest: 3 days');
     await expect(streak(page).getByRole('listitem')).toHaveCount(7);
     await expect(streak(page).getByRole('listitem').last()).toContainText('Studied');
-    await expect(page.getByRole('link', { name: 'Study tools' })).toBeVisible();
+    await expect((await primaryNavigation(page)).getByRole('link', { name: 'Study tools' })).toBeVisible();
   });
 
   test('B3-04: a gap yesterday leaves 1 day current and 3 longest', async ({ page }) => {
@@ -108,7 +108,7 @@ test.describe('B1 exams', () => {
   test('B1-16: a past exam is kept as Past and the Dashboard omits the countdown', async ({ page }) => {
     await open(page, 'dashboard', { exams: [exam(1, 'Old exam', '2026-12-15')] });
     await expect(page.getByRole('region', { name: 'Next exam' })).toHaveCount(0);
-    await page.getByRole('link', { name: 'Study tools' }).click();
+    await followTab(page, 'Study tools');
     await expect(page.locator('main')).toContainText('Old exam');
     await expect(page.locator('main')).toContainText('Past');
   });

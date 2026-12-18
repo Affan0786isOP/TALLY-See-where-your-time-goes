@@ -2,10 +2,10 @@ import AxeBuilder from '@axe-core/playwright';
 import { writeFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { historyH } from '../fixtures/history';
-import { expect, SEED, test } from './fixtures';
+import { expect, SEED, test, followTab } from './fixtures';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
-const go = (page: Page, name: string) => page.getByRole('navigation').getByRole('link', { name }).click();
+const go = followTab;
 
 async function evidence(page: Page, feature: string) {
   await page.evaluate(() => document.fonts.ready);
@@ -174,7 +174,7 @@ test('NAV-04 MOB-08: both routes release tabs and reveal the final focused contr
       }
       await expect(page.getByRole('button', { name: /timer/i })).toHaveCount(0);
       await expect(page.locator('a[href*="timer"]')).toHaveCount(0);
-      const tabs = page.getByRole('navigation', { name: 'Primary' });
+      const tabs = page.getByRole('banner');
       await expect(tabs).not.toHaveCSS('position', 'sticky');
       const last = page.locator('main button:visible').last();
       await last.focus();

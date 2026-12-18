@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { SEED, expect, test } from './fixtures';
+import { SEED, expect, test, followTab } from './fixtures';
 
 const NOW = new Date('2026-12-16T12:00:00+05:30');
 const MATHS = {
@@ -13,7 +13,7 @@ async function start(page: Page, sessions: object[] = [], theme = 'light') {
     ([key, value]) => { if (!localStorage.getItem(key)) localStorage.setItem(key, value); },
     ['tally.data', JSON.stringify({ ...SEED, theme, sessions })] as const,
   );
-  await page.goto('/');
+  await page.goto('/#/dashboard');
 }
 const stored = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('tally.data')!).sessions);
 const form = (page: Page) => page.getByRole('dialog', { name: 'Add session' });
@@ -211,7 +211,7 @@ test.describe('UX-18 discard rules', () => {
 
   test('Back preserves the previous route when staying and Forward works after discard', async ({ page }) => {
     await start(page);
-    await page.getByRole('link', { name: 'History' }).click();
+    await followTab(page, 'History');
     await expect(page).toHaveURL(/#\/history$/);
     await open(page);
     await page.getByLabel('Minutes studied').fill('45');

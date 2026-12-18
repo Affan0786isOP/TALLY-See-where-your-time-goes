@@ -5,7 +5,7 @@ import base from './playwright.config';
 const engines = ['chromium', 'firefox', 'webkit'] as const;
 export default defineConfig({
   ...base,
-  testMatch: /(?:core-gate|extras|extras-integration|exam-exits|dialog-navigation)\.spec\.ts$/,
+  testMatch: /(?:public|core-gate|extras|extras-integration|exam-exits|dialog-navigation)\.spec\.ts$/,
   retries: 0,
   workers: 1,
   projects: engines.flatMap(browserName => [320, 1280].map(width => ({

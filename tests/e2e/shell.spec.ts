@@ -1,23 +1,23 @@
 import AxeBuilder from '@axe-core/playwright';
-import { SEED, expect, test } from './fixtures';
+import { SEED, expect, test, followTab, primaryNavigation } from './fixtures';
 
 const seed = (theme: string) => JSON.stringify({ ...SEED, theme });
 
 test.describe('navigation', () => {
-  test('NAV: empty hash opens Dashboard; Study tools joins the tabs because exams ship', async ({ page }) => {
-    await page.goto('/');
+  test('NAV: explicit hash opens Dashboard; Study tools joins the tabs because exams ship', async ({ page }) => {
+    await page.goto('/#/dashboard');
     await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
-    const tabs = page.getByRole('navigation', { name: 'Primary' }).getByRole('link');
-    await expect(tabs).toHaveText(['Dashboard', 'History', 'Study tools']);
-    await expect(page.getByRole('link', { name: 'Dashboard' }).last()).toHaveAttribute('aria-current', 'page');
+    const tabs = (await primaryNavigation(page)).getByRole('link');
+    await expect(tabs).toHaveText(['Home', 'Dashboard', 'History', 'Study tools']);
+    await expect(tabs.filter({ hasText: /^Dashboard$/ })).toHaveAttribute('aria-current', 'page');
   });
 
   test('NAV: tab click changes hash and heading; unknown and unavailable hashes fall back', async ({ page }) => {
-    await page.goto('/');
-    await page.getByRole('link', { name: 'History', exact: true }).click();
+    await page.goto('/#/dashboard');
+    await followTab(page, 'History');
     await expect(page).toHaveURL(/#\/history$/);
     await expect(page.getByRole('heading', { level: 1, name: 'History' })).toBeVisible();
-    for (const hash of ['#/nope', '#/timer', '#']) {
+    for (const hash of ['#/nope', '#/timer', '#/missing']) {
       await page.goto(`/${hash}`);
       await page.reload();
       await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
@@ -28,12 +28,12 @@ test.describe('navigation', () => {
     await page.goto('/#/history');
     await page.reload();
     await expect(page).toHaveURL(/#\/history$/);
-    await expect(page.getByRole('link', { name: 'History', exact: true })).toHaveAttribute('aria-current', 'page');
+    await expect((await primaryNavigation(page)).getByRole('link', { name: 'History', exact: true })).toHaveAttribute('aria-current', 'page');
   });
 
   test('back and forward follow hash history', async ({ page }) => {
     await page.goto('/#/dashboard');
-    await page.getByRole('link', { name: 'History', exact: true }).click();
+    await followTab(page, 'History');
     await page.goBack();
     await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
     await page.goForward();
@@ -44,7 +44,7 @@ test.describe('navigation', () => {
 test.describe('theme', () => {
   test('follows the device until an explicit choice, then remembers it', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
-    await page.goto('/');
+    await page.goto('/#/dashboard');
     const root = page.locator('html');
     await expect(root).toHaveAttribute('data-theme', 'dark');
     await page.getByRole('button', { name: 'Switch to light theme' }).click();
@@ -76,13 +76,13 @@ test.describe('theme', () => {
       localStorage.setItem('tally.data', JSON.stringify({ schemaVersion: 2, theme: 'dark' }));
     });
     await page.route('**/assets/*.js', route => route.fulfill({ contentType: 'text/javascript', body: '' }));
-    await page.goto('/');
+    await page.goto('/#/dashboard');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   });
 
   test('the 44px keyboard toggle keeps focus and changes the theme', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' });
-    await page.goto('/');
+    await page.goto('/#/dashboard');
     const toggle = page.getByRole('button', { name: /Switch to (dark|light) theme/ });
     const box = (await toggle.boundingBox())!;
     expect(box.width).toBeGreaterThanOrEqual(44);
@@ -95,7 +95,7 @@ test.describe('theme', () => {
 
   test('pointer reveal captures the old palette before switching in either direction', async ({ page, isMobile }) => {
     await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'no-preference' });
-    await page.goto('/');
+    await page.goto('/#/dashboard');
     await page.evaluate(() => {
       const root = document.documentElement;
       const animate = SVGElement.prototype.animate;
@@ -150,7 +150,7 @@ test.describe('theme', () => {
 
   test('reduced motion applies the theme immediately', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
-    await page.goto('/');
+    await page.goto('/#/dashboard');
     await page.evaluate(() => {
       document.startViewTransition = () => {
         document.documentElement.dataset.attempted = 'true';
@@ -163,7 +163,7 @@ test.describe('theme', () => {
   });
 
   test('UX-14a: choosing Dark touches only the theme field', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/#/dashboard');
     await page.getByRole('button', { name: 'Switch to dark theme' }).click();
     const stored = JSON.parse((await page.evaluate(() => localStorage.getItem('tally.data')))!);
     expect(stored).toEqual({ ...SEED, theme: 'dark' });
@@ -175,7 +175,7 @@ test.describe('theme', () => {
         throw new DOMException('quota', 'QuotaExceededError');
       };
     });
-    await page.goto('/');
+    await page.goto('/#/dashboard');
     await page.getByRole('button', { name: 'Switch to dark theme' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expect(page.getByRole('status')).toContainText('could not be saved');
@@ -196,7 +196,7 @@ test.describe('theme', () => {
 
 test.describe('storage integration', () => {
   test('opening the app never writes defaults', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/#/dashboard');
     expect(await page.evaluate(() => localStorage.length)).toBe(0);
   });
 
@@ -211,7 +211,7 @@ test.describe('storage integration', () => {
       },
       [data],
     );
-    await page.goto('/');
+    await page.goto('/#/dashboard');
     await page.reload();
     expect(await page.evaluate(() => localStorage.getItem('tally.data'))).toBe(data);
     await page.getByRole('button', { name: 'Switch to dark theme' }).click();
@@ -229,7 +229,7 @@ test.describe('storage integration', () => {
         throw new DOMException('denied', 'SecurityError');
       };
     });
-    await page.goto('/');
+    await page.goto('/#/dashboard');
     await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
     await expect(page.getByRole('status')).toContainText('could not be loaded');
   });
@@ -237,7 +237,7 @@ test.describe('storage integration', () => {
 
 test.describe('error boundary', () => {
   test('ERR-02: normal load produces no browser errors and no crash screen', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/#/dashboard');
     await expect(page.getByRole('alert')).toHaveCount(0);
   });
 });
@@ -245,7 +245,7 @@ test.describe('error boundary', () => {
 test.describe('MOB-07/08 layout', () => {
   test('navbar compacts beyond 40px and expands on return', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.goto('/');
+    await page.goto('/#/dashboard');
     await page.addStyleTag({ content: 'body { min-height: 200vh }' });
     const header = page.getByRole('banner');
     const width = await page.evaluate(() => document.documentElement.clientWidth);
@@ -263,7 +263,7 @@ test.describe('MOB-07/08 layout', () => {
       expect(dock.y + dock.height).toBeCloseTo(page.viewportSize()!.height, 0);
     }
     await page.evaluate(() => scrollTo(0, 40));
-    await expect(header).toHaveCSS('border-radius', '12px');
+    await expect(header).toHaveCSS('border-radius', '0px');
     expect((await header.boundingBox())!.width).toBeCloseTo(expanded.width, 0);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.evaluate(() => scrollTo(0, 120));
@@ -275,11 +275,14 @@ test.describe('MOB-07/08 layout', () => {
     page.getByRole('banner').evaluate((el) => getComputedStyle(el).position);
 
   test('MOB-07: tabs stick at top only and never overlap the Add dock', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/#/dashboard');
     expect(await tabsPosition(page)).toBe('sticky');
     await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
-    const tabs = (await page.getByRole('navigation', { name: 'Primary' }).boundingBox())!;
-    const add = (await page.getByRole('button', { name: 'Add session' }).boundingBox())!;
+    // Read both boxes in the same animation frame while the header compacts.
+    const { tabs, add } = await page.locator('.tabs:visible, .menu-toggle:visible').evaluate(nav => ({
+      tabs: nav.getBoundingClientRect().toJSON(),
+      add: document.querySelector('.dock button')!.getBoundingClientRect().toJSON(),
+    }));
     expect(tabs.y).toBeGreaterThanOrEqual(0);
     // Wide screens share one header row. On phones the dock sits below the tabs.
     const separateRows = tabs.y + tabs.height <= add.y || add.y + add.height <= tabs.y;
@@ -290,7 +293,7 @@ test.describe('MOB-07/08 layout', () => {
   test('MOB-08: short viewport releases sticky tabs; content stays reachable', async ({ page }) => {
     const { width } = page.viewportSize()!;
     await page.setViewportSize({ width, height: 559 });
-    await page.goto('/');
+    await page.goto('/#/dashboard');
     expect(await tabsPosition(page)).not.toBe('sticky');
     await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
     // Last content block, not the page box: the box's bottom padding is the reserve under the dock.
@@ -300,23 +303,23 @@ test.describe('MOB-07/08 layout', () => {
   });
 
   test('MOB-08: enlarged text releases sticky tabs', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/#/dashboard');
     await page.addStyleTag({ content: 'html{font-size:24px}' });
     await page.setViewportSize({ ...page.viewportSize()!, height: 641 });
     await expect.poll(() => tabsPosition(page)).not.toBe('sticky');
   });
 
   test('at least 320 CSS px of content stays unobscured after tabs and dock', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/#/dashboard');
     const vh = page.viewportSize()!.height;
-    const tabs = (await page.getByRole('navigation', { name: 'Primary' }).boundingBox())!;
+    const tabs = (await page.getByRole('banner').boundingBox())!;
     const dock = (await page.locator('.dock').boundingBox())!;
     const dockOverlay = dock.y > 100 ? vh - dock.y : 0;
     expect(vh - (tabs.y + tabs.height) - dockOverlay).toBeGreaterThanOrEqual(320 - 1);
   });
 
   test('no horizontal scroll', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/#/dashboard');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 });

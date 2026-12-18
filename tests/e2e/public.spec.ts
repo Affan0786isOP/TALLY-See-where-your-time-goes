@@ -1,0 +1,102 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, followTab, SEED, test } from './fixtures';
+
+test('empty entry, fictional week, About and Dashboard share navigation without writing records', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveURL(/#\/home$/);
+  await expect(page.locator('.dock')).toHaveCount(0);
+  await expect(page.locator('.story-meter')).toContainText('6 h 30 min left');
+  await expect(page.locator('.story-meter')).toContainText('35%');
+  await expect(page.locator('.story-facts')).toContainText('1/5 on Thursday');
+  const bracket = await page.locator('.story-add svg').evaluate(svg => {
+    const track = document.querySelector('.story-track')!.getBoundingClientRect();
+    const rect = svg.getBoundingClientRect();
+    return [rect.left, rect.right].map(x => Math.round(1000 * (x - track.left) / track.width));
+  });
+  expect(bracket).toEqual([300, 350]);
+  await followTab(page, 'About');
+  await expect(page.locator('h1')).toBeFocused();
+  await expect(page).toHaveTitle(/About/);
+  await expect(page.locator('.maths-equation')).toHaveText('210 \u00f7 600 \u00d7 100 = 35%');
+  await expect(page.locator('.about-creator a')).toHaveCount(2);
+  await expect(page.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/Affan0786isOP');
+  await expect(page.getByRole('link', { name: 'Portfolio' })).toHaveAttribute('href', 'https://affan.co.in/');
+  await page.reload();
+  await expect(page.locator('.dock')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.length)).toBe(0);
+  await page.locator('main .open-tally').press('Enter');
+  await expect(page.locator('h1')).toHaveText('Dashboard');
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/about$/);
+  await page.goForward();
+  await expect(page.locator('h1')).toHaveText('Dashboard');
+  await page.getByRole('link', { name: 'About TALLY' }).click();
+  await expect(page.locator('h1')).toHaveText(/revise next/);
+});
+
+test('public routes isolate records and never recover unreadable data, even on theme change', async ({ page }) => {
+  await page.goto('/#/about');
+  for (const raw of ['broken', JSON.stringify({ ...SEED, schemaVersion: 99 })]) {
+    await page.evaluate(value => localStorage.setItem('tally.data', value), raw);
+    await page.goto('/');
+    await expect(page).toHaveURL(/#\/home$/);
+    await page.locator('.theme-toggle').click();
+    await expect(page.getByRole('status')).toContainText('could not be saved');
+    await followTab(page, 'About');
+    expect(await page.evaluate(() => [localStorage.getItem('tally.data'), localStorage.getItem('tally.recovery')])).toEqual([raw, null]);
+  }
+});
+
+test('preferences stay on Home, saved sessions or exams enter Dashboard, explicit About wins', async ({ page }) => {
+  const id = '1fa1f704-99e8-48cc-87c5-53916e84be8a';
+  const subject = 'Private subject';
+  await page.goto('/#/home');
+  for (const [index, record] of [
+    { goalMinutes: 450, theme: 'dark' },
+    { exams: [{ id, name: 'Private exam', subject, examDate: '2026-12-20' }] },
+    { sessions: [{ id, studyDate: '2026-12-16', subject, minutes: 35, confidence: 3, createdAt: 1 }] },
+  ].entries()) {
+    const raw = JSON.stringify({ ...SEED, ...record });
+    await page.evaluate(value => localStorage.setItem('tally.data', value), raw);
+    await page.goto('/');
+    await expect(page).toHaveURL(index ? /#\/dashboard$/ : /#\/home$/);
+    await page.goto('/#/about');
+    await expect(page.locator('.about-hero')).toBeVisible();
+    await expect(page.locator('main')).not.toContainText(subject);
+    expect(await page.evaluate(() => localStorage.getItem('tally.data'))).toBe(raw);
+  }
+});
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test('public contrast, landmarks and page width in ' + colorScheme, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    for (const route of ['home', 'about']) {
+      await page.goto('/#/' + route);
+      await expect(page.locator('h1')).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations.map(v => [v.id, v.nodes.map(n => n.target)])).toEqual([]);
+    }
+  });
+}
+
+test('a public Back destination protects the draft and reset restores first entry', async ({ page }) => {
+  await page.goto('/#/about');
+  await page.locator('main .open-tally').click();
+  await page.getByRole('button', { name: 'Load sample data' }).click();
+  await page.getByRole('button', { name: 'Add session' }).click();
+  await page.getByLabel('Minutes studied').fill('45');
+  await page.goBack();
+  await page.getByRole('button', { name: 'Keep editing' }).click();
+  await expect(page.getByLabel('Minutes studied')).toHaveValue('45');
+  await page.goBack();
+  await page.getByRole('button', { name: 'Discard', exact: true }).click();
+  await expect(page.locator('.about-hero')).toBeVisible();
+  await page.goForward();
+  await page.getByRole('main').getByRole('button', { name: 'Clear all data', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Clear all data', exact: true }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.goto('/');
+  await expect(page).toHaveURL(/#\/home$/);
+});

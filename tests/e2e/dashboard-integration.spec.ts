@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { historyH, sampleS } from '../fixtures/history';
-import { expect, observeErrors, SEED, test } from './fixtures';
+import { expect, observeErrors, SEED, test, followTab } from './fixtures';
 
 async function start(page: Page, sessions: typeof historyH) {
   await page.clock.setFixedTime(new Date('2026-12-16T12:00:00+05:30'));
@@ -11,7 +11,7 @@ async function start(page: Page, sessions: typeof historyH) {
 }
 
 async function navigate(page: Page, name: 'Dashboard' | 'History') {
-  await page.getByRole('navigation').getByRole('link', { name }).click();
+  await followTab(page, name);
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 }
 

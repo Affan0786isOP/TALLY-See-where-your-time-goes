@@ -18,7 +18,11 @@ test('8B keyboard rehearsal from sample load through refresh', async ({ page }) 
     await key('Enter');
   }
   const button = (name: string) => activate(page.getByRole('button', { name, exact: true }));
-  const go = (name: string) => activate(page.getByRole('navigation').getByRole('link', { name }));
+  async function go(name: string) {
+    const menu = page.getByRole('button', { name: 'Open navigation' });
+    if (await menu.isVisible()) await activate(menu);
+    await activate(page.getByRole('navigation').getByRole('link', { name }));
+  }
   async function type(field: string, value: string) {
     await tabTo(page.getByRole('dialog').getByLabel(field));
     await key('ControlOrMeta+a');
