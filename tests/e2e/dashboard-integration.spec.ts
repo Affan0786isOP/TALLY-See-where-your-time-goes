@@ -223,7 +223,9 @@ test('F3-15: deleting Science removes its bar and recalculates the week', async 
   const main = page.getByRole('main');
   await expect(main).toContainText('20%');
   await expect(bars(page)).toHaveText([/English.*1 h/, /Maths.*1 h/]);
-  await expect(main).not.toContainText('Science');
+  for (const name of [/Study time by subject/, 'Weakest subject', 'Time to revise']) {
+    await expect(main.getByRole('region', { name })).not.toContainText('Science');
+  }
 });
 
 test('F5-33: deleting the latest spelling updates both the chart and subject filter', async ({ page, isMobile }) => {

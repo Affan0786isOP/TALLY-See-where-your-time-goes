@@ -3,6 +3,15 @@ import { test as base, expect, type Page } from '@playwright/test';
 // Observers register before any page script runs; any console.error, pageerror,
 // window error or unhandled rejection fails the test at teardown (no allowlist, 6B).
 export async function observeErrors(page: Page, problems: string[]) {
+  const assets = new Set(['script', 'stylesheet', 'font', 'image']);
+  page.on('response', response => {
+    if (assets.has(response.request().resourceType()) && response.status() >= 400) {
+      problems.push(`Asset HTTP ${response.status()}: ${response.url()}`);
+    }
+  });
+  page.on('requestfailed', request => {
+    if (assets.has(request.resourceType())) problems.push(`Asset failed: ${request.url()} ${request.failure()?.errorText}`);
+  });
   page.on('console', (msg) => {
     if (msg.type() === 'error') problems.push(`console.error: ${msg.text()}`);
   });
