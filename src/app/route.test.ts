@@ -19,12 +19,12 @@ describe('parseHash', () => {
     },
   );
 
-  it('resolves unavailable study tools to dashboard (NAV-05)', () => {
-    expect(parseHash('#/study-tools')).toBe('dashboard');
+  it('resolves study tools now that exams ship (NAV-07)', () => {
+    expect(parseHash('#/study-tools')).toBe('study-tools');
   });
 
-  it('accepts study tools only when the caller lists it as available', () => {
-    expect(parseHash('#/study-tools', ['dashboard', 'history', 'study-tools'])).toBe('study-tools');
+  it('falls back to dashboard when the caller does not list study tools (NAV-05)', () => {
+    expect(parseHash('#/study-tools', ['dashboard', 'history'])).toBe('dashboard');
   });
 });
 

@@ -25,6 +25,30 @@ describe('dueSubjects (5.6)', () => {
     expect(gaps([s({ studyDate: '2026-12-12' }), s({ studyDate: '2026-12-13' })])).toEqual([['Science', 3]]);
   });
 
+  it('F6-04: a session today clears the warning; F6-05/06: removing or back-moving it brings the warning back', () => {
+    const old = s({ studyDate: '2026-12-13' });
+    const today = s({ studyDate: TODAY });
+    expect(gaps([old, today])).toEqual([]);
+    expect(gaps([old])).toEqual([['Science', 3]]);
+    expect(gaps([old, { ...today, studyDate: '2026-12-12' }])).toEqual([['Science', 3]]);
+  });
+
+  it('F6-07: moving the only newer session to today clears the warning', () => {
+    const a = s({ studyDate: '2026-12-12' });
+    const b = s({ studyDate: '2026-12-13' });
+    expect(gaps([a, b])).toEqual([['Science', 3]]);
+    expect(gaps([{ ...a, studyDate: TODAY }, b])).toEqual([]);
+  });
+
+  it('F6-08: deleting the only session leaves no warning', () => {
+    expect(gaps([s({ studyDate: '2026-12-13' })])).toEqual([['Science', 3]]);
+    expect(gaps([])).toEqual([]);
+  });
+
+  it('F6-10: a rejected future-dated entry would not hide the due warning, and a stored one is ignored', () => {
+    expect(gaps([s({ studyDate: '2026-12-13' }), s({ studyDate: '2026-12-17' })])).toEqual([['Science', 3]]);
+  });
+
   it('F6-09: a subject that was never logged is never due', () => {
     expect(dueSubjects([], TODAY)).toEqual([]);
   });
@@ -58,6 +82,21 @@ describe('dueSubjects (5.6)', () => {
     expect(gaps(overnight, '2026-12-17')).toEqual([['Maths', 7], ['Science', 3]]);
   });
 
+  it('DT-06: three calendar days apart across a 23-hour daylight-saving day is still three', () => {
+    expect(gaps([s({ studyDate: '2026-03-07' })], '2026-03-10')).toEqual([['Science', 3]]);
+    expect(gaps([s({ studyDate: '2026-10-24' })], '2026-10-27')).toEqual([['Science', 3]]);
+    expect(gaps([s({ studyDate: '2026-03-08' })], '2026-03-10')).toEqual([]);
+  });
+
+  it('F5-33: a due reminder follows the latest-created spelling and reverts after deleting it', () => {
+    const first = s({ id: 'a', subject: 'maths', studyDate: '2026-12-13', createdAt: 1 });
+    const newer = s({ id: 'b', subject: 'Maths', studyDate: '2026-12-12', createdAt: 2 });
+    expect(gaps([first, newer])).toEqual([['Maths', 3]]);
+    expect(gaps([first])).toEqual([['maths', 3]]);
+    const tie = [{ ...first, createdAt: 9 }, { ...newer, createdAt: 9 }];
+    expect(gaps(tie)).toEqual([['Maths', 3]]);
+  });
+
   it('writes the 5.6 sentence with the display name literally (SEC-03)', () => {
     const [due] = dueSubjects([s({ subject: '<b>Maths</b>', studyDate: '2026-12-13' })], TODAY);
     expect(dueSentence(due!)).toBe("You haven't studied <b>Maths</b> for 3 days. Time to revise it!");
@@ -74,6 +113,9 @@ describe('goalFeedback (5.8)', () => {
     [45, 600, "You're 9 h 15 min short of this week's target."],
     [210, 600, "You're 6 h 30 min short of this week's target."],
     [450, 600, "You're 2 h 30 min short of this week's target."],
+    [300, 600, "You're 5 hours short of this week's target."],
+    [180, 300, "You're 2 hours short of this week's target."],
+    [420, 600, "You're 3 hours short of this week's target."],
   ])('shortfall %i of %i', (studied, goal, text) => {
     expect(goalFeedback(studied, goal)).toEqual({ reached: false, text });
   });

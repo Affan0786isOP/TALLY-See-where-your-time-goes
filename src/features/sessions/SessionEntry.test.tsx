@@ -156,6 +156,41 @@ describe('session entry form (4.2 B+)', () => {
     expect(screen.getByText('Total study time for this date cannot exceed 1,440 minutes. You can add up to 440 more minutes.')).toBeInTheDocument();
   });
 
+  it.each(['2000-01-01', '2024-02-29'])('F1-11/12: saves %s once with zero weekly minutes', async date => {
+    const { user, store } = setup();
+    await open(user);
+    await fillValid(user);
+    fireDate(screen.getByLabelText('Study date'), date);
+    await user.click(screen.getByRole('button', { name: 'Save session' }));
+    expect(store.sessions).toHaveLength(1);
+    expect(store.sessions[0]).toMatchObject({ studyDate: date, minutes: 45 });
+    expect(screen.getByRole('progressbar', { name: 'Weekly goal progress' })).toHaveAttribute('aria-valuenow', '0');
+  });
+
+  it('F1-15: omits an empty topic from the saved 45-minute record', async () => {
+    const { user, store } = setup();
+    await open(user);
+    await fillValid(user);
+    await user.click(screen.getByRole('button', { name: 'Save session' }));
+    expect(store.sessions).toHaveLength(1);
+    expect(store.sessions[0]).toMatchObject({ subject: 'Maths', minutes: 45 });
+    expect(store.sessions[0]).not.toHaveProperty('topic');
+  });
+
+  it('F1-25: a custom Robotics subject saved at 1 minute and confidence 5 appears as 1 min and 5/5', async () => {
+    const { user, store } = setup();
+    await open(user);
+    await user.type(screen.getByLabelText('Subject'), 'Robotics');
+    await user.type(screen.getByLabelText('Minutes studied'), '1');
+    await user.click(screen.getByRole('radio', { name: '5' }));
+    await user.click(screen.getByRole('button', { name: 'Save session' }));
+    expect(store.sessions).toMatchObject([{ subject: 'Robotics', minutes: 1, confidence: 5 }]);
+    await user.click(screen.getByRole('link', { name: 'History' }));
+    const row = screen.getByText('Robotics', { selector: '.history-subject' }).closest('li')!;
+    expect(within(row).getByText('1 min')).toBeInTheDocument();
+    expect(within(row).getByText('Confidence 5/5')).toBeInTheDocument();
+  });
+
   it('ST-05: a failed write keeps the draft, shows the failure and saves nothing', async () => {
     const { user, store } = setup([], { fail: true });
     await open(user);
