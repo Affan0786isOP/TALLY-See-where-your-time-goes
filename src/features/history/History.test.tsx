@@ -11,7 +11,7 @@ const make = (over: Partial<Session> = {}): Session => ({
 // Row text without the Edit / More controls.
 const details = (li: HTMLElement) => [...li.querySelectorAll('.history-what, .history-meta')].map((e) => e.textContent).join('');
 const show = (sessions: Session[], extra: Partial<Parameters<typeof History>[0]> = {}) =>
-  render(<History sessions={sessions} today="2026-12-16" unavailable={false} onAdd={() => {}} onEdit={() => {}} onMore={() => {}} {...extra} />);
+  render(<History active sessions={sessions} today="2026-12-16" unavailable={false} onAdd={() => {}} onEdit={() => {}} onMore={() => {}} {...extra} />);
 
 describe('History', () => {
   it('names each row control by session and reports the chosen session', async () => {
@@ -52,7 +52,7 @@ describe('History', () => {
 
   it('SEC-01/02: renders markup in subject and topic as literal text', () => {
     const { container } = show([make({ subject: '<b>Maths</b>', topic: '<img src=x onerror=alert(1)>' })]);
-    expect(screen.getByText('<b>Maths</b>')).toBeInTheDocument();
+    expect(screen.getByText('<b>Maths</b>', { selector: '.history-subject' })).toBeInTheDocument();
     expect(screen.getByText('<img src=x onerror=alert(1)>')).toBeInTheDocument();
     expect(container.querySelector('b, img')).toBeNull();
   });
@@ -61,7 +61,7 @@ describe('History', () => {
     const subject = 'S'.repeat(60);
     const topic = 'T'.repeat(120);
     show([make({ subject, topic })]);
-    expect(screen.getByText(subject)).toBeInTheDocument();
+    expect(screen.getByText(subject, { selector: '.history-subject' })).toBeInTheDocument();
     expect(screen.getByText(topic)).toBeInTheDocument();
   });
 
