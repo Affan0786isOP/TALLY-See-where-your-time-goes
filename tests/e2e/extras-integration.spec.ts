@@ -5,9 +5,13 @@ import { expect, SEED, test } from './fixtures';
 
 async function openTools(page: Page, sessions: typeof historyH = []) {
   await page.clock.setFixedTime(new Date('2026-12-16T12:00:00+05:30'));
+  await page.addInitScript(data => {
+    if (sessionStorage.seeded) return;
+    localStorage.setItem('tally.data', JSON.stringify(data));
+    sessionStorage.seeded = '1';
+  }, { ...SEED, sessions });
   await page.goto('/#/study-tools');
-  await page.evaluate(data => localStorage.setItem('tally.data', JSON.stringify(data)), { ...SEED, sessions });
-  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Study tools' })).toBeVisible();
 }
 
 const saved = (page: Page) => page.evaluate(() => localStorage.getItem('tally.data'));
@@ -80,7 +84,7 @@ for (const action of ['delete', 'move']) {
     await openTools(page, [14, 16].map((day, i) => ({
       ...historyH[i]!, subject: 'English', studyDate: `2026-12-${day}`,
     })));
-    await page.goto('/#/dashboard');
+    await page.getByRole('navigation').getByRole('link', { name: 'Dashboard' }).click();
     const streak = page.getByRole('region', { name: 'Study streak' });
     await expect(streak).toContainText('Longest: 1 day');
     await button(page, 'Add session').click();

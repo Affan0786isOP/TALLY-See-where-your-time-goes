@@ -118,7 +118,8 @@ for (const theme of ['light', 'dark'] as const) {
       await evidence(page, 'F6');
     });
 
-    test('F4 combine filters on H, clear and verify unchanged week', async ({ page, isMobile }) => {
+    test('F4 combine filters on H, clear and verify unchanged week', async ({ page }) => {
+      const isMobile = page.viewportSize()!.width < 768;
       await page.evaluate(data => localStorage.setItem('tally.data', JSON.stringify(data)), { ...SEED, sessions: historyH });
       await page.reload();
       const progress = page.getByRole('progressbar');
@@ -165,6 +166,7 @@ test('NAV-04 MOB-08: both routes release tabs and reveal the final focused contr
     for (const height of [559, 640]) {
       await page.setViewportSize({ width, height });
       await page.goto('/#/' + route);
+      await page.evaluate(() => document.fonts.ready);
       await page.reload();
       if (height === 640) {
         await page.addStyleTag({ content: 'html{font-size:24px}' });

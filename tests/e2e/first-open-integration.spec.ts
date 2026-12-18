@@ -69,6 +69,7 @@ test('a backup found on startup requires confirmation before removal', async ({ 
   expect(await page.evaluate(() => localStorage.getItem('tally.recovery'))).toBe('only copy');
   await page.getByRole('button', { name: /retry removing backup/i }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Clear all data' }).click();
+  await expect(page.locator('#data-title')).toBeFocused();
   expect(await page.evaluate(() => localStorage.getItem('tally.recovery'))).toBeNull();
 });
 
