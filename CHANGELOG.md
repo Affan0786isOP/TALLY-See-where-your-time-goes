@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0 - smart reminders
+
+See revision reminders and goal feedback that refresh when the local day changes.
+
+Source revision a1fcecc.
+
 ## 0.7.0 - study insights
 
 Compare subject totals, expand daily details and identify the lowest confidence ratings.

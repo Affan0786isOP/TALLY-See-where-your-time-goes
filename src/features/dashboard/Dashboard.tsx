@@ -1,4 +1,6 @@
+import { useEffect, useRef, useState } from 'react';
 import { analytics } from '../../domain/analytics';
+import { dueSentence, dueSubjects, goalFeedback } from '../../domain/reminders';
 import { formatDuration, goalProgress, weekDates, weekMinutes } from '../../domain/week';
 import type { Session } from '../../domain/session';
 
@@ -8,6 +10,7 @@ type Props = {
   today: string;
   // Saved sessions could not be loaded: say so instead of showing an empty week.
   unavailable: boolean;
+  paused?: boolean;
   onEditGoal: () => void;
 };
 
@@ -47,7 +50,31 @@ function Bar({ value, max }: { value: number; max: number }) {
   );
 }
 
-export function Dashboard({ sessions, goalMinutes, today, unavailable, onEditGoal }: Props) {
+// Polite, once per change, prefixed so it never duplicates the visible sentence verbatim; the first render and an unavailable period say nothing. Not role="status": the app's save notice owns that.
+function useFeedbackAnnouncement(ready: boolean, paused: boolean, goalText: string, dueKeys: string, dueSummary: string) {
+  const [message, setMessage] = useState<{ key: string; text: string }>();
+  const previous = useRef<{ goalText: string; dueKeys: string } | undefined>(undefined);
+  useEffect(() => {
+    // Compare against the last accessible state once main is no longer inert.
+    if (ready && paused) return;
+    const before = previous.current;
+    previous.current = ready ? { goalText, dueKeys } : undefined;
+    if (!ready || !before) return;
+    const changed = [before.goalText !== goalText && goalText, before.dueKeys !== dueKeys && dueSummary].filter(Boolean);
+    // A shorter gap can change while the count and longest gap stay the same.
+    if (changed.length) setMessage({ key: dueKeys, text: `Updated: ${changed.join(' ')}` });
+  }, [ready, paused, goalText, dueKeys, dueSummary]);
+  return message && <span key={message.key}>{message.text}</span>;
+}
+
+export function Dashboard({ sessions, goalMinutes, today, unavailable, paused = false, onEditGoal }: Props) {
+  const studied = weekMinutes(sessions, today);
+  const feedback = goalFeedback(studied, goalMinutes);
+  const due = dueSubjects(sessions, today);
+  const dueSummary = due.length === 0 ? 'No revision due' : `${due.length} subject${due.length === 1 ? '' : 's'} due for revision, longest gap ${due[0]!.days} days`;
+  const dueKeys = JSON.stringify(due.map(item => [item.key, item.days]));
+  const announcement = useFeedbackAnnouncement(!unavailable, paused, feedback.text, dueKeys, dueSummary);
+
   if (unavailable) {
     return (
       <section className="history-empty">
@@ -58,13 +85,14 @@ export function Dashboard({ sessions, goalMinutes, today, unavailable, onEditGoa
   }
 
   const dates = weekDates(today);
-  const studied = weekMinutes(sessions, today);
   const progress = goalProgress(studied, goalMinutes);
   const { rows, lowest } = analytics(sessions, today);
+  const futureOnly = sessions.length > 0 && lowest.length === 0;
   const widest = Math.max(0, ...rows.map((row) => row.minutes));
 
   return (
     <div className="dashboard">
+      <div className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</div>
       <section className="goal-card" aria-labelledby="week-title">
         <div className="section-head">
           <div>
@@ -84,40 +112,68 @@ export function Dashboard({ sessions, goalMinutes, today, unavailable, onEditGoa
         >
           <div className="progress-fill" style={{ width: `${progress.fill}%` }} />
         </div>
-        {progress.reached ? (
-          <p className="goal-status reached"><Check />{studied > goalMinutes ? `Goal reached · ${formatDuration(studied - goalMinutes)} over` : 'Goal reached'}</p>
-        ) : (
-          <p className="goal-status">{total(progress.remaining)} short of your goal</p>
-        )}
+        <p className={feedback.reached ? 'goal-status reached' : 'goal-status'}>{feedback.reached && <Check />}{feedback.text}</p>
       </section>
 
-      {lowest[0] && (
+      <div className={due[0] && due[0].subject === lowest[0]?.subject ? 'revision paired' : 'revision'}>
         <section aria-labelledby="weakest-title">
           <h2 id="weakest-title">Weakest subject</h2>
-          <p className="weakest">
-            <strong className="subject">{lowest[0].subject}</strong>
-            <span className="muted">Lowest confidence · All time</span>
-            <span>{lowest[0].rating}/5 on {shortDate(lowest[0].date)}</span>
-          </p>
-          {lowest.length > 1 && (
-            <details className="confidence-ties">
-              <summary>Others with the same low score ({lowest.length - 1})</summary>
-              <ul>
-                {lowest.slice(1).map(item => (
-                  <li key={item.subject}>{item.subject} · {item.rating}/5 on {shortDate(item.date)}</li>
-                ))}
-              </ul>
-            </details>
+          {lowest[0] ? (
+            <>
+              <p className="weakest">
+                <strong className="subject">{lowest[0].subject}</strong>
+                <span className="muted">Lowest confidence · All time</span>
+                <span>{lowest[0].rating}/5 on {shortDate(lowest[0].date)}</span>
+              </p>
+              {lowest.length > 1 && (
+                <details className="confidence-ties">
+                  <summary>Others with the same low score ({lowest.length - 1})</summary>
+                  <ul>
+                    {lowest.slice(1).map(item => (
+                      <li key={item.subject}>{item.subject} · {item.rating}/5 on {shortDate(item.date)}</li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+            </>
+          ) : (
+            <p className="weakest">
+              <strong>Insufficient data</strong>
+              <span className="muted">No weakest subject yet.</span>
+            </p>
           )}
         </section>
-      )}
+
+        <section aria-labelledby="revise-title">
+          <h2 id="revise-title">Time to revise</h2>
+          {due.length === 0 ? (
+            <>
+              <p className="revise-empty">{sessions.length === 0 ? 'Your first session' : 'No revision due'}</p>
+              <p className="muted">{futureOnly ? 'No sessions dated today or earlier.'
+                : sessions.length === 0 ? 'Log a session to start tracking subjects.'
+                : 'Every logged subject was studied in the last two days or today.'}</p>
+            </>
+          ) : (
+            <>
+              <p className="focus">{dueSentence(due[0]!)}</p>
+              {due.length > 1 && (
+                <ul className="due-list">
+                  {due.slice(1).map(item => <li key={item.key}>{dueSentence(item)}</li>)}
+                </ul>
+              )}
+            </>
+          )}
+        </section>
+      </div>
 
       <section aria-labelledby="subjects-title">
         <h2 id="subjects-title" className="section-head">
           Study time by subject <span className="muted">Last 7 days</span>
         </h2>
         {rows.length === 0 ? (
-          <p>{sessions.length === 0 ? 'Log your first session to see how your time adds up.' : 'No sessions in the last 7 days. Earlier sessions remain in History.'}</p>
+          <p>{futureOnly ? 'Future sessions appear in History and do not count toward this week.'
+            : sessions.length === 0 ? 'Log your first session to see how your time adds up.'
+            : 'No sessions in the last 7 days. Earlier sessions remain in History.'}</p>
         ) : (
           rows.map((row) => {
             const dayMax = Math.max(...row.daily);

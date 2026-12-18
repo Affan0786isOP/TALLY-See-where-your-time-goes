@@ -597,8 +597,9 @@ html:has(.modal-backdrop) {
 }
 
 /* Dashboard (4.1 A, 4.7 A+B): goal progress, weakest subject, time by subject. */
-.dashboard > section {
-  margin-top: var(--space-6);
+.dashboard > section,
+.revision {
+  margin-top: var(--space-4);
 }
 .dashboard h2 {
   margin: 0;
@@ -682,6 +683,53 @@ html:has(.modal-backdrop) {
 .goal-status.reached {
   color: var(--color-success);
   font-weight: 600;
+}
+/* Revision reminders (4.8 A+B): one focal gap, every other reminder as a compact row. */
+.revision > section + section {
+  margin-top: var(--space-4);
+}
+.revision.paired {
+  background: var(--color-reminder);
+  color: var(--color-on-reminder);
+  border-radius: var(--radius-surface);
+}
+.paired > section:first-child {
+  padding: var(--space-2) var(--space-4) 0;
+}
+.paired .muted {
+  color: inherit;
+}
+.paired > section + section {
+  padding: 0 var(--space-4) var(--space-4);
+}
+.paired .focus {
+  padding: 0;
+  border: 0;
+}
+.focus {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--color-on-reminder);
+  border-radius: var(--radius-surface);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.due-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.due-list li {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+.revise-empty {
+  margin: var(--space-3) 0 0;
+  font-weight: 600;
+}
+.revise-empty + .muted {
+  margin: var(--space-1) 0 0;
 }
 .weakest {
   display: grid;
@@ -783,7 +831,14 @@ html:has(.modal-backdrop) {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     column-gap: var(--space-6);
   }
-  .dashboard > [aria-labelledby='weakest-title'] {
+  .dashboard > section,
+  .revision {
+    margin-top: var(--space-6);
+  }
+  .goal-card {
+    align-self: start;
+  }
+  .revision:not(.paired) > section:first-child {
     padding: var(--space-4);
     background: var(--color-track);
     border-radius: var(--radius-surface);

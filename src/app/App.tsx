@@ -179,6 +179,7 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
         <h1>{ROUTE_LABEL[route]}</h1>
         {route === 'dashboard' && (
           <Dashboard
+            paused={locked}
             sessions={sessions} goalMinutes={goalMinutes} today={today} unavailable={loadFailed && sessions.length === 0}
             onEditGoal={() => { setSaved(null); setGoalOpen(true); }}
           />
