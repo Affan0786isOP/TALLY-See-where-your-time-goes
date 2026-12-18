@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 - application shell
+
+Navigate between Dashboard and History, choose a theme and recover from local storage errors.
+
+Source revision ee1d758.
+
 ## 0.1.0 - Project foundation
 
 - Set up the build, local storage validation, recovery tests and browser checks.
