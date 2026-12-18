@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0 - study tools
+
+Start with sample sessions or an empty planner, reset local data, track streaks and manage exam countdowns.
+
+Source revision 0fee346.
+
 ## 0.8.0 - smart reminders
 
 See revision reminders and goal feedback that refresh when the local day changes.
