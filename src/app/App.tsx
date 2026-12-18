@@ -11,7 +11,7 @@ import { type ExamMode, StudyTools } from '../features/tools/StudyTools';
 import { SessionForm } from '../features/sessions/SessionForm';
 import { Modal } from '../ui/Modal';
 import { Navbar } from '../ui/Navbar';
-import { ROUTE_LABEL } from './route';
+import { hrefFor, ROUTE_LABEL } from './route';
 import { type ShellStorage, useHashRoute, useShell, useToday } from './state';
 import { Home } from '../features/home/Home';
 import type { Route } from './route';
@@ -22,17 +22,17 @@ const realNow = () => new Date();
 export function App({ storage = shellStorage, now = realNow }: { storage?: ShellStorage; now?: () => Date }) {
   const guardRef = useRef<ExitGuard | null>(null);
   const route = useHashRoute(resume => guardRef.current?.(resume) ?? true);
-  const home = route === 'home';
-  const previous = useRef(home);
+  const home = route === 'home' || route === 'about';
+  const previous = useRef(route);
   useEffect(() => {
-    if (previous.current !== home) {
+    if (previous.current !== route && (home || previous.current === 'home' || previous.current === 'about')) {
       window.scrollTo(0, 0);
       document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true });
-      previous.current = home;
     }
-  }, [home]);
+    previous.current = route;
+  }, [home, route]);
 
-  return home ? <Home storage={storage} /> :
+  return home ? <Home route={route} storage={storage} /> :
     <StudyApp storage={storage} now={now} route={route} guardRef={guardRef} />;
 }
 
@@ -283,6 +283,7 @@ function StudyApp({ storage, now, route, guardRef }: {
           onAdd={() => { setSaved(null); setEntryOpen(true); }}
           onEdit={startEdit} onMore={setActions}
         />
+        <footer className="study-footer"><a href={hrefFor('about')}>About TALLY</a></footer>
       </main>
       {entryOpen && (
         <SessionForm

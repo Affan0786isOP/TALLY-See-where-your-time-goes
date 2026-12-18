@@ -58,7 +58,7 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
     return snapshot;
   }
 
-  function recover(): Snapshot {
+  function recover(allowRepair = true): Snapshot {
     let io: Port;
     try {
       io = access();
@@ -97,6 +97,7 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
       return publish(true, null);
     }
 
+    if (!allowRepair) throw new Error('Open Dashboard to recover records before saving preferences.');
     const counts = 'Sessions: ' + sessions.length + ' recovered, ' + skipped + ' skipped.';
     try {
       if (io.getItem(backup) !== null) {
@@ -201,5 +202,16 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
     return 'incomplete';
   }
 
-  return { load, save, saveTheme: (theme: Theme) => save({ ...load(), theme }), saveExams, resetConfirmed, retryBackupRemoval };
+  // A public preference change must not start recovery or discard a stale snapshot.
+  function savePublicTheme(theme: Theme): boolean {
+    try {
+      const current = snapshot ?? recover(false);
+      return current.writable && commit({ theme });
+    } catch {
+      data = fresh();
+      return false;
+    }
+  }
+
+  return { load, save, savePublicTheme, saveTheme: (theme: Theme) => save({ ...load(), theme }), saveExams, resetConfirmed, retryBackupRemoval };
 }

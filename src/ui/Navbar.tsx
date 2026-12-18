@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AVAILABLE_ROUTES, ROUTE_LABEL, hrefFor, type Route } from '../app/route';
+import { AVAILABLE_ROUTES, ROUTE_LABEL, hrefFor, type PublicRoute, type Route } from '../app/route';
 import type { ResolvedTheme } from '../app/theme';
 import { Logo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
@@ -21,7 +21,7 @@ type Props = {
   resolved: ResolvedTheme;
   onChoose: (theme: ResolvedTheme) => void;
   locked?: boolean;
-} & ({ route: 'home'; onAdd?: never } | { route: Route; onAdd: () => void });
+} & ({ route: PublicRoute; onAdd?: never } | { route: Route; onAdd: () => void });
 
 export function Navbar({ route, resolved, onChoose, locked, onAdd }: Props) {
   const stickyTabs = useStickyTabs();
@@ -59,11 +59,11 @@ export function Navbar({ route, resolved, onChoose, locked, onAdd }: Props) {
     };
   }, []);
 
-  const home = route === 'home';
+  const home = route === 'home' || route === 'about';
   const links = (
     <>
-      <a href="#/home" aria-current={home ? 'page' : undefined}>Home</a>
-      {home ? <button popoverTarget="about-tally">About</button> :
+      <a href="#/home" aria-current={route === 'home' ? 'page' : undefined}>Home</a>
+      {home ? <a href={hrefFor('about')} aria-current={route === 'about' ? 'page' : undefined}>About</a> :
         AVAILABLE_ROUTES.map(name => (
           <a key={name} href={hrefFor(name)} aria-current={name === route ? 'page' : undefined}>
             {ROUTE_LABEL[name]}

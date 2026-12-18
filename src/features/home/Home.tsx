@@ -1,25 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ShellStorage } from '../../app/state';
 import { resolveTheme, systemPrefersDark, type ResolvedTheme } from '../../app/theme';
-import { hrefFor } from '../../app/route';
-import { formatDuration, goalProgress } from '../../domain/week';
+import type { PublicRoute } from '../../app/route';
+import { formatDuration } from '../../domain/week';
 import { DUE_AFTER_DAYS } from '../../domain/reminders';
 import { readEntry } from '../../storage/local';
 import { Navbar } from '../../ui/Navbar';
 import './home.css';
+import { About } from './About';
+import { Story } from './Story';
+import { OpenTally, PublicFooter } from './PublicParts';
+import { dayLabels, due, goal, progress, subjects, total } from './example';
 
-// Illustration only. Never load or mutate the student's sessions here.
-const subjects = [
-  { name: 'Maths', minutes: 90, daysAgo: 0 },
-  { name: 'English', minutes: 60, daysAgo: 1 },
-  { name: 'Science', minutes: 30, daysAgo: 3 },
-];
-const total = subjects.reduce((sum, row) => sum + row.minutes, 0);
 const longest = Math.max(...subjects.map(row => row.minutes));
-const goal = 600;
-const progress = goalProgress(total, goal);
-
-const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Today'].map((label, index) => ({
+const days = dayLabels.map((label, index) => ({
   label,
   session: subjects.find(row => row.daysAgo === 6 - index),
 }));
@@ -47,7 +41,7 @@ function WeekReview() {
           {days.map(({ label, session }) => (
             <li key={label}>
               {session && <>
-                <div className="review-value"><b>{session.name}</b>{formatDuration(session.minutes)}</div>
+                <div className="review-value"><b>{session.subject}</b>{formatDuration(session.minutes)}</div>
                 <div className="review-column" style={{ height: `calc(var(--plot) * ${session.minutes / longest})` }}>
                   <div className="review-bar" />
                   {session.daysAgo >= DUE_AFTER_DAYS && (
@@ -62,7 +56,7 @@ function WeekReview() {
         <dl className="review-key">
           {days.map(({ label, session }) => session && (
             <div key={label}>
-              <dt><span>{label}</span> {session.name}</dt>
+              <dt><span>{label}</span> {session.subject}</dt>
               <dd>{formatDuration(session.minutes)}</dd>
             </div>
           ))}
@@ -74,12 +68,12 @@ function WeekReview() {
 }
 
 function RevisionNote() {
-  return subjects.filter(row => row.daysAgo >= DUE_AFTER_DAYS).map(row => (
-    <div className="week-note" key={row.name}>
+  return due.map(row => (
+    <div className="week-note" key={row.subject}>
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
         <circle cx="12" cy="12" r="10" /><path d="M12 5v7h6" />
       </svg>
-      {row.name} is due for revision
+      {row.subject} is due for revision
     </div>
   ));
 }
@@ -97,7 +91,7 @@ function SampleWeek() {
         <div className="week-track" aria-hidden="true"><i style={{ width: progress.fill + '%' }} /></div>
         <strong>Time by subject</strong>
         <dl>
-          {subjects.map(({ name, minutes }) => (
+          {subjects.map(({ subject: name, minutes }) => (
             <div key={name}>
               <dt>{name}</dt>
               <dd>
@@ -115,11 +109,7 @@ function SampleWeek() {
   );
 }
 
-function OpenTally() {
-  return <a className="open-tally" href={hrefFor('dashboard')}>Open TALLY <span aria-hidden="true">↗</span></a>;
-}
-
-export function Home({ storage }: { storage: ShellStorage }) {
+export function Home({ storage, route }: { storage: ShellStorage; route: PublicRoute }) {
   const review = useRef<HTMLDivElement>(null);
   function showWeek() {
     const heading = review.current?.querySelector('h2');
@@ -132,40 +122,39 @@ export function Home({ storage }: { storage: ShellStorage }) {
   const [dark, setDark] = useState(systemPrefersDark);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    document.title = 'Tally · See where your time goes';
+    document.title = route === 'about' ? 'About · Tally' : 'Tally · See where your time goes';
     const media = matchMedia('(prefers-color-scheme: dark)');
     const sync = () => setDark(media.matches);
     media.addEventListener('change', sync);
     return () => media.removeEventListener('change', sync);
-  }, []);
+  }, [route]);
   function choose(theme: ResolvedTheme) {
     setPref(theme);
-    setFailed(!storage.saveTheme(theme));
+    setFailed(!(storage.savePublicTheme ?? storage.saveTheme)(theme));
   }
 
   return (
-    <div className="home" id="/home">
-      <Navbar route="home" resolved={resolveTheme(pref, dark)} onChoose={choose} />
+    <div className="home" id={`/${route}`}>
+      <Navbar route={route} resolved={resolveTheme(pref, dark)} onChoose={choose} />
       {failed && <p role="status">Your theme choice could not be saved.</p>}
       <main>
-        <div className="home-hero">
-          <div className="home-intro">
-            <h1 tabIndex={-1}>See where your<br /> <span>time</span> goes.</h1>
-            <p>Log study sessions, track your weekly goal and see which subjects need another look.</p>
-            <div className="home-actions">
-              <OpenTally />
-              <button onClick={showWeek}>How it works <span aria-hidden="true">↓</span></button>
+        {route === 'about' ? <About /> : <>
+          <div className="home-hero">
+            <div className="home-intro">
+              <h1 tabIndex={-1}>See where your<br /> <span>time</span> goes.</h1>
+              <p>Log study sessions, track your weekly goal and see which subjects need another look.</p>
+              <div className="home-actions">
+                <OpenTally />
+                <button onClick={showWeek}>How it works <span aria-hidden="true">↓</span></button>
+              </div>
             </div>
+            <SampleWeek />
           </div>
-          <SampleWeek />
-        </div>
-        <div ref={review}><WeekReview /></div>
+          <div ref={review}><WeekReview /></div>
+          <Story />
+        </>}
       </main>
-      <div popover="auto" id="about-tally">
-        <strong>About Tally</strong>
-        <p>Tally helps students track study time and decide what to revise. Records stay in this browser, with no account or cloud sync.</p>
-        <button popoverTarget="about-tally" popoverTargetAction="hide">Close</button>
-      </div>
+      <PublicFooter />
     </div>
   );
 }

@@ -23,12 +23,13 @@
   background: var(--paper);
   min-height: 100svh;
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
   font-size: clamp(.875rem, 1.12vw, .9375rem);
   line-height: 1.35;
 }
 .home :focus-visible { outline-color: var(--accent); outline-offset: 4px; }
-.home :is(main, [popover]) :is(a, button) {
+.home main :is(a, button) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -43,7 +44,7 @@
   font-weight: 650;
   cursor: pointer;
 }
-.home main :is(a, button):hover, .home [popover] button { color: var(--accent); }
+.home main :is(a, button):hover { color: var(--accent); }
 .home a.open-tally {
   background: var(--accent);
   color: var(--contrast);
@@ -55,7 +56,7 @@
   display: flex;
   align-items: center;
 }
-.home main { width: var(--width); margin-inline: auto; }
+.home main { width: var(--width); margin-inline: auto; container-type: inline-size; }
 .home-hero {
   min-height: calc(100svh - 66px);
   display: grid;
@@ -130,15 +131,6 @@
   border-radius: .45em;
 }
 .week-note svg { width: 1.45em; height: 1.45em; flex: none; fill: none; }
-.home [popover] {
-  background: var(--sheet);
-  color: var(--ink);
-  padding: 1.5em;
-  width: min(90%, 26rem);
-  border: 1px solid var(--rule);
-  border-radius: .75em;
-}
-.home [popover]::backdrop { background: #10102460; }
 @media (max-width: 58rem) {
   .home { --width: min(88%, 29rem); }
   .home-hero { min-height: calc(100svh - 60px); grid-template-columns: 100%; gap: 2rem; padding-block: 2rem; align-content: center; }
@@ -280,3 +272,65 @@
   }
 }
 @keyframes review-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+.confidence-score, .confidence-score > span { display: inline-flex; align-items: center; gap: .4em; }
+.confidence-score { gap: 1em; white-space: nowrap; }
+.confidence-score i {
+  width: .8em;
+  height: .8em;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+}
+.confidence-score .filled { background: var(--accent); }
+.public-footer {
+  width: min(94%, 70rem);
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: .5rem;
+  padding: 1rem .5rem;
+  border-top: 1px solid var(--rule);
+  font-size: .875rem;
+  color: var(--muted);
+}
+.public-footer .logo { width: 5rem; color: var(--ink); }
+.public-footer div { display: flex; align-items: center; gap: 1.25rem; }
+.public-footer div:last-child { justify-self: end; }
+.public-footer a, .study-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: .3em;
+  min-height: 44px;
+  text-decoration: none;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.study-footer { margin-top: 2rem; text-align: center; font-size: .875rem; }
+.public-footer a:hover, .study-footer a:hover { color: var(--color-primary); }
+@media (max-width: 42rem) {
+  .public-footer { grid-template-columns: 1fr auto; width: var(--width); padding-inline: 0; }
+  .public-footer div:last-child { grid-column: 1 / -1; justify-content: space-between; justify-self: stretch; }
+}
+
+@media (max-width: 23rem) {
+  .review-days { grid-template-columns: repeat(6, minmax(0, 1fr)) 3.1em; }
+}
+
+/* Keep labels with values when text is enlarged on a phone. */
+@container (max-width: 17rem) {
+  .story-time li { grid-template-columns: var(--dot) 1fr; }
+  .story-time li > span { grid-column: 2; }
+  .story-time .confidence-score { flex-direction: column-reverse; align-items: start; gap: .25rem; }
+  .story-head, .story-sheet dl div, .story-sum { flex-wrap: wrap; }
+  .story-sheet dl div { padding-block: .5rem; gap: .25rem; }
+  .story-facts > div { display: block; }
+  .story-facts h3 { overflow-wrap: anywhere; }
+  .story-now, .story-percent { white-space: nowrap; }
+  .home .compare-list li { grid-template-columns: 1fr; }
+  .home .compare-list li > :last-child { grid-column: 1; }
+  .home .about-step { grid-template-columns: minmax(0, 1fr); }
+  .home .about-step-demo { grid-column: 1; }
+  .home .about-pill { white-space: normal; }
+  .home .about-sheet { padding: .75rem; }
+}

@@ -1,0 +1,198 @@
+/* Fig. 03-05. Tokens, measure and figure labels come from home.css; every selector here starts with .story. */
+@property --story-t { syntax: '<number>'; inherits: true; initial-value: 1; }
+
+.story {
+  display: grid;
+  align-content: center;
+  min-height: calc(100svh - 90px);
+  padding-block: 2.5rem;
+  gap: 1.75rem;
+}
+.story > * { margin: 0; }
+.story :is(h2, h3) { font-family: Newsreader, Georgia, serif; font-style: normal; margin: 0; }
+.story h2 {
+  font-weight: 540;
+  font-size: min(4.1vw, 3.625rem);
+  line-height: 1.07;
+  letter-spacing: -.04em;
+}
+.story h2 span { color: var(--accent); }
+.story p { font-size: 1.125rem; line-height: 1.45; letter-spacing: -.015em; }
+.story .figure-label { width: 60%; margin: 0 .2em; }
+.story-sheet {
+  background: var(--sheet);
+  border: 1px solid color-mix(in srgb, var(--accent) 23%, transparent);
+  border-radius: .8em;
+  padding: 1.5em;
+}
+
+/* Fig. 03 */
+.story-session { padding-inline: 2%; }
+.story-session .figure-label { width: 55%; margin-inline: 0; }
+.story-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.23fr) minmax(0, 1fr);
+  gap: 7%;
+  align-items: center;
+}
+.story-session h2 { font-size: min(4.8vw, 4rem); line-height: 1.04; }
+.story-grid h2 + p { margin: .9em 0 0; max-width: 32ch; }
+.story-meter { margin-top: 2em; font-variant-numeric: tabular-nums; }
+.story-sum { display: flex; align-items: baseline; justify-content: space-between; gap: .5em; }
+.story-sum p { margin: 0; max-width: none; color: var(--muted); }
+.story-sum b { color: var(--ink); font-size: 1.15em; letter-spacing: -.03em; }
+.story-percent { color: var(--accent); font-size: 1.9rem; letter-spacing: -.03em; font-weight: 700; }
+.story-bar { position: relative; margin-top: .75em; padding-bottom: 2.6em; }
+.story-track { height: .85em; background: var(--track); border-radius: 1em; overflow: hidden; }
+.story-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  width: calc((var(--a) + (var(--b) - var(--a)) * var(--story-t)) * 1%);
+}
+.story-add {
+  position: absolute;
+  left: calc(var(--a) * 1%);
+  width: calc((var(--b) - var(--a)) * 1%);
+  top: calc(.85em + .4rem);
+  color: var(--berry);
+  opacity: var(--story-t);
+}
+.story-add svg { display: block; width: 100%; height: .65rem; overflow: visible; }
+.story-add span { position: absolute; left: 50%; top: .9rem; translate: -50% 0; white-space: nowrap; font-weight: 650; }
+.story .story-left { margin-top: .6em; color: var(--ink); }
+.story-head { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: .55em; }
+.story-head h3 { font-size: 1.9rem; font-weight: 600; letter-spacing: -.03em; display: flex; align-items: center; gap: .3em; }
+.story-head svg { width: 1.1rem; height: 1.1rem; color: var(--accent); stroke-width: 2.2; }
+.story-head span { font-size: 1.125rem; color: var(--muted); }
+.story-sheet dl { margin: 0; }
+.story-sheet dl div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  min-height: 4rem;
+  border-top: 1px solid var(--rule);
+}
+.story-sheet dl :is(dt, dd) { margin: 0; font-size: 1.125rem; }
+.story-sheet dd { font-weight: 700; }
+.story-sheet dd .confidence-score { font-weight: 500; }
+
+/* Fig. 04 */
+.story-insights { gap: 1.1rem; padding-inline: 2%; }
+.story-insights > p { color: var(--ink); margin-bottom: .6rem; }
+.story-insights .figure-label { margin-inline: 0; margin-bottom: .6rem; }
+.story-change {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  align-items: center;
+  padding: 0;
+  margin-inline: -2%;
+}
+.story-time { --dot: .9rem; --gap: 3.2rem; list-style: none; margin: 0; padding: 2rem 2rem 2rem 2.2rem; display: grid; row-gap: var(--gap); }
+.story-time li {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--dot) minmax(max-content, 1fr) minmax(max-content, 1fr) auto;
+  align-items: start;
+  gap: .4rem 1rem;
+  font-size: 1.125rem;
+}
+.story-time li > :is(b, span) { margin-top: -.1em; }
+.story-time li > i { width: var(--dot); height: var(--dot); margin-top: .3em; border-radius: 50%; border: 2px solid var(--berry); box-sizing: border-box; }
+.story-time li + li > i { background: var(--accent); border-color: var(--accent); }
+.story-time li + li b { color: var(--accent); }
+.story-time li:first-child::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--dot) / 2 - 1px);
+  top: calc(var(--dot) + .55em);
+  height: calc(100% + var(--gap) - var(--dot) - .9em);
+  width: 2px;
+  background: var(--track);
+}
+.story-time .confidence-score { flex-direction: column-reverse; align-items: flex-start; gap: .35em; font-size: 1.05rem; }
+.story-time .confidence-score > span { gap: .45rem; }
+.story-time .confidence-score i {
+  width: .72rem; height: .72rem; margin: 0; border: 0; background: var(--track);
+}
+.story-time .confidence-score .filled { background: var(--accent); }
+.story-facts { display: grid; padding: 1.5rem 2rem; border-left: 1px solid var(--rule); align-self: stretch; align-content: center; }
+.story-facts > div {
+  display: grid;
+  grid-template-columns: 2.4rem 1fr;
+  column-gap: 1.1rem;
+  padding-block: 1.6rem;
+  align-items: start;
+}
+.story-facts > div + div { border-top: 1px solid var(--rule); }
+.story-facts svg { grid-row: span 2; width: 2.4rem; height: 2.4rem; }
+.story-facts .story-ok { color: var(--color-success); }
+.story-facts h3 { font-family: inherit; font-size: 1.3rem; font-weight: 700; letter-spacing: -.02em; }
+.story-facts p { margin: .35em 0 0; color: var(--ink); }
+
+/* Fig. 05 */
+.story-close { min-height: calc(100svh - 170px); justify-items: center; text-align: center; gap: 1.1rem; }
+.story-lock svg { display: block; width: 2.4rem; height: 2.4rem; }
+.story-close h2 { font-size: min(5.2vw, 4.25rem); line-height: 1.05; margin-block: .35em .15em; }
+.story-close p { color: var(--ink); }
+.story-cta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5rem 2.2rem; margin-top: 1.2rem; }
+.home main .story-cta a { font-size: 1.125rem; }
+.home main .story-cta a.open-tally { min-height: 3.4rem; padding: .6em 1.6em; border-radius: .5em; }
+
+@media (max-width: 58rem) {
+  .story { min-height: 0; padding-block: 2.25rem; gap: 1.4rem; }
+  .story h2 { font-size: min(9.4vw, 2.65rem); }
+  .story p { font-size: 1rem; }
+  .story .figure-label, .story-session .figure-label { width: 100%; margin-bottom: 0; }
+  .story-session, .story-insights { padding-inline: 0; }
+  .story-grid { grid-template-columns: 100%; gap: 2rem; }
+  .story-session h2 { font-size: min(10.4vw, 2.9rem); }
+  .story-percent { font-size: 1.6rem; }
+  .story-sheet { padding: 1em; }
+  .story-head h3 { font-size: 1.5rem; }
+  .story-head span, .story-sheet dl :is(dt, dd) { font-size: 1rem; }
+  .story-sheet dl div { min-height: 3.4rem; }
+  .story-change { grid-template-columns: 100%; margin-inline: 0; padding: 0; }
+  .story-time { padding: 1.25rem 1rem; --gap: 2.4rem; }
+  .story-time li { font-size: 1rem; gap: .4rem .75rem; }
+  .story-facts { border-left: 0; border-top: 1px solid var(--rule); padding: .5rem 1rem; }
+  .story-facts > div { padding-block: 1.1rem; grid-template-columns: 2rem 1fr; column-gap: .9rem; }
+  .story-facts svg { width: 2rem; height: 2rem; }
+  .story-facts h3 { font-size: 1.1rem; }
+  .story-close h2 { font-size: min(10.4vw, 2.9rem); }
+  .story-lock svg { width: 2rem; height: 2rem; }
+  .home main .story-cta a, .home main .story-cta a.open-tally { font-size: 1rem; }
+}
+
+/* Scroll-linked count-up and fill. Reversible; without support or with reduced motion the final values just show. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (counter-reset: pp round(down, 1.5, 1)) and (content: '1' / '') {
+    .story-meter {
+      animation: story-t linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 45%;
+    }
+    /* The real text stays in flow (accessible, fixes the width); the counter is painted over it. */
+    .story-sum :is(.story-now, .story-percent) { position: relative; color: transparent; }
+    .story-sum :is(.story-now, .story-percent)::before { position: absolute; left: 0; top: 0; white-space: nowrap; }
+    .story-now { counter-reset: mm round(down, calc(var(--m0) + var(--d) * var(--story-t)), 1); }
+    .story-now::before { content: attr(data-h) ' h ' counter(mm, decimal-leading-zero) ' min' / ''; color: var(--ink); }
+    .story-percent { counter-reset: pp round(down, calc(var(--a) + (var(--b) - var(--a)) * var(--story-t)), 1); }
+    .story-percent::before { content: counter(pp) '%' / ''; color: var(--accent); }
+  }
+}
+@keyframes story-t { from { --story-t: 0; } to { --story-t: 1; } }
+
+@media (max-width: 23rem) {
+  .story-time li { grid-template-columns: var(--dot) 1fr auto; }
+  .story-time .confidence-score { grid-column: 2 / -1; flex-direction: row-reverse; justify-self: start; gap: 1rem; }
+}
+@media (min-width: 58rem) and (max-width: 68rem) {
+  .story-time { padding-inline: 1rem; }
+  .story-time li { column-gap: .6rem; }
+}
+
+.home main .story-insights a { color: var(--accent); }
+.home main .story-insights a:hover, .home main .about-creator-links a:hover { color: var(--berry); }

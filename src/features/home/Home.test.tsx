@@ -1,6 +1,7 @@
 import { render, screen, cleanup } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { App } from '../../app/App';
+import { added, lowest, progress, revised, total, updatedProgress, updatedTotal } from './example';
 import { readEntry } from '../../storage/local';
 
 afterEach(() => {
@@ -23,7 +24,7 @@ it('preserves unreadable records and shows only the fictional week on explicit H
   expect(days[5]).toHaveTextContent('English1 hSat');
   expect(days[6]).toHaveTextContent('Maths1 h 30 minToday');
   expect(screen.queryByText('Add session')).toBeNull();
-  expect(screen.getAllByRole('link', { name: 'Open TALLY' })).toHaveLength(2);
+  expect(screen.getAllByRole('link', { name: 'Open TALLY' })).toHaveLength(3);
   expect(localStorage.getItem('tally.data')).toBe('broken');
   expect(localStorage.getItem('tally.recovery')).toBeNull();
 });
@@ -38,4 +39,11 @@ it('distinguishes theme and goal preferences from actual study records', () => {
   };
   localStorage.setItem('tally.data', JSON.stringify({ ...preferences, sessions: [session] }));
   expect(readEntry().hasRecords).toBe(true);
+});
+
+it('keeps the historical low when today clears the reminder', () => {
+  expect([total, progress.fill, updatedTotal, updatedProgress.fill, updatedProgress.remaining]).toEqual([180, 30, 210, 35, 390]);
+  expect(added.confidence).toBe(4);
+  expect(lowest).toMatchObject({ subject: 'Science', rating: 1 });
+  expect(revised).toBe(true);
 });
