@@ -42,7 +42,7 @@ test.describe('navigation', () => {
 });
 
 test.describe('theme', () => {
-  test('System follows the device and returns to it', async ({ page }) => {
+  test('follows the device until an explicit choice, then remembers it', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
     const root = page.locator('html');
@@ -53,8 +53,9 @@ test.describe('theme', () => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.emulateMedia({ colorScheme: 'dark' });
     await expect(root).toHaveAttribute('data-theme', 'light'); // explicit choice ignores the device
-    await page.getByRole('button', { name: 'Use system theme' }).click();
-    await expect(root).toHaveAttribute('data-theme', 'dark');
+    await page.reload();
+    await expect(root).toHaveAttribute('data-theme', 'light');
+    await expect(page.getByRole('button', { name: 'Switch to dark theme' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Use system theme' })).toHaveCount(0);
   });
 
@@ -79,7 +80,8 @@ test.describe('theme', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   });
 
-  test('toggle has a 44px target, centre-keyed reveal does not throw', async ({ page }) => {
+  test('the 44px keyboard toggle keeps focus and changes the theme', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/');
     const toggle = page.getByRole('button', { name: /Switch to (dark|light) theme/ });
     const box = (await toggle.boundingBox())!;
@@ -87,14 +89,65 @@ test.describe('theme', () => {
     expect(box.height).toBeGreaterThanOrEqual(44);
     await toggle.focus();
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('button', { name: 'Use system theme' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Switch to light theme' })).toBeFocused();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  });
+
+  test('pointer reveal captures the old palette before switching in either direction', async ({ page, isMobile }) => {
+    await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'no-preference' });
+    await page.goto('/');
+    await page.evaluate(() => {
+      const root = document.documentElement;
+      const start = document.startViewTransition.bind(document);
+      document.addEventListener('click', event => {
+        root.dataset.pointer = `${event.clientX}px ${event.clientY}px`;
+      }, true);
+      document.startViewTransition = (update) => start(() => {
+        root.dataset.beforeReveal = root.dataset.theme;
+        if (typeof update === 'function') return update();
+      });
+    });
+    for (const [from, to] of [['light', 'dark'], ['dark', 'light']] as const) {
+      const button = page.getByRole('button', { name: `Switch to ${to} theme` });
+      const position = { x: 15, y: 18 };
+      if (isMobile) await button.tap({ position });
+      else await button.click({ position });
+      const root = page.locator('html');
+      await expect(root).toHaveAttribute('data-theme', to);
+      await expect(root).toHaveAttribute('data-before-reveal', from);
+      const reveal = await page.evaluate(async () => {
+        const animation = await new Promise<Animation>(resolve => {
+          function find() {
+            const match = document.getAnimations().find(a =>
+              (a.effect as KeyframeEffect)?.pseudoElement === '::view-transition-new(root)');
+            if (match) resolve(match);
+            else requestAnimationFrame(find);
+          }
+          find();
+        });
+        const effect = animation.effect as KeyframeEffect;
+        const [first, last] = effect.getKeyframes();
+        await animation.finished;
+        return { start: first?.clipPath, end: last?.clipPath, duration: effect.getTiming().duration };
+      });
+      expect(reveal.duration).toBe(900);
+      expect(reveal.start).toBe(`circle(0px at ${await root.getAttribute('data-pointer')})`);
+      expect(reveal.end).not.toBe(reveal.start);
+    }
   });
 
   test('reduced motion applies the theme immediately', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
     await page.goto('/');
+    await page.evaluate(() => {
+      document.startViewTransition = () => {
+        document.documentElement.dataset.attempted = 'true';
+        throw new Error('Unexpected transition');
+      };
+    });
     await page.getByRole('button', { name: 'Switch to dark theme' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('html')).not.toHaveAttribute('data-attempted', 'true');
   });
 
   test('UX-14a: choosing Dark touches only the theme field', async ({ page }) => {
