@@ -1,0 +1,7 @@
+# Changelog
+
+## 0.1.0 - Project foundation
+
+- Set up the build, local storage validation, recovery tests and browser checks.
+- Load the Tally mark and self-hosted DM Sans with tabular digits.
+- Adapted from ee1d758 with runtime notices and CI configuration from bff7ff4. The logo-only entry point isolates the foundation from the next application shell milestone.
