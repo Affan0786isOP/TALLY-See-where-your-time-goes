@@ -2,6 +2,8 @@
 
 ## 1.1.2 - Unreleased
 
+- Scroll past 40 pixels to bring the header and tabs together in a narrower floating bar. Scroll back to the top to expand it. The bar stays expanded with reduced motion enabled.
+- Keep the sun or moon still when the circular theme reveal finishes.
 - Added a [commit history](HISTORY.md#commit-history-through-v111) covering repository setup, the Git workflow and all 14 version branches through v1.1.1. Each release links to its pull request and merge commit.
 
 ## 1.1.1 - Theme toggle

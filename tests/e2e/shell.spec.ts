@@ -98,14 +98,24 @@ test.describe('theme', () => {
     await page.goto('/');
     await page.evaluate(() => {
       const root = document.documentElement;
+      const animate = SVGElement.prototype.animate;
+      SVGElement.prototype.animate = function (...args) {
+        if (this.closest('.theme-toggle')) root.dataset.iconAnimated = 'true';
+        return animate.apply(this, args);
+      };
       const start = document.startViewTransition.bind(document);
       document.addEventListener('click', event => {
         root.dataset.pointer = `${event.clientX}px ${event.clientY}px`;
       }, true);
-      document.startViewTransition = (update) => start(() => {
-        root.dataset.beforeReveal = root.dataset.theme;
-        if (typeof update === 'function') return update();
-      });
+      document.startViewTransition = (update) => {
+        delete root.dataset.revealFinished;
+        const transition = start(() => {
+          root.dataset.beforeReveal = root.dataset.theme;
+          if (typeof update === 'function') return update();
+        });
+        void transition.finished.then(() => { root.dataset.revealFinished = 'true'; });
+        return transition;
+      };
     });
     for (const [from, to] of [['light', 'dark'], ['dark', 'light']] as const) {
       const button = page.getByRole('button', { name: `Switch to ${to} theme` });
@@ -133,6 +143,8 @@ test.describe('theme', () => {
       expect(reveal.duration).toBe(900);
       expect(reveal.start).toBe(`circle(0px at ${await root.getAttribute('data-pointer')})`);
       expect(reveal.end).not.toBe(reveal.start);
+      await expect(root).toHaveAttribute('data-reveal-finished', 'true');
+      await expect(root).not.toHaveAttribute('data-icon-animated', 'true');
     }
   });
 
@@ -231,8 +243,36 @@ test.describe('error boundary', () => {
 });
 
 test.describe('MOB-07/08 layout', () => {
+  test('navbar compacts beyond 40px and expands on return', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/');
+    await page.addStyleTag({ content: 'body { min-height: 200vh }' });
+    const header = page.getByRole('banner');
+    const width = await page.evaluate(() => document.documentElement.clientWidth);
+    const expanded = (await header.boundingBox())!;
+    await page.evaluate(() => scrollTo(0, 40));
+    await expect(header).toHaveAttribute('data-navbar-compact', 'false');
+    await page.evaluate(() => scrollTo(0, 41));
+    await expect(header).toHaveAttribute('data-navbar-compact', 'true');
+    await expect(header).toHaveCSS('border-radius', '16px');
+    const compact = (await header.boundingBox())!;
+    expect(compact.width).toBeCloseTo(Math.min(width * 0.94, 1120), 0);
+    expect(compact.y).toBeCloseTo(10, 0);
+    if (width < 768) {
+      const dock = (await page.locator('.dock').boundingBox())!;
+      expect(dock.y + dock.height).toBeCloseTo(page.viewportSize()!.height, 0);
+    }
+    await page.evaluate(() => scrollTo(0, 40));
+    await expect(header).toHaveCSS('border-radius', '12px');
+    expect((await header.boundingBox())!.width).toBeCloseTo(expanded.width, 0);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.evaluate(() => scrollTo(0, 120));
+    await expect(header).toHaveAttribute('data-navbar-compact', 'false');
+    await expect(header).toHaveCSS('transition-duration', '0s');
+  });
+
   const tabsPosition = (page: import('@playwright/test').Page) =>
-    page.getByRole('navigation', { name: 'Primary' }).evaluate((el) => getComputedStyle(el).position);
+    page.getByRole('banner').evaluate((el) => getComputedStyle(el).position);
 
   test('MOB-07: tabs stick at top only and never overlap the Add dock', async ({ page }) => {
     await page.goto('/');
