@@ -1,0 +1,83 @@
+import { type Draft, subjectSuggestions, validateDraft } from './entry';
+import type { Session } from './session';
+
+const TODAY = '2026-12-16';
+const draft = (over: Partial<Draft> = {}): Draft => ({
+  subject: 'Maths', topic: '', minutes: '45', date: TODAY, confidence: '3', ...over,
+});
+const session = (over: Partial<Session> = {}): Session => ({
+  id: 'a', createdAt: 1, studyDate: TODAY, minutes: 45, confidence: 3, subject: 'Maths', ...over,
+});
+const errors = (d: Draft, sessions: Session[] = [], editingId?: string) => {
+  const result = validateDraft(d, sessions, TODAY, editingId);
+  return result.ok ? {} : result.errors;
+};
+
+describe('validateDraft (5.2)', () => {
+  it('F1-01: accepts the default entry and normalises it', () => {
+    const result = validateDraft(draft({ topic: ' Algebra ' }), [], TODAY);
+    expect(result).toEqual({ ok: true, value: { studyDate: TODAY, subject: 'Maths', topic: 'Algebra', minutes: 45, confidence: 3 } });
+  });
+  it('trims and collapses whitespace in the subject and omits a blank topic', () => {
+    const result = validateDraft(draft({ subject: '  Applied   Maths ', topic: '   ' }), [], TODAY);
+    expect(result).toMatchObject({ ok: true, value: { subject: 'Applied Maths' } });
+    expect(result.ok && 'topic' in result.value).toBe(false);
+  });
+  it('requires each field with its own message', () => {
+    expect(errors(draft({ subject: ' ', minutes: '', date: '', confidence: '' }))).toEqual({
+      subject: 'Subject is required.',
+      minutes: 'Study duration is required.',
+      date: 'Study date is required.',
+      confidence: 'Select a confidence rating.',
+    });
+  });
+  it('V-06: counts code points, so 60 emoji pass and 61 fail', () => {
+    expect(errors(draft({ subject: '😀'.repeat(60) }))).toEqual({});
+    expect(errors(draft({ subject: '😀'.repeat(61) })).subject).toBe('Use 60 characters or fewer for the subject.');
+  });
+  it('limits the topic to 120 code points', () => {
+    expect(errors(draft({ topic: 'a'.repeat(120) }))).toEqual({});
+    expect(errors(draft({ topic: 'a'.repeat(121) })).topic).toBe('Use 120 characters or fewer for the topic.');
+  });
+  it('accepts whole minutes 1 to 1440 only', () => {
+    for (const bad of ['0', '1441', '1.5', '1e2', '-5', '4 5', 'abc', '١٢']) {
+      expect(errors(draft({ minutes: bad })).minutes).toBe('Enter a whole number from 1 to 1,440 minutes.');
+    }
+    expect(errors(draft({ minutes: '1' }))).toEqual({});
+    expect(errors(draft({ minutes: '1440' }))).toEqual({});
+  });
+  it('rejects invalid, early and future dates with the long today in the message', () => {
+    const message = 'Enter a valid date from 1 January 2000 to 16 December 2026.';
+    for (const bad of ['invalid', '1999-12-31', '2026-12-17', '2026-02-30']) expect(errors(draft({ date: bad })).date).toBe(message);
+    expect(errors(draft({ date: '2000-01-01' }))).toEqual({});
+  });
+  it('rejects ratings outside 1 to 5', () => {
+    expect(errors(draft({ confidence: '6' })).confidence).toBe('Select a rating from 1 to 5.');
+    expect(errors(draft({ confidence: '5' }))).toEqual({});
+  });
+  it('rejects capacity excess with the exact remaining minutes', () => {
+    const existing = [session({ minutes: 1400 })];
+    expect(errors(draft({ minutes: '41' }), existing).minutes).toBe(
+      'Total study time for this date cannot exceed 1,440 minutes. You can add up to 40 more minutes.',
+    );
+    expect(errors(draft({ minutes: '40' }), existing)).toEqual({});
+    expect(errors(draft({ minutes: '2' }), [session({ minutes: 1439 })]).minutes).toContain('1 more minute.');
+    expect(errors(draft({ minutes: '1' }), [session({ minutes: 1440 })]).minutes).toBe(
+      'Total study time for this date cannot exceed 1,440 minutes. No minutes remain on this date.',
+    );
+  });
+  it('excludes the edited session from capacity', () => {
+    expect(errors(draft({ minutes: '1440' }), [session()], 'a')).toEqual({});
+  });
+});
+
+describe('subjectSuggestions', () => {
+  it('lists each subject once, using the latest created spelling', () => {
+    const sessions = [
+      session({ id: '1', createdAt: 1, subject: 'maths' }),
+      session({ id: '2', createdAt: 3, subject: 'Maths' }),
+      session({ id: '3', createdAt: 2, subject: 'Science' }),
+    ];
+    expect(subjectSuggestions(sessions)).toEqual(['Maths', 'Science']);
+  });
+});
