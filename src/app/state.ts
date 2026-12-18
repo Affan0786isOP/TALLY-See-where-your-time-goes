@@ -1,16 +1,34 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { toDateKey } from '../domain/calendar';
+import { addDays, toDateKey } from '../domain/calendar';
+import type { Exam } from '../domain/exam';
+import { sampleData } from '../domain/sampleData';
 import type { Session } from '../domain/session';
 import { type Route, parseHash } from './route';
 import { type ThemePref, applyTheme, changeTheme, resolveTheme, systemPrefersDark } from './theme';
 
 // Keep the shell independent of the browser storage adapter.
 export type ShellStorage = {
-  load(): { theme: ThemePref; notice: string | null; sessions: Session[]; goalMinutes: number; loadFailed?: boolean };
+  load(): {
+    theme: ThemePref; notice: string | null; sessions: Session[]; goalMinutes: number;
+    loadFailed?: boolean; writable?: boolean; hasStudyToolsData?: boolean; backupPending?: boolean;
+    exams?: Exam[]; examsReadable?: boolean;
+  };
+  resetConfirmed?(): 'success' | 'incomplete' | 'failed';
+  retryBackupRemoval?(): boolean;
   saveTheme(theme: ThemePref): boolean;
   saveSessions(sessions: Session[]): boolean;
   saveGoal(goalMinutes: number): boolean;
+  saveExams?(exams: Exam[]): boolean;
 };
+
+function sampleRestriction(data: ReturnType<ShellStorage['load']>) {
+  if (!(data.writable ?? !data.loadFailed)) return 'Sample data is unavailable because storage cannot be updated.';
+  if (!window.isSecureContext || typeof crypto.randomUUID !== 'function') return 'Sample data requires a secure browser connection with support for random IDs.';
+  if (data.sessions.length || data.goalMinutes !== 600 || data.hasStudyToolsData) {
+    return 'Sample data is available only with no sessions, exams or saved timer and the default 10-hour goal.';
+  }
+  return null;
+}
 
 // Undo a blocked traversal without overwriting either history entry.
 export function useHashRoute(guard?: (resume: () => void) => boolean): Route {
@@ -72,12 +90,13 @@ export function useToday(now: () => Date) {
 }
 
 export function useShell(storage: ShellStorage) {
-  const [initial] = useState(() => storage.load());
+  const [initial, setInitial] = useState(() => storage.load());
   const [pref, setPref] = useState<ThemePref>(initial.theme);
   const [systemDark, setSystemDark] = useState(systemPrefersDark);
   const [themeNotice, setThemeNotice] = useState<string | null>(null);
   const [sessions, setSessions] = useState(initial.sessions);
   const [goalMinutes, setGoalMinutes] = useState(initial.goalMinutes);
+  const [exams, setExams] = useState(initial.exams ?? []);
   const [writeNotice, setWriteNotice] = useState<string | null>(null);
 
   // Device changes apply only in System (3.5.2).
@@ -139,8 +158,57 @@ export function useShell(storage: ShellStorage) {
     [initial.notice, storage],
   );
 
+  const saveExams = useCallback(
+    (next: Exam[]) => {
+      if (!storage.saveExams?.(next)) {
+        const notice = storage.load().notice;
+        setWriteNotice(notice && notice !== initial.notice ? notice : null);
+        return false;
+      }
+      setWriteNotice(null);
+      setExams(next);
+      return true;
+    },
+    [initial.notice, storage],
+  );
+
+  // load() returns the adapter's cached snapshot, including conflicts detected on writes.
+  const snapshot = storage.load();
+  const sampleBlock = sampleRestriction({ ...snapshot, sessions, goalMinutes });
+
+  function loadSample(now: Date) {
+    if (sampleBlock || sampleRestriction(storage.load())) return false;
+    const today = toDateKey(now);
+    const records = sampleData.map(({ daysAgo, ...entry }) => ({
+      ...entry, id: crypto.randomUUID(), createdAt: now.getTime(), studyDate: addDays(today, -daysAgo),
+    }));
+    return saveSessions(records);
+  }
+
+  function clearData(): 'success' | 'incomplete' | 'failed' {
+    const result = storage.resetConfirmed?.() ?? 'failed';
+    const next = storage.load();
+    setInitial(next);
+    if (result === 'failed') return result;
+    setSessions(next.sessions);
+    setGoalMinutes(next.goalMinutes);
+    setExams(next.exams ?? []);
+    setPref(next.theme);
+    setThemeNotice(null);
+    setWriteNotice(null);
+    return result;
+  }
+
+  function retryBackup() {
+    const removed = storage.retryBackupRemoval?.() ?? false;
+    setInitial(storage.load());
+    return removed;
+  }
+
   return {
-    pref, resolved, choose, sessions, goalMinutes, saveSessions, saveGoal,
+    pref, resolved, choose, sessions, goalMinutes, saveSessions, saveGoal, exams, saveExams,
+    examsReadable: snapshot.examsReadable ?? true,
+    sampleBlock, loadSample, clearData, retryBackup, backupPending: snapshot.backupPending ?? false,
     loadFailed: initial.loadFailed ?? false,
     notices: [initial.notice, themeNotice, writeNotice].filter((n): n is string => !!n),
   };

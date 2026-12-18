@@ -143,8 +143,18 @@ h1 {
   padding: 0 12px;
   color: var(--color-secondary);
   font-weight: 600;
+  white-space: nowrap;
   text-decoration: none;
   border-bottom: 2px solid transparent;
+}
+/* Three tabs, "Study tools" included, stay on one line at 320px. */
+@media (max-width: 400px) {
+  .tabs {
+    gap: 0;
+  }
+  .tabs a {
+    padding: 0 8px;
+  }
 }
 .tabs a[aria-current='page'] {
   color: var(--color-ink);
@@ -623,6 +633,29 @@ html:has(.modal-backdrop) {
   font-size: var(--text-label-size);
   line-height: var(--text-label-lh);
 }
+/* First-open sample and full reset (SD2) */
+.data-controls {
+  max-width: 560px;
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 2px solid var(--color-border);
+}
+.data-controls h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-section-size);
+  line-height: var(--text-section-lh);
+}
+.data-controls p {
+  margin: 0 0 var(--space-3);
+}
+.data-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.backup-pending {
+  margin-top: var(--space-4);
+}
 .goal-card {
   border: 2px solid var(--color-border);
   border-radius: var(--radius-surface);
@@ -843,7 +876,9 @@ html:has(.modal-backdrop) {
     background: var(--color-track);
     border-radius: var(--radius-surface);
   }
-  .dashboard > [aria-labelledby='subjects-title'] {
+  .dashboard > [aria-labelledby='subjects-title'],
+  .dashboard > .next-exam,
+  .dashboard > .streak {
     grid-column: 1 / -1;
   }
 }
@@ -851,4 +886,128 @@ html:has(.modal-backdrop) {
   .progress-fill {
     transition: none;
   }
+}
+
+/* Study streak, next exam and Study tools (4.9 A+B, 5.9). */
+.next-exam,
+.streak {
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-surface);
+  padding: var(--space-4);
+}
+.next-exam p,
+.streak p {
+  margin: 0;
+}
+.next-exam-count {
+  margin-top: var(--space-3);
+  font-size: var(--text-metric-size);
+  line-height: var(--text-metric-lh);
+  font-weight: var(--text-metric-weight);
+}
+.next-exam-name {
+  overflow-wrap: anywhere;
+}
+.streak-count {
+  margin-top: var(--space-2);
+}
+.streak-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.streak-days li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  text-align: center;
+  font-size: var(--text-label-size);
+  line-height: var(--text-label-lh);
+  overflow-wrap: anywhere;
+}
+/* Studied is a filled dot, a missed day an empty ring: shape, not colour alone. */
+.streak-dot {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--color-border);
+  border-radius: 50%;
+}
+.streak-days .studied .streak-dot {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+.tools .section-head {
+  align-items: center;
+}
+.tools h2 {
+  margin: 0;
+  font-size: var(--text-section-size);
+}
+.tools-message {
+  min-height: 1.5em;
+  margin: var(--space-2) 0 0;
+  color: var(--color-success);
+}
+.tools .empty {
+  margin: var(--space-4) 0 0;
+  color: var(--color-secondary);
+}
+.exam-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.exam {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-4);
+  align-items: center;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-surface);
+  padding: var(--space-3) var(--space-4);
+}
+.exam-past {
+  border-style: dashed;
+  color: var(--color-secondary);
+}
+.exam-main {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.exam-name,
+.exam-meta {
+  overflow-wrap: anywhere;
+}
+.exam-meta {
+  color: var(--color-secondary);
+  font-size: var(--text-label-size);
+  line-height: var(--text-label-lh);
+}
+.exam-count {
+  font-weight: 600;
+  text-align: right;
+}
+.exam-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: var(--space-2);
+}
+@media (min-width: 768px) {
+  .exam {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .exam-actions {
+    grid-column: auto;
+  }
+}
+
+a.text-button {
+  text-decoration: none;
 }
