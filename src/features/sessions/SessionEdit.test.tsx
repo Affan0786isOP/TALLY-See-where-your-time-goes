@@ -13,6 +13,7 @@ function setup(sessions: Session[], opts: { fail?: boolean } = {}) {
   const storage: ShellStorage = {
     load: () => ({ theme: 'system', notice: null, sessions: store.sessions, goalMinutes: 600 }),
     saveTheme: () => true,
+    saveGoal: () => true,
     saveSessions: (next) => {
       store.saves += 1;
       if (store.fail) return false;
