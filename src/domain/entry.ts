@@ -19,6 +19,23 @@ export type Entry = Pick<Session, 'studyDate' | 'subject' | 'minutes' | 'confide
 const DAY_MINUTES = 1440;
 const codePoints = (value: string) => [...value].length;
 export const normalizeSubject = (value: string) => value.trim().replace(/\s+/g, ' ');
+export const subjectKey = (subject: string) => normalizeSubject(subject).toLowerCase();
+
+const subjectOrder = new Intl.Collator('en');
+
+export function compareSubjectKeys(a: string, b: string): number {
+  const alphabetical = subjectOrder.compare(a, b);
+  if (alphabetical || a === b) return alphabetical;
+
+  // English collation can equate distinct keys, such as composed and decomposed accents.
+  const left = [...a];
+  const right = [...b];
+  for (const [index, char] of left.entries()) {
+    const difference = char.codePointAt(0)! - (right[index]?.codePointAt(0) ?? -1);
+    if (difference) return difference;
+  }
+  return left.length - right.length;
+}
 
 export function validateDraft(
   draft: Draft,
@@ -66,13 +83,19 @@ export function validateDraft(
   };
 }
 
-// One entry per subject (case-insensitive), spelled as in the latest-created session (5.4).
-export function subjectSuggestions(sessions: readonly Session[]): string[] {
+export function subjectLabels(sessions: readonly Session[]): Map<string, string> {
   const latest = new Map<string, Session>();
-  for (const s of sessions) {
-    const key = s.subject.toLowerCase();
+  for (const session of sessions) {
+    const key = subjectKey(session.subject);
     const seen = latest.get(key);
-    if (!seen || s.createdAt > seen.createdAt) latest.set(key, s);
+    if (!seen || session.createdAt > seen.createdAt || (session.createdAt === seen.createdAt && session.id > seen.id)) {
+      latest.set(key, session);
+    }
   }
-  return [...latest.values()].map((s) => s.subject).sort((a, b) => a.localeCompare(b));
+  return new Map([...latest].map(([key, session]) => [key, normalizeSubject(session.subject)]));
+}
+
+export function subjectSuggestions(sessions: readonly Session[], today?: string): string[] {
+  const labels = subjectLabels(today === undefined ? sessions : sessions.filter((session) => session.studyDate <= today));
+  return [...labels.keys()].sort(compareSubjectKeys).map((key) => labels.get(key)!);
 }

@@ -111,4 +111,13 @@ describe('subjectSuggestions', () => {
     ];
     expect(subjectSuggestions(sessions)).toEqual(['Maths', 'Science']);
   });
+
+  it('F5-33: cleans the label, breaks creation ties by higher ID and ignores future labels through today', () => {
+    const older = session({ id: '1', createdAt: 2, subject: 'applied maths' });
+    const backdated = session({ id: '2', createdAt: 2, subject: ' Applied   Maths ', studyDate: '2026-12-09' });
+    const future = session({ id: '3', createdAt: 3, subject: 'APPLIED MATHS', studyDate: '2026-12-17' });
+    expect(subjectSuggestions([backdated, older, future], TODAY)).toEqual(['Applied Maths']);
+    expect(subjectSuggestions([future, older, backdated], TODAY)).toEqual(['Applied Maths']);
+    expect(subjectSuggestions([older, future], TODAY)).toEqual(['applied maths']);
+  });
 });

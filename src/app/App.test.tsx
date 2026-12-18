@@ -10,6 +10,7 @@ const storage = (overrides: Partial<Omit<ShellStorage, 'load'>> & { load?: () =>
     load: () => ({ sessions: [], goalMinutes: 600, ...load() }),
     saveTheme: () => true,
     saveSessions: () => true,
+    saveGoal: () => true,
     ...rest,
   };
 };
