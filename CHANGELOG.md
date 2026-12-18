@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0 - production release package
+
+Package the application, screenshot gallery, dependency inventory and contributor guide for private review.
+
+Source revision bff7ff4. No deployment or public release is implied.
+
 ## 0.11.0 - quality assurance
 
 Defer hidden chart details and locale setup. Verify the keyboard walkthrough and cross-browser behavior.
