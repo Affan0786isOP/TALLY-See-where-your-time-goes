@@ -1,9 +1,19 @@
 import { fullDay, splitDays } from '../../tests/fixtures/corrections';
 import { sampleS } from '../../tests/fixtures/history';
-import { type Draft, subjectSuggestions, validateDraft } from './entry';
+import { compareSubjectKeys, type Draft, subjectSuggestions, validateDraft } from './entry';
 import type { Session } from './session';
 
 const TODAY = '2026-12-16';
+it('keeps English subject ordering across simple and localized names', () => {
+  const keys = ['art', 'arts', 'zoology', 'éthique', 'art 2', 'art-history', '中文'];
+  const order = new Intl.Collator('en');
+  for (const a of keys) {
+    for (const b of keys) {
+      expect(Math.sign(compareSubjectKeys(a, b))).toBe(Math.sign(order.compare(a, b)));
+    }
+  }
+});
+
 const draft = (over: Partial<Draft> = {}): Draft => ({
   subject: 'Maths', topic: '', minutes: '45', date: TODAY, confidence: '3', ...over,
 });
