@@ -92,6 +92,13 @@ h1 {
   margin-inline: auto;
 }
 
+/* Blend the two surfaces on scroll without delaying a theme change. */
+@property --nav-blend {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
 /* Keep the phone dock viewport-fixed. A transform or filter on its parent
    would anchor it to the header instead. */
 .navbar {
@@ -101,7 +108,10 @@ h1 {
   max-width: 1280px;
   margin: 8px auto 0;
   border-radius: 12px;
-  background: color-mix(in srgb, var(--surface) 95%, transparent);
+  --nav-expanded: color-mix(in srgb, var(--surface) 95%, transparent);
+  --nav-compact: var(--color-canvas);
+  background-color: var(--surface);
+  background-color: color-mix(in srgb, var(--nav-compact) var(--nav-blend, 0%), var(--nav-expanded));
   padding-inline: 12px;
   --nav-shadow: 0 14px 34px -10px rgb(0 0 0 / 14%), 0 4px 10px -4px rgb(0 0 0 / 6%);
   --nav-rim: inset 0 1px rgb(255 255 255 / 75%), inset 0 0 0 1px rgb(37 37 37 / 12%), inset 0 -1px rgb(255 255 255 / 22%);
@@ -116,38 +126,40 @@ h1 {
   z-index: 20;
 }
 @media (min-width: 60rem) {
-  .navbar { width: 98%; padding-inline: 24px; }
+  /* Resolve each endpoint before interpolation so the width never hits a
+     moving max-width halfway through the transition. */
+  .navbar { width: min(98%, 1280px); padding-inline: 24px; }
   .tabs-sticky { top: 0; backdrop-filter: blur(8px); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .tabs-sticky {
-    transition-property: width, max-width, top, transform, border-radius, box-shadow;
+    transition-property: width, top, border-radius, box-shadow, --nav-blend;
     transition-duration: 850ms;
-    transition-timing-function: ease-out;
-    transition-timing-function: linear(0, .06 3%, .171 6%, .32 10%, .477 15%, .599 20%, .765 30%, .862 40%, .938 55%, .972 70%, .988 85%, 1);
+    transition-timing-function: cubic-bezier(.22, 0, .15, 1);
   }
   .navbar[data-navbar-compact='true'] {
-    width: 94%;
-    max-width: 1120px;
+    width: min(94%, 1120px);
     border-radius: 16px;
     box-shadow: var(--nav-shadow), var(--nav-rim);
-    background: var(--color-canvas);
+    --nav-blend: 100%;
   }
   @media (max-width: 59.999rem) {
-    .tabs-sticky { transition-property: width, max-width, top, border-radius, box-shadow; }
     .navbar[data-navbar-compact='true'] { top: 10px; }
   }
   @media (min-width: 60rem) {
+    .tabs-sticky {
+      transition-property: width, transform, border-radius, box-shadow, --nav-blend, backdrop-filter;
+    }
     .navbar[data-navbar-compact='true'] { transform: translateY(10px); }
   }
 }
 @media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
-  .navbar[data-navbar-compact='true'] {
-    background: linear-gradient(rgb(255 255 255 / 4%), rgb(179 179 179 / 4%)), color-mix(in srgb, var(--color-canvas) 94%, transparent);
+  .navbar {
+    --nav-compact: color-mix(in srgb, var(--color-canvas) 94%, transparent);
   }
   @media (min-width: 60rem) {
+    .navbar { --nav-compact: color-mix(in srgb, var(--color-canvas) 72%, transparent); }
     .navbar[data-navbar-compact='true'] {
-      background: linear-gradient(rgb(255 255 255 / 4%), rgb(179 179 179 / 4%)), color-mix(in srgb, var(--color-canvas) 72%, transparent);
       backdrop-filter: blur(5px) saturate(115%);
     }
   }
