@@ -1,10 +1,19 @@
+import { parseExams, type Exam } from '../domain/exam';
 import { hasConflict, isSession, whole, type Session } from '../domain/session';
 
 type Theme = 'system' | 'light' | 'dark';
 type Port = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 type Data = { sessions: Session[]; goalMinutes: number; theme: Theme };
 type Envelope = Data & { schemaVersion: 1; exams?: unknown[]; timer?: unknown };
-type Snapshot = Data & { writable: boolean; notice: string | null; loadFailed: boolean };
+type Snapshot = Data & {
+  writable: boolean;
+  notice: string | null;
+  loadFailed: boolean;
+  exams: Exam[];
+  examsReadable: boolean;
+  hasStudyToolsData: boolean;
+  backupPending: boolean;
+};
 const primary = 'tally.data';
 const backup = 'tally.recovery';
 const fresh = (): Envelope => ({
@@ -20,7 +29,15 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
   let pendingBackup: string | null = null;
 
   function publish(writable: boolean, notice: string | null, loadFailed = false): Snapshot {
-    snapshot = { sessions: data.sessions, goalMinutes: data.goalMinutes, theme: data.theme, writable, notice, loadFailed };
+    // Unsupported exams stay in `data` untouched; the UI sees none and writes are refused (5.10).
+    const exams = data.exams === undefined ? [] : parseExams(data.exams);
+    snapshot = {
+      exams: exams ?? [], examsReadable: exams !== null,
+      sessions: data.sessions, goalMinutes: data.goalMinutes, theme: data.theme, writable, notice, loadFailed,
+      hasStudyToolsData: (data.exams != null && (!Array.isArray(data.exams) || data.exams.length > 0))
+        || data.timer != null,
+      backupPending: writable && pendingBackup !== null,
+    };
     return snapshot;
   }
 
@@ -90,14 +107,13 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
     return snapshot ?? recover();
   }
 
-  function save(next: Data): boolean {
-    if (!load().writable || !validTheme(next.theme) || !whole(next.goalMinutes, 10080)
-      || !next.sessions.every(isSession) || hasConflict(next.sessions)) return false;
-    const proposal = { ...data, sessions: next.sessions, goalMinutes: next.goalMinutes, theme: next.theme };
+  function commit(patch: Partial<Envelope>): boolean {
+    const proposal = { ...data, ...patch };
     try {
       const io = access();
       const encoded = JSON.stringify(proposal);
       if (io.getItem(primary) !== raw) {
+        pendingBackup = null;
         publish(false, 'Saved data changed. Reload to review it before trying again.');
         return false;
       }
@@ -110,6 +126,18 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
     } catch {
       return false;
     }
+  }
+
+  function save(next: Data): boolean {
+    if (!load().writable || !validTheme(next.theme) || !whole(next.goalMinutes, 10080)
+      || !next.sessions.every(isSession) || hasConflict(next.sessions)) return false;
+    return commit({ sessions: next.sessions, goalMinutes: next.goalMinutes, theme: next.theme });
+  }
+
+  function saveExams(exams: Exam[]): boolean {
+    const current = load();
+    if (!current.writable || !current.examsReadable || parseExams(exams) === null) return false;
+    return commit({ exams });
   }
 
   function retryBackupRemoval(): boolean {
@@ -131,23 +159,30 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
     }
   }
 
-  function resetConfirmed(): boolean {
+  function resetConfirmed(): 'success' | 'incomplete' | 'failed' {
+    if (!load().writable) return 'failed';
     let originalBackup: string | null;
     try {
       const io = access();
       originalBackup = io.getItem(backup);
+      if (io.getItem(primary) !== raw || (raw === null && originalBackup !== pendingBackup)) {
+        pendingBackup = null;
+        publish(false, 'Stored data changed. Reload before clearing data.');
+        return 'failed';
+      }
       io.removeItem(primary);
     } catch {
-      return false;
+      return 'failed';
     }
     data = fresh();
     raw = null;
     pendingBackup = originalBackup;
     publish(true, null);
-    if (pendingBackup === null || retryBackupRemoval()) return true;
+    if (pendingBackup === null || retryBackupRemoval()) return 'success';
     if (pendingBackup !== null) publish(true, 'Reset incomplete. A recovery backup remains. Retry removing the backup.');
-    return false;
+    else publish(false, 'Reset incomplete. Stored data changed. Reload to review it before continuing.');
+    return 'incomplete';
   }
 
-  return { load, save, saveTheme: (theme: Theme) => save({ ...load(), theme }), resetConfirmed, retryBackupRemoval };
+  return { load, save, saveTheme: (theme: Theme) => save({ ...load(), theme }), saveExams, resetConfirmed, retryBackupRemoval };
 }

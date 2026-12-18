@@ -1,7 +1,7 @@
 export type Route = 'dashboard' | 'history' | 'study-tools';
 
-// Study tools joins this list only when exams or the timer ship (NAV-05).
-export const AVAILABLE_ROUTES: readonly Route[] = ['dashboard', 'history'];
+// Study tools exists because exams ship (B1); drop it if exams and the timer are both excluded (NAV-05).
+export const AVAILABLE_ROUTES: readonly Route[] = ['dashboard', 'history', 'study-tools'];
 
 export const ROUTE_LABEL: Record<Route, string> = {
   dashboard: 'Dashboard',
