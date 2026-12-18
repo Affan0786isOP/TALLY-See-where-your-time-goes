@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 - study insights
+
+Compare subject totals, expand daily details and identify the lowest confidence ratings.
+
+Source revision c6ed3de.
+
 ## 0.6.0 - progress dashboard
 
 Set a weekly goal and see the last seven days of study against it.
