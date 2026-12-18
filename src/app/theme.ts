@@ -22,34 +22,76 @@ export function applyTheme(theme: ResolvedTheme): void {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', CANVAS[theme]);
 }
 
-const reducedMotion = (): boolean =>
-  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-// Pointer-centred 900 ms radial reveal (3.5). Falls back to an immediate change
-// for reduced motion or browsers without View Transitions.
-export function changeTheme(theme: ResolvedTheme, origin: { x: number; y: number }): void {
-  if (reducedMotion() || typeof document.startViewTransition !== 'function') {
+// The view transition callback owns the palette change. Writing it earlier
+// would give the browser two snapshots of the same theme.
+export function changeTheme(
+  theme: ResolvedTheme,
+  origin: { x: number; y: number } | 'keyboard' | null,
+  glyph: SVGSVGElement | null,
+) {
+  if (!origin || typeof matchMedia !== 'function') {
     applyTheme(theme);
     return;
   }
-  const transition = document.startViewTransition(() => applyTheme(theme));
-  const radius = Math.hypot(
-    Math.max(origin.x, innerWidth - origin.x),
-    Math.max(origin.y, innerHeight - origin.y),
-  );
-  transition.ready
-    .then(() =>
-      document.documentElement.animate(
-        {
-          clipPath: [
-            `circle(0px at ${origin.x}px ${origin.y}px)`,
-            `circle(${radius}px at ${origin.x}px ${origin.y}px)`,
-          ],
-        },
-        { duration: 900, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' },
-      ),
-    )
-    .catch(() => {
-      // A newer toggle skipped this transition; its own callback already applied the theme.
-    });
+  const motion = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
+  let transition: ViewTransition | undefined;
+  let icon: Animation | undefined;
+  let cancelled = false;
+
+  function settle() {
+    if (cancelled || motion.matches) return;
+    icon = glyph?.animate?.([
+      { transform: 'rotate(-30deg) scale(.84)', opacity: 0.6 },
+      { transform: 'rotate(0deg) scale(1)', opacity: 1 },
+    ], { duration: 220, easing: 'cubic-bezier(.23,1,.32,1)' });
+  }
+
+  function cancel() {
+    cancelled = true;
+    icon?.cancel();
+    transition?.skipTransition();
+  }
+  function reduce() {
+    if (motion.matches) {
+      cancel();
+      applyTheme(theme);
+    }
+  }
+
+  async function reveal({ x, y }: { x: number; y: number }) {
+    try {
+      transition = document.startViewTransition(() => {
+        if (!cancelled) applyTheme(theme);
+      });
+      const finished = transition.finished.catch(() => {});
+      await transition.ready;
+      if (cancelled) return;
+      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      document.documentElement.animate({
+        clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`],
+      }, {
+        duration: 900,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        pseudoElement: '::view-transition-new(root)',
+      });
+      await finished;
+    } catch {
+      transition?.skipTransition();
+      if (!cancelled) applyTheme(theme);
+    }
+    transition = undefined;
+    settle();
+  }
+
+  motion.addEventListener('change', reduce);
+  if (origin === 'keyboard' || motion.matches || typeof document.startViewTransition !== 'function') {
+    applyTheme(theme);
+    settle();
+  } else {
+    void reveal(origin);
+  }
+  return () => {
+    motion.removeEventListener('change', reduce);
+    cancel();
+  };
 }

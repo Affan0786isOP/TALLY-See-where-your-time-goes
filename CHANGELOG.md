@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 - Theme toggle
+
+- Switch between light and dark with one button. Tally follows the device theme until you make a choice.
+- Restore the circular reveal from your click or tap in both directions. Keyboard users and people who prefer reduced motion get an immediate palette change.
+
 ## 1.1.0 - Interface redesign
 
 - See weekly progress, revision reminders, subject charts and study streaks together on the Dashboard.

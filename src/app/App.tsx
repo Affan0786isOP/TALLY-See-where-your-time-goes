@@ -87,7 +87,7 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
     return true;
   });
   const {
-    pref, resolved, choose, sessions, goalMinutes, saveSessions, saveGoal, exams, saveExams, examsReadable, loadFailed, notices,
+    resolved, choose, sessions, goalMinutes, saveSessions, saveGoal, exams, saveExams, examsReadable, loadFailed, notices,
     sampleBlock, loadSample, clearData, backupPending, retryBackup,
   } = useShell(storage);
   const { today, refreshToday } = useToday(now);
@@ -230,7 +230,7 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
         <a className="brand" href={hrefFor('dashboard')} aria-label="Tally, go to Dashboard">
           <Logo />
         </a>
-        <ThemeToggle pref={pref} resolved={resolved} onChoose={choose} />
+        <ThemeToggle resolved={resolved} onChoose={choose} />
         <div className="dock">
           <button type="button" className="primary-button" onClick={() => {
             setSaved(null);
