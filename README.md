@@ -2,7 +2,7 @@
 
 Tally is a browser-based study planner.
 
-Version 0.6.0 adds the following capability. Set a weekly goal and see the last seven days of study against it.
+Version 0.7.0 adds the following capability. Compare subject totals, expand daily details and identify the lowest confidence ratings.
 
 ## Run locally
 
