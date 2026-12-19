@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, SEED, test } from './fixtures';
+import { expect, SEED, test, followTab } from './fixtures';
 
 const exams = [
   { id: '3fa1f704-99e8-48cc-87c5-53916e84be8a', name: 'Term test', subject: 'Maths', examDate: '2026-12-20' },
@@ -12,7 +12,7 @@ async function openTools(page: Page, seeded = exams) {
   await page.goto('/#/dashboard');
   await page.evaluate(data => localStorage.setItem('tally.data', JSON.stringify(data)), { ...SEED, exams: seeded });
   await page.reload();
-  await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Study tools' }).click();
+  await followTab(page, 'Study tools');
   await expect(page).toHaveURL(/#\/study-tools$/);
 }
 

@@ -141,23 +141,23 @@ export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailabl
       <div className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</div>
       <section className="goal-card" aria-labelledby="week-title">
         <svg className="week-art" viewBox="0 0 220 138" fill="none" aria-hidden="true">
-          <circle cx="128" cy="68" r="61" fill="#367566" />
-          <g stroke="#103e35" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
-            <path fill="#82d5b3" d="M26 100h147v25H26a12.5 12.5 0 0 1 0-25Z" />
-            <path fill="#fff4d7" d="M173 105H28a7.5 7.5 0 0 0 0 15h145" />
-            <path fill="#efaf57" d="M45 74h136a13 13 0 0 1 0 26H45Z" />
-            <path fill="#fff4d7" d="M45 79h133a8 8 0 0 1 0 16H45" />
-            <path fill="#f18f74" d="M148 85h13v25l-6-6-7 6Z" />
+          <circle cx="128" cy="68" r="61" fill="#51527B" />
+          <g stroke="#191931" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
+            <path fill="#B6B5FF" d="M26 100h147v25H26a12.5 12.5 0 0 1 0-25Z" />
+            <path fill="#F4F3FF" d="M173 105H28a7.5 7.5 0 0 0 0 15h145" />
+            <path fill="#FFACC1" d="M45 74h136a13 13 0 0 1 0 26H45Z" />
+            <path fill="#F4F3FF" d="M45 79h133a8 8 0 0 1 0 16H45" />
+            <path fill="#993851" d="M148 85h13v25l-6-6-7 6Z" />
             <g transform="rotate(-9 30 62)">
-              <path fill="#b5dcd1" d="M40 44h100v30H40a15 15 0 0 1 0-30Z" />
-              <path fill="#fff4d7" d="M140 50H42a9 9 0 0 0 0 18h98" />
-              <path d="M48 59h80" stroke="#d5c7a9" strokeWidth="2" />
+              <path fill="#E0E2F3" d="M40 44h100v30H40a15 15 0 0 1 0-30Z" />
+              <path fill="#F4F3FF" d="M140 50H42a9 9 0 0 0 0 18h98" />
+              <path d="M48 59h80" stroke="#8385A6" strokeWidth="2" />
             </g>
-            <path fill="#ffcd76" d="m153 66 33-54q4-6 10-2l3 2q5 3 2 9l-34 54-18 11Z" />
-            <path fill="#fff4d7" d="m153 66 14 9-18 11Z" />
+            <path fill="#FFACC1" d="m153 66 33-54q4-6 10-2l3 2q5 3 2 9l-34 54-18 11Z" />
+            <path fill="#F4F3FF" d="m153 66 14 9-18 11Z" />
             <path d="m183 18 15 9m-18-4 15 9m-41 45 4 3" />
           </g>
-          <path fill="#ffe39a" d="m49 9 3 10 10 3-10 3-3 10-3-10-10-3 10-3zm151 41 2 7 7 2-7 2-2 7-2-7-7-2 7-2zM87 1l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" />
+          <path fill="#F4F3FF" d="m49 9 3 10 10 3-10 3-3 10-3-10-10-3 10-3zm151 41 2 7 7 2-7 2-2 7-2-7-7-2 7-2zM87 1l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" />
         </svg>
         <div className="section-head">
           <div>

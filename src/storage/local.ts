@@ -22,6 +22,23 @@ const fresh = (): Envelope => ({
 const validTheme = (value: unknown): value is Theme =>
   value === 'system' || value === 'light' || value === 'dark';
 
+// Public entry must never trigger the app's backup and recovery writes.
+export function readEntry() {
+  try {
+    const data = JSON.parse(localStorage.getItem(primary) ?? 'null');
+    if (data && (data.schemaVersion === undefined || data.schemaVersion === 1)) {
+      return {
+        theme: validTheme(data.theme) ? data.theme : 'system' as const,
+        hasRecords: Boolean((Array.isArray(data.sessions) && data.sessions.some(isSession))
+          || parseExams(data.exams)?.length),
+      };
+    }
+  } catch {
+    // Leave invalid or inaccessible data for the Dashboard recovery flow.
+  }
+  return { theme: 'system' as const, hasRecords: false };
+}
+
 export function createLocalStorage(access: () => Port = () => window.localStorage) {
   let raw: string | null = null;
   let data = fresh();
@@ -41,7 +58,7 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
     return snapshot;
   }
 
-  function recover(): Snapshot {
+  function recover(allowRepair = true): Snapshot {
     let io: Port;
     try {
       io = access();
@@ -80,6 +97,7 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
       return publish(true, null);
     }
 
+    if (!allowRepair) throw new Error('Open Dashboard to recover records before saving preferences.');
     const counts = 'Sessions: ' + sessions.length + ' recovered, ' + skipped + ' skipped.';
     try {
       if (io.getItem(backup) !== null) {
@@ -184,5 +202,16 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
     return 'incomplete';
   }
 
-  return { load, save, saveTheme: (theme: Theme) => save({ ...load(), theme }), saveExams, resetConfirmed, retryBackupRemoval };
+  // A public preference change must not start recovery or discard a stale snapshot.
+  function savePublicTheme(theme: Theme): boolean {
+    try {
+      const current = snapshot ?? recover(false);
+      return current.writable && commit({ theme });
+    } catch {
+      data = fresh();
+      return false;
+    }
+  }
+
+  return { load, save, savePublicTheme, saveTheme: (theme: Theme) => save({ ...load(), theme }), saveExams, resetConfirmed, retryBackupRemoval };
 }

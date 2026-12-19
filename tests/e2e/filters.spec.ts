@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { filterExample } from '../fixtures/filters';
 import { historyH } from '../fixtures/history';
-import { SEED, expect, test } from './fixtures';
+import { SEED, expect, test, followTab } from './fixtures';
 
 const NOW = new Date('2026-12-16T12:00:00+05:30');
 const RANGE_ERROR = 'Start date must be on or before end date.';
@@ -300,10 +300,9 @@ test('4.3: applied filters survive a round trip to Dashboard', async ({ page }) 
   await start(page);
   await search(page).fill('Algebra');
   await setFilters(page, { subject: 'Maths', from: '2026-12-10' });
-  const nav = page.getByRole('navigation');
-  await nav.getByRole('link', { name: 'Dashboard' }).click();
+  await followTab(page, 'Dashboard');
   await expect(search(page)).toHaveCount(0);
-  await nav.getByRole('link', { name: 'History' }).click();
+  await followTab(page, 'History');
   await expect(search(page)).toHaveValue('Algebra');
   await expect(rows(page)).toHaveText([/Maths.*Algebra.*60 min/]);
 });

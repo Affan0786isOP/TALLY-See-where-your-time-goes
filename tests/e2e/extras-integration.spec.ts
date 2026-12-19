@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { historyH } from '../fixtures/history';
-import { expect, SEED, test } from './fixtures';
+import { expect, SEED, test, followTab } from './fixtures';
 
 async function openTools(page: Page, sessions: typeof historyH = []) {
   await page.clock.setFixedTime(new Date('2026-12-16T12:00:00+05:30'));
@@ -84,7 +84,7 @@ for (const action of ['delete', 'move']) {
     await openTools(page, [14, 16].map((day, i) => ({
       ...historyH[i]!, subject: 'English', studyDate: `2026-12-${day}`,
     })));
-    await page.getByRole('navigation').getByRole('link', { name: 'Dashboard' }).click();
+    await followTab(page, 'Dashboard');
     const streak = page.getByRole('region', { name: 'Study streak' });
     await expect(streak).toContainText('Longest: 1 day');
     await button(page, 'Add session').click();

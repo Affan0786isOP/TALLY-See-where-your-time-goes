@@ -1,3 +1,4 @@
+export type PublicRoute = 'home' | 'about';
 export type Route = 'dashboard' | 'history' | 'study-tools';
 
 // Study tools exists because exams ship (B1); drop it if exams and the timer are both excluded (NAV-05).
@@ -9,10 +10,16 @@ export const ROUTE_LABEL: Record<Route, string> = {
   'study-tools': 'Study tools',
 };
 
-export const hrefFor = (route: Route): string => `#/${route}`;
+export const hrefFor = (route: Route | PublicRoute): string => `#/${route}`;
 
 // Empty, unknown or unavailable hashes resolve to Dashboard.
 export function parseHash(hash: string, available: readonly Route[] = AVAILABLE_ROUTES): Route {
   const name = hash.replace(/^#\/?/, '');
   return available.find((route) => route === name) ?? 'dashboard';
+}
+
+export function readRoute(hash: string): Route | PublicRoute {
+  if (hash === hrefFor('home')) return 'home';
+  if (hash === hrefFor('about')) return 'about';
+  return parseHash(hash);
 }

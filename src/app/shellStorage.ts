@@ -6,6 +6,7 @@ export const shellStorage: ShellStorage = {
   load: store.load,
   resetConfirmed: store.resetConfirmed,
   retryBackupRemoval: store.retryBackupRemoval,
+  savePublicTheme: store.savePublicTheme,
   saveTheme: store.saveTheme,
   saveSessions: (sessions) => store.save({ ...store.load(), sessions }),
   saveExams: store.saveExams,

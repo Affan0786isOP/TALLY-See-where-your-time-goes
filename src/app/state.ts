@@ -3,7 +3,7 @@ import { addDays, toDateKey } from '../domain/calendar';
 import type { Exam } from '../domain/exam';
 import { sampleData } from '../domain/sampleData';
 import type { Session } from '../domain/session';
-import { type Route, parseHash } from './route';
+import { type Route, type PublicRoute, readRoute } from './route';
 import { type ThemePref, type ResolvedTheme, resolveTheme, systemPrefersDark } from './theme';
 
 // Keep the shell independent of the browser storage adapter.
@@ -15,6 +15,7 @@ export type ShellStorage = {
   };
   resetConfirmed?(): 'success' | 'incomplete' | 'failed';
   retryBackupRemoval?(): boolean;
+  savePublicTheme?(theme: ThemePref): boolean;
   saveTheme(theme: ThemePref): boolean;
   saveSessions(sessions: Session[]): boolean;
   saveGoal(goalMinutes: number): boolean;
@@ -31,8 +32,8 @@ function sampleRestriction(data: ReturnType<ShellStorage['load']>) {
 }
 
 // Undo a blocked traversal without overwriting either history entry.
-export function useHashRoute(guard?: (resume: () => void) => boolean): Route {
-  const [route, setRoute] = useState(() => parseHash(location.hash));
+export function useHashRoute(guard?: (resume: () => void) => boolean): Route | PublicRoute {
+  const [route, setRoute] = useState(() => readRoute(location.hash));
   const guardRef = useRef(guard);
   useEffect(() => { guardRef.current = guard; });
   const shown = useRef(location.hash);
@@ -51,7 +52,7 @@ export function useHashRoute(guard?: (resume: () => void) => boolean): Route {
       position = target;
       if (history.state?.tallyPosition == null) mark();
       shown.current = next;
-      setRoute(parseHash(next));
+      setRoute(readRoute(next));
     };
     addEventListener('hashchange', sync);
     return () => removeEventListener('hashchange', sync);

@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import type { Session } from '../../src/domain/session';
 import { fourDue } from '../fixtures/reminders';
 import { historyH, sampleS } from '../fixtures/history';
-import { expect, SEED, test } from './fixtures';
+import { expect, SEED, test, followTab } from './fixtures';
 
 async function start(page: Page, sessions: Session[], theme = 'light') {
   await page.clock.setFixedTime(new Date('2026-12-16T12:00:00+05:30'));
@@ -46,11 +46,11 @@ test('UX-03 / MOB-F6: sample S warns about Science; logging Science today clears
   await expect(main.getByRole('region', { name: 'Time to revise' })).toContainText('No revision due');
   expect(await noOverflow(page)).toBe(true);
 
-  await page.getByRole('navigation').getByRole('link', { name: 'History' }).click();
+  await followTab(page, 'History');
   await page.getByRole('button', { name: /^More actions for Science/ }).first().click();
   await page.getByRole('button', { name: 'Delete session' }).click();
   await page.getByRole('dialog', { name: 'Delete this session?' }).getByRole('button', { name: 'Delete session' }).click();
-  await page.getByRole('navigation').getByRole('link', { name: 'Dashboard' }).click();
+  await followTab(page, 'Dashboard');
   await expect(main).toContainText(scienceDue);
   await expect(week).toContainText("You're 7 hours short of this week's target.");
 });
@@ -90,7 +90,7 @@ test('SEC-03: a markup-like subject stays literal in the chart, confidence, aler
   await expect(main.getByRole('region', { name: 'Weakest subject' })).toContainText('<b>Maths</b>');
   await expect(main.locator('summary').first()).toContainText('<b>Maths</b>');
   await expect(main.locator('b')).toHaveCount(0);
-  await page.getByRole('navigation').getByRole('link', { name: 'History' }).click();
+  await followTab(page, 'History');
   if (isMobile) await page.getByRole('button', { name: /^Filters/ }).click();
   const subject = page.getByRole('combobox', { name: 'Subject' });
   await subject.selectOption({ label: session.subject });

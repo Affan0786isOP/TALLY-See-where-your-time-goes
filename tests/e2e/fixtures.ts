@@ -44,3 +44,15 @@ export const SEED = {
   exams: [],
   timer: null,
 };
+
+export async function primaryNavigation(page: Page) {
+  const menu = page.getByRole('button', { name: 'Open navigation' });
+  await page.getByRole('banner').waitFor();
+  if (await menu.isVisible()) await menu.click();
+  return page.getByRole('navigation', { name: 'Primary' });
+}
+
+export async function followTab(page: Page, name: string) {
+  const nav = await primaryNavigation(page);
+  await nav.getByRole('link', { name, exact: true }).click();
+}

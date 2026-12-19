@@ -37,13 +37,13 @@ describe('applyTheme', () => {
   });
 
   it('syncs root theme, native colour scheme and browser theme colour', () => {
-    document.head.innerHTML = '<meta name="theme-color" content="#F6F5EF">';
+    document.head.innerHTML = '<meta name="theme-color" content="#F5F6FC">';
     applyTheme('dark');
     expect(document.documentElement.dataset.theme).toBe('dark');
     expect(document.documentElement.style.colorScheme).toBe('dark');
-    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#10241F');
+    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#141423');
     applyTheme('light');
     expect(document.documentElement.dataset.theme).toBe('light');
-    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#F6F5EF');
+    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#F5F6FC');
   });
 });
