@@ -37,7 +37,7 @@ export function DailyStudyActivity({ source, today }: { source: PeriodComparison
   return (
     <section className="daily-study-activity" aria-label="Daily study activity">
       <details onToggle={event => setOpen(event.currentTarget.open)}>
-        <summary>View study time by day</summary>
+        <summary>Daily activity</summary>
         {open && (
           <div className="daily-study-activity__body">
             {!activity ? <p>Daily study activity unavailable. Saved records or the local date could not be verified.</p>
