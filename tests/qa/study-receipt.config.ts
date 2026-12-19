@@ -1,0 +1,18 @@
+import { defineConfig } from '@playwright/test';
+
+const chromiumPath = process.env.PW_CHROME_PATH?.trim();
+
+export default defineConfig({
+  testDir: '.',
+  testMatch: 'study-receipt-browser.spec.ts',
+  retries: 0,
+  workers: 1,
+  reporter: [['line']],
+  projects: (['chromium', 'firefox', 'webkit'] as const).map(browserName => ({
+    name: browserName,
+    use: {
+      browserName,
+      ...(browserName === 'chromium' && chromiumPath ? { launchOptions: { executablePath: chromiumPath } } : {}),
+    },
+  })),
+});
