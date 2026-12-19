@@ -1,5 +1,23 @@
 import { expect, test } from '@playwright/test';
 
+for (const [width, height] of [[320, 640], [390, 844], [1280, 720], [1440, 900]] as const) {
+  test(`Home opening at ${width}×${height} shows the actions and leads into the sample week`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/#/home');
+    const opening = page.locator('.home-hero');
+    await opening.waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    await expect(opening.getByRole('link', { name: /Open Tally/i })).toBeInViewport({ ratio: 1 });
+    await expect(opening.getByRole('button', { name: 'How it works' })).toBeInViewport({ ratio: 1 });
+    await expect(opening.getByText('No account needed. Your records stay in this browser.')).toBeInViewport({ ratio: 1 });
+    if (width >= 1280) {
+      await expect(opening.locator('.sample-week')).toBeInViewport({ ratio: 1 });
+      await expect(page.getByText('A week in review')).toBeInViewport({ ratio: 1 });
+      await expect(page.getByRole('heading', { name: 'Where did the time go?' })).toBeInViewport({ ratio: 1 });
+    }
+  });
+}
+
 for (const width of [320, 1280]) {
   test(`sample week at ${width}px preserves the Home route and study data`, async ({ page }) => {
     await page.setViewportSize({ width, height: 720 });

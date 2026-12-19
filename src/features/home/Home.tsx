@@ -142,11 +142,12 @@ export function Home({ storage, route }: { storage: ShellStorage; route: PublicR
           <div className="home-hero">
             <div className="home-intro">
               <h1 tabIndex={-1}>See where your<br /> <span>time</span> goes.</h1>
-              <p>Log study sessions, track your weekly goal and see which subjects need another look.</p>
+              <p>Track your study time, see how close you are to your weekly goal and decide what to revise next.</p>
               <div className="home-actions">
                 <OpenTally />
                 <button onClick={showWeek}>How it works <span aria-hidden="true">↓</span></button>
               </div>
+              <small>No account needed. Your records stay in this browser.</small>
             </div>
             <SampleWeek />
           </div>

@@ -58,7 +58,8 @@
 }
 .home main { width: var(--width); margin-inline: auto; container-type: inline-size; }
 .home-hero {
-  min-height: calc(100svh - 66px);
+  /* Leave room for the weekly review below the opening and navbar. */
+  min-height: min(calc(82svh - 66px), 46rem);
   display: grid;
   grid-template-columns: minmax(0, 1.23fr) minmax(0, 1fr);
   gap: 7%;
@@ -81,6 +82,14 @@
 }
 .home-actions { gap: 1.6em; font-size: .9375rem; flex-wrap: wrap; }
 .home-actions a.open-tally { min-height: 3rem; padding: .65em 1.35em; }
+.home-intro small {
+  display: block;
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: .875rem;
+  line-height: 1.5;
+  text-wrap: balance;
+}
 .sample-week { margin: 0; min-width: 0; }
 .figure-label {
   font: 520 1.12em/1.2 Newsreader, Georgia, serif;
@@ -133,7 +142,7 @@
 .week-note svg { width: 1.45em; height: 1.45em; flex: none; fill: none; }
 @media (max-width: 58rem) {
   .home { --width: min(88%, 29rem); }
-  .home-hero { min-height: calc(100svh - 60px); grid-template-columns: 100%; gap: 2rem; padding-block: 2rem; align-content: center; }
+  .home-hero { min-height: auto; grid-template-columns: 100%; gap: 2rem; padding-block: 2rem; }
   .home h1 { font-size: min(11.6vw, 4rem); margin: 0; }
   .home-intro p { font-size: 1rem; }
   .home-actions { font-size: .9375rem; gap: .5rem 1.4rem; }
@@ -155,9 +164,7 @@
 /* Fig. 02 shares the first viewport's measure, type and colour tokens. */
 .week-review {
   display: grid;
-  align-content: center;
-  min-height: calc(100svh - 90px);
-  padding-block: 2.5rem;
+  padding-bottom: 2.5rem;
   gap: 2.25rem;
 }
 .review-head {
@@ -167,7 +174,7 @@
   gap: 6%;
   padding-inline: 2%;
 }
-.review-head .figure-label { margin: 0 0 1.3em; }
+.review-head .figure-label { margin: 0 0 .85em; }
 .review-head h2 {
   font: 540 min(4.1vw, 3.625rem)/1.07 Newsreader, Georgia, serif;
   letter-spacing: -.04em;
@@ -244,7 +251,7 @@
 }
 .review-sheet .week-note svg { color: var(--note-ink); }
 @media (max-width: 58rem) {
-  .week-review { gap: 1.5rem; padding-block: 1.75rem; }
+  .week-review { gap: 1.5rem; padding-block: .5rem 1.75rem; }
   .review-head { grid-template-columns: 1fr; gap: 1.3rem; padding: 0; }
   .review-head h2 { font-size: min(8.4vw, 2.65rem); }
   .review-head p { font-size: 1rem; text-wrap: balance; }
