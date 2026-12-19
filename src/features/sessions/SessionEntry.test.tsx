@@ -53,6 +53,8 @@ describe('session entry form (4.2 B+)', () => {
     expect(screen.getByLabelText('Study date')).toHaveValue('2026-12-16');
     expect(screen.getByLabelText('Minutes studied')).toHaveValue('');
     expect(within(dialog).getAllByRole('radio').every((r) => !(r as HTMLInputElement).checked)).toBe(true);
+    expect(within(dialog).getByRole('group', { name: 'Confidence' }))
+      .toHaveAccessibleDescription('1 is low confidence; 5 is high confidence.');
     expect(within(dialog).queryByText(/After saving/)).not.toBeInTheDocument();
   });
 

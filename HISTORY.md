@@ -26,6 +26,7 @@ One private review branch from the [v1.2.1 source baseline](https://github.com/A
 | [`f6b4184`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/f6b418470202b03dfcb519bda48f0c12bc056310) | Record the verified one-profile judge walkthrough on desktop and mobile emulation. |
 | [`285e812`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/285e8125950941a67c3d5522c1d7dbe0e53daa9e) | Reproduce the build and checks with the contributor-pinned toolchain and a fresh cached dependency install. |
 | [`0bcef79`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/0bcef79f8c797eea210cd51811c3abc0f45eb4ee) | Draft a 2:45, unrecorded IAIB shot plan based on the verified walkthrough. |
+| [`9dbb40a`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/9dbb40ad09e70afffaddde2bc3a7b05c106e3507) | Label Dashboard and History results that use only recovered sessions, keeping the underlying records and guards unchanged. |
 
 ## v1.2 integration
 

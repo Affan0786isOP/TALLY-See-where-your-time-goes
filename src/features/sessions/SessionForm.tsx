@@ -192,8 +192,9 @@ export function SessionForm({ sessions, goalMinutes, today, refreshToday, onSave
           />
         </Field_>
 
-        <fieldset className="field" aria-describedby={errors.confidence ? 'entry-confidence-error' : undefined}>
+        <fieldset className="field" aria-describedby={errors.confidence ? 'entry-confidence-scale entry-confidence-error' : 'entry-confidence-scale'}>
           <legend>Confidence</legend>
+          <span className="sr-only" id="entry-confidence-scale">1 is low confidence; 5 is high confidence.</span>
           <div className="ratings">
             {RATINGS.map((n, i) => (
               <label key={n} className="rating">

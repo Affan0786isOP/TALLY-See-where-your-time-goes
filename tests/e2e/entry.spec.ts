@@ -140,6 +140,59 @@ test('F1-02 / MOB-F1: blank submit shows every message, focuses the first invali
   expect(await stored(page)).toHaveLength(1);
 });
 
+test('confidence scale stays available to accessibility APIs through validation and keyboard Add/Edit', async ({ page }) => {
+  const scale = '1 is low confidence; 5 is high confidence.';
+  const required = 'Select a confidence rating.';
+  await start(page);
+  await open(page);
+  const before = await page.evaluate(() => localStorage.getItem('tally.data'));
+  const group = form(page).getByRole('group', { name: 'Confidence' });
+  await expect(group).toHaveAccessibleDescription(scale);
+  await expect(group.getByRole('radio', { checked: true })).toHaveCount(0);
+  await form(page).getByLabel('Subject').fill('Science');
+  await form(page).getByRole('button', { name: '30 minutes', exact: true }).click();
+  await form(page).getByRole('button', { name: 'Save session' }).click();
+  await expect(group).toHaveAttribute('aria-describedby', 'entry-confidence-scale entry-confidence-error');
+  // The existing CSS error marker may be included in the generated description.
+  await expect(group).toHaveAccessibleDescription(/^1 is low confidence; 5 is high confidence\. (?:! )?Select a confidence rating\.$/);
+  await expect(group.getByText(required)).toBeVisible();
+  await expect(group.getByRole('radio', { name: '1', exact: true })).toBeFocused();
+  expect(await page.evaluate(() => localStorage.getItem('tally.data'))).toBe(before);
+
+  await page.keyboard.press('Space');
+  await page.keyboard.press('ArrowRight');
+  await expect(group.getByRole('radio', { name: '2', exact: true })).toBeFocused();
+  await expect(group.getByRole('radio', { name: '2', exact: true })).toBeChecked();
+  await expect(group).toHaveAccessibleDescription(scale);
+  await expect(group.getByText(required)).toHaveCount(0);
+  await form(page).getByRole('button', { name: 'Save session' }).click();
+  await expect(form(page)).toBeHidden();
+  await expect(page.getByRole('status')).toContainText('Session saved · Science · 30 min');
+  const added = await stored(page);
+  expect(added).toMatchObject([{ subject: 'Science', minutes: 30, confidence: 2 }]);
+
+  await followTab(page, 'History');
+  const editButton = page.getByRole('button', { name: /^Edit Science/ });
+  await editButton.click();
+  const edit = page.getByRole('dialog', { name: 'Edit session' });
+  const editGroup = edit.getByRole('group', { name: 'Confidence' });
+  await expect(editGroup).toHaveAccessibleDescription(scale);
+  const selectedRating = editGroup.getByRole('radio', { name: '2', exact: true });
+  await expect(selectedRating).toBeChecked();
+  await selectedRating.press('ArrowRight');
+  await expect(editGroup.getByRole('radio', { name: '3', exact: true })).toBeFocused();
+  await expect(editGroup.getByRole('radio', { name: '3', exact: true })).toBeChecked();
+  await expect(editGroup).toHaveAccessibleDescription(scale);
+  expect(await stored(page)).toEqual(added);
+  await edit.getByRole('button', { name: 'Save changes' }).click();
+  await expect(edit).toBeHidden();
+  await expect(editButton).toBeFocused();
+  await expect(page.getByRole('status')).toContainText('Session updated · Science · 30 min');
+  await page.reload();
+  expect(await stored(page)).toEqual([{ ...added[0], confidence: 3 }]);
+  await expect(page.getByText('Confidence 3/5')).toBeVisible();
+});
+
 test('F1-16: three Maths spellings save separately but share one suggestion and total', async ({ page }) => {
   await start(page);
   const status = page.getByRole('status');
