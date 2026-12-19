@@ -1,0 +1,5 @@
+# Session Add/Edit sheet reflow at enlarged text
+
+At a 320 px viewport, measured text enlargement to 32 px controls and 28 px labels produced a 343–344 px scrollable form. Title and Cancel could not wrap, forcing the minimum width of the form; wrapping duration buttons alone did not resolve this. Scope wrapping to the existing session header (Add and Edit) only. Standard text retains one header row where it fits. No size reduction, save/draft changes or changes to other dialogs.
+
+On the old compiled stylesheet, the final enlarged-text check failed all six 320 px Add/Edit cases across Chromium, Firefox and WebKit with 23–24 px sheet overflow. On the revised stylesheet, all 24 Add/Edit cases at 320/1280 px and default/enlarged text passed, as did 36 existing nearby cases. Verify zero horizontal clipping/scroll, expected Cancel, Save and preset keyboard reachability, opener focus and unchanged fictional records. The exact local check passed lint, types, 809 tests, build, bundle budgets, QA IDs and fonts. CSS gzip remains below budget. A 200% controlled browser font-size comparison is not an OS text-setting, screen-reader or physical-device test.
