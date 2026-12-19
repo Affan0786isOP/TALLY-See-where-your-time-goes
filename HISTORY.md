@@ -6,9 +6,10 @@ The repository is private. Passing a milestone does not authorize deployment or 
 
 The Dashboard source at c6ed3de contains two milestones. Version 0.6.0 includes weekly goals and their regression tests. Version 0.7.0 restores the subject charts, confidence rankings and their test cases.
 
-## v1.3.1-fix-navigation · Unreleased
+## v1.3.1-fix-navigation · 20 December 2026
 
 - `v1.3.1-fix-navigation: unify public and study navigation` updates the shared header and drawer with cross-page browser coverage.
+- `v1.3.1-fix-navigation: prepare the 1.3.1 release` aligns the package, lockfile, README and release records.
 
 ## v1.3.0-roadmap-sprint · 19 December 2026
 

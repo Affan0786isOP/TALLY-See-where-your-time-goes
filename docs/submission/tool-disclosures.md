@@ -1,5 +1,11 @@
 # Tally tool disclosures
 
+## README and demo materials
+
+ChatGPT used the GitHub connector to review source documentation and retrieve both Science PNGs. ImageMagick provided local inspection previews. The README embeds the original repository files unchanged. No new app capture, hosted verification or test pass is claimed for this documentation update.
+
+The separate v1.2.1 demo uses fictional records. ChatGPT assisted with the script and review materials. Playwright and Chromium captured the app, FFmpeg assembled the video and Flite supplied synthetic English narration. There is no background music. The demo does not cover the v1.3.0 comparison and export features.
+
 ## v1.3.0-roadmap-sprint (v1.3.0 integration)
 
 ChatGPT prepared the package version, lockfile, documentation and GitHub integration using existing sprint evidence. No fresh browser or device run was performed during version preparation.
@@ -61,3 +67,7 @@ The corrected build at e235cad includes the Sonnet exam lifecycle fix and Astra'
 | Python and Node.js | Dependency inventory and evidence packaging | dependencies.tsv and Stage 12 archive | Executed |
 
 Planning tools and earlier research are recorded in 8B §8.3B. Carry those forward separately from implementation evidence.
+
+## v1.3.1 navigation
+
+ChatGPT (Codex) used GitHub and Git to review and integrate the shared navigation change. Node.js 24.18.0, npm, Vitest and Playwright supported verification. Local Chromium runs used the @sparticuz/chromium binary outside the project dependencies.

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — v1.3.1
+## 1.3.1 — Navigation · 20 December 2026
 
 - Reach Home, Dashboard, History, Study tools and About in the same order from every primary navbar and phone menu.
 
