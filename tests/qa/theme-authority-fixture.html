@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F5F6FC">
+  <title>Tally synthetic authority theme</title>
+  <script>
+    // Candidate first paint is intentionally System, not a legacy lookup or
+    // an unverified persistent hint. The real index.html is not changed.
+    var dark = matchMedia('(prefers-color-scheme: dark)').matches;
+    var theme = dark ? 'dark' : 'light';
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#141423' : '#F5F6FC');
+  </script>
+  <style>
+    html { background: #F5F6FC; color: #202132; }
+    html[data-theme="dark"] { background: #141423; color: #eeedf7; }
+  </style>
+</head>
+<body>
+  <h1>Synthetic authority theme</h1>
+  <p role="status">Using System while checking saved theme.</p>
+  <nav aria-label="Fixture area"><a href="#home">Home</a> <a href="#study">Study</a></nav>
+  <div aria-label="Theme controls">
+    <button type="button" value="system" disabled>System</button>
+    <button type="button" value="light" disabled>Light</button>
+    <button type="button" value="dark" disabled>Dark</button>
+  </div>
+  <script type="module">
+    const loadFixture = () => import('./theme-authority-fixture.ts');
+    if (new URLSearchParams(location.search).has('hold-module')) {
+      addEventListener('tally-qa-load-module', loadFixture, { once: true });
+      document.documentElement.dataset.qaModuleGate = 'ready';
+    } else {
+      void loadFixture();
+    }
+  </script>
+</body>
+</html>

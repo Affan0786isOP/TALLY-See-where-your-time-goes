@@ -13,6 +13,7 @@ type Props = {
   // Persists and reports honestly; a form or confirmation closes only when this returns true.
   onSave: (exams: Exam[]) => boolean;
   onGuardedAdd?: (exam: Exam) => Promise<boolean>;
+  onGuardedChange?: (intent: ExamChange) => Promise<boolean>;
   // Stacked dialog on top (the discard confirmation): the exam dialogs neither trap nor react.
   paused: boolean;
   // Tells the shell which exam dialog is open so it can lock the page behind it and guard navigation (2.5).
@@ -23,20 +24,23 @@ type Props = {
 };
 
 export type ExamMode = 'add' | 'edit' | 'delete';
+export type ExamChange = { kind: 'edit'; previous: Readonly<Exam>; next: Readonly<Exam> }
+  | { kind: 'delete'; previous: Readonly<Exam> };
 type Editing = { exam?: Exam } | null;
 
 const startDraft = (exam?: Exam): ExamDraft => ({ name: exam?.name ?? '', subject: exam?.subject ?? '', examDate: exam?.examDate ?? '' });
 
-function ExamForm({ exam, exams, today, onSave, onGuardedAdd, onClose, onHold, onDirtyChange, paused }: {
+function ExamForm({ exam, exams, today, onSave, onGuardedAdd, onGuardedChange, onClose, onHold, onDirtyChange, paused }: {
   exam?: Exam; exams: readonly Exam[]; today: string; onSave: (exams: Exam[]) => boolean;
-  onGuardedAdd?: (exam: Exam) => Promise<boolean>; onClose: () => void;
+  onGuardedAdd?: (exam: Exam) => Promise<boolean>; onGuardedChange?: (intent: ExamChange) => Promise<boolean>;
+  onClose: () => void;
   onHold: (proceed: () => void) => void; onDirtyChange: (dirty: boolean) => void; paused: boolean;
 }) {
   const [draft, setDraft] = useState<ExamDraft>(() => startDraft(exam));
   const [errors, setErrors] = useState<Partial<Record<keyof ExamDraft, string>>>({});
   const [failed, setFailed] = useState<boolean | 'unconfirmed'>(false);
   const [saving, setSaving] = useState(false);
-  const [useGuardedAdd] = useState(() => !exam && onGuardedAdd !== undefined);
+  const [useGuarded] = useState(() => exam ? onGuardedChange !== undefined : onGuardedAdd !== undefined);
   const pending = useRef(false);
   const mounted = useRef(false);
   const refs = useRef<Partial<Record<keyof ExamDraft, HTMLInputElement | null>>>({});
@@ -74,16 +78,13 @@ function ExamForm({ exam, exams, today, onSave, onGuardedAdd, onClose, onHold, o
     setErrors({});
     // New ids need a secure context; fail honestly and keep the draft rather than throw.
     if (!exam && (!window.isSecureContext || typeof crypto.randomUUID !== 'function')) { setFailed(true); return; }
-    if (exam) {
-      if (!onSave(exams.map((e) => (e.id === exam.id ? { ...e, ...result.value } : e)))) setFailed(true);
+    const proposed = { id: exam?.id ?? crypto.randomUUID(), ...result.value };
+    if (!useGuarded) {
+      const next = exam ? exams.map(row => row.id === exam.id ? proposed : row) : [...exams, proposed];
+      if (!onSave(next)) setFailed(true);
       return;
     }
-    const addition = { id: crypto.randomUUID(), ...result.value };
-    if (!useGuardedAdd) {
-      if (!onSave([...exams, addition])) setFailed(true);
-      return;
-    }
-    if (!onGuardedAdd) { setFailed('unconfirmed'); return; }
+    if (exam ? !onGuardedChange : !onGuardedAdd) { setFailed('unconfirmed'); return; }
     pending.current = true;
     setSaving(true);
     setFailed(false);
@@ -91,7 +92,10 @@ function ExamForm({ exam, exams, today, onSave, onGuardedAdd, onClose, onHold, o
       pending.current = false;
       if (mounted.current) { setSaving(false); setFailed(failure); }
     };
-    void onGuardedAdd(addition).then(saved => finish(!saved), () => finish('unconfirmed'));
+    const resultPromise = exam
+      ? onGuardedChange!({ kind: 'edit', previous: exam, next: proposed })
+      : onGuardedAdd!(proposed);
+    void resultPromise.then(saved => finish(!saved), () => finish('unconfirmed'));
   };
 
   return (
@@ -131,15 +135,17 @@ function ExamForm({ exam, exams, today, onSave, onGuardedAdd, onClose, onHold, o
   );
 }
 
-export function StudyTools({ exams, readable, today, onSave, onGuardedAdd, paused, onEditor, onDirtyChange, onHold }: Props) {
+export function StudyTools({ exams, readable, today, onSave, onGuardedAdd, onGuardedChange, paused, onEditor, onDirtyChange, onHold }: Props) {
   const [editing, setEditing] = useState<Editing>(null);
   const [removing, setRemoving] = useState<Exam | null>(null);
-  const [deleteFailed, setDeleteFailed] = useState(false);
+  const [deleteFailed, setDeleteFailed] = useState<boolean | 'refused' | 'unconfirmed'>(false);
+  const [deletePending, setDeletePending] = useState(false);
+  const deleteScope = useRef<{ guarded: boolean; pending: boolean; unconfirmed: boolean } | null>(null);
   const [message, setMessage] = useState('');
   const root = useRef<HTMLElement>(null);
 
   // Leaving the route (or a remount) must not leave the page locked behind a dialog that is gone.
-  useEffect(() => () => onEditor(null), [onEditor]);
+  useEffect(() => () => { deleteScope.current = null; onEditor(null); }, [onEditor]);
 
   const open = (next: Editing, mode: ExamMode) => { setMessage(''); setEditing(next); onEditor(mode); };
   const closeForm = () => { setEditing(null); onEditor(null); };
@@ -156,22 +162,62 @@ export function StudyTools({ exams, readable, today, onSave, onGuardedAdd, pause
     setMessage('Exam saved.');
     return true;
   });
+  const saveGuardedChange = onGuardedChange && (async (intent: ExamChange) => {
+    if (!await onGuardedChange(intent)) return false;
+    closeForm();
+    setMessage('Exam updated.');
+    return true;
+  });
+  const startRemove = (exam: Exam) => {
+    deleteScope.current = { guarded: onGuardedChange !== undefined, pending: false, unconfirmed: false };
+    setMessage('');
+    setRemoving(exam);
+    onEditor('delete');
+  };
   const remove = (exam: Exam) => {
     // Next surviving row as displayed, else the previous one (focus target after deletion).
     const order = sortExams(exams, today).map((e) => e.id);
     const at = order.indexOf(exam.id);
     const survivor = order[at + 1] ?? order[at - 1];
+    const complete = () => {
+      flushSync(() => {
+        deleteScope.current = null;
+        setRemoving(null);
+        setMessage('Exam deleted.');
+        setDeleteFailed(false);
+        setDeletePending(false);
+        onEditor(null);
+      });
+      // The opener is gone; hand focus to a surviving row, else to Add exam.
+      const target = (survivor && root.current?.querySelector<HTMLElement>(`[data-exam-edit="${survivor}"]`)) || root.current?.querySelector<HTMLElement>('[data-exam-add]');
+      target?.focus();
+    };
+    const scope = deleteScope.current;
+    if (scope?.guarded) {
+      if (scope.pending || scope.unconfirmed) return;
+      if (!onGuardedChange) { scope.unconfirmed = true; setDeleteFailed('unconfirmed'); return; }
+      scope.pending = true;
+      setDeletePending(true);
+      void onGuardedChange({ kind: 'delete', previous: exam }).then(saved => {
+        if (deleteScope.current !== scope) return;
+        if (saved) complete();
+        else setDeleteFailed('refused');
+      }, () => {
+        if (deleteScope.current === scope) { scope.unconfirmed = true; setDeleteFailed('unconfirmed'); }
+      }).finally(() => {
+        scope.pending = false;
+        if (deleteScope.current === scope) setDeletePending(false);
+      });
+      return;
+    }
     if (!onSave(exams.filter((e) => e.id !== exam.id))) { setDeleteFailed(true); return; }
-    flushSync(() => {
-      setRemoving(null);
-      setMessage('Exam deleted.');
-      onEditor(null);
-    });
-    // The opener is gone; hand focus to a surviving row, else to Add exam.
-    const target = (survivor && root.current?.querySelector<HTMLElement>(`[data-exam-edit="${survivor}"]`)) || root.current?.querySelector<HTMLElement>('[data-exam-add]');
-    target?.focus();
+    complete();
   };
-  const cancelRemove = () => { setRemoving(null); setDeleteFailed(false); onEditor(null); };
+  const cancelRemove = () => {
+    if (deleteScope.current?.pending) return;
+    deleteScope.current = null;
+    setRemoving(null); setDeleteFailed(false); onEditor(null);
+  };
 
   return (
     <section className="tools" aria-labelledby="exams-title" ref={root}
@@ -214,7 +260,7 @@ export function StudyTools({ exams, readable, today, onSave, onGuardedAdd, pause
                 <span className="exam-count" data-today={days === 0}>{countdownLabel(days)}</span>
                 <div className="exam-actions">
                   <button type="button" className="text-button" aria-label={`Edit ${exam.name}`} aria-describedby={metadataId} data-exam-edit={exam.id} onClick={() => open({ exam }, 'edit')}>Edit</button>
-                  <button type="button" className="text-button destructive" aria-label={`Delete ${exam.name}`} aria-describedby={metadataId} onClick={() => { setMessage(''); setRemoving(exam); onEditor('delete'); }}>Delete</button>
+                  <button type="button" className="text-button destructive" aria-label={`Delete ${exam.name}`} aria-describedby={metadataId} onClick={() => startRemove(exam)}>Delete</button>
                 </div>
               </li>
             );
@@ -223,7 +269,7 @@ export function StudyTools({ exams, readable, today, onSave, onGuardedAdd, pause
       )}
       {/* Portaled: the page behind the dialogs is inert while one is open. */}
       {editing && createPortal(
-        <ExamForm exam={editing.exam} exams={exams} today={today} onSave={save} onGuardedAdd={saveGuardedAdd} onClose={closeForm} onHold={onHold} onDirtyChange={onDirtyChange} paused={paused} />,
+        <ExamForm exam={editing.exam} exams={exams} today={today} onSave={save} onGuardedAdd={saveGuardedAdd} onGuardedChange={saveGuardedChange} onClose={closeForm} onHold={onHold} onDirtyChange={onDirtyChange} paused={paused} />,
         document.body,
       )}
       {removing && createPortal(
@@ -233,10 +279,13 @@ export function StudyTools({ exams, readable, today, onSave, onGuardedAdd, pause
             <strong>{removing.name}</strong>
             <span>{[removing.subject, formatDateLong(removing.examDate)].filter(Boolean).join(' · ')}</span>
           </p>
-          {deleteFailed && <p role="alert" className="form-error">The exam could not be deleted. It is still saved.</p>}
+          {deleteFailed && <p role="alert" className="form-error">{deleteFailed === 'unconfirmed'
+            ? 'Deletion could not be verified. Close this confirmation and reload to check your exams.'
+            : deleteFailed === 'refused' ? 'This deletion was not applied. Reload to check the saved exam.'
+              : 'The exam could not be deleted. It is still saved.'}</p>}
           <div className="confirm-actions">
-            <button type="button" className="text-button" onClick={cancelRemove}>Keep exam</button>
-            <button type="button" className="primary-button danger-button" onClick={() => remove(removing)}>Delete exam</button>
+            <button type="button" className="text-button" aria-disabled={deletePending || undefined} onClick={cancelRemove}>Keep exam</button>
+            <button type="button" className="primary-button danger-button" aria-disabled={deletePending || deleteFailed === 'unconfirmed' || undefined} onClick={() => remove(removing)}>Delete exam</button>
           </div>
         </Modal>,
         document.body,
