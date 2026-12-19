@@ -11,7 +11,7 @@ Use a fresh browser profile and choose **Open TALLY** on Home. The gallery is lo
 3. Reload, find the new record in **History**, and edit it to 45 minutes. Dashboard reaches **3 h 45 min (37%)**. Then use **More** to delete only the new record: Dashboard returns to **3 h (30%)** and Science is due again.
 
 
-#### Mobile evidence: the same fictional profile before and after
+### Mobile evidence: the same fictional profile before and after
 
 <p>
   <img width="260" src="../assets/screenshots/sprint-science/science-before.png" alt="Before: 3 hours of 10 logged, 30%, Science due and earlier confidence 1 out of 5.">
@@ -37,4 +37,4 @@ Use a fresh browser profile and choose **Open TALLY** on Home. The gallery is lo
 
 - [v1.2.1 source baseline](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/tree/24e5a4f3eef8b551018aec0ab643b629047e5dfb): the core walkthrough above. The first twelve versions were reconstructed during migration; their PR dates describe that migration. [PR #19](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/pull/19) brought the Home and About series into main at [bc9ffb6](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/bc9ffb6658919f35cae485662d74941e1453b21e).
 - **Unreleased sprint:** CSV exports and the manual revision shortcut are enabled in this branch build. Persistent Focus, Restore and Undo are not. See the [checkpoint](../planning/roadmap-sprint-checkpoint.md), [local evidence by revision](../planning/roadmap-sprint-review.md), [changelog](../../CHANGELOG.md) and [version history](../../HISTORY.md).
-- For a local rerun, follow the [verification commands](../../README.md#verify) and record SHA, Node version, browser and outcomes. Phone-width browser tests are not physical-phone or hosted proof. The [brief’s artifact checklist](../IAIB-2026-StudySprint.md#9-what-to-submit) is separate; nothing here claims a published app, accessible video, or a completed submission.
+- The exact walkthrough was [rehearsed locally on desktop and at 320 px](../planning/roadmap-sprint-review.md#judge-walkthrough-on-the-sprint-build). For a local rerun, follow the [verification commands](../../README.md#verify) and record SHA, Node version, browser and outcomes. Phone-width browser tests are not physical-phone or hosted proof. The [brief’s artifact checklist](../IAIB-2026-StudySprint.md#9-what-to-submit) is separate; nothing here claims a published app, accessible video, or a completed submission.

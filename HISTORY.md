@@ -22,6 +22,7 @@ One private review branch from the [v1.2.1 source baseline](https://github.com/A
 | [`bb84a0a`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/bb84a0a8aeb9a9ee47f2ac5ccfb2ea5faaad9e7e) · [`77c5e7d`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/77c5e7db3466cf18bd8bc68d5e8d9c92143520a9) · [`e21ce35`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/e21ce351ea1d5458f8955696a20a63f0b17ae9e8) | Enlarged-text header reflow in Session and Exam; exact final Chromium replay, 531 passed and five expected skips. |
 | [`49ee878`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/49ee8786cbeeb5739101b62f19f93876bc641460) | Map the six required features to reviewer steps and test evidence; catch up project ledgers. |
 | [`43bdaeb`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/43bdaeba09df384e451e045837a1579b14c056d6) | Download and reparse synthetic JSON in an opt-in fixture; not a real backup file or new app action. |
+| [`480eaf8`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/480eaf811e1f6ed992b5438c4aab7be5607a1c49) | Add matched mobile-width screenshot evidence for the fictional Science transition. |
 
 ## v1.2 integration
 
