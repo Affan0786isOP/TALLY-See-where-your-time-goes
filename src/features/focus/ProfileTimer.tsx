@@ -54,6 +54,7 @@ export function ProfileTimer({ active, timer, publish }: {
     try {
       const saved = await timer.submit(command);
       if (!saved) throw Error();
+      if (command.kind === 'keep-review') setMessage('Draft saved. History is unchanged.');
       if (command.kind === 'confirm-review') {
         publish([...saved.data.sessions]);
         setMessage('Saved to History.');

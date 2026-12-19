@@ -2,11 +2,12 @@ import {
   startFocusTimer, transitionFocusTimer,
   type FocusAction, type FocusConfig, type FocusReading, type FocusReview, type FocusRun,
 } from '../domain/focusTimer';
+import { isReviewDraft, type ReviewDraft } from './reviewDraft';
 import { isFocusRun } from '../domain/focusRunValidation';
 import { isFocusSnapshot } from './focusTimerStore';
 import { validReviewBatch, type ReviewBatch } from './profileReview';
 
-export type PendingReview = { mode: FocusConfig['mode']; review: FocusReview; batch?: ReviewBatch };
+export type PendingReview = { mode: FocusConfig['mode']; review: FocusReview; batch?: ReviewBatch; draft?: ReviewDraft };
 export type ProfileFocus = { run: FocusRun | null; pending: readonly PendingReview[] };
 export type ProfileFocusCommand =
   | { kind: 'start-focus'; id: string; config: FocusConfig; epochMs: number; subject: string; topic: string }
@@ -24,11 +25,13 @@ export function isProfileFocus(value: unknown): value is ProfileFocus {
     || !Array.isArray(value.pending) || Reflect.ownKeys(value.pending).length !== value.pending.length + 1) return false;
   const ids = new Set(value.run ? [value.run.id] : []);
   for (const item of value.pending as unknown[]) {
-    if (!fields(item, ['mode', 'review']) && !fields(item, ['mode', 'review', 'batch'])) return false;
+    if (!fields(item, ['mode', 'review']) && !fields(item, ['mode', 'review', 'batch'])
+      && !fields(item, ['mode', 'review', 'draft'])) return false;
     const snapshot: unknown = { schemaVersion: 1, generation: 1,
       data: { kind: 'pending', mode: item.mode, review: item.review } };
     if (!isFocusSnapshot(snapshot) || snapshot.data.kind !== 'pending') return false;
     if (Object.hasOwn(item, 'batch') && !validReviewBatch(item.batch, snapshot.data.review)) return false;
+    if (Object.hasOwn(item, 'draft') && !isReviewDraft(item.draft, snapshot.data.review)) return false;
     const id = snapshot.data.review.runId;
     if (ids.has(id)) return false;
     ids.add(id);

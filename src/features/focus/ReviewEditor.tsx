@@ -8,6 +8,7 @@ import {
 } from '../../domain/focusTimer';
 import { whole, type Session } from '../../domain/session';
 import type { PendingReview } from '../../storage/profileFocus';
+import type { EntryEdit } from '../../storage/reviewDraft';
 import type { ProfileCommand } from '../../storage/profileModel';
 
 export type ReviewEditorProps = {
@@ -15,14 +16,6 @@ export type ReviewEditorProps = {
   sessions: readonly Session[];
   busy: boolean;
   onCommand: (command: ProfileCommand) => Promise<boolean>;
-};
-
-type EntryEdit = {
-  subject: string;
-  topic: string;
-  minutes: string;
-  studyDate: string;
-  confidence: string;
 };
 
 type EntryErrors = Partial<Record<keyof EntryEdit, string>>;
@@ -94,17 +87,17 @@ function validateEntry(edit: EntryEdit): { errors: EntryErrors; minutes: number 
 export function ReviewEditor({ draft, sessions, busy, onCommand }: ReviewEditorProps) {
   const headingId = useId();
   const [prevRunId, setPrevRunId] = useState(draft.review.runId);
-  const [view, setView] = useState<'grouped' | 'separate'>('grouped');
-  const [excluded, setExcluded] = useState<readonly number[]>([]);
-  const [edits, setEdits] = useState<Record<string, EntryEdit>>({});
+  const [view, setView] = useState<'grouped' | 'separate'>(draft.draft?.view ?? 'grouped');
+  const [excluded, setExcluded] = useState<readonly number[]>(draft.draft?.excluded ?? []);
+  const [edits, setEdits] = useState<Record<string, EntryEdit>>(draft.draft?.edits ?? {});
   const [uuids, setUuids] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   if (draft.review.runId !== prevRunId) {
     setPrevRunId(draft.review.runId);
-    setView('grouped');
-    setExcluded([]);
-    setEdits({});
+    setView(draft.draft?.view ?? 'grouped');
+    setExcluded(draft.draft?.excluded ?? []);
+    setEdits(draft.draft?.edits ?? {});
     setUuids({});
     setSubmitError(null);
   }
@@ -474,6 +467,11 @@ export function ReviewEditor({ draft, sessions, busy, onCommand }: ReviewEditorP
         )}
 
         <div className="focus-workspace__actions">
+          <button type="button" className="text-button" disabled={busy} onClick={async () => {
+            setSubmitError(null);
+            const ok = await onCommand({ kind: 'keep-review', id: draft.review.runId, draft: { view, excluded, edits } });
+            if (!ok) setSubmitError('Draft unconfirmed. Keep a copy before leaving this review.');
+          }}>Keep draft</button>
           <button type="submit" className="primary-button" disabled={busy || !eligible}>
             Review changes
           </button>

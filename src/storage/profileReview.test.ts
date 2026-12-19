@@ -172,3 +172,18 @@ describe('profile review commands', () => {
     })).toEqual({ kind: 'blocked', reason: 'invalid-command' });
   });
 });
+
+it('stores incomplete review fields without credit and rejects foreign round keys and invalid exclusions', () => {
+  const finished = change(change(initialProfile('fictional')!, 'start', start1), 'end', finish1);
+  const row = { subject: 'Draft', minutes: '', topic: '', confidence: '', studyDate: '' };
+  const draft = { view: 'grouped' as const, excluded: [1], edits: { 'grouped:1': row } };
+  const saved = change(finished, 'keep', { kind: 'keep-review', id: start1.id, draft });
+  expect(saved.data.sessions).toEqual([]);
+  expect(saved.focus.pending[0]?.draft).toEqual(draft);
+  expect(isProfileState(JSON.parse(JSON.stringify(saved)))).toBe(true);
+  for (const broken of [{ ...draft, excluded: [2] }, { ...draft, excluded: [1, 1] },
+    { ...draft, edits: { 'grouped:99': row } }, { ...draft, edits: { 'grouped:1': { ...row, confidence: '7' } } }]) {
+    expect(planProfileMutation(saved, { expected: saved.stamp, token: 'broken',
+      command: { kind: 'keep-review', id: start1.id, draft: broken } }).kind).toBe('blocked');
+  }
+});

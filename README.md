@@ -113,7 +113,7 @@ If TALLY cannot open a selected profile, use **Try again** or **Check for rescue
 
 Open **Focus** to choose Countdown, Pomodoro or Stopwatch. You can pause a timer and move between study pages. On return, check the elapsed time and the local date. Finished timers stay pending and do not affect totals. Choose **Review** to edit the subject, topic, date and minutes and select confidence. **Review changes** prepares the entries for confirmation. Only **Save to History** records the study time.
 
-The prepared review survives reload. Edits made before preparation can be lost when leaving the editor. In **Presets**, save your current setup with a name and optional subject. Pin up to three routines. Selecting a saved routine loads the settings without starting a timer. Clearing the separate profile also removes its presets.
+The prepared review survives reload. Choose **Keep draft** before leaving to preserve incomplete edits, including a missing confidence rating. This leaves History unchanged. In **Presets**, save your current setup with a name and optional subject. Pin up to three routines. Selecting a saved routine loads the settings without starting a timer. Clearing the separate profile also removes its presets.
 
 **Fullscreen** requests browser fullscreen. If the browser refuses, the expanded view keeps the timer running. Press Escape to return. Temporary mode and parts of the timer acceptance suite remain open.
 

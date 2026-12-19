@@ -1,6 +1,7 @@
 import { addDays, isStudyDate } from '../domain/calendar';
 import { changePresets, isFocusPresets, type FocusPresets, type PresetCommand } from '../domain/focusPresets';
 import { sampleData } from '../domain/sampleData';
+import type { ReviewDraft } from './reviewDraft';
 import { generationFor, reviewProposal, validReviewBatch, type ReviewCommand } from './profileReview';
 import { changeProfileFocus, isProfileFocus, type ProfileFocus, type ProfileFocusCommand } from './profileFocus';
 import {
@@ -11,6 +12,7 @@ import {
 
 export type ProfileCommand = Exclude<AuthorityCommand, { kind: 'reset' }> | ProfileFocusCommand
   | ReviewCommand | PresetCommand
+  | { kind: 'keep-review'; id: string; draft: ReviewDraft }
   | { kind: 'reset'; confirmation: 'clear-entire-profile' }
   | { kind: 'load-sample'; today: string; createdAt: number; ids: readonly string[] };
 export type ProfileRequest = { token: string; expected: AuthorityStamp; command: ProfileCommand };
@@ -30,7 +32,7 @@ function exact(value: unknown, keys: string[]): value is Record<string, unknown>
 }
 
 const profileKinds = new Set<string>(['start-focus', 'advance-focus', 'cancel-focus', 'discard-review', 'load-sample',
-  'prepare-review', 'confirm-review', 'reopen-review', 'save-preset', 'delete-preset', 'pin-preset', 'unpin-preset']);
+  'keep-review', 'prepare-review', 'confirm-review', 'reopen-review', 'save-preset', 'delete-preset', 'pin-preset', 'unpin-preset']);
 
 export function isProfileState(value: unknown): value is ProfileState {
   const fields = ['version', 'stamp', 'data', 'focus', 'receipts'];
@@ -134,6 +136,13 @@ export function planProfileMutation(current: ProfileState, request: ProfileReque
       presets = changed;
       break;
     }
+    case 'keep-review': {
+      const draft = focus.pending.find(item => item.review.runId === command.id);
+      if (!draft || draft.batch) return invalid;
+      focus = { ...focus, pending: focus.pending.map(item => item === draft
+        ? { ...item, draft: command.draft } : item) };
+      break;
+    }
     case 'prepare-review': case 'confirm-review': case 'reopen-review': {
       const draft = focus.pending.find(item => item.review.runId === command.id);
       if (!draft) return invalid;
@@ -142,7 +151,7 @@ export function planProfileMutation(current: ProfileState, request: ProfileReque
           generation: generationFor(current.stamp) };
         if (draft.batch || !validReviewBatch(batch, draft.review)
           || !reviewProposal(data.sessions, current.stamp, batch)) return invalid;
-        focus = { ...focus, pending: focus.pending.map(item => item === draft ? { ...draft, batch } : item) };
+        focus = { ...focus, pending: focus.pending.map(item => item === draft ? { mode: draft.mode, review: draft.review, batch } : item) };
       } else if (command.kind === 'reopen-review') {
         if (!draft.batch) return invalid;
         focus = { ...focus, pending: focus.pending.map(item => item === draft

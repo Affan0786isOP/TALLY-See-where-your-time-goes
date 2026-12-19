@@ -109,3 +109,7 @@ Parent 8802e61a3e41b59def0d11c8dea10935c4ae743f. Same Windows environment. Dispo
 - node node_modules/@playwright/test/cli.js test -c tests/qa/authority-copy.config.ts --reporter=list passed 18/18 across Chromium, Firefox and WebKit. The first launch overlapped the Study server and Vite refused its lock before any cases ran. Run these configurations sequentially.
 
 - node node_modules/@playwright/test/cli.js test -c tests/qa/study-authority.config.ts --reporter=list passed 24/24, zero skips. Eight cases per engine in Chromium, Firefox and WebKit, including absent database inventory, foreign rows, lost acknowledgement, abort, racing writes and stale reset.
+
+### Incomplete review recovery on 8c0f312a040fd086932fdd8d25d3f8607104efdf
+
+Windows, Node 24.18.0. npm run typecheck, targeted ESLint, npm test -- profileReview profileModel ReviewEditor --maxWorkers=2 (17 passed), npm run build and node scripts/check-budgets.mjs passed (98.71 KiB initial JS). Playwright test profile-focus.spec.ts restart.spec.ts -g "Focus survives|manual Pomodoro|a stopwatch|paused countdown" --workers=1 --reporter=list passed 7 of 8. Chromium mobile reached the 90s timeout checking History. The unchanged restart.spec.ts -g "paused countdown" --project=chromium-mobile --workers=1 retry passed in 53.6s. No skips. Full Chromium restart recovered the incomplete subject without History credit. No claim of physical device coverage.

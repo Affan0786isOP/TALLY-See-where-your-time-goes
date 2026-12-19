@@ -177,8 +177,14 @@ test('a paused countdown survives browser restarts and elapsed recovery leaves H
   await expect(finished.getByRole('heading', { name: /review/i }).last()).toBeVisible();
   await expect(finished.getByText(/\(recovered\)/)).toBeVisible();
   await expect(finished.getByText(/300 sec .*5 min proposed/)).toBeVisible();
+  await finished.getByLabel('Subject', { exact: true }).fill('Draft subject');
+  await button(finished, 'Keep draft').click();
+  await expect(finished.getByText('Draft saved. History is unchanged.').first()).toBeVisible();
   const reopened = await openProfile();
   await expect(reopened.getByRole('link', { name: /Review Focus/ })).toBeVisible();
   await expect(reopened.getByRole('main').getByRole('listitem')).toHaveCount(3);
+  await reopened.getByRole('link', { name: /Review Focus/ }).click();
+  await button(reopened, 'Review').click();
+  await expect(reopened.getByLabel('Subject', { exact: true })).toHaveValue('Draft subject');
   expect(await reopened.evaluate(() => localStorage.getItem('tally.data'))).toBe(raw);
 });
