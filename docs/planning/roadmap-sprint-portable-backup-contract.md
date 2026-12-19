@@ -4,7 +4,7 @@
 
 ## 1. What travels
 
-[Focus §§1.13–1.15 and F2](v1.3.0-focus-timer.md) settle durable pending-review behavior, stable draft identity, exact confirmed-batch values where already frozen, and no automatic save. [Data protection §§1.2, 1.3b–d, 1.5 and 3](v1.4.0-data-protection.md) settle the complete backup scope, versioned outer framing, privacy, validation and exclusions. The nested type and its adapters still need review; the table is a semantic allowlist, not exact field names.
+[Focus §§1.13–1.14](v1.3.0-focus-timer.md) approve durable local pending reviews and no automatic History credit. Focus §1.15 and F2 provide engineering constraints for stable draft identity and exact frozen batch values/UUIDs where already present; they do not approve or prove the storage encoding or S0 readiness. [Data protection §§1.2, 1.3b–d, 1.5 and 3](v1.4.0-data-protection.md) settle the complete backup scope, versioned outer framing, privacy, validation and exclusions. The nested type and its adapters still need review; the table is a semantic allowlist, not exact field names.
 
 | Area | Portable, after whole-source verification | Not portable / required inspection |
 | --- | --- | --- |
@@ -13,6 +13,8 @@
 | Persisted pending reviews | Stable draft identity, exact persisted review inputs and round selections needed to reopen the review, including existing frozen session UUIDs, creation times and reviewed values when present under F2. | No unsaved edits, active run, retry/replay command or implied acknowledgement. Do not invent batch IDs. Pending reviews contribute nothing to History, totals, goals, streaks or reminders. A partial or changed batch match remains unresolved; never replay it automatically. |
 | File and authority | Approved outer fields `format`, `formatVersion`, `appVersion`, `exportedAt`, `data`, `focus`; local filename with no personal text and readable-file privacy notice. | Keep source identity/revision evidence out of the portable payload. Exclude internal receipt/fence fields, recovery/Undo slots, pending-operation markers and reminder/last-backup bookkeeping. Inspect required operation/reset and version evidence **before** projecting, not by stripping flags from an ineligible source. |
 
+Before Download, tell the student that anyone with the file can read subjects and topics, that JSON also includes settings, presets and pending reviews, and that active/paused or temporary/unsynced work is excluded and may still need attention on this device. An unknown timer observation is not “no timer.” This is the privacy notice substance from data protection §1.3c, not a choice of placement.
+
 ## 2. What counts as a settled source
 
 Choose **exactly one** source for the whole preview and export:
@@ -20,7 +22,7 @@ Choose **exactly one** source for the whole preview and export:
 1. **One atomically read, committed authoritative profile revision** covering Study, Focus and the eligibility evidence. The source contract must establish that the revision was settled. If a current-profile preview's revision changes, stop and preview again.
 2. **One explicitly chosen immutable sealed snapshot** with its exact bytes/identity rechecked and all approved components validated together. Label it as the selected snapshot, not the latest live profile. Do not replace any of its components with fresh reads from another store. A snapshot missing required Focus evidence is not a full backup.
 
-A supported authority may positively attest that a field or component is empty, including explicit verified empty Focus collections. Missing evidence is different: a failed read, unbound absence, unsupported data/version, unresolved operation, changed source, foreign profile or ambiguous state blocks a full backup. No partial JSON labeled as complete. CSV remains a separate session-only action. Two successful reads, matching generation IDs across independently mutable stores, a Web Lock or one Focus fixture transaction cannot establish this shared snapshot. Existing v1.2 clients do not honor the new fence; see the [profile rollout proposal](roadmap-sprint-profile-rollout.md).
+A supported authority may positively attest that a field or component is empty, including explicit verified empty Focus collections. Missing evidence is different: a failed read, unbound absence, unsupported data/version, unresolved operation, changed source, foreign profile or ambiguous state blocks a full backup. No partial JSON labeled as complete. CSV remains a separate session-only action. Two successful reads, matching generation IDs across independently mutable stores, a Web Lock or one Focus fixture transaction cannot establish this shared snapshot. This full-export rule is separate from §3's tightly labeled previous-data rescue with empty reviews and no backup-timestamp change; the rescue is not enabled here. Existing v1.2 clients do not honor the new fence; see the [profile rollout proposal](roadmap-sprint-profile-rollout.md).
 
 ## 3. Bounded acceptance for design review
 
