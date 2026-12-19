@@ -1,0 +1,33 @@
+# Tally sprint review · 19 December 2026
+
+This review covers the evidence through branch commit `cbcbc67`, not every later commit. [Live branch](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/tree/v1.3.0-roadmap-sprint) · [Work plan](roadmap-sprint-2026-12-19.md) · [Prioritized improvements](roadmap-sprint-improvements.md) · [Run checks](roadmap-sprint-checkpoint.md)
+
+## Working in the app on this branch
+
+- Dashboard downloads all confirmed sessions as CSV; History downloads only the displayed matches in visible order. Invalid dates, zero matches, partial reads and conflicting records do not produce wider exports. Another tab's detected edit or clear requires reload, without changing the view or draft. This is a best-effort read guard, not a write lock.
+- Download happens only on explicit click; no upload, study write or backup-status change. CSV uses UTF-8 with BOM and comma-separated rows. See the [spreadsheet guide](../csv-import.md); LibreOffice Calc's tested imports kept formula-like values inert but auto-typing can turn numeric-looking labels into numbers or dates. Excel, Sheets and Numbers remain unverified.
+
+## Decisions and assumptions
+
+| Decision | Reason and boundary |
+| --- | --- |
+| One review branch from private v1.2.1 main `24e5a4f` | Keep existing production, IAIB evidence, repository visibility and main untouched. No Actions checks, release or submission initiated. |
+| Available subagents after the requested Astra 6.3 launches were rejected | Affan authorized the fallback. Keep parallel slices separate and independently review evidence before committing. |
+| Focus first; one isolated IndexedDB store for timer state | Exclusive Web Locks with localStorage are not enough to ensure fresh reads in Firefox or WebKit. Keep existing study records separate; scope the result to Focus-only transactions. |
+| Explicit temporary timer and known-empty evidence | An unreadable or changing store is not empty. Require consent, keep the refresh warning, and never report a pending review as saved. Engine, view and controller are isolated, not a routed persistent app feature. |
+| Fail closed on uncertain shared study writes | Two real old forms could both acknowledge while one row disappeared. A verified receipt is required in the new fixture; unconfirmed outcomes are not retried. A real old v1.2.1 tab ignores a new receipt and writer marker. A fresh candidate can detect some changes, not undo them. |
+| Inline backup summary, read-only restore preview | Show only confirmed counts and timer/review exclusions. Current recognized file framing is not restore eligibility. Interpret the 5 MB cap as decimal 5,000,000 bytes. Reject a whole invalid list, give bounded non-identifying diagnostics, and strip bookkeeping. |
+| Recheck restore intent and Undo evidence | A newer request, source or profile change invalidates a preview. No Undo after an ordinary edit or the original seven-day deadline. Preserve unresolved recovery slots past expiry, never infer absence on read failure, and never permit a preview helper to authorize a write. |
+| Small later features after storage gates | First compare adjacent seven-day windows; then a manual revision-log shortcut and optional compact spacing, not predictions or lower tap targets. No accounts, cloud, telemetry, SEO, or release scope added. |
+
+## Evidence and limits
+
+- **App CSV**: 72 checks passed across Chromium, Firefox and WebKit at 320 px and desktop. Desktop-width and phone-width are emulation here, not a physical phone.
+- **Local source checks**: 747 unit/component tests in 49 files, lint, type checks, production build, asset budgets, QA IDs and fonts; later opt-in browser fixtures separately linted and typechecked. This is not a green hosted Actions run.
+- **Focus**: 63 Focus-only transaction cases and 9 typed-run cases across three engines; one admitted run, pause/reload/resume and corrupt-state refusal. No actual study-history writes from the timer.
+- **Baseline study writes**: 33/36 tests passed; the three failures demonstrate lost acknowledged writes. Mixed real legacy behavior confirmed in six checks. The latest guarded Add passes 12 browser cases on fictional dedicated storage with one accepted writer and retained draft, not on existing production study keys or uncooperative older tabs.
+- **Restore and Undo**: isolated views, parsing and eligibility checks; no live backup download, save, restore, rollback or migration. Production, physical phones and native Excel/Sheets/Numbers imports remain unchecked.
+
+## Still open
+
+Finish the ordinary-save mitigation for observed cross-tab changes, preserving dirty drafts. It is not the simultaneous-write fix. Define and test the actual app's editor-open generation, retry fencing across reload, reset/repair and legacy transition before enabling real shared timer-to-history writes or Restore/Undo. Continue with reversible improvements, not a merge, release or submission.
