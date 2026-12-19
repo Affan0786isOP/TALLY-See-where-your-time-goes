@@ -86,6 +86,34 @@ export function Story() {
       </div>
     </section>
 
+    <section className="story story-tools" aria-labelledby="story-tools-title">
+      <div className="figure-label">Fig. 04 <span>Study tools</span></div>
+      <h2 id="story-tools-title">Beyond this <span>week.</span></h2>
+      <div className="story-tools-grid">
+        <div>
+          <h3>
+            <svg {...icon}><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3.5 2" /></svg>
+            History
+          </h3>
+          <p>Find past sessions by subject or topic.</p>
+        </div>
+        <div>
+          <h3>
+            <svg {...icon}><path d="M4 20v-6m5 6V9m5 11V4m5 16v-9" strokeWidth="2.5" /></svg>
+            Study streak
+          </h3>
+          <p>Compare your current streak with your longest one.</p>
+        </div>
+        <div>
+          <h3>
+            <svg {...icon}><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5" /></svg>
+            Exams
+          </h3>
+          <p>See a countdown to your next exam on the Dashboard.</p>
+        </div>
+      </div>
+    </section>
+
     <section className="story story-close" aria-labelledby="story-close-title">
       <span className="story-lock"><Lock /></span>
       <p>Your records stay in this browser.</p>

@@ -1,6 +1,22 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, followTab, SEED, test } from './fixtures';
 
+test('Home study tools stack on phones and share a row on desktop', async ({ page }) => {
+  await page.goto('/#/home');
+  const tools = page.getByRole('region', { name: 'Beyond this week.' });
+  const headings = tools.getByRole('heading', { level: 3 });
+  await expect(headings).toHaveText(['History', 'Study streak', 'Exams']);
+  await page.evaluate(() => document.fonts.ready);
+  const positions = await headings.evaluateAll(items => items.map(item => {
+    const { x, y } = item.getBoundingClientRect();
+    return { x, y };
+  }));
+  const phone = await page.evaluate(() => matchMedia('(max-width: 58rem)').matches);
+  expect(new Set(positions.map(p => p.x)).size).toBe(phone ? 1 : 3);
+  expect(new Set(positions.map(p => p.y)).size).toBe(phone ? 3 : 1);
+  expect(await tools.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
 test('empty entry, fictional week, About and Dashboard share navigation without writing records', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveURL(/#\/home$/);

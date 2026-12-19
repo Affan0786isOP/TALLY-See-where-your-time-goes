@@ -1,4 +1,4 @@
-/* The session and closing share tokens and figure labels with the weekly review. */
+/* Home sections share tokens and figure labels with the weekly review. */
 @property --story-t { syntax: '<number>'; inherits: true; initial-value: 1; }
 
 .story {
@@ -139,6 +139,33 @@
 .story-facts h4 { margin: 0; font-size: 1.3rem; font-weight: 700; letter-spacing: -.02em; }
 .story-facts p { margin: .35em 0 0; color: var(--ink); }
 
+/* Fig. 04 */
+.story-tools { padding-inline: 2%; }
+.story-tools .figure-label { margin: 0; }
+.story-tools-grid { display: grid; grid-template-columns: repeat(3, 1fr); }
+.story-tools-grid > div { padding-inline: 1.25rem; }
+.story-tools-grid > div:first-child { padding-left: 0; }
+.story-tools-grid > div:last-child { padding-right: 0; }
+.story-tools-grid > div + div { border-left: 1px solid var(--rule); }
+.story-tools h3 {
+  display: flex;
+  align-items: center;
+  gap: .45em;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.03em;
+}
+.story-tools svg {
+  flex: none;
+  width: .9em;
+  height: .9em;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--accent);
+}
+.story-tools p { margin: .6em 0 0; color: var(--muted); text-wrap: pretty; }
+
 /* Closing */
 .story-close { min-height: calc(100svh - 170px); justify-items: center; text-align: center; gap: 1.1rem; }
 .story-lock svg { display: block; width: 2.4rem; height: 2.4rem; }
@@ -158,6 +185,13 @@
 
 /* Stack the log and results when larger text leaves too little room for two columns. */
 @container (max-width: 44rem) {
+  .story-tools { padding: .75rem 0; gap: 1rem; }
+  .story-tools h2 { font-size: clamp(1.875rem, 9.4vw, 2.65rem); }
+  .story-tools h3 { font-size: 1.5rem; }
+  .story-tools p { font-size: 1rem; margin-top: .35em; }
+  .story-tools-grid { grid-template-columns: 1fr; }
+  .story-tools-grid > div { padding: 1.25rem 0; }
+  .story-tools-grid > div + div { border-left: 0; border-top: 1px solid var(--rule); }
   .story-session p { font-size: 1rem; }
   .story .figure-label, .story-session .figure-label { width: 100%; margin-bottom: 0; }
   .story-session { padding: 0 0 2.25rem; }

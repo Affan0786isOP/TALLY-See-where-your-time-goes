@@ -44,6 +44,20 @@ it('keeps the logged session and its revision result in reading order', () => {
   expect(localStorage.getItem('tally.data')).toBeNull();
 });
 
+it('introduces the study tools after the example without adding controls or saved records', () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+  history.replaceState(null, '', '/#/home');
+  render(<App />);
+  const tools = within(screen.getByRole('region', { name: 'Beyond this week.' }));
+  expect(tools.getAllByRole('heading', { level: 3 }).map(h => h.textContent))
+    .toEqual(['History', 'Study streak', 'Exams']);
+  expect(tools.queryByRole('button')).toBeNull();
+  expect(tools.queryByRole('link')).toBeNull();
+  expect(screen.getAllByRole('heading', { level: 2 }).slice(-3).map(h => h.textContent))
+    .toEqual(['One more Science session.', 'Beyond this week.', 'Make time count.']);
+  expect(localStorage.getItem('tally.data')).toBeNull();
+});
+
 it('distinguishes theme and goal preferences from actual study records', () => {
   const preferences = { schemaVersion: 1, theme: 'dark', goalMinutes: 240, sessions: [] };
   localStorage.setItem('tally.data', JSON.stringify(preferences));

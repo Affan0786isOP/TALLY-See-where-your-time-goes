@@ -6,6 +6,7 @@
 - See the start of the weekly review alongside the opening on laptops. Home now explains that records stay in the browser and no account is needed.
 - Follow the three-day Science reminder into the example session on Motion. The phone review keeps the weekly goal on one line when space allows and separates weekday labels at larger text sizes.
 - See the Science session, weekly progress and revision result together. Compare Thursday’s confidence with today’s and see why the reminder cleared.
+- Explore History, the study streak and exam countdowns in the new “Beyond this week” section on Home.
 - Follow a fictional Science session from a seven-day chart to its updated weekly goal and revision reminder. Read About for the calculation rules and where records live.
 - Share the responsive navigation and Indigo Ink and Berry colours across public pages, study screens and dialogs.
 
