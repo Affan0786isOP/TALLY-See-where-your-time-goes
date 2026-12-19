@@ -1,0 +1,5 @@
+# Temporary Focus navigation fixture
+
+Use `npx playwright test --config playwright.focus-navigation.config.ts` on supported test engines. This local opt-in fixture mounts the real Focus view and tab-only hook above a **synthetic** hash navigator, with the known-empty/unwritable eligibility injected; it does not change the production router or build. Consent precedes Start, the temporary warning remains visible, the clock follows active time across in-tab navigation, a pause remains paused, and reload returns to consent. The test checks keyboard focus and blocks storage calls, not notification or audio support.
+
+**6/6** in Chromium, Firefox and WebKit at 320 and 1280 widths. Browser-clock fixture: 25:00 to 24:53, History plus five seconds returned to 24:48, and a paused interval did not advance during ten more seconds away. Storage and IndexedDB operation counters stayed at zero. Scoped/candidate lint, types, and production build verification passed, with no fixture in dist. No actual App route, device run, persistence, second-tab behavior, cross-store recovery or Restore enabled by this patch.
