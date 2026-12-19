@@ -6,6 +6,10 @@ Affan paused at 2:28 p.m. IST and resumed work at 2:36 p.m. IST on 19 December. 
 
 **834** local tests passed. The earlier keyboard-fix runtime passed **545** default Chromium checks (five expected skips) and **312** checks in the separate Chromium, Firefox and WebKit suite. These local suites overlap; neither verifies hosted or physical-device behavior. The mounted comparison runtime passed **868** local tests, **559** default Chromium cases (five expected skips), **354** overlapping cross-browser cases, and **12** separate standalone-card cases. See the [exact verification record](roadmap-sprint-period-comparison-card.md#full-local-regression). [Runtime and exact results](roadmap-sprint-review.md#full-browser-rerun-after-the-focus-fix).
 
+## 7:52 p.m. IST continuation
+
+See the [parallel-work ledger](roadmap-sprint-evening-wave.md) for exact commits, tests, and safeguards. The daily activity view, rescue downloads and responsive accessibility work are branch app changes. Durable Focus and the new study writer remain test-only; they are not evidence that the existing app can safely restore, undo or migrate data.
+
 ## Enabled in the branch app
 
 - Dashboard compares saved sessions in two adjacent seven-day windows. It shows no numbers when the local view cannot be verified; a relevant peer change requires a fresh load. [Scope and evidence](roadmap-sprint-period-comparison-card.md#mounted-saved-sessions-comparison).

@@ -12,6 +12,7 @@ One private review branch from the [v1.2.1 source baseline](https://github.com/A
 
 | Work commits | Outcome |
 | --- | --- |
+| [Evening continuation](docs/planning/roadmap-sprint-evening-wave.md) | Add verified daily activity, scoped rescue downloads and accessibility corrections; retain Focus and atomic storage as tested candidates, not a release. |
 | [`fb1978b`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/fb1978b3ddd5730e0662fbeaf9f68bc000daad4f) · [`8060c01`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/8060c0162fc8b99d2eb78d1606c860e1a2481d60) | Fix keyboard focus entering Study tools and verify the final runtime locally; no merge or release. |
 | [`cbcbc67`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/cbcbc672a0dce297d5a17f44050b343d21368cdd) · [`55c6db3`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/55c6db3e05048d7658e137b44f84f1e7fe021cc2) | Isolated guarded study entry and backup reminder eligibility; neither is a default write or scheduled action. |
 | [`b17e079`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/b17e0791e88f7022eb929e0735b66ed1c891ce43) | Keep CSV and revision announcements distinct. The [CSV implementation evidence](docs/planning/roadmap-sprint-csv-stale-guard.md) explains its read-only stale-tab checks. |

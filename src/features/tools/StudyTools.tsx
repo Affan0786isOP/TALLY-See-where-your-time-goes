@@ -169,16 +169,17 @@ export function StudyTools({ exams, readable, today, onSave, paused, onEditor, o
         <ul className="exam-list">
           {sortExams(exams, today).map((exam) => {
             const days = daysUntil(exam.examDate, today);
+            const metadataId = `exam-details-${exam.id}`;
             return (
               <li key={exam.id} className={days < 0 ? 'exam exam-past' : 'exam'}>
                 <div className="exam-main">
                   <strong className="exam-name">{exam.name}</strong>
-                  <span className="exam-meta">{[exam.subject, formatDateLong(exam.examDate)].filter(Boolean).join(' · ')}</span>
+                  <span className="exam-meta" id={metadataId}>{[exam.subject, formatDateLong(exam.examDate)].filter(Boolean).join(' · ')}</span>
                 </div>
                 <span className="exam-count" data-today={days === 0}>{countdownLabel(days)}</span>
                 <div className="exam-actions">
-                  <button type="button" className="text-button" aria-label={`Edit ${exam.name}`} data-exam-edit={exam.id} onClick={() => open({ exam }, 'edit')}>Edit</button>
-                  <button type="button" className="text-button destructive" aria-label={`Delete ${exam.name}`} onClick={() => { setMessage(''); setRemoving(exam); onEditor('delete'); }}>Delete</button>
+                  <button type="button" className="text-button" aria-label={`Edit ${exam.name}`} aria-describedby={metadataId} data-exam-edit={exam.id} onClick={() => open({ exam }, 'edit')}>Edit</button>
+                  <button type="button" className="text-button destructive" aria-label={`Delete ${exam.name}`} aria-describedby={metadataId} onClick={() => { setMessage(''); setRemoving(exam); onEditor('delete'); }}>Delete</button>
                 </div>
               </li>
             );

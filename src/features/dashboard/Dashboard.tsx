@@ -10,6 +10,7 @@ import { dueSentence, dueSubjects, goalFeedback } from '../../domain/reminders';
 import { formatDuration, goalProgress, weekDates, weekMinutes } from '../../domain/week';
 import type { Session } from '../../domain/session';
 import { CSV_UNAVAILABLE, SessionCsvExport, type CsvGuard } from '../dataProtection/SessionCsvExport';
+import { RescueCopies } from '../dataProtection/RescueCopies';
 import { groupByDay } from '../history/group';
 import './data-controls.css';
 
@@ -95,8 +96,8 @@ function useFeedbackAnnouncement(ready: boolean, paused: boolean, goalText: stri
 }
 
 function DataControls({
-  sampleBlock, sampleFailed, backupPending, backupRetryFailed, onLoadSample, onClear, onRetryBackup, exportSessions, csvGuard,
-}: DataProps & { exportSessions: readonly Session[] | null; csvGuard?: CsvGuard }) {
+  sampleBlock, sampleFailed, backupPending, backupRetryFailed, onLoadSample, onClear, onRetryBackup, exportSessions, csvGuard, showRescue = false,
+}: DataProps & { exportSessions: readonly Session[] | null; csvGuard?: CsvGuard; showRescue?: boolean }) {
   const rows = useMemo(
     () => exportSessions && groupByDay(exportSessions).flatMap((day) => day.sessions),
     [exportSessions],
@@ -105,6 +106,7 @@ function DataControls({
   return (
     <section className="data-controls" aria-labelledby="data-title">
       <h2 id="data-title" tabIndex={-1}>Your data</h2>
+      {(showRescue || backupPending) && <RescueCopies />}
       {backupPending && (
         <div className="backup-pending">
           <p>A recovery backup remains in this browser. Removing it permanently deletes that copy.</p>
@@ -146,7 +148,7 @@ export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailabl
           <p>Your saved sessions could not be loaded, so no progress is shown here. See the notice above.</p>
         </section>
         {comparison && <PeriodComparisonCard comparison={compareStudyPeriods({ kind: 'unavailable' }, today)} />}
-        <DataControls {...data} exportSessions={null} />
+        <DataControls {...data} exportSessions={null} showRescue />
       </>
     );
   }
@@ -306,13 +308,11 @@ export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailabl
         )}
       </section>
 
-      {comparison && (
-        <>
-          <PeriodComparisonCard comparison={compareStudyPeriods(comparison, today)} />
-          <DailyStudyActivity source={comparison} today={today} />
-        </>
-      )}
-      <DataControls {...data} exportSessions={csvReadable ? sessions : null} csvGuard={csvGuard} />
+      {comparison && <>
+        <PeriodComparisonCard comparison={compareStudyPeriods(comparison, today)} />
+        <DailyStudyActivity source={comparison} today={today} />
+      </>}
+      <DataControls {...data} exportSessions={csvReadable ? sessions : null} csvGuard={csvGuard} showRescue={partialSessionRecovery || !csvReadable || comparison?.kind === 'unavailable'} />
     </div>
   );
 }
