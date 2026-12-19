@@ -112,9 +112,11 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
     return !exportStale;
   }
 
-  function publish(writable: boolean, notice: string | null, loadFailed = false): Snapshot {
-    // Unsupported exams stay in `data` untouched; the UI sees none and writes are refused (5.10).
-    const exams = data.exams === undefined ? [] : parseExams(data.exams);
+  function publish(writable: boolean, notice: string | null, loadFailed = false, examSource: 'derive' | 'unavailable' = 'derive'): Snapshot {
+    // Default/old in-memory data cannot establish that exams are empty when the
+    // whole source could not be read. Known envelopes still validate exams on
+    // their own, so partial session recovery can keep displaying valid exams.
+    const exams = examSource === 'unavailable' ? null : data.exams === undefined ? [] : parseExams(data.exams);
     snapshot = {
       exams: exams ?? [], examsReadable: exams !== null,
       sessions: data.sessions, goalMinutes: data.goalMinutes, theme: data.theme, writable, notice, loadFailed,
@@ -135,7 +137,7 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
         return publish(true, pendingBackup === null ? null : 'A recovery backup is stored on this device.');
       }
     } catch {
-      return publish(false, 'Storage is unavailable. Your saved data could not be loaded.', true);
+      return publish(false, 'Storage is unavailable. Your saved data could not be loaded.', true, 'unavailable');
     }
     let parsed: unknown;
     try {
@@ -146,7 +148,7 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
     const source: Record<string, unknown> = parsed && typeof parsed === 'object' && !Array.isArray(parsed)
       ? parsed as Record<string, unknown> : {};
     if ('schemaVersion' in source && source.schemaVersion !== 1) {
-      return publish(false, 'This data version is unsupported. Storage is read-only.', true);
+      return publish(false, 'This data version is unsupported. Storage is read-only.', true, 'unavailable');
     }
     const rows: unknown[] = Array.isArray(source.sessions) ? source.sessions : [];
     const sessions = rows.filter(isSession);

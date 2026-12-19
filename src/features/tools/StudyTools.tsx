@@ -7,7 +7,7 @@ import { Modal } from '../../ui/Modal';
 
 type Props = {
   exams: readonly Exam[];
-  // False when saved exams use an unsupported shape: they stay untouched and cannot be edited here.
+  // False when saved exams or their storage source cannot be read.
   readable: boolean;
   today: string;
   // Persists and reports honestly; a form or confirmation closes only when this returns true.
@@ -161,7 +161,7 @@ export function StudyTools({ exams, readable, today, onSave, paused, onEditor, o
       </div>
       <p role="status" className="tools-message">{message}</p>
       {!readable ? (
-        <p className="empty">Saved exams use a format this version cannot read. They are kept unchanged and cannot be edited here.</p>
+        <p className="empty">Tally cannot read saved exams right now. Adding, editing and deleting exams are unavailable here.</p>
       ) : exams.length === 0 ? (
         <p className="empty">No exams yet. Add one to see a countdown on your Dashboard.</p>
       ) : (
