@@ -53,7 +53,8 @@ function ExamForm({ exam, exams, today, onSave, onClose, onHold, onDirtyChange, 
     event.preventDefault();
     const result = validateExam(draft, today, exam);
     if (!result.ok) {
-      setErrors(result.errors);
+      // Attach the accessible error before focus moves to the invalid field.
+      flushSync(() => setErrors(result.errors));
       refs.current[(['name', 'subject', 'examDate'] as const).find((f) => result.errors[f])!]?.focus();
       return;
     }

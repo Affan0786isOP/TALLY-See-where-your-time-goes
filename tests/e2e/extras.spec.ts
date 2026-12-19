@@ -93,6 +93,60 @@ test.describe('B1 exams', () => {
     await expect(page.locator('.exam-list')).toContainText('Today');
   });
 
+  test('a keyboard validation focus already has its error and a corrected exam saves once', async ({ page }) => {
+    await open(page, 'study-tools');
+    const readPrimary = () => page.evaluate(() => localStorage.getItem('tally.data'));
+    const before = await readPrimary();
+    await page.evaluate(() => {
+      const root = document.documentElement;
+      root.dataset.examSaveAttempts = '0';
+      const original = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (this === localStorage && key === 'tally.data') {
+          root.dataset.examSaveAttempts = String(Number(root.dataset.examSaveAttempts) + 1);
+        }
+        return original.call(this, key, value);
+      };
+    });
+    const saveAttempts = page.locator('html');
+    const opener = page.getByRole('button', { name: 'Add exam', exact: true });
+    await opener.press('Enter');
+    const form = page.getByRole('dialog', { name: 'Add exam' });
+    const date = form.getByLabel('Exam date', { exact: true });
+    const save = form.getByRole('button', { name: 'Save exam', exact: true });
+    await form.getByLabel('Exam name').fill('Fictional term test');
+    await date.evaluate(field => {
+      field.addEventListener('focus', () => {
+        const id = field.getAttribute('aria-describedby');
+        field.dataset.invalidAtFocus = field.getAttribute('aria-invalid') ?? '';
+        field.dataset.descriptionAtFocus = id ? document.getElementById(id)?.textContent ?? '' : '';
+      }, { once: true });
+    });
+
+    await save.press('Enter');
+    await expect(date).toBeFocused();
+    await expect(date).toHaveAttribute('data-invalid-at-focus', 'true');
+    await expect(date).toHaveAttribute('data-description-at-focus', 'Exam date is required.');
+    await expect(date).toHaveAccessibleDescription(/Exam date is required\.$/);
+    await expect(form.getByLabel('Exam name')).toHaveValue('Fictional term test');
+    await expect(saveAttempts).toHaveAttribute('data-exam-save-attempts', '0');
+    expect(await readPrimary()).toBe(before);
+
+    await date.fill('2026-12-17');
+    await save.press('Enter');
+    await expect(form).toBeHidden();
+    await expect(opener).toBeFocused();
+    await expect(saveAttempts).toHaveAttribute('data-exam-save-attempts', '1');
+    const stored = await readPrimary();
+    expect(JSON.parse(stored!).exams).toEqual([
+      { id: expect.any(String), name: 'Fictional term test', subject: '', examDate: '2026-12-17' },
+    ]);
+    await page.reload();
+    await expect(page.locator('.exam-list').getByRole('listitem')).toHaveCount(1);
+    await expect(page.locator('.exam-list')).toContainText('Fictional term test');
+    expect(await readPrimary()).toBe(stored);
+  });
+
   test('B1-07: the countdown moves at midnight', async ({ page }) => {
     await page.clock.install({ time: new Date('2026-12-16T12:00:00+05:30') });
     await page.goto('/#/dashboard');
