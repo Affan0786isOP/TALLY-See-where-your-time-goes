@@ -1,0 +1,95 @@
+.progress {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  overflow-wrap: anywhere;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-surface);
+}
+
+.progress :where(h2, h3, p, ul, fieldset, legend) { margin: 0; }
+.progress h2 { font-size: var(--text-section-size); line-height: var(--text-section-lh); }
+.progress h3 { font-size: var(--text-body-size); line-height: var(--text-body-lh); }
+.progress__note { color: var(--color-secondary); }
+
+.progress__block {
+  display: grid;
+  gap: var(--space-2);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.progress__list,
+.progress__preview,
+.progress__rest-list {
+  padding: 0;
+  list-style: none;
+}
+
+.progress__list li + li,
+.progress__preview li + li { margin-block-start: var(--space-1); }
+
+.progress__settings,
+.progress__settings fieldset { display: grid; gap: var(--space-3); min-inline-size: 0; }
+.progress__settings fieldset {
+  padding: var(--space-3) 0 0;
+  border: 0;
+  border-block-start: 1px solid var(--color-border);
+}
+.progress__settings legend { padding: 0; font-weight: 600; }
+
+.progress__check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: var(--target-min);
+}
+.progress__check input { inline-size: 20px; block-size: 20px; flex: none; accent-color: var(--color-primary); }
+
+.progress__rest-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.progress__rest-add input {
+  min-block-size: var(--target-min);
+  padding-inline: var(--space-3);
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  font: inherit;
+}
+
+.progress__rest-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-block-size: var(--target-min);
+}
+
+.progress__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.progress__actions .primary-button { min-inline-size: 140px; }
+
+/* Celebration is a static, bordered note; any motion is only for people who have not asked to reduce it. */
+.progress__celebrate {
+  margin: 0;
+  padding: var(--space-3);
+  border: 2px solid var(--color-success);
+  border-radius: var(--radius-control);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .progress__celebrate { animation: progress-celebrate 600ms ease-out 1; }
+}
+
+@keyframes progress-celebrate {
+  from { opacity: 0; transform: translateY(var(--space-2)); }
+  to { opacity: 1; transform: none; }
+}

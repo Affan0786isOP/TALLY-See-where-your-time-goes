@@ -1,0 +1,79 @@
+/* Compact changes only the gaps between Dashboard sections; text, controls and the shell are
+   untouched. Set the attribute with applyLayout() in src/features/personalization/layout.ts. */
+html[data-layout='compact'] .dashboard > :is(section:not(.goal-card), .revision) {
+  margin-block-start: 12px;
+}
+@media (min-width: 768px) {
+  html[data-layout='compact'] .dashboard > :is(section:not(.goal-card), .revision) {
+    margin-block-start: 14px;
+  }
+}
+
+.preferences,
+.preferences form,
+.preferences-group {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+.preferences h2,
+.preferences h3,
+.preferences p { margin: 0; overflow-wrap: anywhere; }
+.preferences-group { padding-block-start: var(--space-3); border-block-start: 1px solid var(--color-border); }
+
+.preferences-choices {
+  display: flex;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+.preferences-choices legend { padding-inline: var(--space-1); }
+.preferences-choices .preferences-hint { flex-basis: 100%; }
+
+.preferences-choices label,
+.preferences-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--target-min);
+  min-inline-size: var(--target-min);
+  max-inline-size: 100%;
+}
+.preferences-choices label span,
+.preferences-toggle span { overflow-wrap: anywhere; }
+.preferences-choices label:has(input:focus-visible),
+.preferences-toggle:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-control);
+}
+
+.preferences-hint { color: var(--color-secondary); }
+.preferences-reset { display: grid; gap: var(--space-2); justify-items: start; }
+.preferences-reset .text-button { max-inline-size: 100%; text-align: start; white-space: normal; }
+.preferences-actions { display: grid; gap: var(--space-2); justify-items: start; }
+.preferences-actions .primary-button { max-inline-size: 100%; white-space: normal; }
+
+@media (forced-colors: active) {
+  .preferences-choices,
+  .preferences-group { border-color: CanvasText; }
+  .preferences-choices label:has(input:focus-visible),
+  .preferences-toggle:has(input:focus-visible) {
+    outline-color: Highlight;
+    color: CanvasText;
+    background-color: Canvas;
+  }
+}
+
+.workspace-tools {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.workspace-tools legend { font-weight: 700; }
+.workspace-tools summary { min-block-size: 44px; padding-block: var(--space-3); cursor: pointer; }
