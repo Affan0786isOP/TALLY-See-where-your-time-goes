@@ -4,6 +4,8 @@ Baseline credit was 12/118 (10.2%). Selected profile integration and backup pers
 
 Run `node scripts/check-roadmap.mjs` to count the five requirement tables and detect duplicate IDs, missing fields and unknown statuses.
 
+[Parallel work queue](ROADMAP-QUEUE.md) and [v2 feasibility proposals](ROADMAP-EXPLORATION.md) track implementation dependencies and exploration separately. X-01 through X-07 await independent review.
+
 Each row counts once. Only COMPLETE earns credit. Partial integration, candidate-only evidence and open exploration earn zero. Keep acceptance case IDs in the linked plans as mandatory subchecks. Recalculate after each verified increment. Original scope lives in [ROADMAP](ROADMAP.md).
 
 [Data protection](ROADMAP-BACKUP.md) · [v1.5 through v1.8](ROADMAP-FEATURES.md) · [Quality](ROADMAP-QUALITY.md) · [Focus](ROADMAP-FOCUS.md) · [Verification](ROADMAP-VERIFY.md) · [Decisions](ROADMAP-DECISIONS.md) · [Handoff](ROADMAP-HANDOFF.md)

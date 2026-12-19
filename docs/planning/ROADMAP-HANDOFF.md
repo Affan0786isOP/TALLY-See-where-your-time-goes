@@ -2,6 +2,10 @@
 
 Branch `v1.4.0-roadmap-completion` starts at 2eddf9d1226b8f2977ae164646bff69058dd2312. Profile export was pushed at 6e5e31de594874517015b81fbb7bb455d82af54b. Resolve the latest tip with `git ls-remote origin refs/heads/v1.4.0-roadmap-completion` and compare with `git rev-parse HEAD`. Leave unrelated debug.log and docs/stage-notes alone.
 
+## Parallel work
+
+The verified reminder commit is cc1fccf881f7af09c9f1a5f744b49a273b0439cb. See ROADMAP-QUEUE.md. Verify Restore and Undo across crashes and engines before activation. Review ROADMAP-EXPLORATION.md against X-01 through X-07. Integrate planning, personalization and progress only through the profile transaction and portable format. Keep the separate coach branch untouched.
+
 ## Current work
 
 Dashboard offers Local profiles. Keep adoption explicit. The active pointer selects one isolated IndexedDB profile. Original profile writes still use the legacy adapter. A failed profile verification must never reroute a write. Profile creation is limited to a supported original record with no unresolved recovery or timer. Returning to the original does not merge divergent records.

@@ -139,3 +139,7 @@ Windows Node 24.18.0. First round-trip run rejected pending reviews because a po
 Windows Node 24.18.0. Profile backup QA passed 18/18 on three engines at 320/1280. npm test -- backup profile --maxWorkers=2 passed 182. A timing regression during lint cleanup was caught by BackupReminder.test.tsx. Switched to a subscription for the elapsed-time decision. The overlapping backupReminder and backupActivity subset passed 29/29 after the change. Typecheck, targeted ESLint, production build and budgets passed, JS 98.81 KiB. Chromium profile-backup passed 8/8. Cross-engine profile-reminders and persistence checks passed 11/12. WebKit desktop opt-out failed intermittently (1/2 repeat passed). The test advanced six simulated days during startup, including the real profile reader's four-second timeout. Wait for the confirmed comparison before advancing.
 
 Updated Playwright test -c playwright.qa.config.ts profile-reminders.spec.ts --project=webkit-1280 --repeat-each=3 --reporter=list passed all three runs with no skips.
+
+### Exploration review draft after cc1fccf881f7af09c9f1a5f744b49a273b0439cb
+
+Node checked seven X headings and recomputed pilot and stress-model log and transfer bytes using the stated formulas. No vendor pricing, accounts or infrastructure were used. No runtime credit.

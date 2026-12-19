@@ -34,3 +34,7 @@ Capture the selected profile stamp and inventory together when the user opens Cl
 ### JSON portability
 
 Reuse the v1 envelope and the reviewed BackupSummary directly under Your data for selected profiles. Back up an atomic snapshot, verify it against a new read before starting the local download and exclude the run, device receipts and generation. The file holds ordered preset pins with Focus preferences. A validation-only portable generation allows checking frozen batches independently of the device history. Never install that object as a stored profile. A restore must reconcile reviews, rebind the generations and generate a new device receipt within the destination transaction. The empty-Focus inspection fixture remains separate.
+
+### Parallel queue
+
+Sol and Terra began reports, planning, QA and the dependency queue. Provider errors interrupted their work. Sonnet resumed feature development. Antigravity reported its period limit, so Sonnet took the browser crash tests and Astra prepared the exploration document. No usage automation.

@@ -1,0 +1,14 @@
+﻿# Roadmap dependency and evidence queue
+
+This queue points to existing acceptance gates; statuses and evidence remain authoritative in [feature audit](ROADMAP-FEATURES.md), [quality audit](ROADMAP-QUALITY.md), and [handoff](ROADMAP-HANDOFF.md). Candidate or fixture evidence does not establish normal-app completion. Record revision, environment, results and limitations when evidence is obtained.
+
+| Stream | Outstanding gates and dependencies |
+| --- | --- |
+| A · Analytics | V15-002 multi-month scope; V15-003 subject periods; V15-004 confidence trends; V15-005 forecast before V15-006 simulator; V15-007 weekly report depends on V15-001/003/004, then V15-008 monthly report. Reconcile edited history, empty periods and date boundaries; V15-009 requires equivalent accessible text and keyboard/screen-reader evidence. |
+| B · Planning | V16-001 explanations and overrides precede V16-002 exam context; require verified session and exam snapshots. V16-003 subject goals depend on storage authority; V16-004 exam planning, V16-005 timetables and V16-006 spaced repetition need explainable, overridable suggestions and missed-day coverage. |
+| C · Personalization | V17-001/002 depend on unified profile authority and backup round-trip; V17-003 reset must preserve records. V17-004/005 need settings persistence; V17-006 depends on formats and a message catalog. Verify accessibility and persistence failure handling. |
+| D · Engagement | V18-001 recap remains candidate-only; V18-002/003 depend on confirmed analytics and opt-outs, V18-004 on streak and settings, V18-005 on settings and engagement features, V18-006 on their privacy controls, and V18-007 on opt-outs. Verify opt-out, edited history and no automatic sharing. |
+| E · Help and accessibility | Q-003 depends on first-visit and sample-data foundations; Q-005 needs workspace help. Q-007/008/010–013 and Q-019 require remaining automated, focus, reflow, physical-device and spoken assistive-technology evidence as specified in the quality audit. |
+| F · Offline and performance | Q-015 needs native Find, scroll and physical-phone evidence before enabling the candidate; Q-022 needs desktop and emulated-phone traces. Q-016 requires accurate offline limitation disclosure; cold launch and warm reload are not established as supported. |
+| G · QA | Q-006 retains storage coordination and recovery gates. Complete remaining storage interruption, repair and rollback and Focus B2, FT, V3 and S0–S9 cases in the handoff; retest the real route across engines. Q-021 remains blocked on product rows, full regression, device coverage, docs and privacy review. |
+| H · Documentation | Q-017 accurate local-first, verification, CSV and notice documentation; Q-018 spreadsheet imports with versions and locales; Q-020 current desktop/mobile light/dark captures after Q-012. Update evidence and limitations from the final verified revision before Q-021. |
