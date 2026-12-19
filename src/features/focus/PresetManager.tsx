@@ -4,6 +4,7 @@ import { normalizeSubject } from '../../domain/entry';
 import { MAX_PINNED_PRESETS as MAX_PINS, type FocusPreset, type FocusPresets, type PresetCommand } from '../../domain/focusPresets';
 import type { FocusConfig } from '../../domain/focusTimer';
 import { Field_ } from '../../ui/Field';
+import './preset-manager.css';
 
 export interface PresetManagerProps {
   presets: FocusPresets;
@@ -280,12 +281,12 @@ export function PresetManager({
       {presets.items.length === 0 ? (
         <p>No custom presets saved yet.</p>
       ) : (
-        <ul className="focus-workspace__feedback">
+        <ul className="preset-manager__list">
           {presets.items.map((preset) => {
             const isPinned = presets.pins.includes(preset.id);
             return (
-              <li key={preset.id} className="focus-workspace__top">
-                <div className="focus-workspace__actions">
+              <li key={preset.id} className="preset-manager__row">
+                <div className="preset-manager__group">
                   <button
                     type="button"
                     className="text-button"
@@ -298,7 +299,7 @@ export function PresetManager({
                   {preset.subject && <span>{preset.subject}</span>}
                   {isPinned && <span>Pinned</span>}
                 </div>
-                <div className="focus-workspace__actions">
+                <div className="preset-manager__group">
                   <button
                     type="button"
                     className="text-button"

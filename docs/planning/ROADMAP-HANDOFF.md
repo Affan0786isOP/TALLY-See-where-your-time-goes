@@ -24,3 +24,7 @@ The source SHA for each increment is recorded in the next ledger update to avoid
 ### Focus credit and Undo expiry
 
 Last verified Pomodoro push ecb168f50cbf693e8fa07c2f621738130145c5f4. See VERIFY for review linkage and expiry evidence. Continue Focus acceptance reruns, cross-engine restore checks and current S0 verification. Unlinked historic sessions cannot be attributed to runs without matching evidence.
+
+### Focus and reporting checkpoint
+
+Storage push 09ecebfa1e40efb93400a1dd2f6476de65f68d38 and reports push baf685baa4643e83df0113ce44143e031e980090 verified. Continue V17 formats, then run npm run check and the QA matrix with one browser worker. Review FT-15 under Firefox and WebKit, especially restart persistence. S0 and manual device gates remain open. GPT workers returned workspace credit errors on the V17 batch. Sonnet received the three independent assignments.

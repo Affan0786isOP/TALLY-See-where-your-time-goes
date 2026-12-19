@@ -57,3 +57,21 @@ if (dupSpec.length || dupQa.length || missingInQa.length || unknownInQa.length |
 }
 
 console.log(`PASS 7B/1.5 reconciliation: ${specIds.size} unique IDs matched.`);
+
+// Keep Focus separate from the original 229 cases. A matching title is
+// traceability only, never evidence of a passing browser journey.
+const read = filename => fs.readFileSync(path.resolve(filename), 'utf8');
+const focusIds = Array.from(read('docs/planning/v1.3.0-claude-audit.md')
+  .matchAll(/^\| (FT-\d+) \|/gm), match => match[1]);
+const mapped = Array.from(read('docs/planning/ROADMAP-FOCUS-CASES.md')
+  .matchAll(/^\| (FT-\d+)\b/gm), match => match[1]);
+const automated = new Set(['focus-acceptance', 'profile-focus', 'profile-focus-race', 'profile-mini']
+  .flatMap(name => Array.from(read('tests/e2e/' + name + '.spec.ts').matchAll(/^test\('([^']+)'/gm),
+    match => match[1].match(/\bFT-\d+\b/g) ?? []).flat()));
+if (focusIds.length !== 20 || new Set(focusIds).size !== 20
+  || mapped.length !== focusIds.length || automated.size !== focusIds.length
+  || focusIds.some(id => !mapped.includes(id) || !automated.has(id))) {
+  console.error({ focusIds, mapped, automated });
+  process.exit(1);
+}
+console.log('PASS Focus mapping: 20 approved IDs in the crosswalk and browser test titles.');

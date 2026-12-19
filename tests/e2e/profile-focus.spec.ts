@@ -173,7 +173,7 @@ test('Focus subject suggestions require explicit selection', async ({ page }) =>
   await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(3);
 });
 
-test('a timer completing during reset requires a fresh review of what gets deleted', async ({ page }) => {
+test('FT-20 a timer completing during reset requires a fresh review of what gets deleted', async ({ page }) => {
   await page.clock.install();
   const raw = await selectSample(page);
   await button(page, 'Start focus').click();

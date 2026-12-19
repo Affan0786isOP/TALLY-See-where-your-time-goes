@@ -175,3 +175,7 @@ Targeted Vitest studyReports and Reports passed 25/25. Typecheck and targeted ES
 ### Planning and Focus integration after baf685baa4643e83df0113ce44143e031e980090
 
 Windows, one Playwright worker, QA chromium-1280. Planning domain and component Vitest passed 38/38. The profile-plan journeys passed 2/2, checking moved blocks, missed work, restored schedules, manual dates and untouched History. The blocked audio Focus test also passed after waiting for the asynchronous preference update.
+
+### Focus acceptance coverage at planning tip 0a6b8470c632c613a28925652e963fe81f753301
+
+Windows, playwright.qa.config.ts, chromium-1280 with one worker. The first focus-acceptance run passed 13 of 19. After correcting overlapping preset rows, suggestion collapse, test clock synchronization and input selectors, 17 of 19 passed. Both remaining journeys needed an explicit confidence selection. FT-03 and FT-12 passed on rerun alongside FT-15 (two tabs and a persistent browser restart) and FT-20 (reset collision), 4/4. FT-13 queue boundary passed at 19, 20 and 21 using synthetic pending reviews on real timer receipts. FT-16 phone coverage passed in the earlier expiry batch. FT-18 audio denial passed with the planning batch. No combined total or full matrix claim. TypeScript, targeted lint and QA ID reconciliation passed. The 20 FT IDs are traceability evidence, separate from the 229 original IDs.

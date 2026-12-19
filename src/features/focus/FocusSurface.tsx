@@ -258,7 +258,9 @@ export function FocusSurface({ controller, review, count, newTimer, presets, man
             onChange={subject => setEditingTopic({ ...editingTopic, subject })} />
           <label>Topic (optional) <input value={editingTopic.topic} maxLength={120}
             onChange={event => setEditingTopic({ ...editingTopic, topic: event.currentTarget.value })} /></label>
-          <button type="submit" className="primary-button" disabled={controller.busy || stalePanel}>Apply</button>
+          {/* Keep suggestions from collapsing under the pointer between press and click. */}
+          <button type="submit" className="primary-button" disabled={controller.busy || stalePanel}
+            onMouseDown={event => event.preventDefault()}>Apply</button>
         </form>
       </>;
       case 'presets': return <>

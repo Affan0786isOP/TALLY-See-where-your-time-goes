@@ -6,7 +6,10 @@ import type { Session } from '../../domain/session';
 import type { ProfileCommand, ProfileState } from '../../storage/profileModel';
 import { FocusSurface } from './FocusSurface';
 import { ReviewEditor } from './ReviewEditor';
+import './mini-timer.css';
 
+const REVIEW_REMINDER_THRESHOLD = 20;
+const NON_TEXT_INPUTS = new Set(['button', 'checkbox', 'color', 'file', 'hidden', 'image', 'radio', 'range', 'reset', 'submit']);
 type Start = Extract<ProfileFocusCommand, { kind: 'start-focus' }>;
 interface TimerPort {
   confirmIdle(before: ProfileState): Promise<boolean>;
@@ -25,6 +28,12 @@ export function ProfileTimer({ active, pageLabel, timer, publish }: {
   const [offer, setOffer] = useState<{ before: ProfileState; command: Start }>();
   const [temporary, setTemporary] = useState<{ focus: ProfileFocus; epochMs: number; monotonicMs: number }>();
   const { run, pending } = temporary?.focus ?? profile.focus;
+  const oldest = useMemo(() => {
+    if (pending.length < REVIEW_REMINDER_THRESHOLD) return undefined;
+    // Restore keeps device reviews first, so list order may differ from age.
+    const end = (item: typeof pending[number]) => item.review.rounds.at(-1)?.endedAt ?? Infinity;
+    return pending.reduce((first, item) => end(item) < end(first) ? item : first);
+  }, [pending]);
   const [busy, setBusy] = useState(false);
   const settings = profile.settings ?? { sound: false, destination: 'focus' };
   const sound = useRef<FocusSound | null>(null);
@@ -127,7 +136,8 @@ export function ProfileTimer({ active, pageLabel, timer, publish }: {
     : Math.ceil(projection.remainingMs / 1000);
   const time = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
   const phase = run?.phase.kind === 'focus' ? 'Focus' : 'Break';
-  const status = projection?.state === 'waiting' ? phase + ' ready'
+  const waiting = projection?.state === 'waiting';
+  const status = waiting ? phase + ' ready'
     : (running ? '' : 'Paused ') + phase + ' ' + time;
   const cue = run ? status : pending.length ? 'Focus complete' : '';
   useEffect(() => {
@@ -139,6 +149,22 @@ export function ProfileTimer({ active, pageLabel, timer, publish }: {
       return () => clearTimeout(clear);
     }
   }, [active, expandRun]);
+  // The mini timer stays mounted while a text field is focused; CSS hides it at narrow widths only.
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    if (active) return;
+    let task: number | undefined;
+    const sync = () => {
+      const el = document.activeElement;
+      setTyping(el instanceof HTMLTextAreaElement || (el instanceof HTMLElement && el.isContentEditable)
+        || (el instanceof HTMLInputElement && !NON_TEXT_INPUTS.has(el.type)));
+    };
+    // Defer on blur so moving between fields never flashes the bar.
+    const onOut = () => { clearTimeout(task); task = window.setTimeout(sync, 0); };
+    document.addEventListener('focusin', sync);
+    document.addEventListener('focusout', onOut);
+    return () => { clearTimeout(task); document.removeEventListener('focusin', sync); document.removeEventListener('focusout', onOut); };
+  }, [active]);
   const retry = unsynced && <div role="alert">
     <p>Timer change not saved. Retry to apply it at the original time. Reloading loses this change.</p>
     <button type="button" className="text-button" disabled={busy} onClick={() => void submit(unsynced)}>Retry</button>
@@ -169,7 +195,7 @@ export function ProfileTimer({ active, pageLabel, timer, publish }: {
   if (!active) {
     const shortcut = pageLabel === 'Dashboard' && !run && !temporary;
     if (!shortcut && !run && !pending.length && !message) return null;
-    return <aside className="profile-mini" aria-label="Focus timer">
+    return <aside className="profile-mini" data-typing={typing || undefined} aria-label="Focus timer">
       {retry}
       {temporary && <p>Temporary session. Closing or refreshing this tab loses the timer. Other tabs cannot coordinate it.</p>}
       {shortcut && <button type="button" className="text-button" disabled={busy} onClick={async () => {
@@ -182,8 +208,9 @@ export function ProfileTimer({ active, pageLabel, timer, publish }: {
       }}>Start focus</button>}
       {(run || pending.length > 0) && <a href="#/focus">{run ? status
         : 'Review Focus (' + pending.length + ')'}</a>}
-      {run && projection?.state !== 'waiting' && <button disabled={busy || !!unsynced} className="text-button"
-        onClick={() => act({ type: running ? 'pause' : 'resume' })}>{running ? 'Pause' : 'Resume'}</button>}
+      {run && <button type="button" disabled={busy || !!unsynced} className="text-button"
+        onClick={() => act(waiting ? { type: 'start-phase' } : { type: running ? 'pause' : 'resume' })}>
+        {waiting ? 'Start ' + phase.toLowerCase() : running ? 'Pause' : 'Resume'}</button>}
       {message && <p role="status">{message}</p>}
     </aside>;
   }
@@ -207,10 +234,11 @@ export function ProfileTimer({ active, pageLabel, timer, publish }: {
     },
   }} count={pending.length} newTimer={temporary ? undefined : () => setSetup(true)}
     review={!temporary && draft && <>
+      {oldest && <p>Review or discard the oldest session when ready. You can still start a timer.</p>}
       {pending.length > 1 && <label>Pending review <select value={draft.review.runId}
         disabled={busy} onChange={event => setSelected(event.target.value)}>
         {pending.map((item, i) => <option key={item.review.runId} value={item.review.runId}>
-          {i + 1}. {item.review.rounds[0]?.subject || item.mode} {item.review.rounds[0]?.studyDate}
+          {i + 1}. {item === oldest && 'Review or discard - '}{item.review.rounds[0]?.subject || item.mode} {item.review.rounds[0]?.studyDate}
         </option>)}
       </select></label>}
       <ReviewEditor key={draft.review.runId} draft={draft} sessions={profile.data.sessions} busy={busy} onCommand={submit} />

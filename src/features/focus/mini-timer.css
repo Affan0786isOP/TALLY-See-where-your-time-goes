@@ -1,0 +1,16 @@
+/* FT-16: phone mini timer floats above the fixed dock and steps aside while typing. */
+@media (max-width: 767.98px) {
+  aside.profile-mini {
+    position: fixed;
+    inset-inline: var(--gutter);
+    inset-block: auto calc(var(--dock-h) + env(safe-area-inset-bottom) + var(--space-2));
+    z-index: 2;
+    box-shadow: 0 0 0 1px var(--color-border, currentColor);
+  }
+  aside.profile-mini[data-typing] { display: none; }
+  /* Leave room so the floating bar never covers the last row of content. */
+  body:has(aside.profile-mini:not([data-typing])) .page {
+    padding-bottom: calc(var(--dock-h) + 88px + env(safe-area-inset-bottom));
+  }
+}
+aside.profile-mini :is(a, button) { min-block-size: 44px; }
