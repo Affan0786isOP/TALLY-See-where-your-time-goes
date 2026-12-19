@@ -20,6 +20,7 @@ The [working plan](docs/planning/v1.2.0-home-and-about.md) and [review handoff](
 | f89c27a | Shorter Home opening, browser privacy note and regression tests for the transition to the weekly review |
 | 3cca734 | Science reminder and session transition, compact phone goal and readable weekday labels at enlarged text sizes |
 | 68033a4 | Combined Science session, progress and revision result with responsive reading order and enlarged-text coverage |
+| ab6fe6a | Responsive Home overview of History, Study streak and Exams with layout and storage checks |
 
 ## Source records
 
