@@ -1,7 +1,9 @@
 import { useId, useState } from 'react';
 import type { Session } from '../../domain/session';
 import { createSessionsCsv } from '../../domain/sessionCsv';
-import './history-csv.css';
+import './session-csv.css';
+
+export const CSV_UNAVAILABLE = "CSV export is unavailable because TALLY can't verify all saved sessions.";
 
 type Props = {
   rows: readonly Session[];
@@ -25,7 +27,7 @@ function requestLocalDownload(filename: string, text: string) {
   }
 }
 
-export function HistoryCsv({ rows, filtered, invalid = false }: Props) {
+export function SessionCsvExport({ rows, filtered, invalid = false }: Props) {
   const noteId = useId();
   const [result, setResult] = useState<{ kind: 'requested'; filename: string } | { kind: 'failed' }>();
   const noun = rows.length === 1 ? 'session' : 'sessions';
@@ -46,7 +48,7 @@ export function HistoryCsv({ rows, filtered, invalid = false }: Props) {
   };
 
   return (
-    <div className="history-csv">
+    <div className="session-csv">
       <button
         type="button"
         className="text-button"
@@ -56,13 +58,13 @@ export function HistoryCsv({ rows, filtered, invalid = false }: Props) {
       >
         {label}
       </button>
-      <p id={noteId} className="history-csv-note">
+      <p id={noteId} className="session-csv-note">
         {invalid && <>Fix the date range to export. </>}
         {!invalid && rows.length === 0 && <>There are no sessions to export. </>}
         Spreadsheet copy, not a full backup. Anyone you share it with can read your subjects and topics.
         Formula-like text gets a leading apostrophe for safety.
       </p>
-      <div className="history-csv-status" aria-live="polite" aria-atomic="true">
+      <div className="session-csv-status" aria-live="polite" aria-atomic="true">
         {result?.kind === 'requested' && `CSV download requested: ${result.filename}`}
       </div>
       {result?.kind === 'failed' && (

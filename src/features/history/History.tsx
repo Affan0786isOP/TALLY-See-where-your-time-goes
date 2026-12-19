@@ -6,7 +6,7 @@ import { formatDuration } from '../../domain/week';
 import { Modal } from '../../ui/Modal';
 import { type Criteria, NO_CRITERIA, RANGE_ERROR, filterSessions, isFiltered, rangeInvalid } from './filter';
 import { dayText, groupByDay, sessionLabel } from './group';
-import { HistoryCsv } from './HistoryCsv';
+import { CSV_UNAVAILABLE, SessionCsvExport } from '../dataProtection/SessionCsvExport';
 
 interface Props {
   active: boolean;
@@ -14,6 +14,7 @@ interface Props {
   today: string;
   /** Saved data could not be loaded, so an empty list is not the user's real history. */
   unavailable: boolean;
+  csvReadable?: boolean;
   onAdd: () => void;
   onEdit: (session: Session) => void;
   onMore: (session: Session) => void;
@@ -70,7 +71,7 @@ function Fields({ id, value, subjects, invalid, onChange }: FieldsProps) {
   );
 }
 
-export function History({ active, sessions, today, unavailable, onAdd, onEdit, onMore }: Props) {
+export function History({ active, sessions, today, unavailable, csvReadable = !unavailable, onAdd, onEdit, onMore }: Props) {
   const phone = useSyncExternalStore(subscribePhone, isPhone, () => false);
   const [query, setQuery] = useState('');
   // `form` is what the fields show, `applied` the last valid set the results use,
@@ -113,7 +114,7 @@ export function History({ active, sessions, today, unavailable, onAdd, onEdit, o
         <h2>No sessions yet</h2>
         <p>Sessions you add will be listed here by day.</p>
         <button type="button" className="primary-button" onClick={onAdd}>Add your first session</button>
-        <HistoryCsv rows={sessions} filtered={false} />
+        {csvReadable ? <SessionCsvExport rows={sessions} filtered={false} /> : <p>{CSV_UNAVAILABLE}</p>}
       </section>
     );
   }
@@ -174,7 +175,9 @@ export function History({ active, sessions, today, unavailable, onAdd, onEdit, o
           ? `${plural(shown.length, 'match', 'matches')} · ${formatDuration(sumMinutes(shown))}`
           : plural(sessions.length, 'session', 'sessions')}
       </p>
-      <HistoryCsv rows={days.flatMap((day) => day.sessions)} filtered={filtered} invalid={formInvalid} />
+      {csvReadable
+        ? <SessionCsvExport rows={days.flatMap((day) => day.sessions)} filtered={filtered} invalid={formInvalid} />
+        : <p>{CSV_UNAVAILABLE}</p>}
       {shown.length === 0 && <p className="history-none">No matching sessions. Try another subject or date range.</p>}
       {days.map((day) => (
         <section key={day.date} className="history-day" aria-labelledby={`day-${day.date}`}>

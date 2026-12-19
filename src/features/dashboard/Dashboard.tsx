@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { type Exam, countdownLabel, daysUntil, nextExam } from '../../domain/exam';
 import { computeStreak, weekStrip } from '../../domain/streak';
 import { formatDateLong } from '../../domain/calendar';
@@ -6,6 +6,9 @@ import { analytics } from '../../domain/analytics';
 import { dueSentence, dueSubjects, goalFeedback } from '../../domain/reminders';
 import { formatDuration, goalProgress, weekDates, weekMinutes } from '../../domain/week';
 import type { Session } from '../../domain/session';
+import { CSV_UNAVAILABLE, SessionCsvExport } from '../dataProtection/SessionCsvExport';
+import { groupByDay } from '../history/group';
+import './data-controls.css';
 
 type Props = {
   sessions: readonly Session[];
@@ -14,6 +17,7 @@ type Props = {
   today: string;
   // Saved sessions could not be loaded: say so instead of showing an empty week.
   unavailable: boolean;
+  csvReadable?: boolean;
   paused?: boolean;
   onEditGoal: () => void;
   data: DataProps;
@@ -83,19 +87,17 @@ function useFeedbackAnnouncement(ready: boolean, paused: boolean, goalText: stri
   return message && <span key={message.key}>{message.text}</span>;
 }
 
-function DataControls({ sampleBlock, sampleFailed, backupPending, backupRetryFailed, onLoadSample, onClear, onRetryBackup }: DataProps) {
+function DataControls({
+  sampleBlock, sampleFailed, backupPending, backupRetryFailed, onLoadSample, onClear, onRetryBackup, exportSessions,
+}: DataProps & { exportSessions: readonly Session[] | null }) {
+  const rows = useMemo(
+    () => exportSessions && groupByDay(exportSessions).flatMap((day) => day.sessions),
+    [exportSessions],
+  );
+
   return (
     <section className="data-controls" aria-labelledby="data-title">
-      <h2 id="data-title" tabIndex={-1}>Sample data and reset</h2>
-      <p>Load three fictional sessions for Maths, English and Science. Their dates are set when you load them.</p>
-      {sampleBlock && <p id="sample-note" className="muted">{sampleBlock}</p>}
-      {sampleFailed && <p role="alert" className="form-error">The sample could not be saved. Nothing was added.</p>}
-      <div className="data-actions">
-        <button type="button" className="primary-button" disabled={sampleBlock !== null} aria-describedby={sampleBlock ? 'sample-note' : undefined} onClick={onLoadSample}>
-          Load sample data
-        </button>
-        <button type="button" className="text-button" onClick={onClear}>Clear all data</button>
-      </div>
+      <h2 id="data-title" tabIndex={-1}>Your data</h2>
       {backupPending && (
         <div className="backup-pending">
           <p>A recovery backup remains in this browser. Removing it permanently deletes that copy.</p>
@@ -103,11 +105,25 @@ function DataControls({ sampleBlock, sampleFailed, backupPending, backupRetryFai
           <button type="button" className="text-button" onClick={onRetryBackup}>Retry removing backup</button>
         </div>
       )}
+      {rows === null
+        ? <p>{CSV_UNAVAILABLE}</p>
+        : <SessionCsvExport rows={rows} filtered={false} />}
+      <p>Load three fictional sessions for Maths, English and Science. Their dates are set when you load them.</p>
+      {sampleBlock && <p id="sample-note" className="muted">{sampleBlock}</p>}
+      {sampleFailed && <p role="alert" className="form-error">The sample could not be saved. Nothing was added.</p>}
+      <div className="data-actions">
+        <button type="button" className="primary-button" disabled={sampleBlock !== null} aria-describedby={sampleBlock ? 'sample-note' : undefined} onClick={onLoadSample}>
+          Load sample data
+        </button>
+      </div>
+      <div className="data-controls-clear">
+        <button type="button" className="text-button" onClick={onClear}>Clear all data</button>
+      </div>
     </section>
   );
 }
 
-export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailable, paused = false, onEditGoal, data }: Props) {
+export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailable, csvReadable = !unavailable, paused = false, onEditGoal, data }: Props) {
   const studied = weekMinutes(sessions, today);
   const feedback = goalFeedback(studied, goalMinutes);
   const due = dueSubjects(sessions, today);
@@ -122,7 +138,7 @@ export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailabl
           <h2>Saved sessions could not be shown</h2>
           <p>Your saved sessions could not be loaded, so no progress is shown here. See the notice above.</p>
         </section>
-        <DataControls {...data} />
+        <DataControls {...data} exportSessions={null} />
       </>
     );
   }
@@ -275,7 +291,7 @@ export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailabl
         )}
       </section>
 
-      <DataControls {...data} />
+      <DataControls {...data} exportSessions={csvReadable ? sessions : null} />
     </div>
   );
 }

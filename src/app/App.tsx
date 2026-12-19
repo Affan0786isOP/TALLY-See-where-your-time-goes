@@ -103,7 +103,7 @@ function StudyApp({ storage, now, route, guardRef }: {
     return () => { guardRef.current = null; };
   });
   const {
-    resolved, choose, sessions, goalMinutes, saveSessions, saveGoal, exams, saveExams, examsReadable, loadFailed, notices,
+    resolved, choose, sessions, goalMinutes, saveSessions, saveGoal, exams, saveExams, examsReadable, loadFailed, csvReadable, notices,
     sampleBlock, loadSample, clearData, backupPending, retryBackup,
   } = useShell(storage);
   const { today, refreshToday } = useToday(now);
@@ -261,7 +261,7 @@ function StudyApp({ storage, now, route, guardRef }: {
         {route === 'dashboard' && (
           <Dashboard
             paused={locked}
-            sessions={sessions} exams={exams} goalMinutes={goalMinutes} today={today} unavailable={loadFailed && sessions.length === 0}
+            sessions={sessions} exams={exams} goalMinutes={goalMinutes} today={today} unavailable={loadFailed && sessions.length === 0} csvReadable={csvReadable}
             onEditGoal={() => { setSaved(null); setGoalOpen(true); }}
             data={{
               sampleBlock, sampleFailed, backupPending, backupRetryFailed,
@@ -279,7 +279,7 @@ function StudyApp({ storage, now, route, guardRef }: {
         <History
           key={epoch}
           active={route === 'history'}
-          sessions={sessions} today={today} unavailable={loadFailed && sessions.length === 0}
+          sessions={sessions} today={today} unavailable={loadFailed && sessions.length === 0} csvReadable={csvReadable}
           onAdd={() => { setSaved(null); setEntryOpen(true); }}
           onEdit={startEdit} onMore={setActions}
         />

@@ -208,6 +208,8 @@ export function useShell(storage: ShellStorage) {
     examsReadable: snapshot.examsReadable ?? true,
     sampleBlock, loadSample, clearData, retryBackup, backupPending: snapshot.backupPending ?? false,
     loadFailed: initial.loadFailed ?? false,
+    // A partially recovered view can show rows without proving that the export is complete.
+    csvReadable: !initial.loadFailed && !snapshot.loadFailed && snapshot.writable !== false,
     notices: [initial.notice, themeNotice, writeNotice].filter((n): n is string => !!n),
   };
 }

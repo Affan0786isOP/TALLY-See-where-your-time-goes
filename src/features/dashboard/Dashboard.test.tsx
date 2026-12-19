@@ -338,8 +338,9 @@ describe('Sample data and reset controls (SD2)', () => {
   it('offers an enabled sample button that says the sample is fictional', async () => {
     const onLoadSample = vi.fn();
     show([], 600, { data: { onLoadSample } });
-    const region = screen.getByRole('region', { name: 'Sample data and reset' });
+    const region = screen.getByRole('region', { name: 'Your data' });
     expect(within(region).getByText(/fictional/)).toBeInTheDocument();
+    expect(within(region).getByRole('button', { name: 'Export all 0 sessions as CSV' })).toBeDisabled();
     await userEvent.click(within(region).getByRole('button', { name: 'Load sample data' }));
     expect(onLoadSample).toHaveBeenCalledTimes(1);
   });
@@ -355,6 +356,8 @@ describe('Sample data and reset controls (SD2)', () => {
     show([], 600, { unavailable: true, data: { sampleBlock: 'Sample data is unavailable because storage cannot be updated.' } });
     expect(screen.getByRole('button', { name: 'Load sample data' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Clear all data' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: /as CSV/ })).not.toBeInTheDocument();
+    expect(screen.getByText(/CSV export is unavailable/)).toBeInTheDocument();
   });
 
   it('reports a failed sample load as an alert', () => {
