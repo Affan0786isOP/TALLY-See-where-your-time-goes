@@ -1,5 +1,11 @@
 # Tally tool disclosures
 
+## README and demo materials
+
+ChatGPT used the GitHub connector to review source documentation and retrieve both Science PNGs. ImageMagick provided local inspection previews. The README embeds the original repository files unchanged. No new app capture, hosted verification or test pass is claimed for this documentation update.
+
+The separate v1.2.1 demo uses fictional records. ChatGPT assisted with the script and review materials. Playwright and Chromium captured the app, FFmpeg assembled the video and Flite supplied synthetic English narration. There is no background music. The demo does not cover the v1.3.0 comparison and export features.
+
 ## v1.3.0-roadmap-sprint (v1.3.0 integration)
 
 ChatGPT prepared the package version, lockfile, documentation and GitHub integration using existing sprint evidence. No fresh browser or device run was performed during version preparation.
