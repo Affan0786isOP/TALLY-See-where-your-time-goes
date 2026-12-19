@@ -60,19 +60,21 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
   // The legacy comparison can read old bytes. A delivered trusted peer
   // event is separate evidence for primary saves/reset and pending backup
   // retry; it does not serialize writes or cover unobserved events.
-  function observePrimaryChange(event: StorageEvent): void {
-    if (!event.isTrusted) return;
+  function observePrimaryChange(event: StorageEvent): boolean {
+    if (!event.isTrusted) return false;
     const watchPrimary = snapshot?.writable && !snapshot.loadFailed && (event.key === primary || event.key === null);
     const watchBackup = pendingBackup !== null && snapshot?.backupPending
       && (event.key === null || (event.key === backup && event.oldValue !== event.newValue));
-    if (!watchPrimary && !watchBackup) return;
+    if (!watchPrimary && !watchBackup) return false;
     try {
-      if (event.storageArea !== access()) return;
+      if (event.storageArea !== access()) return false;
     } catch {
-      return; // Each operation retains its existing read/compare failure path.
+      return false; // Each operation retains its existing read/compare failure path.
     }
-    if (watchPrimary && event.newValue !== raw) observedPrimaryChange = true;
+    const primaryChanged = Boolean(watchPrimary && event.newValue !== raw);
+    if (primaryChanged) observedPrimaryChange = true;
     if (watchBackup) observedPendingBackupChange = true;
+    return primaryChanged;
   }
 
   function refusesObservedConflict(current: Snapshot): boolean {

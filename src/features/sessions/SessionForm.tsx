@@ -21,6 +21,7 @@ type Props = {
   onCancel: () => void;
   onDirtyChange: (dirty: boolean) => void;
   paused: boolean;
+  observedPeerChange?: boolean;
   // Set when editing: prefills the form and excludes this record from daily and weekly totals.
   editing?: Session;
 };
@@ -31,12 +32,13 @@ const Check = () => (
   </svg>
 );
 
-export function SessionForm({ sessions, goalMinutes, today, refreshToday, onSave, onCancel, onDirtyChange, paused, editing }: Props) {
+export function SessionForm({ sessions, goalMinutes, today, refreshToday, onSave, onCancel, onDirtyChange, paused, editing, observedPeerChange = false }: Props) {
   const [initial] = useState<Draft>(() => editing
     ? { subject: editing.subject, topic: editing.topic ?? '', minutes: String(editing.minutes), date: editing.studyDate, confidence: String(editing.confidence) }
     : { subject: '', topic: '', minutes: '', date: today, confidence: '' });
   const [draft, setDraft] = useState(initial);
   const [submitted, setSubmitted] = useState(false);
+  const [attemptedSave, setAttemptedSave] = useState(false);
   const [failure, setFailure] = useState<'refused' | 'unconfirmed' | null>(null);
   const [saving, setSaving] = useState(false);
   const inFlight = useRef(false);
@@ -102,6 +104,7 @@ export function SessionForm({ sessions, goalMinutes, today, refreshToday, onSave
         return;
       }
 
+      setAttemptedSave(true);
       setFailure(null);
       const result = onSave(fresh.value);
       if (typeof result === 'boolean') {
@@ -124,6 +127,11 @@ export function SessionForm({ sessions, goalMinutes, today, refreshToday, onSave
         <div className="sheet-head">
           <h2 id="entry-title">{editing ? 'Edit session' : 'Add session'}</h2>
           <button type="button" className="text-button" aria-disabled={saving || undefined} onClick={cancel}>Cancel</button>
+        </div>
+        <div className="session-conflict-status" aria-live="polite" aria-atomic="true">
+          {observedPeerChange && !attemptedSave && !paused && (
+            <p className="notice">Saved data changed in another tab. You can keep working here. Copy anything you want to keep before reloading to save.</p>
+          )}
         </div>
         <p className="week-line">
           This week · {formatDuration(week)} of {formatDuration(goalMinutes)} · {percentText(week, goalMinutes)}

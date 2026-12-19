@@ -14,7 +14,7 @@ export type ShellStorage = {
     exams?: Exam[]; examsReadable?: boolean;
   };
   verifyCsvSnapshot?(event?: StorageEvent): boolean;
-  observePrimaryChange?(event: StorageEvent): void;
+  observePrimaryChange?(event: StorageEvent): boolean;
   resetConfirmed?(): 'success' | 'incomplete' | 'failed';
   retryBackupRemoval?(): boolean;
   savePublicTheme?(theme: ThemePref): boolean;

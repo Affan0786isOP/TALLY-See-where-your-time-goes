@@ -48,11 +48,15 @@ export function App({ storage = shellStorage, now = realNow, guardedAddSession }
   // An adapter must settle by a bounded deadline and fence uncertain outcomes before retry.
   guardedAddSession?: GuardedAddSession;
 }) {
+  const [observedConflictStorage, setObservedConflictStorage] = useState<ShellStorage>();
   useEffect(() => {
     const observe = storage.observePrimaryChange;
     if (!observe) return;
-    window.addEventListener('storage', observe);
-    return () => window.removeEventListener('storage', observe);
+    const onStorage = (event: StorageEvent) => {
+      if (observe(event)) setObservedConflictStorage(storage);
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
   }, [storage]);
 
   const guardRef = useRef<ExitGuard | null>(null);
@@ -68,16 +72,18 @@ export function App({ storage = shellStorage, now = realNow, guardedAddSession }
   }, [home, route]);
 
   return home ? <Home route={route} storage={storage} /> :
-    <StudyApp storage={storage} now={now} route={route} guardRef={guardRef} guardedAddSession={guardedAddSession} />;
+    <StudyApp storage={storage} now={now} route={route} guardRef={guardRef} guardedAddSession={guardedAddSession}
+      observedPeerChange={observedConflictStorage === storage} />;
 }
 
 type ExitGuard = (resume: () => void) => boolean;
 
-function StudyApp({ storage, now, route, guardRef, guardedAddSession }: {
+function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPeerChange }: {
   storage: ShellStorage;
   now: () => Date;
   route: Route;
   guardRef: React.RefObject<ExitGuard | null>;
+  observedPeerChange: boolean;
   guardedAddSession?: GuardedAddSession;
 }) {
   const [entryOpen, setEntryOpen] = useState(false);
@@ -386,6 +392,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession }: {
         <SessionForm
           sessions={sessions} goalMinutes={goalMinutes} today={today} refreshToday={refreshToday}
           onSave={save} onCancel={cancel} onDirtyChange={onDirtyChange} paused={exit !== null} editing={editing ?? undefined}
+          observedPeerChange={observedPeerChange && !guardedAddSession}
         />
       )}
       {goalOpen && (

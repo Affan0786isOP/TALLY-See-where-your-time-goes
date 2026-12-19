@@ -348,6 +348,7 @@ html:has(.modal-backdrop) {
   margin: 0;
   letter-spacing: -0.03em;
 }
+.session-conflict-status:empty { position: absolute; }
 .sheet-head .text-button { background: var(--color-canvas); }
 .sheet-head .text-button:hover, .confirm-actions .text-button:hover { background: var(--tint); }
 .confirm.filters .sheet-head { margin-bottom: 16px; }
