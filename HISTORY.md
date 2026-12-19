@@ -18,6 +18,7 @@ The [working plan](docs/planning/v1.2.0-home-and-about.md) and [review handoff](
 | ed80ee4 | Twenty local production screenshots with fictional records |
 | 6f27003 | Minimum 44px footer links, regression coverage and refreshed captures |
 | f89c27a | Shorter Home opening, browser privacy note and regression tests for the transition to the weekly review |
+| 3cca734 | Science reminder and session transition, compact phone goal and readable weekday labels at enlarged text sizes |
 
 ## Source records
 
