@@ -1,41 +1,20 @@
-# Lumi · TALLY’s AI study coach
+# Lumi · TALLY study coach
 
-**Implementation in progress · 19 December 2026**  
-Approved name: Lumi. Avatar reference: [Visi by joshkim456](https://github.com/joshkim456/visi). Hack Club AI replaces the Cloudflare prototype. Avatar figure and final layout remain open. This plan starts from TALLY v1.3.0 on `feat/ai-study-coach`.
+## Feature branch · 20 December 2026
 
-## Hack Club AI
+Dashboard → Lumi offers planning, weekly progress, lowest historical confidence, upcoming exams and focus intervals. The suggestions use existing verified Dashboard facts. A suggestion earns no study time. Logging still requires the normal form and confirmation. The coach and avatar load separately. If the panel cannot download, the Dashboard retains a basic revision and logging fallback.
 
-[Hack Club AI](https://ai.hackclub.com/) offers a free API for eligible teens through age 18. Review its [rules](https://docs.ai.hackclub.com/guide/rules.html) and [authentication guide](https://docs.ai.hackclub.com/guide/authentication.html). Never share a key, use a public proxy, resell access or expose the live mode over a tunnel. Use a trusted personal computer. Never put credentials in VITE_ variables, repository files or chat.
+### Live matching
 
-An eligible teen can set HACKCLUB_AI_KEY privately in their shell. Run `npm run dev -- --mode lumi` and open http://127.0.0.1:5173 on the same computer. In Dashboard → Lumi, preview a request and choose whether to send it. The server accepts only local requests at most once every ten seconds. It sends a fixed prompt, revision category, alias A and suggested minutes to Hack Club AI for openai/gpt-4o-mini. No student name, subject label or session history is included. Requests can consume the daily allowance. The app accepts only recall, correct or practice and supplies its own wording.
+Ask online posts the displayed English study words to the same-origin /api/lumi endpoint. It does not attach TALLY records, local storage, numeric durations or chat history. A typed word that also matches the study vocabulary can still appear in the preview. The hosting service receives network metadata. Avoid personal details. The service uses MiniLM sentence similarity against example questions and returns a topic or unknown. TALLY supplies all answer wording and numbers. This is single-question matching, with no generative text or chat memory. Pick a topic directly to override a misclassification or work offline once the panel has loaded.
 
-For public builds, run `node --experimental-strip-types scripts/lumi-generate.mjs` with Node 24 and the key set in the local shell. This explicitly requests eight decisions using fictional scenarios, independently of any student. Review src/features/lumi/techniques.json before building. Only complete results replace the table. An empty table means no model output has been generated. Unmatched durations use local coaching. A public build never exposes the live API. No key is needed for building, testing or using local suggestions.
+The Python function uses NumPy, ONNX Runtime and Hugging Face Tokenizers. It downloads the Apache-2.0 [quantized model and tokenizer](https://huggingface.co/Xenova/all-MiniLM-L6-v2/tree/751bff37182d3f1213fa05d7196b954e230abad9) at first use, checks SHA-256 digests and caches them in temporary storage. Only fixed asset URLs go to Hugging Face. The API requires no provider key. Cold starts can exceed the 12-second browser timeout. No automatic retry. The earlier Hack Club and Cloudflare integrations are retired. The optional visitor avatar uses [visi-react 0.2.0](https://github.com/joshkim456/visi) with its MIT notice in public/licenses/visi-react.txt. Reduced motion retains the static face. No camera, microphone or voice input.
 
-## Student experience
+### Verification and release
 
-Help a student answer “What should I study next, and why?” Start with a compact Dashboard entry opening a Coach view. Offer quick questions about revision, weekly progress and upcoming exams. Keep the avatar optional and let students dismiss the coach.
+Use npm ci, npm run check, and a Python environment with pip install -r requirements.txt. Run python -m unittest discover -s tests -p test_lumi.py for the model cases. Use a same-origin Vercel preview for browser requests. The Vite dev server alone serves local topics only.
 
-> **Fictional example**  
-> You’ve logged 6 h 30 min of your 10 h goal over the last seven days. Try 25 minutes of Science today. Your last Science entry was four days ago and you rated it 2/5.  
-> **Log Science** · **Choose another subject**
-
-Opening the form prefills only the subject. The student supplies the actual duration and confidence and confirms Save. Offer Start Focus only once its normal app route and review flow are available. Never credit suggested time automatically.
-
-## Build order
-
-1. **Read verified records.** Reuse Dashboard selectors for confirmed sessions, goals, confidence and exams. Count today and the previous six local dates. Keep the historical lowest confidence separate from the latest rating. Recompute after edits, deletions and date rollover. Withhold personalized advice on stale or unreadable data. For an empty profile, offer to log a first session.
-2. **Generate local suggestions.** Start with TALLY’s existing revision priority. Explain each suggestion with a recorded date, rating or upcoming exam. Respect the student’s available time. Cap remaining goal time at zero. Never infer that an unlogged day means no study occurred. Keep these rules available offline in an already loaded app.
-3. **Optional AI selection.** Follow the private and public modes above. Keep calculations local and retain the plan on any failure.
-4. **Connect the interface and avatar.** Use existing typography, themes and keyboard navigation. Show recommendations as accessible text. Keep one coach state across entry points. Coordinate shared Dashboard and storage changes with the roadmap branch before integration.
-5. **Verify and document.** Record the tested commit, commands, results, skipped cases and screenshots in both themes. Update the README, dependency inventory and tool disclosures for components actually used. Describe rules and model-generated output accurately.
-
-## Visi integration reference
-
-Use the [upstream React documentation](https://github.com/joshkim456/visi#usage) and [MIT license](https://github.com/joshkim456/visi/blob/main/LICENSE). The package is `visi-react`. It supplies the animated face. Coaching logic lives in TALLY. Confirm the selected package version, dependencies and bundle impact before installation. Keep the upstream copyright and permission notice with distributed copies.
-
-- Lazy-load the WebGL canvas only when Coach opens. Create one stable `createVisi` store per mounted coach. Stop rendering when hidden and release resources on unmount.
-- Use warm on greeting, thinking during a request, a gentle nod on acknowledgement and delighted on goal completion. Return to idle after errors or cancellation. Avoid judgmental reactions to missed goals.
-- Provide a static fallback for reduced motion, unavailable WebGL or context loss. Keep the decorative canvas out of keyboard navigation and screen-reader output. No camera, microphone or voice processing is needed.
+Local branch checks used AI-assisted implementation and synthetic data. Focused Vitest, TypeScript, changed-file lint, build, asset budgets and six real-model cases passed in a reconstructed workspace. Chromium at 320 and 1280 px used a local Python handler and Vite proxy. The 45-minute example produced 25 minutes of study, five minutes of rest and 15 minutes of study. No production deployment was requested. Before release verify protected preview packaging, cold starts, rate limits and Hobby usage, student privacy disclosures, recovery and navigation, keyboard and cross-browser behavior, full regression tests and actual WebGL rendering. Same-origin checks alone do not stop automated requests.
 
 ## Acceptance checks
 

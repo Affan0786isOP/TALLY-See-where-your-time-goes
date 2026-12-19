@@ -28,13 +28,13 @@ describe('revision logging affordance', () => {
     vi.unstubAllGlobals();
   });
 
-  it('opens Lumi locally and prefills only the suggested subject', () => {
+  it('opens Lumi locally and prefills only the suggested subject', async () => {
     const storage = { ...fixture(), verifyComparisonSnapshot: () => true };
     const request = vi.fn();
     vi.stubGlobal('fetch', request);
     render(<App storage={storage} now={now} />);
     fireEvent.click(screen.getByText(/Lumi ·/));
-    fireEvent.click(screen.getByRole('button', { name: 'Log Science' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Log Science' }));
     expect(screen.getByLabelText('Subject')).toHaveValue('Science');
     expect(storage.saveSessions).not.toHaveBeenCalled();
     expect(request).not.toHaveBeenCalled();
