@@ -1,11 +1,10 @@
 /* Scoped to .home so About shares the public palette and typography without leaking into the app shell. */
 .home .about-hero {
-  min-height: calc(100svh - 66px);
   display: grid;
   grid-template-columns: minmax(0, .92fr) minmax(0, 1fr);
   gap: 7%;
   align-items: center;
-  padding-block: clamp(3rem, 7vh, 6.5rem);
+  padding-block: clamp(3rem, 6vw, 5rem);
 }
 
 .home .about-intro .figure-label {
@@ -25,7 +24,8 @@
 }
 
 .home .about-intro p {
-  max-width: 39ch;
+  max-width: 45ch;
+  text-wrap: pretty;
 }
 
 .home .about-compare {
@@ -93,9 +93,7 @@
 }
 
 .home .about-workflow,
-.home .about-maths {
-  padding-block: clamp(3.5rem, 8vh, 6rem);
-}
+.home .about-maths { padding-bottom: 5rem; }
 
 .home .about-workflow .figure-label,
 .home .about-maths .figure-label {
@@ -356,9 +354,8 @@
   font-size: 1.0625rem;
 }
 
-@media (max-width: 58rem) {
+@container (max-width: 44rem) {
   .home .about-hero {
-    min-height: auto;
     grid-template-columns: 100%;
     gap: 2rem;
     padding-block: 2rem 2.75rem;
@@ -375,7 +372,7 @@
 
   .home .about-workflow,
   .home .about-maths {
-    padding-block: 2.5rem;
+    padding-bottom: 3rem;
   }
 
   .home .about-closing {
@@ -435,7 +432,7 @@
   }
 }
 
-@media (max-width: 34rem) {
+@container (max-width: 30rem) {
   .home .about-sheet {
     padding: 1rem;
   }
@@ -456,7 +453,7 @@
   }
 }
 
-@media (max-width: 23rem) {
+@container (max-width: 20rem) {
   .home .compare-list li {
     grid-template-columns: minmax(0, 1fr) auto;
   }
@@ -467,15 +464,18 @@
   }
 }
 
-@media (min-width: 58.01rem) {
+@container (44rem < width <= 52rem) {
+  .home .compare-list li { column-gap: .65rem; }
+  .home .compare-list .confidence-score { gap: .55em; }
+}
+
+@container (width > 44rem) {
   .home .about-intro h1 { font-size: min(4.8vw, 4rem); }
-  .home .compare-list { font-size: 1.125rem; }
-  .home .compare-list .confidence-score { flex-direction: row-reverse; gap: 1.6em; }
-  .home .about-workflow, .home .about-maths, .home .about-closing {
-    display: grid;
-    align-content: center;
-    min-height: calc(100svh - 90px);
-  }
-  .home .about-closing { min-height: calc(100svh - 170px); }
+  .home .compare-list .confidence-score { flex-direction: row-reverse; }
   .home .about-workflow .figure-label, .home .about-maths .figure-label { width: 60%; }
+}
+
+@container (width > 52rem) {
+  .home .compare-list { font-size: 1.125rem; }
+  .home .compare-list .confidence-score { gap: 1.6em; }
 }

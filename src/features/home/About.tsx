@@ -13,7 +13,8 @@ export function About() {
           <h1 id="about-title" tabIndex={-1}>
             What should I<br /> <span>revise</span> next?
           </h1>
-          <p>Hours tell you how long you studied. Confidence tells you where you might need another look.</p>
+          <p>You spent 30 minutes on Maths and 30 on Science. Maths felt clear. Science still felt shaky. Which would you revisit tomorrow?</p>
+          <p>Tally saves your confidence rating alongside your study time, so you can use both to plan your next session.</p>
         </div>
         <figure className="about-compare" aria-labelledby="compare-title">
           <div className="about-sheet">
@@ -30,7 +31,7 @@ export function About() {
                 <Confidence value={1} />
               </li>
             </ul>
-            <p className="compare-note">Both sessions count towards your goal.</p>
+            <p className="compare-note">Each session adds 30 minutes to your weekly total. You choose the rating.</p>
           </div>
         </figure>
       </section>
