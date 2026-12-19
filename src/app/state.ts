@@ -3,7 +3,7 @@ import { addDays, toDateKey } from '../domain/calendar';
 import type { Exam } from '../domain/exam';
 import { sampleData } from '../domain/sampleData';
 import type { Session } from '../domain/session';
-import { type Route, type PublicRoute, readRoute } from './route';
+import { type Route, type PublicRoute, AVAILABLE_ROUTES, readRoute } from './route';
 import { type ThemePref, type ResolvedTheme, resolveTheme, systemPrefersDark } from './theme';
 
 // Keep the shell independent of the browser storage adapter.
@@ -34,8 +34,8 @@ function sampleRestriction(data: ReturnType<ShellStorage['load']>) {
 }
 
 // Undo a blocked traversal without overwriting either history entry.
-export function useHashRoute(guard?: (resume: () => void) => boolean): Route | PublicRoute {
-  const [route, setRoute] = useState(() => readRoute(location.hash));
+export function useHashRoute(guard?: (resume: () => void) => boolean, available = AVAILABLE_ROUTES): Route | PublicRoute {
+  const [route, setRoute] = useState(() => readRoute(location.hash, available));
   const guardRef = useRef(guard);
   useEffect(() => { guardRef.current = guard; });
   const shown = useRef(location.hash);
@@ -54,11 +54,11 @@ export function useHashRoute(guard?: (resume: () => void) => boolean): Route | P
       position = target;
       if (history.state?.tallyPosition == null) mark();
       shown.current = next;
-      setRoute(readRoute(next));
+      setRoute(readRoute(next, available));
     };
     addEventListener('hashchange', sync);
     return () => removeEventListener('hashchange', sync);
-  }, []);
+  }, [available]);
   return route;
 }
 

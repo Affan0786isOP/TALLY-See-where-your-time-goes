@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type ComponentType, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { type Entry } from '../domain/entry';
 import { hasConflict, isSession, type Session } from '../domain/session';
@@ -11,13 +11,13 @@ import { type ExamMode, StudyTools } from '../features/tools/StudyTools';
 import { SessionForm } from '../features/sessions/SessionForm';
 import { Modal } from '../ui/Modal';
 import { Navbar } from '../ui/Navbar';
-import { hrefFor, ROUTE_LABEL } from './route';
+import { AVAILABLE_ROUTES, hrefFor, ROUTE_LABEL, type Route } from './route';
 import { type ShellStorage, useHashRoute, useShell, useToday } from './state';
 import { Home } from '../features/home/Home';
-import type { Route } from './route';
 import { shellStorage } from './shellStorage';
 
 const realNow = () => new Date();
+const focusFixtureRoutes: readonly Route[] = [...AVAILABLE_ROUTES, 'focus'];
 
 type GuardedAddSession = (intent: Readonly<Session>) => Promise<
   { status: 'committed'; sessions: readonly Session[] } | { status: 'refused' }
@@ -41,13 +41,18 @@ function guardedSnapshot(value: unknown, required: readonly Session[]): Session[
   return rows.map(row => ({ ...row }));
 }
 
-export function App({ storage = shellStorage, now = realNow, guardedAddSession }: {
+export function App({ storage = shellStorage, now = realNow, guardedAddSession, focusFixture }: {
   storage?: ShellStorage;
   now?: () => Date;
   // Experimental injection used by isolated tests only. The real boot path supplies no writer.
   // An adapter must settle by a bounded deadline and fence uncertain outcomes before retry.
   guardedAddSession?: GuardedAddSession;
+  // Mount-time injection for an isolated fixture only; default boot never supplies it.
+  // The surface owns its H1. No route flag or saved preference enables it.
+  focusFixture?: ComponentType;
 }) {
+  const [FocusFixture] = useState(() => focusFixture);
+  const availableRoutes = FocusFixture ? focusFixtureRoutes : AVAILABLE_ROUTES;
   const [observedConflictStorage, setObservedConflictStorage] = useState<ShellStorage>();
   useEffect(() => {
     const observe = storage.observePrimaryChange;
@@ -60,7 +65,7 @@ export function App({ storage = shellStorage, now = realNow, guardedAddSession }
   }, [storage]);
 
   const guardRef = useRef<ExitGuard | null>(null);
-  const route = useHashRoute(resume => guardRef.current?.(resume) ?? true);
+  const route = useHashRoute(resume => guardRef.current?.(resume) ?? true, availableRoutes);
   const home = route === 'home' || route === 'about';
   const previous = useRef(route);
   useEffect(() => {
@@ -73,18 +78,20 @@ export function App({ storage = shellStorage, now = realNow, guardedAddSession }
 
   return home ? <Home route={route} storage={storage} /> :
     <StudyApp storage={storage} now={now} route={route} guardRef={guardRef} guardedAddSession={guardedAddSession}
-      observedPeerChange={observedConflictStorage === storage} />;
+      observedPeerChange={observedConflictStorage === storage} FocusFixture={FocusFixture} availableRoutes={availableRoutes} />;
 }
 
 type ExitGuard = (resume: () => void) => boolean;
 
-function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPeerChange }: {
+function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPeerChange, FocusFixture, availableRoutes }: {
   storage: ShellStorage;
   now: () => Date;
   route: Route;
   guardRef: React.RefObject<ExitGuard | null>;
   observedPeerChange: boolean;
   guardedAddSession?: GuardedAddSession;
+  FocusFixture?: ComponentType;
+  availableRoutes: readonly Route[];
 }) {
   const [entryOpen, setEntryOpen] = useState(false);
   const [goalOpen, setGoalOpen] = useState(false);
@@ -136,7 +143,8 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPe
     if (examMode) { setExamMode(null); setToolsKey((k) => k + 1); }
   };
 
-  const focusDestination = useRef(false);
+  const previousStudyRoute = useRef(route);
+  const focusDestination = useRef(route === 'focus');
   useEffect(() => {
     guardRef.current = (resume) => {
       if (guardedPending.current !== null) return false;
@@ -168,6 +176,9 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPe
   const dayBefore = removing ? sessions.filter((s) => s.studyDate === removing.studyDate).reduce((sum, s) => sum + s.minutes, 0) : 0;
   const locked = entryOpen || goalOpen || actions !== null || removing !== null || clearOpen || examMode !== null;
   useEffect(() => {
+    const previous = previousStudyRoute.current;
+    previousStudyRoute.current = route;
+    if (previous !== route && (route === 'focus' || previous === 'focus')) focusDestination.current = true;
     if (focusDestination.current && !locked) {
       focusDestination.current = false;
       document.querySelector<HTMLElement>('main h1')?.focus();
@@ -345,7 +356,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPe
   return (
     <>
       <Navbar route={route} resolved={resolved} onChoose={choose} locked={locked}
-        onAdd={startAdd} />
+        studyRoutes={availableRoutes} onAdd={startAdd} />
       <div className="notices" role="status">
         {notices.map((text) => (
           <p key={text} className="notice">
@@ -360,7 +371,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPe
         )}
       </div>
       <main className="page" inert={locked}>
-        <h1 tabIndex={-1}>{ROUTE_LABEL[route]}</h1>
+        {route === 'focus' && FocusFixture ? <FocusFixture /> : <h1 tabIndex={-1}>{ROUTE_LABEL[route]}</h1>}
         {route === 'dashboard' && (
           <Dashboard
             paused={locked}
