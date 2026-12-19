@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — v1.3.1
+
+- Reach Home, Dashboard, History, Study tools and About in the same order from every primary navbar and phone menu.
+
 ## 1.3.0 — Roadmap sprint · 19 December 2026
 
 - Expand daily activity to see saved minutes for each of the past 14 local dates.
