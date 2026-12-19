@@ -52,7 +52,7 @@ Scroll past 40 pixels to shrink the header into a floating bar. Scroll back to 4
 
 ## What changed in v1.3.0
 
-This branch builds on the [v1.2.1 source baseline](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/tree/24e5a4f3eef8b551018aec0ab643b629047e5dfb). Dashboard now shows two seven-day periods and daily totals. The update also adds CSV export and a manual **Log study** shortcut for the first due revision subject. The shortcut only prefills the subject; nothing is saved until you submit. The separate profile now includes Focus. Restore and Undo remain in development. See the [branch checkpoint](docs/planning/roadmap-sprint-checkpoint.md) and [local evidence](docs/planning/roadmap-sprint-review.md) for the exact checks and open gates. This is not evidence of a hosted release or an IAIB submission.
+This branch builds on the [v1.2.1 source baseline](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/tree/24e5a4f3eef8b551018aec0ab643b629047e5dfb). Dashboard now shows two seven-day periods and daily totals. The update also adds CSV export and a manual **Log study** shortcut for the first due revision subject. The shortcut only prefills the subject; nothing is saved until you submit. The separate profile now includes Focus. Restore and Undo are available for the separate profile on this unreleased branch. See the [branch checkpoint](docs/planning/roadmap-sprint-checkpoint.md) and [local evidence](docs/planning/roadmap-sprint-review.md) for the exact checks and open gates. This is not evidence of a hosted release or an IAIB submission.
 
 ### Export study sessions
 
@@ -111,7 +111,7 @@ If TALLY cannot open a selected profile, use **Try again** or **Check for rescue
 
 ### Back up the separate profile
 
-On Dashboard, open **Your data** and choose **Back up**. Review the counts before choosing **Download**. The JSON file contains private study details, including saved review drafts. Keep it somewhere private. Running and paused timers, unsaved edits, recovery copies and device history stay out of the file. If the profile changes, cancel and reopen the summary. Restore and Undo are still in development.
+On Dashboard, open **Your data** and choose **Back up**. Review the counts before choosing **Download**. The JSON file contains private study details, including saved review drafts. Keep it somewhere private. Running and paused timers, unsaved edits, recovery copies and device history stay out of the file. If the profile changes, cancel and reopen the summary. Use **Restore a Tally backup** to check a file, preview what changes and confirm replacement. Finish any running or paused timer first. Keep a backup of the current profile. A second successful restore replaces the prior Undo copy. **Undo last restore** is available until the next edit or seven days. Imported pending reviews stay unconfirmed. If verification fails, reload and inspect History before retrying.
 
 Only starting a JSON backup updates its date. This date cannot tell you whether the file reached your downloads folder. The browser may decline a request to keep device storage persistent. Keep a separate copy of the file.
 

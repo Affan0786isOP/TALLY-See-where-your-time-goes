@@ -1,3 +1,4 @@
+import { projectRestore } from './restoreProjection';
 import { isBackupActivity, updateBackupActivity, type ActivityCommand, type BackupActivity } from '../domain/backupActivity';
 import { addDays, isStudyDate } from '../domain/calendar';
 import { changePresets, isFocusPresets, type FocusPresets, type PresetCommand } from '../domain/focusPresets';
@@ -19,6 +20,8 @@ function validSettings(value: unknown): value is FocusSettings {
 
 export type ProfileCommand = Exclude<AuthorityCommand, { kind: 'reset' }> | ProfileFocusCommand
   | ReviewCommand | PresetCommand | ActivityCommand
+  | { kind: 'restore'; incoming: ProfileState; confirm: true }
+  | { kind: 'undo-restore' | 'discard-undo'; id: string; confirm: true }
   | { kind: 'focus-settings'; settings: FocusSettings }
   | { kind: 'keep-review'; id: string; draft: ReviewDraft }
   | { kind: 'reset'; confirmation: 'clear-entire-profile' }
@@ -30,6 +33,7 @@ export type ProfileState = {
   stamp: AuthorityStamp;
   data: AuthorityData;
   focus: ProfileFocus;
+  undo?: { id: string; epoch: number; createdAt: number; expiresAt: number; previous: ProfileState; applied: string };
   activity?: BackupActivity;
   settings?: FocusSettings;
   presets?: FocusPresets;
@@ -42,11 +46,38 @@ function exact(value: unknown, keys: string[]): value is Record<string, unknown>
 }
 
 const profileKinds = new Set<string>(['start-focus', 'advance-focus', 'cancel-focus', 'discard-review', 'load-sample',
-  'backup-start', 'backup-reminders', 'backup-snooze',
+  'restore', 'undo-restore', 'discard-undo', 'backup-start', 'backup-reminders', 'backup-snooze',
   'focus-settings', 'keep-review', 'prepare-review', 'confirm-review', 'reopen-review', 'save-preset', 'delete-preset', 'pin-preset', 'unpin-preset']);
+
+const undoWindow = 7 * 24 * 60 * 60 * 1000;
+
+function appliedValues({ data, focus, settings, presets }: Pick<ProfileState, 'data' | 'focus' | 'settings' | 'presets'>) {
+  return JSON.stringify([data, focus, settings, presets]);
+}
+
+function snapshotOf(current: ProfileState): ProfileState {
+  const stamp = { profile: 'portable', epoch: 0, revision: 0 };
+  const generation = generationFor(stamp);
+  const pending = current.focus.pending.map(item => item.batch
+    ? { ...item, batch: { ...item.batch, generation } } : item);
+  return structuredClone({
+    version: 2, stamp, data: current.data, receipts: [], focus: { run: null, pending },
+    ...(current.presets ? { presets: current.presets } : {}),
+    ...(current.settings ? { settings: current.settings } : {}),
+  });
+}
 
 function validContents(value: unknown): value is ProfileState {
   const fields = ['version', 'stamp', 'data', 'focus', 'receipts'];
+  if (value && typeof value === 'object' && 'undo' in value) {
+    const undo = value.undo;
+    if (!exact(undo, ['id', 'epoch', 'createdAt', 'expiresAt', 'previous', 'applied'])
+      || !isOperationId(undo.id) || typeof undo.createdAt !== 'number' || undo.createdAt < 0
+      || !Number.isSafeInteger(undo.createdAt) || !Number.isSafeInteger(undo.expiresAt)
+      || undo.expiresAt !== undo.createdAt + undoWindow
+      || !isPortableProjection(undo.previous)) return false;
+    fields.push('undo');
+  }
   if (value && typeof value === 'object' && 'activity' in value) {
     if (!isBackupActivity(value.activity)) return false;
     fields.push('activity');
@@ -80,6 +111,7 @@ function validContents(value: unknown): value is ProfileState {
 // A portable projection is input for restore planning only. Without receipts
 // it cannot authorize a write or stand in for a verified database row.
 export function isPortableProjection(value: unknown): value is ProfileState {
+  if (value && typeof value === 'object' && 'undo' in value) return false;
   if (!validContents(value) || value.activity || value.focus.run || value.receipts.length || value.stamp.profile !== 'portable'
     || value.stamp.epoch !== 0 || value.stamp.revision !== 0) return false;
   for (const rows of [value.data.sessions, value.data.exams]) {
@@ -90,6 +122,8 @@ export function isPortableProjection(value: unknown): value is ProfileState {
 
 export function isProfileState(value: unknown): value is ProfileState {
   if (!validContents(value)) return false;
+  if (value.undo && (value.undo.epoch !== value.stamp.epoch || value.stamp.epoch === 0
+    || value.focus.run || value.undo.applied !== appliedValues(value))) return false;
   const tokens = new Set<string>();
   let cursor = value.stamp;
   if (value.receipts.length === 0 && (value.focus.run !== null || value.focus.pending.length !== 0)) return false;
@@ -101,6 +135,11 @@ export function isProfileState(value: unknown): value is ProfileState {
       || (!isStudyEffect(receipt.effect) && !profileKinds.has(receipt.effect))) return false;
     const next = nextStamp(receipt.before, receipt.effect);
     if (!next || !sameAuthorityStamp(next, cursor)) return false;
+    if (value.undo && receipt.after.epoch === value.stamp.epoch) {
+      if (receipt.effect === 'restore') {
+        if (receipt.token !== value.undo.id) return false;
+      } else if (receipt.effect !== 'backup-start' && receipt.effect !== 'backup-snooze') return false;
+    }
     // Reset removes all pre-reset operation identifiers, including session IDs.
     if (receipt.effect === 'reset') {
       if (i !== 0) return false;
@@ -132,7 +171,33 @@ export function planProfileMutation(current: ProfileState, request: ProfileReque
   const stamp = nextStamp(current.stamp, command.kind);
   if (!stamp) return { kind: 'blocked', reason: 'stamp-exhausted' };
   let { data, focus, presets, settings, activity } = current;
+  // The snapshot survives bookkeeping only. A committed edit removes the
+  // previous snapshot in the very same row, even if values later revert.
+  const preserveUndo = command.kind === 'backup-start' || command.kind === 'backup-snooze';
+  const time = request.nowMs;
+  let undo = preserveUndo && current.undo && time !== undefined
+    && time >= current.undo.createdAt && time < current.undo.expiresAt ? current.undo : undefined;
   switch (command.kind) {
+    case 'restore': case 'undo-restore': {
+      const now = request.nowMs;
+      if (command.confirm !== true || now === undefined || !Number.isSafeInteger(now) || now < 0
+        || !Number.isSafeInteger(now + undoWindow) || current.focus.run) return invalid;
+      const slot = current.undo;
+      const incoming = command.kind === 'restore' ? command.incoming
+        : slot && slot.id === command.id && now >= slot.createdAt && now < slot.expiresAt ? slot.previous : null;
+      if (!incoming) return invalid;
+      const projected = projectRestore(current, incoming, stamp, command.kind === 'undo-restore');
+      if (!projected) return invalid;
+      ({ data, focus, settings, presets } = projected);
+      if (command.kind === 'restore') {
+        undo = { id: request.token, epoch: stamp.epoch, createdAt: now, expiresAt: now + undoWindow,
+          previous: snapshotOf(current), applied: appliedValues(projected) };
+      }
+      break;
+    }
+    case 'discard-undo':
+      if (command.confirm !== true || !current.undo || current.undo.id !== command.id) return invalid;
+      break;
     case 'backup-start': case 'backup-reminders': case 'backup-snooze': {
       if (request.nowMs === undefined) return invalid;
       const updated = updateBackupActivity(activity, request.nowMs, command);
@@ -240,6 +305,6 @@ export function planProfileMutation(current: ProfileState, request: ProfileReque
   }
   const receipt = { token: request.token, effect: command.kind, before: current.stamp, after: stamp };
   const receipts = command.kind === 'reset' ? [receipt] : [...current.receipts, receipt].slice(-maxProofs);
-  const next: ProfileState = { version: 2, stamp, data, focus, receipts, ...(activity ? { activity } : {}), ...(presets ? { presets } : {}), ...(settings ? { settings } : {}) };
+  const next: ProfileState = { version: 2, stamp, data, focus, receipts, ...(undo ? { undo } : {}), ...(activity ? { activity } : {}), ...(presets ? { presets } : {}), ...(settings ? { settings } : {}) };
   return isProfileState(next) ? { kind: 'put', next, receipt } : invalid;
 }

@@ -75,7 +75,7 @@ function validData(v: unknown): v is AuthorityData {
 }
 
 export function nextStamp(before: AuthorityStamp, effect: string): AuthorityStamp | null {
-  if (effect === 'reset') {
+  if (effect === 'reset' || effect === 'restore' || effect === 'undo-restore') {
     return before.epoch < Number.MAX_SAFE_INTEGER
       ? { profile: before.profile, epoch: before.epoch + 1, revision: 0 } : null;
   }

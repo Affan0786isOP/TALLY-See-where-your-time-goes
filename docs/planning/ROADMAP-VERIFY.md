@@ -145,3 +145,7 @@ Updated Playwright test -c playwright.qa.config.ts profile-reminders.spec.ts --p
 Node checked seven X headings and recomputed pilot and stress-model log and transfer bytes using the stated formulas. No vendor pricing, accounts or infrastructure were used. No runtime credit.
 
 Opus reviewed 25728097c661f5381cfcee8f0b561d6a0ce61010 against all seven exploration gates and confirmed the cost arithmetic. Clarified account metadata, collaboration dependencies and limits on modeled traffic. No service integration or pricing verification.
+
+### Restore increment after 48ca509146e856bf656ea315679a64bb85ac5c21
+
+Windows, Node 24, disposable profiles. The targeted Vitest run covering restoreProjection, restoreTransaction, profileModel, profileReview, profileBackup, studyAuthorityModel, ProfileUndo and Help passed 58 tests on the working tree. TypeScript and scoped ESLint passed. The first Playwright QA run of profile-restore and profile-restore-fault passed 29/30. The second-restore quota case hit the Firefox 320 time limit. The five Firefox 320 cases passed on rerun after the reload fix. Four Chromium backup keyboard and axe cases passed. Full-process interruption testing found that immediate notification could unmount Undo before reload. Deferred publication until reload. All four profile-restore-crash cases passed on Chromium desktop after correction. Tests used the integrated working tree, including concurrent feature edits. No physical-device or non-Chromium crash claim.

@@ -4,6 +4,7 @@
 
 Development continues from the v1.3.0 tag on one owner-authorized branch. [The roadmap ledger](docs/planning/ROADMAP-PROGRESS.md) tracks the outstanding work through v1.9 and separate v2 exploration. The first storage change protects discovery and explicit copy in the IndexedDB candidate.
 
+- The separate profile adds restore and Undo in one IndexedDB transaction per action. The original local profile stays separate.
 - `8802e61` established the roadmap audit and verification ledger.
 - `fee1c29` prevented profile discovery from creating a database or overwriting unknown rows.
 - `4f717fa` verifies the full snapshot before an experimental editor reports a successful write.

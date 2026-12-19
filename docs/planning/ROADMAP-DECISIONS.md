@@ -38,3 +38,7 @@ Reuse the v1 envelope and the reviewed BackupSummary directly under Your data fo
 ### Parallel queue
 
 Sol and Terra began reports, planning, QA and the dependency queue. Provider errors interrupted their work. Sonnet resumed feature development. Antigravity reported its period limit, so Sonnet took the browser crash tests and Astra prepared the exploration document. No usage automation.
+
+### Selected profile replacement
+
+The isolated IndexedDB store puts previous contents, current contents, revision, Focus and receipt in one strict transaction. The legacy two-slot sequence addresses separate stores and does not run against the original profile. Fail closed on different or partial frozen IDs. Preserve imported reviews on Undo even when prior sessions fill that day. Require editing before confirmation exceeds the daily cap. Do not publish mixed shell and database snapshots before reload.

@@ -45,7 +45,9 @@ export function createProfileDatabase(factory: IDBFactory | undefined, deadlineM
     let expected: ProfileState | undefined;
     const result = await transact<ProfileState>('readwrite', current => {
       if (!current) return { result: { status: 'uninitialized' } };
-      const decision = planProfileMutation(current, fixed);
+      // Read the deadline inside the transaction. A queued Undo must not use
+      // the time at which the button was pressed to bypass expiry.
+      const decision = planProfileMutation(current, { ...fixed, nowMs: Date.now() });
       if (decision.kind === 'blocked') return { result: { status: 'blocked', reason: decision.reason } };
       expected = decision.next;
       return { next: expected, result: { status: 'committed', value: expected } };

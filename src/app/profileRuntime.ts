@@ -69,10 +69,14 @@ export async function openProfile(id: string): Promise<ComponentProps<typeof App
       if (result.status === 'committed') {
         const before = current.focus.run;
         current = result.value;
+        // The shell still displays the old records until the verified reload.
+        if (command.kind === 'restore' || command.kind === 'undo-restore') stale = true;
         if (before?.id !== current.focus.run?.id || before?.revision !== current.focus.run?.revision) {
           observed = { ...sample(), recovered: false };
         }
-        listeners.forEach(listener => listener());
+        // Do not unmount the confirming control before its verified reload.
+        // Publishing the replacement here would mix new profile tools with old shell rows.
+        if (!stale) listeners.forEach(listener => listener());
         // Best effort only. Every write is fenced inside IndexedDB, even when
         // another tab is suspended or this signal cannot be delivered.
         try { localStorage.setItem(changeKey, JSON.stringify(current.stamp)); } catch { /* quota */ }
@@ -119,6 +123,7 @@ export async function openProfile(id: string): Promise<ComponentProps<typeof App
         count(current.data.sessions.length, 'session'), count(current.data.exams.length, 'exam'),
         count(current.focus.pending.length, 'pending review'), current.focus.run ? 'one timer' : 'no timer',
         ...(current.settings ? ['Focus preferences'] : []),
+        ...(current.undo ? ['one restore Undo copy'] : []),
         ...(current.activity ? ['backup history and reminders'] : []),
       ].join(', ');
       return {

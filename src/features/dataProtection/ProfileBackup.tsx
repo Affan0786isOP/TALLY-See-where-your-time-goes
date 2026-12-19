@@ -1,15 +1,17 @@
+import { ProfileUndo } from './ProfileUndo';
+import { ProfileRestore } from './ProfileRestore';
 import type { ActivityCommand } from '../../domain/backupActivity';
 import { BackupReminder } from './BackupReminder';
 import { useSyncExternalStore, useEffect, useRef, useState, type ComponentProps, type KeyboardEvent } from 'react';
 import { prepareProfileBackup } from '../../storage/profileBackup';
-import type { ProfileState } from '../../storage/profileModel';
+import type { ProfileState, ProfileCommand } from '../../storage/profileModel';
 import { BackupSummary } from './BackupSummary';
 import { startLocalDataDownload } from './startLocalDataDownload';
 
 type Props = {
   read: () => Promise<ProfileState | null>;
   source: { subscribe(fn: () => void): () => void; read(): ProfileState };
-  submit: (command: ActivityCommand, reviewed: ProfileState['stamp']) => Promise<boolean>;
+  submit: (command: ActivityCommand | Extract<ProfileCommand, {kind: 'restore' | 'undo-restore' | 'discard-undo'}>, reviewed: ProfileState['stamp']) => Promise<boolean>;
 };
 
 type Draft = NonNullable<ReturnType<typeof prepareProfileBackup>>;
@@ -121,6 +123,11 @@ export function ProfileBackup({ read, source, submit }: Props) {
       >
         Back up
       </button>
+      {live.undo && <ProfileUndo key={live.undo.id} undo={live.undo}
+        submit={(kind, id) => submit({ kind, id, confirm: true }, live.stamp)} />}
+      {panel.kind === 'closed' && <ProfileRestore read={read}
+        commit={(before, incoming) => submit({ kind: 'restore', incoming, confirm: true }, before.stamp)}
+        onBackup={() => { opener.current?.focus(); void open(); }} />}
       {panel.kind === 'loading' && (
         <div onKeyDown={escape}>
           <p role="status">Checking saved data…</p>
