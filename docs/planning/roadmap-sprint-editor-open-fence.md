@@ -1,0 +1,7 @@
+# Editor-open generation proof · test fixture
+
+The App's native Add activation in the **opt-in QA fixture** verifies receipt → raw bytes → receipt and captures one editor-open stamp before redispatching to the original Add control. The test mounts at revision 0, a separate native form commits revision 1, the editor binds to 1 at open, and a controlled replacement changes the synthetic profile generation after typing. Refusal preserves exact dirty fields and yields no raw/receipt mutation, acknowledgement, duplicate attempt or automatic replay. A newly opened observer verifies the replacement bytes and receipt untouched.
+
+`npx playwright test --config tests/qa/guarded-transaction.config.ts`: **15/15** (five each Chromium 158, Firefox 162, WebKit 27.2), scoped lint and whole candidate TypeScript passed. Only two QA files changed. The fixture still renders App's initially loaded rows; a live adapter must reconcile the verified editor state with display/validation, use actual reset/recovery protocol, and keep noncooperating old writers away from the authoritative profile. No production writes, migration or published route.
+
+The separate focused Firefox/WebKit verification of the latest UI runtime (`b17e079`) passed **46** cases with **two expected desktop phone-only skips**. This covered Goal focus, unavailable/empty/partially recovered exams, mobile Filters and exact revision/CSV announcement behavior; it is not a full Firefox/WebKit suite or a spoken screen-reader check.

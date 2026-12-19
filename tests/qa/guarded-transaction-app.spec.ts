@@ -221,3 +221,111 @@ test('bounded deadline releases the form but cannot let a late owner advance pri
   expect(await inspect(observer)).toEqual(reserved);
   expect(await noRealWrites(observer)).toEqual({ primary: null, recovery: null, defaultWrites: [] });
 });
+
+test('editor-open read binds a newer receipt than mount; a later profile replacement refuses exact dirty draft', async ({ page, context }) => {
+  let reservations = 0;
+  await context.exposeBinding('qaAfterBrowserReservation', () => { reservations++; });
+  const earlier = await context.newPage();
+  await earlier.goto(locationFor('?seed&change-profile'));
+  await fill(earlier, 'Committed before actual editor opening', 'Fixture row before opening');
+
+  // Track only the later page's own writes for diagnostics. Neither hook changes
+  // read values or the independent tab's real fictional data mutations.
+  await page.addInitScript(() => {
+    const log: string[] = [];
+    window.qaEditorMutationLog = log;
+    const set = Storage.prototype.setItem;
+    const remove = Storage.prototype.removeItem;
+    const clearRaw = Storage.prototype.clear;
+    const put = IDBObjectStore.prototype.put;
+    const addItem = IDBObjectStore.prototype.add;
+    const deleteItem = IDBObjectStore.prototype.delete;
+    const clearItems = IDBObjectStore.prototype.clear;
+    Storage.prototype.setItem = function (name, value) {
+      if (this === localStorage && name === 'qa:fictional-guarded-app-rows') log.push('primary:set');
+      return set.call(this, name, value);
+    };
+    Storage.prototype.removeItem = function (name) {
+      if (this === localStorage && name === 'qa:fictional-guarded-app-rows') log.push('primary:remove');
+      return remove.call(this, name);
+    };
+    Storage.prototype.clear = function () {
+      if (this === localStorage) log.push('primary:clear');
+      return clearRaw.call(this);
+    };
+    IDBObjectStore.prototype.put = function (...args: Parameters<IDBObjectStore['put']>) {
+      if (this.transaction.db.name === 'qa:fictional-guarded-app-db') log.push('receipt:put');
+      return put.apply(this, args);
+    };
+    IDBObjectStore.prototype.add = function (...args: Parameters<IDBObjectStore['add']>) {
+      if (this.transaction.db.name === 'qa:fictional-guarded-app-db') log.push('receipt:add');
+      return addItem.apply(this, args);
+    };
+    IDBObjectStore.prototype.delete = function (...args: Parameters<IDBObjectStore['delete']>) {
+      if (this.transaction.db.name === 'qa:fictional-guarded-app-db') log.push('receipt:delete');
+      return deleteItem.apply(this, args);
+    };
+    IDBObjectStore.prototype.clear = function () {
+      if (this.transaction.db.name === 'qa:fictional-guarded-app-db') log.push('receipt:clear');
+      return clearItems.call(this);
+    };
+  });
+  await page.goto(locationFor('?editor-scope'));
+  await expect(page.getByRole('button', { name: 'Add session', exact: true }).first()).toBeVisible();
+  expect(await page.evaluate(() => ({
+    mounted: window.qaMountedFixtureRevision, bound: window.qaFrozenOpenRevision,
+  }))).toEqual({ mounted: 0, bound: undefined });
+  await expect(editor(page)).toHaveCount(0);
+
+  // The App mounted from revision zero. Its actual native Add action must bind
+  // to a separate verified revision-one read, not the shell's mount snapshot.
+  await submitTwice(earlier);
+  await expect(earlier.getByText('Session saved · Committed before actual editor opening · 1 min', { exact: true })).toBeVisible();
+  expect(reservations).toBe(1);
+  await page.getByRole('button', { name: 'Add session', exact: true }).first().click();
+  await expect(editor(page)).toBeVisible();
+  expect(await page.evaluate(() => ({
+    mounted: window.qaMountedFixtureRevision, bound: window.qaFrozenOpenRevision, generation: window.qaFrozenOpenGeneration,
+    writes: window.qaEditorMutationLog,
+  }))).toEqual({ mounted: 0, bound: 1, generation: 'fictional-qa-generation', writes: [] });
+
+  const previousDay = '2026-12-15';
+  await editor(page).getByLabel('Subject').fill('  Keep the exact stale draft  ');
+  await editor(page).getByLabel('Topic (optional)').fill('  Keep the exact notes  ');
+  await editor(page).getByLabel('Minutes studied').fill('01');
+  await editor(page).getByLabel('Study date').fill(previousDay);
+  await editor(page).getByRole('radio', { name: '4', exact: true }).check({ force: true });
+  const exact = async () => {
+    await expect(editor(page).getByLabel('Subject')).toHaveValue('  Keep the exact stale draft  ');
+    await expect(editor(page).getByLabel('Topic (optional)')).toHaveValue('  Keep the exact notes  ');
+    await expect(editor(page).getByLabel('Minutes studied')).toHaveValue('01');
+    await expect(editor(page).getByLabel('Study date')).toHaveValue(previousDay);
+    await expect(editor(page).getByRole('radio', { name: '4', exact: true })).toBeChecked();
+  };
+
+  // Explicit, synthetic replacement of QA keys by a different tab, not a
+  // production reset/copy flow. Preserve this fully observed new generation.
+  await earlier.evaluate(() => window.qaReplaceFictionalProfile());
+  const replaced = await inspect(earlier);
+  expect(replaced).toMatchObject({ raw: '[]', receipt: { kind: 'ready', revision: 0, generation: 'fictional-qa-replacement' } });
+  await submitTwice(page);
+  await expect(editor(page).getByRole('alert')).toHaveText(/could not be saved/);
+  await exact();
+  await submitTwice(page);
+  await expect(editor(page).getByRole('alert')).toHaveText(/could not be saved/);
+  await exact();
+  await expect(page.getByText(/Session saved ·/)).toHaveCount(0);
+  expect(reservations).toBe(1);
+  expect(await diagnostic(page)).toEqual({ openedAtRevision: 1, attempts: 1, decision: 'stale-draft' });
+  expect(await page.evaluate(() => window.qaEditorMutationLog)).toEqual([]);
+
+  const observer = await context.newPage();
+  await observer.goto(locationFor());
+  await expect(observer.getByRole('button', { name: 'Add session', exact: true }).first()).toBeVisible();
+  expect(await observer.evaluate(() => window.qaFrozenOpenGeneration)).toBe('fictional-qa-replacement');
+  const observed = await inspect(observer);
+  expect(observed.raw).toBe(replaced.raw);
+  expect(JSON.stringify(observed.receipt)).toBe(JSON.stringify(replaced.receipt));
+  expect(await noRealWrites(page)).toEqual({ primary: null, recovery: null, defaultWrites: [] });
+  expect(await noRealWrites(observer)).toEqual({ primary: null, recovery: null, defaultWrites: [] });
+});

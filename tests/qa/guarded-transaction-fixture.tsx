@@ -16,6 +16,7 @@ const RAW = 'qa:fictional-guarded-app-rows';
 const STORE = 'fictional-receipts';
 const RECORD = 'one-profile';
 const GENERATION = 'fictional-qa-generation';
+const REPLACEMENT_GENERATION = 'fictional-qa-replacement';
 const TODAY = '2026-12-16';
 const SEED: Session = {
   id: 'da9a651f-c2a5-4fd7-8d94-a5dad6a762ec', createdAt: 1,
@@ -33,6 +34,10 @@ declare global {
     qaAfterBrowserReservation: (token: string) => Promise<void>;
     qaInspectGuardedBrowser: () => Promise<Evidence>;
     qaFrozenOpenRevision: number | undefined;
+    qaFrozenOpenGeneration: string | undefined;
+    qaMountedFixtureRevision: number | undefined;
+    qaReplaceFictionalProfile: () => Promise<void>;
+    qaEditorMutationLog: string[];
     qaGuardedAttemptCount: number;
     qaGuardedFinishedCount: number;
     qaGuardedLastDecision: string;
@@ -138,9 +143,32 @@ async function openProfile(): Promise<Opened> {
     expected: receipt, observation: asObservation(bytes),
     nextFingerprint: 'qa:synthetic-dry-run', writeToken: 'qa:synthetic-dry-run-marker',
   });
-  if (check.kind !== 'reserve' || receipt.generation !== GENERATION) throw new Error('Fictional profile cannot be verified.');
+  if (check.kind !== 'reserve' || (receipt.generation !== GENERATION && receipt.generation !== REPLACEMENT_GENERATION)
+      || JSON.stringify(await readReceipt()) !== JSON.stringify(receipt) || localStorage.getItem(RAW) !== bytes.raw) {
+    throw new Error('Fictional profile cannot be verified.');
+  }
   return { stamp: Object.freeze({ ...receipt }), rows: Object.freeze(parse(bytes.raw)) };
 }
+
+async function replaceFictionalProfile() {
+  // Test-only simulated replacement, not an App reset or a recoverable reset
+  // protocol. The test invokes it only with no reservation in flight.
+  const old = await openProfile();
+  if (old.stamp.generation !== GENERATION || old.stamp.revision !== 1) throw new Error('Unexpected fixture before reset.');
+  const raw = '[]';
+  const fingerprint = await sha256(raw);
+  await transact('readwrite', (current) => {
+    if (JSON.stringify(current) !== JSON.stringify(old.stamp)) throw new Error('Fictional state changed before replacement.');
+    return {
+      value: undefined,
+      next: { version: 1, kind: 'ready', generation: REPLACEMENT_GENERATION, revision: 0, fingerprint, writeToken: null },
+    };
+  });
+  localStorage.setItem(RAW, raw);
+  const checked = await openProfile();
+  if (checked.stamp.generation !== REPLACEMENT_GENERATION) throw new Error('Replacement not verified.');
+}
+
 
 function guardedAdd(opened: Opened, afterPrimaryFault: boolean): GuardedAdd {
   return (intent) => {
@@ -214,6 +242,53 @@ function guardedAdd(opened: Opened, afterPrimaryFault: boolean): GuardedAdd {
   };
 }
 
+function bindFixtureEditor(root: HTMLElement, afterPrimaryFault: boolean): GuardedAdd {
+  let reading = false;
+  let redispatch = false;
+  let submitOpenDraft: GuardedAdd | undefined;
+  // Installed only on the isolated QA fixture; do not add runtime interception
+  // or a writer to App. Redispatch to App's unchanged native activation once the
+  // read-only boundary snapshot is verified.
+  root.addEventListener('click', (event) => {
+    const button = event.target instanceof Element ? event.target.closest('button') : null;
+    if (redispatch || !button || !/^\+?\s*Add session$/.test(button.textContent?.trim() ?? '')) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (reading) return;
+    reading = true;
+    submitOpenDraft = undefined;
+    window.qaFrozenOpenRevision = undefined;
+    window.qaFrozenOpenGeneration = undefined;
+    let pending = true;
+    const timeout = window.setTimeout(() => {
+      pending = false;
+      reading = false;
+      window.qaGuardedLastDecision = 'unconfirmed-open';
+    }, CHECK_DEADLINE_MS);
+    void openProfile().then((opened) => {
+      if (!pending || !button.isConnected) return;
+      const submit = guardedAdd(opened, afterPrimaryFault);
+      let stale = false;
+      submitOpenDraft = async (intent) => {
+        if (stale) return { status: 'refused' };
+        const outcome = await submit(intent);
+        if (outcome.status === 'refused' && window.qaGuardedLastDecision === 'stale-draft') stale = true;
+        return outcome;
+      };
+      window.qaFrozenOpenRevision = opened.stamp.revision;
+      window.qaFrozenOpenGeneration = opened.stamp.generation;
+      redispatch = true;
+      try { button.click(); } finally { redispatch = false; }
+    }, () => {
+      if (pending) window.qaGuardedLastDecision = 'unconfirmed-open';
+    }).finally(() => {
+      window.clearTimeout(timeout);
+      if (pending) reading = false;
+    });
+  }, { capture: true });
+  return (intent) => submitOpenDraft ? submitOpenDraft(intent) : Promise.reject(new Error('No verified fixture editor.'));
+}
+
 async function start() {
   const params = new URLSearchParams(location.search);
   window.qaGuardedAttemptCount = 0;
@@ -221,14 +296,23 @@ async function start() {
   window.qaGuardedLastDecision = 'not-attempted';
   window.qaForbiddenDefaultWrites = [];
   window.qaInspectGuardedBrowser = async () => ({ receipt: await readReceipt(), raw: localStorage.getItem(RAW) });
-  const root = createRoot(document.getElementById('root')!);
+  window.qaReplaceFictionalProfile = params.has('change-profile') ? replaceFictionalProfile :
+    () => Promise.reject(new Error('Fictional replacement is not enabled.'));
+  const holder = document.getElementById('root')!;
+  const editorScope = params.has('editor-scope');
+  const afterPrimaryFault = params.get('fault') === 'after-primary';
+  const editorWriter = editorScope ? bindFixtureEditor(holder, afterPrimaryFault) : undefined;
+  const root = createRoot(holder);
   try {
     if (params.has('seed')) await seedOnce();
-    // The durable verified generation/revision and exact bytes are frozen before
-    // App mounts or a user can open Add Session. This QA page never refreshes them
-    // behind a dirty editor; opening a new page performs a fresh verification.
     const opened = await openProfile();
-    window.qaFrozenOpenRevision = opened.stamp.revision;
+    window.qaMountedFixtureRevision = opened.stamp.revision;
+    if (!editorScope) {
+      // The original QA mode freezes before App mount. Editor-scope mode does
+      // not bind a writer until after an actual Add activation is verified.
+      window.qaFrozenOpenRevision = opened.stamp.revision;
+      window.qaFrozenOpenGeneration = opened.stamp.generation;
+    }
     const forbid = (name: string) => {
       window.qaForbiddenDefaultWrites.push(name);
       return false;
@@ -240,7 +324,7 @@ async function start() {
     };
     root.render(<StrictMode>
       <App storage={storage} now={() => new Date('2026-12-16T12:00:00+05:30')}
-        guardedAddSession={guardedAdd(opened, params.get('fault') === 'after-primary')} />
+        guardedAddSession={editorWriter ?? guardedAdd(opened, afterPrimaryFault)} />
     </StrictMode>);
   } catch {
     root.render(<p role="alert">Fictional profile is unconfirmed. The editor did not open.</p>);
