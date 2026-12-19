@@ -1,10 +1,11 @@
 import { DUE_AFTER_DAYS } from '../../domain/reminders';
 import { formatDuration } from '../../domain/week';
 import { Confidence, Lock, OpenTally } from './PublicParts';
-import { added, dayLabels, github, goal, portfolio, revised, updatedProgress, updatedTotal } from './example';
+import { added, dayLabels, due, github, goal, lowest, portfolio, revised, science, updatedProgress, updatedTotal } from './example';
 import './about.css';
 
 export function About() {
+  const reminder = due.find(row => row.subject === science.subject);
   return (
     <>
       <section className="about-hero" aria-labelledby="about-title">
@@ -37,58 +38,34 @@ export function About() {
       </section>
 
       <section className="about-workflow" aria-labelledby="workflow-title">
-        <div className="figure-label">Method 01</div>
-        <h2 id="workflow-title">
-          From a <span>session</span> to a study plan.
-        </h2>
+        <div className="figure-label">The sample week</div>
+        <h2 id="workflow-title">What sets a <span>reminder?</span></h2>
+        <p className="about-rule">
+          A subject is due when {DUE_AFTER_DAYS} calendar days have passed since you last studied it.
+          Your confidence rating doesn’t change that date. You can always revise sooner.
+        </p>
         <ol className="about-steps">
           <li className="about-step">
-            <span className="about-step-num">01</span>
             <div>
-              <h3>Log a session</h3>
-              <p>Record the date, subject, minutes and confidence.</p>
+              <h3>Thursday</h3>
+              <p>You study {science.subject} for {formatDuration(science.minutes)} and give yourself a low confidence rating.</p>
             </div>
-            <div className="about-step-demo">
-              <span className="about-pill">
-                {added.subject} · {formatDuration(added.minutes)} · {added.confidence}/5
-              </span>
-            </div>
+            <div className="about-step-demo"><Confidence value={science.confidence} /></div>
           </li>
           <li className="about-step">
-            <span className="about-step-num">02</span>
             <div>
-              <h3>Check your week</h3>
-              <p>See how your last seven days add up.</p>
+              <h3>Sunday morning</h3>
+              <p>Your last {science.subject} session was {science.daysAgo} days ago. The reminder appears even if you studied other subjects.</p>
             </div>
-            <div className="about-step-demo">
-              <div className="about-step-progress">
-                <div className="sample-metric">
-                  <span>
-                    <b>{formatDuration(updatedTotal)}</b> of {formatDuration(goal)}
-                  </span>
-                  <strong>{updatedProgress.percent}</strong>
-                </div>
-                <div className="week-track" aria-hidden="true">
-                  <i style={{ width: `${updatedProgress.fill}%` }} />
-                </div>
-              </div>
-            </div>
+            <div className="about-step-demo">{reminder && `${reminder.subject} due for revision`}</div>
           </li>
           <li className="about-step">
-            <span className="about-step-num">03</span>
             <div>
-              <h3>Choose what to revise</h3>
-              <p>A subject becomes due after {DUE_AFTER_DAYS} calendar days without a session.</p>
+              <h3>After Sunday’s session</h3>
+              <p>You spend {formatDuration(added.minutes)} on {added.topic} and feel more confident.
+                {revised && ' The new session clears the reminder.'} Thursday’s {lowest.rating}/5 stays in your history.</p>
             </div>
-            <div className="about-step-demo">
-              <span className="about-revised">
-                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="M12 5v7h6" />
-                </svg>
-                {revised ? `${added.subject} revised today` : `${added.subject} is due for revision`}
-              </span>
-            </div>
+            <div className="about-step-demo"><Confidence value={added.confidence} /></div>
           </li>
         </ol>
       </section>
