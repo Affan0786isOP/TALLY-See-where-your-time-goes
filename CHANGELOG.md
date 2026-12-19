@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased · roadmap completion
+
+- The experimental Study store leaves an absent database untouched during discovery, receipt lookup and premature writes. It rejects unexpected rows before copying a profile. The normal app still uses its existing local storage.
+
 ## 1.3.0 — Roadmap sprint · 19 December 2026
 
 - Expand daily activity to see saved minutes for each of the past 14 local dates.

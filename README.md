@@ -84,6 +84,8 @@ Open the local URL printed by Vite. Stop the server with Ctrl+C. For a productio
 
 ## Verify
 
+The [development checklist](docs/planning/ROADMAP-PROGRESS.md) distinguishes enabled behavior from isolated browser tests. The experimental profile store and its copy flow are available only in QA fixtures.
+
 ```sh
 npm run check
 npx playwright install chromium firefox webkit

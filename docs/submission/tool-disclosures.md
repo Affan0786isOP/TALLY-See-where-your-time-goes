@@ -1,5 +1,9 @@
 # Tally tool disclosures
 
+## v1.4.0-roadmap-completion (unreleased)
+
+T3 Code ran OpenAI Codex (GPT-6.3 Astra) for implementation and review. Gemini Hydrogen via Antigravity audited backup, later features, quality and storage entry points. GPT-6 Luna audited Focus after a Hydrogen request failed. The audit used Codebase Memory, direct source checks and local DevForge guidance. Verification uses PowerShell, Git, Node 24.18.0, npm, TypeScript, ESLint, Vitest, Vite and Playwright. No new runtime dependency was added.
+
 ## v1.3.0-roadmap-sprint (v1.3.0 integration)
 
 ChatGPT prepared the package version, lockfile, documentation and GitHub integration using existing sprint evidence. No fresh browser or device run was performed during version preparation.

@@ -10,3 +10,14 @@ Windows, PowerShell, Node 24.18.0 per .nvmrc, npm 11.16.0. Both manifests identi
 - npm run check passed lint and typecheck. Default Vitest parallelism produced 915 passes and 16 failures including 5-second timeouts. Retest with npm test -- --maxWorkers=3.
 - npm run build, check:budgets, check:qa-ids (229 IDs) and check:fonts passed independently. Gzip JS 96.73 KiB, CSS 12.41 KiB, fonts 91.97 KiB.
 - npm run test:e2e -- core-gate.spec.ts --workers=2 --reporter=list passed 16/16, no skips. Chromium 1280x720 and 320x640 touch emulation, both themes. Full browser restart tracked separately.
+- npm test -- --maxWorkers=3 passed all 931 tests in 67 files, zero skips. No timeout or assertion changes. This rerun overlaps the first run.
+- npm run test:e2e -- restart.spec.ts weekly-comparison.spec.ts --workers=2 --reporter=list passed 24/24, zero skips, including persistent Chromium profiles and local midnight.
+
+## S-01 · Study candidate discovery
+
+Parent 8802e61a3e41b59def0d11c8dea10935c4ae743f. Same Windows environment. Disposable test profiles only.
+
+- npm run typecheck, ESLint on the five changed TypeScript files and npm test -- src/storage/studyAuthorityModel.test.ts passed (5/5).
+- node node_modules/@playwright/test/cli.js test -c tests/qa/authority-copy.config.ts --reporter=list passed 18/18 across Chromium, Firefox and WebKit. The first launch overlapped the Study server and Vite refused its lock before any cases ran. Run these configurations sequentially.
+
+- node node_modules/@playwright/test/cli.js test -c tests/qa/study-authority.config.ts --reporter=list passed 24/24, zero skips. Eight cases per engine in Chromium, Firefox and WebKit, including absent database inventory, foreign rows, lost acknowledgement, abort, racing writes and stale reset.

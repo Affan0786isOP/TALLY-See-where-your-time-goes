@@ -18,7 +18,7 @@ export function createStudyAuthorityDatabase(factory: IDBFactory | undefined, na
   if (!/^[a-z0-9-]{1,40}$/.test(namespace)) throw new TypeError('Invalid QA namespace.');
   const name = `tally.qa.study-authority.${namespace}`;
 
-  function transact<T>(mode: IDBTransactionMode, decide: (current: AuthorityState | null) => Decision<T>): Promise<AuthorityResult<T>> {
+  function transact<T>(mode: 'readonly' | 'readwrite' | 'initialize', decide: (current: AuthorityState | null) => Decision<T>): Promise<AuthorityResult<T>> {
     if (!factory) return Promise.resolve({ status: 'storage-unavailable' });
     return new Promise(resolve => {
       let finished = false;
@@ -34,7 +34,7 @@ export function createStudyAuthorityDatabase(factory: IDBFactory | undefined, na
       };
       const abort = () => { try { tx?.abort(); } catch { /* Cannot infer commit from abort failure. */ } };
       const timer = setTimeout(() => {
-        if (tx && mode === 'readwrite') {
+        if (tx && mode !== 'readonly') {
           finish({ status: 'uncertain' });
           abort();
         } else {
@@ -44,12 +44,20 @@ export function createStudyAuthorityDatabase(factory: IDBFactory | undefined, na
 
       try {
         const request = factory.open(name, 1);
+        let absent = false;
         request.onupgradeneeded = () => {
-          if (finished) { request.transaction?.abort(); return; }
+          // An open against a missing database starts a creation transaction.
+          // Abort even after the caller's deadline. Only explicit adoption may create it.
+          if (finished || mode !== 'initialize') {
+            absent = true;
+            request.transaction?.abort();
+            return;
+          }
           try { request.result.createObjectStore(storeName); }
           catch { request.transaction?.abort(); }
         };
-        request.onerror = request.onblocked = () => finish({ status: 'storage-unavailable' });
+        request.onerror = () => finish({ status: absent ? 'uninitialized' : 'storage-unavailable' });
+        request.onblocked = () => finish({ status: 'storage-unavailable' });
         request.onsuccess = () => {
           db = request.result;
           if (finished) { db.close(); return; }
@@ -59,7 +67,7 @@ export function createStudyAuthorityDatabase(factory: IDBFactory | undefined, na
             return;
           }
           try {
-            tx = db.transaction(storeName, mode);
+            tx = db.transaction(storeName, mode === 'readonly' ? 'readonly' : 'readwrite');
             tx.oncomplete = () => finish(decided);
             tx.onabort = () => finish(decided.status === 'invalid-state' ? decided : { status: 'transaction-failed' });
             const store = tx.objectStore(storeName);
@@ -68,19 +76,22 @@ export function createStudyAuthorityDatabase(factory: IDBFactory | undefined, na
               abort();
               return;
             }
+            const count = store.count();
             const read = store.get(stateKey);
             read.onsuccess = () => {
               if (finished) return;
               try {
                 const current: unknown = read.result;
-                if (current !== undefined && !isAuthorityState(current)) {
+                // A foreign key or an explicit undefined value is not an empty target.
+                if (count.result !== (current === undefined ? 0 : 1)
+                  || (current !== undefined && !isAuthorityState(current))) {
                   decided = { status: 'invalid-state' };
                   abort();
                   return;
                 }
                 const decision = decide(current === undefined ? null : current as AuthorityState);
                 if (decision.next) {
-                  if (mode !== 'readwrite' || !isAuthorityState(decision.next)) {
+                  if (mode === 'readonly' || !isAuthorityState(decision.next)) {
                     decided = { status: 'invalid-state' };
                     abort();
                     return;
@@ -107,7 +118,7 @@ export function createStudyAuthorityDatabase(factory: IDBFactory | undefined, na
     catch { next = null; }
     if (!next) return Promise.resolve({ status: 'invalid-state' });
     const verified = next;
-    return transact('readwrite', current => current
+    return transact('initialize', current => current
       ? { result: { status: 'blocked', reason: 'already-initialized' } }
       : { next: verified, result: { status: 'committed', value: verified } });
   }
