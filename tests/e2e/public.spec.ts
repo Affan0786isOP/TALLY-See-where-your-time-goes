@@ -196,3 +196,42 @@ test('About keeps the reminder in reach and the closing links in keyboard order'
   }
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
 });
+
+test('Home and About reflow on a 320px viewport with doubled text', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#/home');
+  // Preserve the narrow CSS viewport and enlarge rem sizes, plus fixed-size controls.
+  await page.addStyleTag({ content: `
+    html { font-size: 200%; }
+    :root {
+      --text-label-size: .875rem; --text-label-lh: 1.25rem;
+      --text-control-size: 1rem; --text-control-lh: 1.5rem;
+    }
+    body, .primary-button, .text-button, .icon-button { font-size: 1rem; }
+  ` });
+  await page.evaluate(() => document.fonts.ready);
+  const footer = page.getByRole('contentinfo');
+  const about = footer.getByRole('link', { name: 'About', exact: true });
+  expect(await about.evaluate(el => getComputedStyle(el).fontSize)).toBe('28px');
+  const fits = () => page.evaluate(() => {
+    const width = document.documentElement.clientWidth;
+    const content = [document.querySelector('main'), document.querySelector('footer')];
+    return { width, scroll: document.documentElement.scrollWidth, content: content.map(el => el!.scrollWidth - el!.clientWidth) };
+  });
+  expect(await fits()).toEqual({ width: 320, scroll: 320, content: [0, 0] });
+
+  const review = page.getByRole('region', { name: 'Where did the time go?' });
+  await page.getByRole('button', { name: 'How it works' }).press('Enter');
+  await expect(review.getByRole('heading', { level: 2 })).toBeFocused();
+  const firstRun = page.locator('.home-intro').getByRole('link', { name: 'Open TALLY' });
+  await about.press('Enter');
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+  expect(await fits()).toEqual({ width: 320, scroll: 320, content: [0, 0] });
+  const home = footer.getByRole('link', { name: 'Home', exact: true });
+  await home.press('Enter');
+  await expect(firstRun).toBeVisible();
+  await firstRun.press('Enter');
+  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeFocused();
+  expect(await page.evaluate(() => localStorage.length)).toBe(0);
+});

@@ -6,7 +6,7 @@ Tally helps students record study time, understand confidence and choose what to
 
 ## Sprint implementation status · 19 December 2026
 
-The table below covers the private [one-branch sprint](roadmap-sprint-checkpoint.md), not a released version. All six mandatory StudySprint features passed the [local judge walkthrough](../submission/README.md#six-required-features). **834** local tests passed. The updated app passed **545** default Chromium checks (five expected skips) and **312** checks in the separate Chromium, Firefox and WebKit suite. These local suites overlap; neither verifies hosted or physical-device behavior. [Exact evidence and limits](roadmap-sprint-review.md#full-browser-rerun-after-the-focus-fix).
+The table below covers the private [one-branch sprint](roadmap-sprint-checkpoint.md), not a released version. All six mandatory StudySprint features passed the [local judge walkthrough](../submission/README.md#six-required-features). **834** local tests passed. The earlier keyboard-fix runtime passed **545** default Chromium checks (five expected skips) and **312** checks in the separate Chromium, Firefox and WebKit suite. These local suites overlap; neither verifies hosted or physical-device behavior. [Exact evidence and limits](roadmap-sprint-review.md#full-browser-rerun-after-the-focus-fix).
 
 | Milestone | Working on the branch | Still open |
 | --- | --- | --- |
@@ -15,10 +15,10 @@ The table below covers the private [one-branch sprint](roadmap-sprint-checkpoint
 | **v1.5 Patterns** | Local-date comparison math and a tested standalone card. | Confirmed live read source, placement, and other proposed analytics. |
 | **v1.6 Revision** | Manual first-due shortcut prefills only the subject. | Other planning and revision proposals. |
 | **v1.7–v1.8 Customization and recap** | Non-persisted Compact layout and a private recap demonstrated separately. | User-facing scope and integration; neither is enabled. |
-| **v1.9 Wider-use quality** | Keyboard (including Manage exams), large-text, recovery-label and confidence-scale fixes; verified judge guide, screenshots and draft script. | Physical-device/assistive-technology checks, release artifacts and broader usability work. Offscreen History layout is not enabled. |
+| **v1.9 Wider-use quality** | Keyboard (including Manage exams), enlarged-text public-page reflow, recovery-label and confidence-scale fixes; verified judge guide, screenshots and draft script. | Physical-device/assistive-technology checks, release artifacts and broader usability work. Offscreen History layout is not enabled. |
 | **v2.0** | Local read/export behavior tested while already open and offline. | Exploration only; no cloud features or guaranteed offline launch. |
 
-Affan stopped this sprint on 19 December 2026. The branch is for review only; no remaining item is queued for automatic implementation, merge, deployment, publication, or submission. The roadmap is **not complete**. The simultaneous-write and older-profile gates remain open before enabling Focus-to-History, Restore, Undo or migration. Main, production, visibility and IAIB submission are unchanged.
+Affan paused at 2:28 p.m. IST and resumed work at 2:36 p.m. IST on 19 December. The same private branch and local-only limits apply. The roadmap is **not complete**. The simultaneous-write and older-profile gates remain open before enabling Focus-to-History, Restore, Undo or migration. Main, production, visibility and IAIB submission are unchanged.
 
 ## Release sequence
 

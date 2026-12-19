@@ -345,7 +345,8 @@
 .study-footer { margin-top: 2rem; text-align: center; font-size: .875rem; }
 .public-footer a:hover, .study-footer a:hover { color: var(--color-primary); }
 @media (max-width: 42rem) {
-  .public-footer { grid-template-columns: 1fr auto; width: var(--width); padding-inline: 0; }
+  .public-footer { grid-template-columns: minmax(0, 1fr) auto; width: var(--width); padding-inline: 0; }
+  .public-footer .logo { max-width: 100%; }
   .public-footer div { gap: min(1.25rem, 20px); }
   .public-footer div:last-child { grid-column: 1 / -1; justify-content: space-between; justify-self: stretch; }
 }
@@ -359,4 +360,12 @@
   .home .compare-list li { grid-template-columns: 1fr; }
   .home .compare-list li > :last-child { grid-column: 1; }
   .home .about-sheet { padding: .75rem; }
+}
+
+/* At narrow measures relative to the enlarged text, give each subject its own line. */
+@container (max-width: 10rem) {
+  .week-sheet dl div { grid-template-columns: minmax(0, 1fr); }
+  .review-sheet { padding-inline: .45em; }
+  .review-days { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .review-day { line-height: 1.15; }
 }

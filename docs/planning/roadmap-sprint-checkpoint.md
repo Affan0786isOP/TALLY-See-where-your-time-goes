@@ -2,9 +2,9 @@
 
 The branch is a private review candidate, not a release. This checkpoint separates current app features from experimental proofs; exact commits and their verification scope are pinned in the review.
 
-Affan stopped this sprint on 19 December 2026. The branch is for review only; no remaining item is queued for automatic implementation, merge, deployment, publication, or submission.
+Affan paused at 2:28 p.m. IST and resumed work at 2:36 p.m. IST on 19 December. The same private branch and local-only limits apply.
 
-**834** local tests passed. The updated app passed **545** default Chromium checks (five expected skips) and **312** checks in the separate Chromium, Firefox and WebKit suite. These local suites overlap; neither verifies hosted or physical-device behavior. [Runtime and exact results](roadmap-sprint-review.md#full-browser-rerun-after-the-focus-fix).
+**834** local tests passed. The earlier keyboard-fix runtime passed **545** default Chromium checks (five expected skips) and **312** checks in the separate Chromium, Firefox and WebKit suite. These local suites overlap; neither verifies hosted or physical-device behavior. [Runtime and exact results](roadmap-sprint-review.md#full-browser-rerun-after-the-focus-fix).
 
 ## Enabled in the branch app
 
@@ -13,6 +13,8 @@ Affan stopped this sprint on 19 December 2026. The branch is for review only; no
 - [Manual revision shortcut](roadmap-sprint-revision-shortcut.md) prefills only the highest-priority subject and uses manual Save. [Exam validation focus](roadmap-sprint-exam-validation-focus.md) attaches the error before moving focus. The [Session](roadmap-sprint-session-sheet-reflow.md) and [Exam](roadmap-sprint-exam-header-reflow.md) headers wrap when large text needs space.
 
 - On **Manage exams**, keyboard focus lands on the Study tools heading and the next Tab reaches **Add exam**. Existing primary navigation focus stays intact.
+
+- Home and About fit a 320 px viewport in the 200%-text simulation, with links and keyboard destinations preserved. [Public-entry reflow evidence](roadmap-sprint-review.md#public-entry-reflow-at-enlarged-text).
 
 ## Isolated, not enabled in the normal app
 

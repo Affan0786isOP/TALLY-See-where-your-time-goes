@@ -1,6 +1,6 @@
 # Tally sprint · improvement backlog
 
-This is the review-branch improvement loop, not a release claim. This sprint is stopped. Treat remaining backlog items as proposals for a new owner-authorized work session, not an implementation queue. Check the [master roadmap](ROADMAP.md) for wider version plans.
+This is the review-branch improvement loop, not a release claim. Affan paused at 2:28 p.m. IST and resumed work at 2:36 p.m. IST on 19 December. The same private branch and local-only limits apply. Keep remaining proposals behind their verification gates. Check the [master roadmap](ROADMAP.md) for wider version plans.
 
 | Priority | Finding and decision | Implementation and acceptance |
 | --- | --- | --- |
@@ -16,3 +16,5 @@ This is the review-branch improvement loop, not a release claim. This sprint is 
 Improvement updates: record the chosen problem, observation, why now, exact commit, fixtures, test command, and remaining limitations. Re-evaluate after every verified implementation. Never use a sample result to claim all browsers, devices or stored user data are safe.
 
 The Manage exams keyboard focus defect was resolved and verified in the [final runtime](roadmap-sprint-review.md#full-browser-rerun-after-the-focus-fix).
+
+Home and About fit a 320 px viewport in the 200%-text simulation, with links and keyboard destinations preserved. [Exact reflow checks](roadmap-sprint-review.md#public-entry-reflow-at-enlarged-text).

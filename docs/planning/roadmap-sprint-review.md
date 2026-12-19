@@ -116,3 +116,9 @@ Contributor-pinned Node 24.18.0/npm 11.16.0: `npm run check` passed (834 tests i
 ### Full browser rerun after the focus fix
 
 On runtime commit `fb1978b3ddd5730e0662fbeaf9f68bc000daad4f` with contributor-pinned Node 24.18.0, the complete local default Chromium run exited 0: **545 passed, 5 expected skips** (3.8 minutes). The separate Chromium/Firefox/WebKit regression run exited 0: **312 passed, no skips** (8.2 minutes). The two suites overlap. Local results only: no GitHub Actions, physical-device, hosted or submission verification. No experimental feature was enabled.
+
+## Public-entry reflow at enlarged text
+
+Affan resumed the private sprint at 2:36 p.m. IST. The follow-up local audit reproduced public pages overflowing to 378 px on a 320 px viewport in the doubled-text simulation, across all six browser projects. The goal editor already fit at the tested widths and was not changed. Home's sample and Science story now wrap at their available measure, the seven weekday labels remain present, and the shared footer's decorative logo no longer forces extra width. This changes CSS only in the application.
+
+Contributor-pinned Node 24.18.0/npm 11.16.0: 834 local tests passed and the complete public-page spec passed **60/60** across Chromium, Firefox and WebKit. The new check verifies no overflow in main/footer, usable keyboard navigation from Home and About to Dashboard, and no writes in a fresh fictional profile. An independent six-case replay passed. All 12 default-size, light-theme Home/About visual and geometry comparisons across 320 and 1280 px matched the prior build. Compiled JS bytes were unchanged. This verifies simulated text enlargement, not native zoom, physical phones, spoken assistive technology or hosted behavior; the full-app browser counts above belong to the preceding runtime.
