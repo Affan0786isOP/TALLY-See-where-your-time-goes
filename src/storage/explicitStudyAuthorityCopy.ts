@@ -1,8 +1,12 @@
 import { projectCurrentBackupPrimary } from '../domain/backupPrimary';
-import type { createStudyAuthorityDatabase } from './studyAuthorityDatabase';
+import type { AuthorityResult } from './authorityTransaction';
+import type { ProfileState } from './profileModel';
 import type { AuthorityData, AuthorityState } from './studyAuthorityModel';
 
-type Destination = Pick<ReturnType<typeof createStudyAuthorityDatabase>, 'read' | 'initialize'>;
+type Destination = {
+  read(): Promise<AuthorityResult<AuthorityState | ProfileState>>;
+  initialize(id: string, data: AuthorityData): Promise<AuthorityResult<AuthorityState | ProfileState>>;
+};
 export type CopySource = { kind: 'read'; raw: string; recovery: 'absent' | 'present' }
   | { kind: 'unavailable' };
 
@@ -11,7 +15,7 @@ type Failure =
   | 'invalid-confirmation' | 'preview-required' | 'source-changed' | 'copy-unconfirmed'
   | 'source-changed-after-write' | 'operation-in-progress';
 type Refused = { status: 'refused'; reason: Failure };
-type Preview = { status: 'preview'; id: string; sessions: number; exams: number; goalMinutes: number; theme: AuthorityData['theme'] };
+type Preview = { status: 'preview'; id: string; sessions: number; exams: number; goalMinutes: number; theme: AuthorityData['theme']; snapshot: AuthorityData };
 type Copied = { status: 'copied'; destinationProfile: string };
 
 const refused = (reason: Failure): Refused => ({ status: 'refused', reason });
@@ -42,7 +46,8 @@ function project(raw: string): AuthorityData | null {
   }
 }
 
-function readbackIsExact(state: AuthorityState, profile: string, data: AuthorityData) {
+function readbackIsExact(state: AuthorityState | ProfileState, profile: string, data: AuthorityData) {
+  if (state.version === 2 && (state.focus.run !== null || state.focus.pending.length > 0)) return false;
   return state.stamp.profile === profile && state.stamp.epoch === 0 && state.stamp.revision === 0
     && state.receipts.length === 0 && JSON.stringify(project(JSON.stringify(state.data))) === JSON.stringify(data);
 }
@@ -84,7 +89,7 @@ export function createExplicitStudyAuthorityCopy(
       const id = newId();
       if (!/^[a-z0-9-]{1,96}$/.test(id)) return refused('source-unavailable');
       active = { id, raw: first.raw, data };
-      return { status: 'preview', id, sessions: data.sessions.length, exams: data.exams.length,
+      return { status: 'preview', id, snapshot: structuredClone(data), sessions: data.sessions.length, exams: data.exams.length,
         goalMinutes: data.goalMinutes, theme: data.theme };
     } catch { return refused('destination-unavailable'); }
     finally { busy = false; }

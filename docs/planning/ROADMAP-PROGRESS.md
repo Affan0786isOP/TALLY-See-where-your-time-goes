@@ -28,7 +28,7 @@ Each row counts once. Only COMPLETE earns credit. Partial integration, candidate
 | S-10 | PARTIAL | Recovery and repair | S-02 | Retain rescue copies and block unsupported states | malformed, quota and retry fixtures |
 | S-11 | TEST-ONLY | Reset | S-02 | Count all affected records, recheck and invalidate prior epoch atomically | race suspended tabs and interrupted clear |
 | S-12 | TEST-ONLY | Sealed migration | S-02 | Preview exact source and empty target, opt in, revalidate, verify durable copy, retain original | authority-copy plus interrupted adoption |
-| S-13 | TEST-ONLY | Legacy isolation | S-12 | Old Add, repair and Clear cannot modify adopted profile | fixed v1.2.1 tab, suspend and reopen |
+| S-13 | TEST-ONLY | Legacy isolation | S-12 | Old Add, repair and Clear cannot modify adopted profile | Fixed v1.2.1 tab and reopened app passed in three engines. OS suspension and normal adoption pending. |
 | S-14 | NOT STARTED | Rollback | S-12 | Explicit transfer preserves both profiles and discloses divergence | revert after later legacy edits |
 | S-15 | TEST-ONLY | Concurrent writers | S-03 | No acknowledged write disappears across supported engines | Chromium, Firefox and WebKit simultaneous actions |
 | S-16 | PARTIAL | Crash and quota safety | S-03 | Never replay on ambiguous storage failure | interrupt before and after commit, restart browser |

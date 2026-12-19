@@ -1,5 +1,14 @@
 # Verification ledger
 
+## S-12 and S-13 · copy on parent a50359a4290a6b8b4afec1c60da4606788d7ae7d
+
+Windows, Node 24.18.0, npm 11.16.0. TypeScript and targeted ESLint passed. Run node node_modules/@playwright/test/cli.js test -c tests/qa/NAME.config.ts --reporter=list with each name below. Zero skips.
+
+- profile-database passed 12/12. Includes the three earlier profile races. Preview changes cannot alter the sealed data, and new legacy Focus or recovery data blocks adoption.
+- authority-copy passed 18/18 including interruption and a changing legacy source.
+- guarded-profile-isolation with --grep "pre-existing legacy" passed 3/3. Chromium, Firefox and WebKit each opened the old app before copying. Native Add, reopen, repair and Clear preserved the v2 profile. This does not simulate OS suspension or site-wide data deletion.
+- Reproduction used git archive of src, public, index.html, package.json, vite.config.ts and tsconfig.json at 24e5a4f3eef8b551018aec0ab643b629047e5dfb under .vite/legacy-24e5a4f-isolation. With VITE_BASE=/qa-legacy/ run node node_modules/vite/bin/vite.js build .vite/legacy-24e5a4f-isolation --config .vite/legacy-24e5a4f-isolation/vite.config.ts and set TALLY_LEGACY_ISOLATION_DIST to its absolute dist folder. Entry JS SHA-256 17EE4A31E6C26FC968A37D7818CAEB2DD4B6D8F441771748C3C782B467918616.
+
 ## S-02 · shared profile on parent 4f717fa63faefc09baba3740c4cac5f5d3f7789a
 
 Same Windows and Node environment. No change to normal boot.

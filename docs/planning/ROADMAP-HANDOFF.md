@@ -1,5 +1,7 @@
 # Development handoff
 
+Shared profile push verified at a50359a4290a6b8b4afec1c60da4606788d7ae7d. Legacy copy now verifies the sealed Study snapshot and requires absent or empty legacy Focus storage. Integrate the selector, then verify every normal writer and the return to the original profile. Do not auto-activate a prepared destination.
+
 Exact readback push verified at 4f717fa63faefc09baba3740c4cac5f5d3f7789a. The shared version-2 model uses the same transaction implementation as the Study editor suite. Run tests/qa/profile-database.config.ts with disposable profiles. Next connect sealed copy to this destination, test old-tab isolation and build the explicit selector. Never infer adoption from the existence of a database. The latest verified percentage is 12/118, with normal integration pending.
 
 Storage discovery push verified at fee1c29ca057739f08e19b802c884bde9ec29953. The six editor fixtures now verify exact command results. Next integrate the shared Study and Focus transaction, rerun the combined editor suite and complete normal routing only after verifying migration.
