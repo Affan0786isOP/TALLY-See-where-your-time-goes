@@ -1,0 +1,101 @@
+import { changeProfileFocus, isProfileFocus, type ProfileFocus, type ProfileFocusCommand } from './profileFocus';
+import {
+  applyStudyCommand, createAuthorityState, isAuthorityData, isAuthorityStamp,
+  sameAuthorityStamp, nextStamp, isOperationId, isStudyEffect, maxProofs,
+  type AuthorityCommand, type AuthorityData, type AuthorityStamp,
+} from './studyAuthorityModel';
+
+export type ProfileCommand = Exclude<AuthorityCommand, { kind: 'reset' }> | ProfileFocusCommand
+  | { kind: 'reset'; confirmation: 'clear-entire-profile' };
+export type ProfileRequest = { token: string; expected: AuthorityStamp; command: ProfileCommand };
+export type ProfileReceipt = { token: string; effect: ProfileCommand['kind']; before: AuthorityStamp; after: AuthorityStamp };
+export type ProfileState = {
+  version: 2;
+  stamp: AuthorityStamp;
+  data: AuthorityData;
+  focus: ProfileFocus;
+  receipts: readonly ProfileReceipt[];
+};
+
+function exact(value: unknown, keys: string[]): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+    && Reflect.ownKeys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
+}
+
+const focusKinds = new Set<string>(['start-focus', 'advance-focus', 'cancel-focus', 'discard-review']);
+
+export function isProfileState(value: unknown): value is ProfileState {
+  if (!exact(value, ['version', 'stamp', 'data', 'focus', 'receipts']) || value.version !== 2
+    || !isAuthorityStamp(value.stamp) || !isAuthorityData(value.data) || !isProfileFocus(value.focus)
+    || !Array.isArray(value.receipts) || value.receipts.length > maxProofs
+    || Reflect.ownKeys(value.receipts).length !== value.receipts.length + 1) return false;
+  const tokens = new Set<string>();
+  let cursor = value.stamp;
+  if (value.receipts.length === 0 && (value.focus.run !== null || value.focus.pending.length !== 0)) return false;
+  for (let i = value.receipts.length - 1; i >= 0; i--) {
+    const receipt: unknown = value.receipts[i];
+    if (!exact(receipt, ['token', 'effect', 'before', 'after']) || !isOperationId(receipt.token)
+      || tokens.has(receipt.token) || !isAuthorityStamp(receipt.before) || !isAuthorityStamp(receipt.after)
+      || !sameAuthorityStamp(receipt.after, cursor) || typeof receipt.effect !== 'string'
+      || (!isStudyEffect(receipt.effect) && !focusKinds.has(receipt.effect))) return false;
+    const next = nextStamp(receipt.before, receipt.effect);
+    if (!next || !sameAuthorityStamp(next, cursor)) return false;
+    // Reset removes all pre-reset operation identifiers, including session IDs.
+    if (receipt.effect === 'reset') {
+      if (i !== 0) return false;
+      if (value.receipts.length > 1) return true;
+      return value.data.sessions.length === 0 && value.data.exams.length === 0
+        && value.data.theme === 'system' && value.data.goalMinutes === 600
+        && value.focus.run === null && value.focus.pending.length === 0;
+    }
+    tokens.add(receipt.token);
+    cursor = receipt.before;
+  }
+  return value.receipts.length === maxProofs || (cursor.epoch === 0 && cursor.revision === 0);
+}
+
+export function initialProfile(profile: string, data?: AuthorityData): ProfileState | null {
+  const study = createAuthorityState(profile, data);
+  return study && { ...study, version: 2, focus: { run: null, pending: [] } };
+}
+
+type Decision = { kind: 'put'; next: ProfileState; receipt: ProfileReceipt }
+  | { kind: 'blocked'; reason: 'invalid-command' | 'stale' | 'duplicate-token' | 'stamp-exhausted' };
+
+export function planProfileMutation(current: ProfileState, request: ProfileRequest): Decision {
+  const invalid = { kind: 'blocked', reason: 'invalid-command' } as const;
+  if (!isAuthorityStamp(request.expected) || !isOperationId(request.token) || !request.command) return invalid;
+  if (!sameAuthorityStamp(current.stamp, request.expected)) return { kind: 'blocked', reason: 'stale' };
+  if (current.receipts.some(item => item.token === request.token)) return { kind: 'blocked', reason: 'duplicate-token' };
+  const { command } = request;
+  const stamp = nextStamp(current.stamp, command.kind);
+  if (!stamp) return { kind: 'blocked', reason: 'stamp-exhausted' };
+  let { data, focus } = current;
+  switch (command.kind) {
+    case 'reset': {
+      if (command.confirmation !== 'clear-entire-profile') return invalid;
+      const empty = initialProfile(stamp.profile);
+      if (!empty) return invalid;
+      data = empty.data;
+      focus = empty.focus;
+      break;
+    }
+    case 'start-focus': case 'advance-focus': case 'cancel-focus': case 'discard-review': {
+      try {
+        const changed = changeProfileFocus(focus, command);
+        if (!changed) return invalid;
+        focus = changed;
+      } catch { return invalid; }
+      break;
+    }
+    default: {
+      const changed = applyStudyCommand(data, command);
+      if (!changed) return invalid;
+      data = changed;
+    }
+  }
+  const receipt = { token: request.token, effect: command.kind, before: current.stamp, after: stamp };
+  const receipts = command.kind === 'reset' ? [receipt] : [...current.receipts, receipt].slice(-maxProofs);
+  const next = { ...current, stamp, data, focus, receipts };
+  return isProfileState(next) ? { kind: 'put', next, receipt } : invalid;
+}

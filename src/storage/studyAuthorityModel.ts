@@ -33,7 +33,7 @@ export type AuthorityState = {
   receipts: AuthorityReceipt[];
 };
 
-const maxProofs = 64;
+export const maxProofs = 64;
 const commandKinds = new Set<string>([
   'add-session', 'edit-session', 'delete-session', 'add-exam', 'edit-exam', 'delete-exam',
   'set-goal', 'set-theme', 'reset',
@@ -74,7 +74,7 @@ function validData(v: unknown): v is AuthorityData {
   return projectCurrentBackupPrimary(v).kind === 'current-primary-candidate';
 }
 
-function nextStamp(before: AuthorityStamp, effect: AuthorityCommand['kind']): AuthorityStamp | null {
+export function nextStamp(before: AuthorityStamp, effect: string): AuthorityStamp | null {
   if (effect === 'reset') {
     return before.epoch < Number.MAX_SAFE_INTEGER
       ? { profile: before.profile, epoch: before.epoch + 1, revision: 0 } : null;
@@ -199,3 +199,6 @@ export function confirmsAuthorityMutation(before: AuthorityState, request: Autho
       return row.id === other.id && row.name === other.name && row.subject === other.subject && row.examDate === other.examDate;
     });
 }
+
+export { apply as applyStudyCommand, validData as isAuthorityData, isStamp as isAuthorityStamp, opaque as isOperationId };
+export const isStudyEffect = (value: string) => commandKinds.has(value);

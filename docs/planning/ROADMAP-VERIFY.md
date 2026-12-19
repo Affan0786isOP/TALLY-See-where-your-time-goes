@@ -1,5 +1,14 @@
 # Verification ledger
 
+## S-02 · shared profile on parent 4f717fa63faefc09baba3740c4cac5f5d3f7789a
+
+Same Windows and Node environment. No change to normal boot.
+
+- PowerShell `$env:VITEST_MAX_WORKERS='3'; npm run check` passed lint, typecheck, all 935 tests in 68 files (zero failures or skips), production build, budgets, QA IDs and font verification. Gzip sizes stayed at 96.73 KiB JS, 12.41 KiB CSS and 91.97 KiB fonts. The focused model run below overlaps these totals.
+
+- npm test -- src/storage/profileModel.test.ts src/storage/studyAuthorityModel.test.ts --maxWorkers=2 passed 9/9. npm run typecheck passed.
+- node node_modules/@playwright/test/cli.js test -c tests/qa/profile-database.config.ts --reporter=list passed 3/3 with no skips. Chromium, Firefox and WebKit exercised competing manual Add and recovered countdown, a fresh explicit action after conflict, reload, uncredited review, reset and stale tab refusal. A full process crash and the old app are separate gates.
+
 ## S-03 · exact readback on parent fee1c29ca057739f08e19b802c884bde9ec29953
 
 Same baseline environment. npm run typecheck and targeted ESLint passed. npm test -- src/storage/studyAuthorityModel.test.ts passed 6/6. The roadmap checker counted 12/118.

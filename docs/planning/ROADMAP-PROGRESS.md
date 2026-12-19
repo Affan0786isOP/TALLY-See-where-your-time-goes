@@ -17,7 +17,7 @@ Each row counts once. Only COMPLETE earns credit. Partial integration, candidate
 | IA-05 | COMPLETE | Goal and charts | IA-01 | Show rolling seven-day hours, subjects, weakest rating and weekly progress | dashboard and core-gate |
 | IA-06 | COMPLETE | Alerts | IA-05 | Recompute inactivity and remaining time after changes | reminder-integration and core-gate |
 | S-01 | TEST-ONLY | Profile discovery | baseline | Absent reads and refused writes leave no database, reject unknown layouts | Study authority and explicit copy inventory checks passed in three engines. Normal routing still pending. |
-| S-02 | TEST-ONLY | Shared authority | S-01 | Study, Focus and recovery use one validated transaction, identity, revision and epoch | two-tab unified-profile-authority plus normal boot |
+| S-02 | TEST-ONLY | Shared authority | S-01 | Study, Focus and recovery use one validated transaction, identity, revision and epoch | profile-database runs a real two-tab Add and timer race across three engines. Recovery and normal boot pending. |
 | S-03 | TEST-ONLY | Receipts | S-02 | Require completion, original token and exact postcondition before acknowledging uncertain writes | Study candidate compares the full expected projection and receipt chain. Test dropped acknowledgements, mismatched intents, later revisions and expiry in the integrated profile. |
 | S-04 | TEST-ONLY | Guarded Add | S-03 | Check day capacity and collisions inside transaction | real-editor-authority |
 | S-05 | TEST-ONLY | Edit and delete | S-03 | Compare original row and reject stale commands | change-editor-authority |

@@ -6,7 +6,8 @@ Development continues from the v1.3.0 tag on one owner-authorized branch. [The r
 
 - `8802e61` established the roadmap audit and verification ledger.
 - `fee1c29` prevented profile discovery from creating a database or overwriting unknown rows.
-- The next increment verifies the full snapshot before an experimental editor reports a successful write.
+- `4f717fa` verifies the full snapshot before an experimental editor reports a successful write.
+- The shared profile model derives Study changes and Focus transitions inside one transaction. Normal routing remains on the existing store.
 
 The first twelve versions were reconstructed from earlier development work. The PR dates record the migration. The original development and integration branches were removed after the migration. Each version identifies its source revision in the [changelog](CHANGELOG.md). Follow the [Git workflow](CONTRIBUTING.md) for new versions.
 
