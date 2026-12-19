@@ -13,9 +13,13 @@ Branch: `v1.3.0-roadmap-sprint`. Baseline: private `main` at `24e5a4f3eef8b55101
 
 After each verified slice: inspect mobile and desktop entry points, record actionable findings with observations and priority, select the next small improvement, write its plan and tests, implement it, then record the exact SHA, commands, results, and remaining risks. Keep unresolved issues visible here or in the linked evidence log. Stop on Affan's instruction; never start a destructive or irreversible operation as part of an improvement pass.
 
-## Evidence and assumptions
+## Evidence and assumptions at kickoff
 
 - Confirmed: the sprint branch starts at v1.2.1 from main. Design approval is not proof of runtime correctness. No local run has been completed at this checkpoint.
 - Requested: GPT-6.3 Astra subagents. Both launches were rejected by the account; no substitute has been used without Affan's answer. Branch preparation and baseline work can proceed.
 - Dedicate one writer to storage. Parallel dev is limited to isolated pure modules, fixtures, tests, and review with no conflicting runtime edits.
 - Protect the existing local-first app, offline records, and exact contest baseline. Record skipped cases as NOT RUN, not PASS.
+
+## Current handoff
+
+Affan approved available subagents after the requested Astra launches were unavailable. Local baseline and branch checks have since run. For current implementation, isolated proofs, test evidence and blockers, use the [checkpoint](roadmap-sprint-checkpoint.md) and [review](roadmap-sprint-review.md). The plan remains single-branch and does not authorize release or submission.

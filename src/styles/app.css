@@ -344,7 +344,8 @@ html:has(.modal-backdrop) {
   padding-bottom: 12px;
   border-bottom: 1px solid var(--line);
 }
-.sheet-head:has(> #entry-title) { flex-wrap: wrap; }
+.sheet-head:has(> #entry-title),
+.sheet-head:has(> #exam-title) { flex-wrap: wrap; }
 .sheet-head h2 {
   margin: 0;
   letter-spacing: -0.03em;

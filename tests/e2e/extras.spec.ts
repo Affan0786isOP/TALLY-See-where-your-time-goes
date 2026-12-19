@@ -53,6 +53,65 @@ test.describe('B3 streak', () => {
 });
 
 test.describe('B1 exams', () => {
+  for (const mode of ['Add', 'Edit'] as const) {
+    for (const enlarged of [false, true]) {
+      test(`Exam header fits: ${mode}, ${enlarged ? '200%' : 'default'} text`, async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await open(page, 'study-tools', { exams: [exam(1, 'Maths exam', '2026-12-20')] });
+        if (enlarged) {
+          // Fixed-size controls need explicit 2× equivalents in this text-only simulation.
+          await page.addStyleTag({ content: `
+            html { font-size: 200%; }
+            :root {
+              --text-label-size: .875rem; --text-label-lh: 1.25rem;
+              --text-control-size: 1rem; --text-control-lh: 1.5rem;
+            }
+            body, .primary-button, .text-button, .icon-button { font-size: 1rem; line-height: 1.5; }
+          ` });
+        }
+
+        const opener = page.getByRole('button', { name: `${mode} ${mode === 'Edit' ? 'Maths ' : ''}exam`, exact: true });
+        await opener.press('Enter');
+        const dialog = page.getByRole('dialog', { name: `${mode} exam`, exact: true });
+        const heading = dialog.getByRole('heading', { name: `${mode} exam`, exact: true });
+        const cancel = dialog.getByRole('button', { name: 'Cancel', exact: true });
+        const save = dialog.getByRole('button', { name: mode === 'Edit' ? 'Save changes' : 'Save exam', exact: true });
+        await expect(dialog.getByLabel('Exam name')).toBeFocused();
+        if (enlarged) {
+          await expect(heading).toHaveCSS('font-size', '48px');
+          await expect(cancel).toHaveCSS('font-size', '32px');
+        }
+        await page.keyboard.press('Shift+Tab');
+        await expect(cancel).toBeFocused();
+        const geometry = await cancel.evaluate((button) => {
+          const header = button.closest('.sheet-head')!;
+          const sheet = button.closest('.sheet')!;
+          const box = button.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(button);
+          const rects = [...range.getClientRects()];
+          const title = header.querySelector('h2')!.getBoundingClientRect();
+          return {
+            labelOverhang: Math.max(0, ...rects.map(r => Math.max(box.left - r.left, r.right - box.right))),
+            headerOverflow: header.scrollWidth - header.clientWidth,
+            sheetOverflow: sheet.scrollWidth - sheet.clientWidth,
+            rowOffset: Math.abs(box.top + box.height / 2 - title.top - title.height / 2),
+          };
+        });
+        expect(geometry.labelOverhang).toBeLessThanOrEqual(1);
+        expect(geometry.headerOverflow).toBe(0);
+        expect(geometry.sheetOverflow).toBe(0);
+        if (!enlarged) expect(geometry.rowOffset).toBeLessThan(1);
+
+        await page.keyboard.press('Shift+Tab');
+        await expect(save).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(dialog).toBeHidden();
+        await expect(opener).toBeFocused();
+      });
+    }
+  }
+
   test('B1-01..04: countdown labels, edit and persistence', async ({ page }) => {
     await open(page, 'study-tools', { exams: [exam(1, 'Maths exam', '2026-12-20'), exam(2, 'Today exam', '2026-12-16'), exam(3, 'Old exam', '2026-12-15')] });
     const list = page.locator('.exam-list');

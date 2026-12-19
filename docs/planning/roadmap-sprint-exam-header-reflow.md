@@ -1,0 +1,5 @@
+# Keep the Exam Cancel label within its control at enlarged text
+
+Add and Edit Exam had a distinct narrower problem than the Session sheet: the document and panel still fit, but at 320 px with enlarged text the header's Cancel text exceeded its own focus bounds. The fixture measured 11–13 px overhang on the previous built CSS. The Goal and History Filters headers already fit, so extend the wrapping rule only to the existing exam title; leave other sheets alone.
+
+Verified in Chromium 158, Firefox 162 and WebKit 27.2. All six 320 px enlarged old-build reproductions failed at the label geometry assertion. The exact candidate passed 24 new Add/Edit cases at 320/1280 with standard/enlarged text and 12 existing exam cases, including immediate validation focus and a single corrected save. Standard-scale title, Cancel, labels and Save geometry were unchanged in direct comparisons. The combined local check passed 809 tests, lint, types, build, bundle budgets, QA IDs and fonts. This is controlled browser font enlargement, not physical-phone, OS text setting or assistive-technology speech verification.
