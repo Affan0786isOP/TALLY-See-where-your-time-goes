@@ -1,12 +1,12 @@
 import { applyTheme, resolveTheme, systemPrefersDark, type ThemePref } from '../../src/app/theme';
 import { createStudyAuthorityDatabase } from '../../src/storage/studyAuthorityDatabase';
-import { sameAuthorityStamp, type AuthorityRequest, type AuthorityStamp, type AuthorityState } from '../../src/storage/studyAuthorityModel';
+import { sameAuthorityStamp, type AuthorityRequest, type AuthorityState } from '../../src/storage/studyAuthorityModel';
 
 const db = createStudyAuthorityDatabase(indexedDB, 'qa-theme-proof');
 const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('button'));
 const status = document.querySelector('[role=status]')!;
 let display: ThemePref = 'system';
-let base: AuthorityStamp | null = null;
+let base: AuthorityState | null = null;
 let busy = false;
 let fault: 'none' | 'abort' = 'none';
 let lateReturned = false;
@@ -31,7 +31,7 @@ function pending(disabled: boolean) {
 }
 
 function adopt(value: AuthorityState) {
-  base = value.stamp;
+  base = value;
   apply(value.data.theme);
   status.textContent = 'Saved theme verified.';
 }
@@ -74,8 +74,9 @@ async function write(proposal: AuthorityRequest) {
 async function choose(pref: ThemePref) {
   if (busy) return;
   apply(pref);
-  if (!base) { status.textContent = 'This theme is only shown here; it was not saved.'; return; }
-  const proposal: AuthorityRequest = { command: { kind: 'set-theme', theme: pref }, expected: base, token: crypto.randomUUID() };
+  const before = base;
+  if (!before) { status.textContent = 'This theme is only shown here; it was not saved.'; return; }
+  const proposal: AuthorityRequest = { command: { kind: 'set-theme', theme: pref }, expected: before.stamp, token: crypto.randomUUID() };
   const notSaved = () => {
     base = null; // fresh read on reload, never replay an uncertain/stale write
     status.textContent = 'This theme is only shown here; it was not saved.';
@@ -85,8 +86,8 @@ async function choose(pref: ThemePref) {
   pending(true);
   try {
     const result = await write(proposal);
-    if (result.status !== 'committed') { notSaved(); return; }
-    const fresh = await db.read();
+    if (result.status !== 'committed' && result.status !== 'uncertain') { notSaved(); return; }
+    const fresh = await db.verifyMutation(before, proposal);
     const receipt = fresh.status === 'committed' ? fresh.value.receipts.at(-1) : undefined;
     if (fresh.status !== 'committed' || fresh.value.data.theme !== pref || receipt?.token !== proposal.token
       || receipt.effect !== 'set-theme' || !sameAuthorityStamp(receipt.before, proposal.expected)

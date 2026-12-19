@@ -1,5 +1,5 @@
 import {
-  createAuthorityState, findAuthorityReceipt, isAuthorityState, planAuthorityMutation,
+  confirmsAuthorityMutation, createAuthorityState, findAuthorityReceipt, isAuthorityState, planAuthorityMutation,
   type AuthorityData, type AuthorityProof, type AuthorityReceipt, type AuthorityRequest, type AuthorityState,
 } from './studyAuthorityModel';
 
@@ -144,10 +144,20 @@ export function createStudyAuthorityDatabase(factory: IDBFactory | undefined, na
     }));
   }
 
+  function verifyMutation(before: AuthorityState, proposal: AuthorityRequest): Promise<AuthorityResult<AuthorityState>> {
+    let fixed: { before: AuthorityState; proposal: AuthorityRequest };
+    try { fixed = structuredClone({ before, proposal }); }
+    catch { return Promise.resolve({ status: 'blocked', reason: 'invalid-command' }); }
+    return transact<AuthorityState>('readonly', current => ({
+      result: current && confirmsAuthorityMutation(fixed.before, fixed.proposal, current)
+        ? { status: 'committed', value: current } : { status: 'uncertain' },
+    }));
+  }
+
   return {
     read: () => transact<AuthorityState>('readonly', current => ({
       result: current ? { status: 'committed', value: current } : { status: 'uninitialized' },
     })),
-    initialize, mutate, readReceipt,
+    initialize, mutate, readReceipt, verifyMutation,
   };
 }

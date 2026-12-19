@@ -2,6 +2,8 @@
 
 ## Unreleased · roadmap completion
 
+- Experimental session, exam, goal and theme editors check the saved records against the submitted change before reporting success. A different edit with the same token cannot confirm a save.
+
 - The experimental Study store leaves an absent database untouched during discovery, receipt lookup and premature writes. It rejects unexpected rows before copying a profile. The normal app still uses its existing local storage.
 
 ## 1.3.0 — Roadmap sprint · 19 December 2026

@@ -174,3 +174,28 @@ export function findAuthorityReceipt(state: AuthorityState, proof: AuthorityProo
   return state.receipts.find(r => r.token === proof.token && r.effect === proof.effect
     && sameAuthorityStamp(r.before, proof.before)) ?? null;
 }
+
+/** A token and operation kind alone cannot distinguish two edits to the same row.
+ * Recompute from the snapshot captured when the editor opened. A later revision
+ * requires reconciliation, never an automatic replay against the new revision. */
+export function confirmsAuthorityMutation(before: AuthorityState, request: AuthorityRequest, observed: AuthorityState) {
+  if (!isAuthorityState(before) || !isAuthorityState(observed)) return false;
+  const planned = planAuthorityMutation(before, request);
+  if (planned.kind !== 'put' || !sameAuthorityStamp(planned.next.stamp, observed.stamp)) return false;
+  const { data, receipts } = planned.next;
+  const actual = observed.data;
+  return receipts.length === observed.receipts.length && receipts.every((receipt, i) => {
+    const other = observed.receipts[i]!;
+    return receipt.token === other.token && receipt.effect === other.effect
+      && sameAuthorityStamp(receipt.before, other.before) && sameAuthorityStamp(receipt.after, other.after);
+  }) && data.goalMinutes === actual.goalMinutes && data.theme === actual.theme
+    && data.sessions.length === actual.sessions.length && data.sessions.every((row, i) => {
+      const other = actual.sessions[i]!;
+      return row.id === other.id && row.createdAt === other.createdAt && row.studyDate === other.studyDate
+        && row.subject === other.subject && row.topic === other.topic && row.minutes === other.minutes
+        && row.confidence === other.confidence;
+    }) && data.exams.length === actual.exams.length && data.exams.every((row, i) => {
+      const other = actual.exams[i]!;
+      return row.id === other.id && row.name === other.name && row.subject === other.subject && row.examDate === other.examDate;
+    });
+}

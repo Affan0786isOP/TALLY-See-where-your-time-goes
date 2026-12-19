@@ -4,7 +4,7 @@ import { App } from '../../src/app/App';
 import type { ShellStorage } from '../../src/app/state';
 import type { Session } from '../../src/domain/session';
 import { createStudyAuthorityDatabase } from '../../src/storage/studyAuthorityDatabase';
-import { sameAuthorityStamp, type AuthorityReceipt, type AuthorityState } from '../../src/storage/studyAuthorityModel';
+import { sameAuthorityStamp, type AuthorityReceipt, type AuthorityRequest, type AuthorityState } from '../../src/storage/studyAuthorityModel';
 import '../../src/styles/tokens.css';
 import '../../src/styles/app.css';
 
@@ -47,41 +47,41 @@ function bindEditor(): Change {
     void db.read().then(result => {
       if (!button.isConnected || result.status !== 'committed' || result.value.stamp.profile !== profile) return;
       opened = result.value;
-      window.qaChangeEditor.opened = result.value.stamp;
+      window.qaChangeEditor.opened = { ...opened.stamp };
       dispatching = true;
       try { button.click(); } finally { dispatching = false; }
     }).finally(() => { opening = false; });
   }, { capture: true });
 
   return async intent => {
+    // Do not acquire a fresh stamp at submit or silently rebase a refused draft.
     const previous = intent.previous;
-    const snapshot = opened;
-    if (!snapshot || !snapshot.data.sessions.some(row => row.id === previous.id
+    const before = opened;
+    if (!before || !before.data.sessions.some(row => row.id === previous.id
       && row.createdAt === previous.createdAt && row.studyDate === previous.studyDate && row.subject === previous.subject
       && (row.topic ?? '') === (previous.topic ?? '') && row.minutes === previous.minutes && row.confidence === previous.confidence)) {
       return { status: 'refused' };
     }
     const effect = intent.kind === 'edit' ? 'edit-session' : 'delete-session';
-    const proof: Proof = { token: crypto.randomUUID(), effect, before: snapshot.stamp };
-    const result = await db.mutate({
-      token: proof.token, expected: snapshot.stamp,
+    const proof: Proof = { token: crypto.randomUUID(), effect, before: before.stamp };
+    const proposal: AuthorityRequest = {
+      token: proof.token, expected: before.stamp,
       command: intent.kind === 'edit'
         ? { kind: 'edit-session', session: intent.next }
         : { kind: 'delete-session', id: previous.id },
-    });
+    };
+    const result = await db.mutate(proposal);
     window.qaChangeEditor.attempts.push({
       proof, decision: result.status === 'blocked' ? result.reason : result.status,
     });
     if (result.status === 'blocked') return { status: 'refused' };
     if (result.status !== 'committed' && result.status !== 'uncertain') throw new Error('QA change was not verified.');
-    const verified = await db.readReceipt(proof);
-    const reread = await db.read();
-    if (verified.status !== 'committed' || !verified.value || reread.status !== 'committed'
-      || !sameAuthorityStamp(verified.value.after, reread.value.stamp)
-      || (result.status === 'committed' && !sameAuthorityStamp(result.value.after, verified.value.after))) {
+    const snapshot = await db.verifyMutation(before, proposal);
+    if (snapshot.status !== 'committed'
+      || (result.status === 'committed' && !sameAuthorityStamp(result.value.after, snapshot.value.stamp))) {
       throw new Error('QA change readback was not verified.');
     }
-    return { status: 'committed', sessions: reread.value.data.sessions };
+    return { status: 'committed', sessions: snapshot.value.data.sessions };
   };
 }
 

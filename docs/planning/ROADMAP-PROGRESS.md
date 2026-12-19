@@ -2,6 +2,8 @@
 
 Baseline credit is 12/118 (10.2%). IA-02 includes Chromium desktop restart F2-05, F2-07 and F3-11. Recheck all completed rows after integration.
 
+Run `node scripts/check-roadmap.mjs` to count the five requirement tables and detect duplicate IDs, missing fields and unknown statuses.
+
 Each row counts once. Only COMPLETE earns credit. Partial integration, candidate-only evidence and open exploration earn zero. Keep acceptance case IDs in the linked plans as mandatory subchecks. Recalculate after each verified increment. Original scope lives in [ROADMAP](ROADMAP.md).
 
 [Data protection](ROADMAP-BACKUP.md) ? [v1.5 through v1.8](ROADMAP-FEATURES.md) ? [Quality](ROADMAP-QUALITY.md) ? [Focus](ROADMAP-FOCUS.md) · [Verification](ROADMAP-VERIFY.md) · [Decisions](ROADMAP-DECISIONS.md) · [Handoff](ROADMAP-HANDOFF.md)
@@ -16,7 +18,7 @@ Each row counts once. Only COMPLETE earns credit. Partial integration, candidate
 | IA-06 | COMPLETE | Alerts | IA-05 | Recompute inactivity and remaining time after changes | reminder-integration and core-gate |
 | S-01 | TEST-ONLY | Profile discovery | baseline | Absent reads and refused writes leave no database, reject unknown layouts | Study authority and explicit copy inventory checks passed in three engines. Normal routing still pending. |
 | S-02 | TEST-ONLY | Shared authority | S-01 | Study, Focus and recovery use one validated transaction, identity, revision and epoch | two-tab unified-profile-authority plus normal boot |
-| S-03 | TEST-ONLY | Receipts | S-02 | Require completion, original token and exact postcondition before acknowledging uncertain writes | abort, dropped ack, replay and receipt expiry |
+| S-03 | TEST-ONLY | Receipts | S-02 | Require completion, original token and exact postcondition before acknowledging uncertain writes | Study candidate compares the full expected projection and receipt chain. Test dropped acknowledgements, mismatched intents, later revisions and expiry in the integrated profile. |
 | S-04 | TEST-ONLY | Guarded Add | S-03 | Check day capacity and collisions inside transaction | real-editor-authority |
 | S-05 | TEST-ONLY | Edit and delete | S-03 | Compare original row and reject stale commands | change-editor-authority |
 | S-06 | TEST-ONLY | Goal | S-03 | Compare previous value before changing target | goal-editor-authority |

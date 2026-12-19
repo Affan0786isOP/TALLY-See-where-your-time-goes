@@ -4,6 +4,10 @@
 
 Development continues from the v1.3.0 tag on one owner-authorized branch. [The roadmap ledger](docs/planning/ROADMAP-PROGRESS.md) tracks the outstanding work through v1.9 and separate v2 exploration. The first storage change protects discovery and explicit copy in the IndexedDB candidate.
 
+- `8802e61` established the roadmap audit and verification ledger.
+- `fee1c29` prevented profile discovery from creating a database or overwriting unknown rows.
+- The next increment verifies the full snapshot before an experimental editor reports a successful write.
+
 The first twelve versions were reconstructed from earlier development work. The PR dates record the migration. The original development and integration branches were removed after the migration. Each version identifies its source revision in the [changelog](CHANGELOG.md). Follow the [Git workflow](CONTRIBUTING.md) for new versions.
 
 The repository is private. Passing a milestone does not authorize deployment or publication.

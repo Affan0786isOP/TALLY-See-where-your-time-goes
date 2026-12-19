@@ -76,12 +76,17 @@ test('abort after request success rolls back the data and proof, not just a coun
 
 test('lost acknowledgement is uncertain until exact readback; no replay or duplicate', async ({ page, context }) => {
   await open(page);
-  await initialize(page);
+  const initial = await initialize(page);
+  if (initial.status !== 'committed') throw new Error('Missing initial snapshot');
   const proposal = add('delayed', '91');
   expect(await page.evaluate(p => window.tallyAuthorityQa.delayAcknowledgement(p), proposal)).toEqual({ status: 'uncertain' });
   const peer = await context.newPage();
   await open(peer);
   const found = await proof(peer, proposal);
+  const verify = (request: AuthorityRequest) => peer.evaluate(({ before, request }) =>
+    window.tallyAuthorityQa.verifyMutation(before, request), { before: initial.value, request });
+  expect(await verify(add('delayed', '92'))).toEqual({ status: 'uncertain' });
+  expect(await verify(proposal)).toMatchObject({ status: 'committed', value: { stamp: { revision: 1 } } });
   expect(found).toMatchObject({ status: 'committed', value: { token: 'delayed', before: stamp, after: { revision: 1 } } });
   expect(await proof(peer, { ...proposal, expected: { ...stamp, revision: 1 } })).toEqual({ status: 'committed', value: null });
   expect(await submit(peer, proposal)).toEqual({ status: 'blocked', reason: 'duplicate-token' });

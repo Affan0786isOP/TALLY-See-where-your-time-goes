@@ -1,5 +1,15 @@
 # Verification ledger
 
+## S-03 · exact readback on parent fee1c29ca057739f08e19b802c884bde9ec29953
+
+Same baseline environment. npm run typecheck and targeted ESLint passed. npm test -- src/storage/studyAuthorityModel.test.ts passed 6/6. The roadmap checker counted 12/118.
+
+Using node node_modules/@playwright/test/cli.js test -c tests/qa/NAME.config.ts --reporter=list with the named configurations below, no skips.
+
+- study-authority passed 24/24 including the mismatched command after lost acknowledgement.
+- real-editor-authority passed 2/3. Firefox timed out at page.goto before the first editor opened. Its Add case passed in the combined run.
+- authority-editors passed 26/27. Firefox timed out on the theme peer rollback case. A separate run with --project=firefox --grep "peer stale or aborted" --output=test-results/theme-recheck passed 1/1 in 4.8 seconds. Retain this limitation pending the next full run.
+
 ## Baseline · 2eddf9d1226b8f2977ae164646bff69058dd2312
 
 Windows, PowerShell, Node 24.18.0 per .nvmrc, npm 11.16.0. Both manifests identify 1.3.0. Fetched origin and inspected remote heads and tags. No prior completion branch. Tracked files clean.

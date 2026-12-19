@@ -1,5 +1,9 @@
 # Roadmap decisions
 
+## Readback after ambiguous completion
+
+An operation token, its kind and a matching revision cannot distinguish two different edits to the same row. Recompute the expected result from the snapshot captured at editor open and the submitted command. Read the committed records and receipt chain in one transaction. Confirm only an exact match. A newer revision must trigger reconciliation. Retain the draft and never retry automatically. This check does not require saving a second copy of personal fields in operation receipts.
+
 ## 19 December 2026 · baseline
 
 - The owner authorized one development branch, `v1.4.0-roadmap-completion`, across unreleased versions. This overrides the usual per-version branch convention for this work only. Keep the 1.3.0 manifests aligned until release scope and version are reconciled. No production, submission, tag, merge or SEO changes.
