@@ -1,7 +1,7 @@
 # Lumi · TALLY’s AI study coach
 
 **Planning only · 19 December 2026**  
-Approved name: Lumi. Avatar reference: [Visi by joshkim456](https://github.com/joshkim456/visi). The model, provider, avatar figure and final layout remain open. This plan starts from TALLY v1.3.0 on `feat/ai-study-coach`.
+Approved name: Lumi. Avatar reference: [Visi by joshkim456](https://github.com/joshkim456/visi). Approved architecture: Cloudflare Workers AI with GPT-OSS-20B and a local rules-based fallback. Avatar figure and final layout remain open. This plan starts from TALLY v1.3.0 on `feat/ai-study-coach`.
 
 ## Student experience
 
@@ -17,9 +17,24 @@ Opening the form prefills only the subject. The student supplies the actual dura
 
 1. **Read verified records.** Reuse Dashboard selectors for confirmed sessions, goals, confidence and exams. Count today and the previous six local dates. Keep the historical lowest confidence separate from the latest rating. Recompute after edits, deletions and date rollover. Withhold personalized advice on stale or unreadable data. For an empty profile, offer to log a first session.
 2. **Generate local suggestions.** Start with TALLY’s existing revision priority. Explain each suggestion with a recorded date, rating or upcoming exam. Respect the student’s available time. Cap remaining goal time at zero. Never infer that an unlogged day means no study occurred. Keep these rules available offline in an already loaded app.
-3. **Add optional AI explanations.** Evaluate on-device and hosted options before selecting a provider. Keep calculations in TALLY. Validate generated claims against the supplied facts and fall back to clearly labeled local suggestions on mismatch, timeout or failure. Treat subject names as untrusted text. The model cannot write records or trigger actions. Require explicit opt-in and a data preview before any external request. Send only necessary aggregates, omit raw notes and identifiers, and never embed provider secrets in browser code. Keep core features account-free.
+3. **Add optional AI explanations.** Use the Cloudflare Worker described below. Keep calculations in TALLY. Validate generated claims against the supplied facts and fall back to clearly labeled local suggestions on mismatch, timeout or failure. Treat subject names as untrusted text. The model cannot write records or trigger actions. Require explicit opt-in and a data preview before any external request. Send only necessary aggregates, omit raw notes and identifiers, and never embed provider secrets in browser code. Keep core features account-free.
 4. **Connect the interface and avatar.** Use existing typography, themes and keyboard navigation. Show recommendations as accessible text. Keep one coach state across entry points. Coordinate shared Dashboard and storage changes with the roadmap branch before integration.
 5. **Verify and document.** Record the tested commit, commands, results, skipped cases and screenshots in both themes. Update the README, dependency inventory and tool disclosures for components actually used. Describe rules and model-generated output accurately.
+
+## Cloudflare setup and operating limits
+
+1. Sign in to the [Cloudflare dashboard](https://dash.cloudflare.com/) and select Workers Free. Keep TALLY on Vercel. No DNS migration, database, OpenAI account or paid plan is needed for this design.
+2. During implementation, configure a dedicated Worker named `tally-lumi` with the [Workers AI binding](https://developers.cloudflare.com/workers-ai/get-started/workers-wrangler/) named `AI`. The Wrangler JSON configuration includes `"ai": { "binding": "AI" }`. Use local Wrangler login for deployment. Never commit credentials.
+3. Pin [GPT-OSS-20B](https://developers.cloudflare.com/workers-ai/models/gpt-oss-20b/) on the server with `env.AI.run("@cf/openai/gpt-oss-20b", { messages })`. Expose only a bounded POST /coach request on the Worker. Configure the public endpoint URL in TALLY after testing. Keep cloud mode off until explicitly enabled.
+4. Monitor the shared [free allowance](https://developers.cloudflare.com/workers-ai/platform/pricing/) of 10,000 neurons per day. Usage varies with token counts. Keep a local answer available even when the entire quota is exhausted.
+
+### Request and fallback behavior
+
+Compute and display a useful local plan first. Only send a student-approved coaching intent and compact verified metrics using temporary subject aliases. Resolve names locally. Omit raw chat history, free-form labels, dates of birth and notes. Review [Cloudflare data handling](https://developers.cloudflare.com/workers-ai/platform/data-usage/) and eligibility for student use before enabling real data. Use fictional records for tests.
+
+Allow only approved origins, validate the request schema and size, enforce independent rate limits and cap output tokens. CORS alone cannot prevent abuse. Disable prompt and response logging and caching. Return only validated final text. Never expose reasoning traces. Ignore late replies after edits or navigation.
+
+For offline use, declined consent, timeout, 429, exhausted quota, malformed answers or provider errors, retain the local plan labeled **Local suggestions**. Do not retry automatically or send data to another provider. Test all failure paths, zero outbound calls in local mode, and successful inference with fictional data before enabling cloud mode.
 
 ## Visi integration reference
 
