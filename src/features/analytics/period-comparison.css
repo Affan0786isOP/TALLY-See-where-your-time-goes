@@ -1,0 +1,84 @@
+.period-comparison {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-surface);
+}
+
+.period-comparison :where(h2, p, dl, dd) {
+  margin: 0;
+}
+
+.period-comparison h2 {
+  font-size: var(--text-section-size);
+  line-height: var(--text-section-lh);
+}
+
+.period-comparison__periods {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.period-comparison__row {
+  display: grid;
+  min-inline-size: 0;
+  align-content: start;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  background: var(--color-canvas);
+  border-radius: var(--radius-control);
+  overflow-wrap: anywhere;
+}
+
+.period-comparison__row dt,
+.period-comparison__change {
+  font-weight: 700;
+}
+
+.period-comparison__dates,
+.period-comparison__note,
+.period-comparison__total:not([data-logged]) {
+  color: var(--color-secondary);
+}
+
+.period-comparison__dates,
+.period-comparison__note {
+  font-size: var(--text-label-size);
+  line-height: var(--text-label-lh);
+}
+
+.period-comparison__total[data-logged] {
+  font: 700 var(--text-section-size) / var(--text-section-lh) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.period-comparison__bar {
+  display: block;
+  inline-size: 100%;
+  block-size: var(--space-1);
+  margin-block-start: var(--space-1);
+  border-radius: 2px;
+}
+
+.period-comparison__track {
+  fill: var(--color-track);
+}
+
+.period-comparison__fill {
+  fill: var(--color-primary);
+}
+
+@media (min-width: 36rem) {
+  .period-comparison {
+    padding: var(--space-6);
+  }
+
+  .period-comparison__periods {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
