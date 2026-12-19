@@ -59,3 +59,31 @@ Try one semantics-preserving change first: reduce the decorative confidence icon
 The isolated candidate replaced per-dot elements with geometrically equivalent grouped paths; no other changes were compared. Measured all five ratings at both widths in both themes, with and without forced colors (40 actual glyph comparisons). Size, computed color and accessible labels were unchanged; arc antialiasing differed by at most 2/255 at some edge pixels. The normal History, filters, CSV and edit regression subset passed **114**, with four expected viewport skips. The candidate was not committed.
 
 Four fresh trace-off runs in original/candidate/candidate/original order yielded paired dense medians of 2,418→2,043 ms and 2,257→2,088 ms. Pooled medians were 2,338→2,075 ms (11% lower), but sample ranges overlapped (original 1,501–2,837 ms and candidate 1,737–2,606 ms); an earlier original-only run also reached ~2,004 ms median. The small fixture was nearly unchanged (roughly 109→113 ms median). The effect was directionally positive but not clear enough to justify keeping a visual implementation change, and the synthetic dense interaction still took around two seconds. Retain the original glyph and test a larger layout change separately. No real-phone or INP claim.
+
+## Offscreen row layout: faster in stress, not enabled
+
+This was a local-only CSS experiment on the original glyph and exact same compiled JS (`9c2ff19e…`). Apply the following only in a disposable copy of `src/styles/app.css`, rebuild it and run the unchanged trace-off benchmark against the rebuilt original and candidate in serial. Keep the single-day concentration of 1,439 rows in the 1,499-row fixture. The two height estimates came from ordinary row interiors in the uncontained build; they do not bound long wrapping rows.
+
+```css
+@supports (content-visibility: auto) and (contain-intrinsic-block-size: auto 136px) {
+  .history-day > ul > li {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 136px;
+  }
+  @media (min-width: 768px) {
+    .history-day > ul > li { contain-intrinsic-block-size: auto 44px; }
+  }
+}
+```
+
+| Trace-off probe under 4× artificial Chromium CPU throttle | Original median / worst | Candidate median / worst |
+| --- | ---: | ---: |
+| Clear filters, 61 rows | 111 / 124 ms | 77 / 253 ms |
+| Clear filters, 1,499 rows | 2,142 / 2,551 ms | 708 / 839 ms |
+| Separate scripted jump to dense row 951 through two frames | 80 / 83 ms | 125 / 138 ms |
+
+Five measured samples per workload after a warm-up, one loopback browser worker. The dense restore median was about 67% lower and the longest overlapping task moved from 2,448 to 707 ms. The extra 45 ms on the separate scripted deep jump is deferred layout work, not a direct measurement of swiping. Do not claim an improvement on ordinary small lists or interpret this as INP or a real-phone result. Candidate built CSS SHA-256 `9a2958ad0791b7ddefd330a9392c35d790c032d9ba3569a8c4af70befbbe7c46`; JS bytes remained identical.
+
+Both builds passed **12/12** targeted cases at 320 and 1280 px across Chromium 158, Firefox 162 and WebKit 27.2. Cases exercised wrapped rows, focus outline clearance, offscreen accessibility snapshots, keyboard activation, exact study and CSV bytes, and Edit/More/Delete focus. Distant More → Cancel kept the same visible button focused, with viewport and button top within 4 px. Playwright mobile WebKit used a programmatic scroll fallback, not a wheel/screen gesture.
+
+**Decision:** Do not add it to the normal stylesheet yet. Native browser Find was not verified (headless evidence and DOM labels do not establish it). A real headed check should search for a unique offscreen topic via the actual Find bar, close it and reach or activate the row by keyboard; also check physical phone swipes with tall mixed rows, scrollbar changes, and spoken assistive technology on the engines that matter. The [CSS Containment specification](https://www.w3.org/TR/css-contain-2/#content-visibility) explains why `auto` can retain document access, and why size estimates can still shift scroll. The feature guard's non-supporting fallback is unmodified but wasn't exercised in an actual non-supporting browser. No pagination, DOM removal or runtime change was accepted.
