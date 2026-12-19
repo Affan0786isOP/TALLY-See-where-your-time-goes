@@ -184,3 +184,90 @@ test('exact legacy App on the same origin adds and clears only its own fictional
     contentType: 'application/json',
   });
 });
+
+test('exact legacy App Add repair and Clear cannot change the unified candidate transaction', async ({ page, context, browser }, testInfo) => {
+  const candidateEntry = origin + '/tests/qa/unified-profile-authority-fixture.html';
+  await page.goto(candidateEntry);
+  await expect(page.getByRole('heading', { name: 'Fictional profile authority' })).toBeVisible();
+  const seed = await page.evaluate(() => window.qaUnifiedAuthority.initialize());
+  if (seed.kind !== 'committed') throw Error('Unified candidate initialization did not commit.');
+  const row: Session = {
+    ...OLD_SEED,
+    id: '26cfac9e-03d6-44d7-a428-b4d61cd13c10',
+    subject: 'Fictional candidate session',
+  };
+  const saved = await page.evaluate(({ expected, row }) => window.qaUnifiedAuthority.mutate({
+    expected, token: 'candidate-add', command: { kind: 'add', session: row },
+  }), { expected: seed.value.stamp, row });
+  if (saved.kind !== 'committed') throw Error('Initial candidate Add did not commit.');
+  const pending = await page.evaluate(expected => window.qaUnifiedAuthority.mutate({
+    expected, token: 'candidate-pending', command: { kind: 'queue-review', draft: { id: 'fictional-review', activeMs: 65000 } },
+  }), saved.value.after);
+  if (pending.kind !== 'committed') throw Error('Candidate review did not commit.');
+  const readCandidate = (tab: Page) => tab.evaluate(() => window.qaUnifiedAuthority.inspect());
+  const stable = await readCandidate(page);
+  if (stable.kind !== 'committed') throw Error('Expected candidate snapshot.');
+  expect(stable.value.stamp).toMatchObject({ epoch: 0, revision: 2 });
+  expect(stable.value.sessions).toEqual([row]);
+  expect(stable.value.pending).toEqual([{ id: 'fictional-review', activeMs: 65000 }]);
+  // Compare the complete structured-clone record (including stamps/receipts).
+  // This does not address the browser's internal DB file representation.
+  const stableBytes = JSON.stringify(stable.value);
+  expect(await inspectLegacy(page)).toEqual({ primary: null, recovery: null });
+
+  // Only the disposable context receives fictional old unversioned bytes.
+  await page.evaluate(raw => localStorage.setItem('tally.data', raw), LEGACY_BACKUP);
+  const legacy = await context.newPage();
+  await legacy.clock.setFixedTime(new Date(TODAY + 'T12:00:00+05:30'));
+  await legacy.goto(origin + LEGACY_PREFIX + '#/dashboard');
+  expect(new URL(legacy.url()).origin).toBe(new URL(page.url()).origin);
+  const oldData = legacy.getByRole('region', { name: 'Sample data and reset' });
+  await expect(oldData).toBeVisible();
+  const repaired = await inspectLegacy(legacy);
+  expect(repaired.primary).not.toBe(LEGACY_BACKUP);
+  expect(repaired.recovery).toBe(LEGACY_BACKUP);
+  expect(await readCandidate(page)).toEqual(stable);
+
+  await add(legacy, 'Fictional legacy session', '15');
+  const withLegacyAdd = await inspectLegacy(legacy);
+  expect(withLegacyAdd.primary).toContain('Fictional legacy session');
+  expect(withLegacyAdd.primary).not.toContain('Fictional candidate session');
+  expect(withLegacyAdd.recovery).toBe(LEGACY_BACKUP);
+  expect(await readCandidate(page)).toEqual(stable);
+
+  await oldData.getByRole('button', { name: 'Clear all data', exact: true }).click();
+  await legacy.getByRole('dialog', { name: 'Clear all data?' })
+    .getByRole('button', { name: 'Clear all data', exact: true }).click();
+  await expect(legacy.getByRole('status').getByText('All data cleared · Weekly goal back to 10 h', { exact: true })).toBeVisible();
+  expect(await inspectLegacy(legacy)).toEqual({ primary: null, recovery: null });
+  const candidatePeer = await context.newPage();
+  await candidatePeer.goto(candidateEntry);
+  const observed = await readCandidate(candidatePeer);
+  if (observed.kind !== 'committed') throw Error('Candidate disappeared after legacy clear.');
+  expect(JSON.stringify(observed.value)).toBe(stableBytes);
+
+  const cleared = await page.evaluate(expected => window.qaUnifiedAuthority.mutate({
+    expected, token: 'candidate-reset', command: { kind: 'reset', confirm: true },
+  }), stable.value.stamp);
+  if (cleared.kind !== 'committed') throw Error('Candidate reset itself did not commit.');
+  expect(cleared.value.after).toMatchObject({ epoch: 1, revision: 0 });
+  expect(await candidatePeer.evaluate(expected => window.qaUnifiedAuthority.mutate({
+    expected, token: 'candidate-stale-review', command: { kind: 'queue-review', draft: { id: 'stale-fictional-review', activeMs: 65000 } },
+  }), observed.value.stamp)).toEqual({ kind: 'blocked', reason: 'stale' });
+  const afterClear = await readCandidate(candidatePeer);
+  expect(afterClear).toMatchObject({ kind: 'committed', value: { sessions: [], pending: [], receipts: [cleared.value] } });
+
+  const afterResetRow = { ...row, subject: 'New fictional candidate session' };
+  const added = await candidatePeer.evaluate(({ expected, afterResetRow }) => window.qaUnifiedAuthority.mutate({
+    expected, token: 'candidate-fresh', command: { kind: 'add', session: afterResetRow },
+  }), { expected: cleared.value.after, afterResetRow });
+  expect(added).toMatchObject({ kind: 'committed', value: { after: { epoch: 1, revision: 1 } } });
+  await candidatePeer.reload();
+  expect(await readCandidate(candidatePeer)).toMatchObject({ kind: 'committed', value: { sessions: [afterResetRow], pending: [] } });
+  expect(await inspectLegacy(legacy)).toEqual({ primary: null, recovery: null });
+  await testInfo.attach('exact-legacy-unified-profile-boundary', {
+    body: JSON.stringify({ ...bundleProof, engine: browser.version(), legacyAddRepairClear: true,
+      candidateStableAcrossLegacy: true, candidateEpochResetAndWrite: true }),
+    contentType: 'application/json',
+  });
+});
