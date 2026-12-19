@@ -126,3 +126,5 @@ Contributor-pinned Node 24.18.0/npm 11.16.0: 834 local tests passed and the comp
 ### Full browser rerun after public reflow
 
 On exact runtime `1a71d5ae78a4c25f11ca86ddd349fc9141c69592`, the complete local default Chromium run passed **547** with five expected skips (3.9 minutes). The separate Chromium/Firefox/WebKit run passed all **318** with no skips (8.5 minutes). Both exited 0 using contributor-pinned Node 24.18.0. Suites overlap; this is not hosted, Actions, native-zoom or physical-device verification.
+
+- [Weekly comparison read-source proof](roadmap-sprint-period-comparison-card.md#read-source-eligibility-is-fixture-only): repaired and missing primaries cannot masquerade as complete history in the model. 29 targeted and 863 full local cases passed; application output unchanged and no Dashboard integration.

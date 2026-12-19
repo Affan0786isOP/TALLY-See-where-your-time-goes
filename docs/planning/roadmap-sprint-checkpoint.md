@@ -21,7 +21,7 @@ Affan paused at 2:28 p.m. IST and resumed work at 2:36 p.m. IST on 19 December. 
 - Focus clock, isolated IndexedDB, frozen review, test-only consent and App navigation. The [clean browser restart test](roadmap-sprint-focus-full-restart.md) verifies a pre-deadline countdown in a disposable Chromium profile. The [pending review fixture](roadmap-sprint-focus-pending-review.md) verifies one completed fictional review without a History write. No default Focus route or timer-to-History write.
 - Versioned study-profile receipts, sealed synthetic snapshots and test-only guarded Add. No actual migration or live-copy promise.
 - v1.4 file envelope, validation, backup preview and Undo/reminder eligibility. No normal app backup, Restore, Undo or automatic reminders.
-- [v1.5 comparison card](roadmap-sprint-period-comparison-card.md), [v1.7 Compact experiment](../../tests/fixtures/density-preview/README.md), and [v1.8 study-return recap](roadmap-sprint-study-return.md). Study comparison and recap need a confirmed read source and a placement decision. The Compact savings do not justify storing a preference now.
+- [v1.5 comparison card](roadmap-sprint-period-comparison-card.md), [v1.7 Compact experiment](../../tests/fixtures/density-preview/README.md), and [v1.8 study-return recap](roadmap-sprint-study-return.md). Study comparison and recap need a confirmed read source and a placement decision. The [weekly eligibility fixture](roadmap-sprint-period-comparison-card.md#read-source-eligibility-is-fixture-only) models refusal of incomplete histories; the actual Dashboard source is not wired. The Compact savings do not justify storing a preference now.
 
 ## Gate before normal shared writes
 

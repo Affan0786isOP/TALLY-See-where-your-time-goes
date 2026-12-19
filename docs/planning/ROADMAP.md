@@ -12,7 +12,7 @@ The table below covers the private [one-branch sprint](roadmap-sprint-checkpoint
 | --- | --- | --- |
 | **v1.3 Focus** | Timer and review paths verified in isolated tests, including full browser restart and a single pending review with no History write. | Normal app activation, production review storage, explicit History save and verified shared-write behavior. |
 | **v1.4 Data protection** | CSV is active. JSON download/read-back, read-only restore preview, Undo eligibility and versioned-copy checks are fixture-only. | A full usable backup schema, approved app placement, reliable restore/Undo and profile migration. |
-| **v1.5 Patterns** | Local-date comparison math and a tested standalone card. | Confirmed live read source, placement, and other proposed analytics. |
+| **v1.5 Patterns** | Local-date comparison math, a tested standalone card, and [fixture-only read eligibility](roadmap-sprint-period-comparison-card.md#read-source-eligibility-is-fixture-only). | Confirmed live read source, placement, and other proposed analytics. |
 | **v1.6 Revision** | Manual first-due shortcut prefills only the subject. | Other planning and revision proposals. |
 | **v1.7–v1.8 Customization and recap** | Non-persisted Compact layout and a private recap demonstrated separately. | User-facing scope and integration; neither is enabled. |
 | **v1.9 Wider-use quality** | Keyboard (including Manage exams), enlarged-text public-page reflow, recovery-label and confidence-scale fixes; verified judge guide, screenshots and draft script. | Physical-device/assistive-technology checks, release artifacts and broader usability work. Offscreen History layout is not enabled. |
