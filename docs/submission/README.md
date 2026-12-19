@@ -1,6 +1,8 @@
 # Review Tally in five minutes
 
-This walkthrough covers [v1.1.2](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/tree/7f4e0fde5d2cb6a634106a0b92e36dc04286cbe0). Use a fresh browser profile so the example stays separate from personal study records. Follow the [local setup](../../README.md#run-locally) or start with the [screenshot gallery](../assets/screenshots/README.md).
+[Project brief and rubric](../IAIB-2026-StudySprint.md) · [Screenshot gallery](../assets/screenshots/README.md)
+
+On a first visit, choose **Open TALLY** on Home to reach Dashboard. Use a fresh browser profile so the example stays separate from personal study records. Follow the [local setup](../../README.md#run-locally) or start with the [screenshot gallery](../assets/screenshots/README.md).
 
 ## Check the study planner
 
@@ -16,6 +18,6 @@ The Science example tests two different questions. The reminder reflects subsequ
 
 ## Trace a release
 
-Start with the [changelog](../../CHANGELOG.md) for user-visible changes, then follow the [version history](../../HISTORY.md) to the commits. The first twelve versions were reconstructed during migration. Their PR dates describe that migration. [PR #17](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/pull/17) is the merge for this baseline.
+Start with the [changelog](../../CHANGELOG.md) for user-visible changes, then follow the [version history](../../HISTORY.md) to the commits. The first twelve versions were reconstructed during migration. Their PR dates describe that migration. [PR #19](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/pull/19) brought Home and About into main at [bc9ffb6](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/bc9ffb6658919f35cae485662d74941e1453b21e).
 
 For a local review, run the [verification commands](../../README.md#verify) and record the checked-out SHA, browser, Node version and results. The table above gives expected outcomes. See [tools and credits](tool-disclosures.md) for the development workflow and AI assistance.

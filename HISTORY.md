@@ -6,6 +6,10 @@ The repository is private. Passing a milestone does not authorize deployment or 
 
 The Dashboard source at c6ed3de contains two milestones. Version 0.6.0 includes weekly goals and their regression tests. Version 0.7.0 restores the subject charts, confidence rankings and their test cases.
 
+## v1.2 integration
+
+[Home and About #18](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/pull/18) and [About redesign #20](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/pull/20) merged in order into `v1.2-integration`. [PR #19](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/pull/19) merged the series into main at `bc9ffb6` on 19 December 2026. The branch history preserves both milestones.
+
 ## v1.2.1-about-page (unreleased)
 
 The [About review](docs/planning/v1.2.1-about-page.md) records verification and links to the screenshots. The branch starts at integration commit e11524c.
