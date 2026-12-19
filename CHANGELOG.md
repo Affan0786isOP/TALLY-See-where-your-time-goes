@@ -2,6 +2,8 @@
 
 ## Unreleased · roadmap completion
 
+- Hide private progress summaries when another tab changes the profile. Preserve unsaved choices and close sharing previews when preferences change.
+- Restore keyboard focus to the About heading after a slow first load.
 - Keep Focus run links with confirmed records across JSON restore and Undo. Check the Undo deadline on every profile launch and show recovery guidance if cleanup fails.
 - Save Pomodoro transitions and show estimated finish times in Focus setup.
 - Apply saved date and study-time formats to the Dashboard, History actions and period comparisons. Reset appearance without resetting formats or study records.

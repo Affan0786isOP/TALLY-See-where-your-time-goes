@@ -1,5 +1,5 @@
 import { addDays, isStudyDate } from './calendar';
-import type { Session } from './session';
+import { whole, type Session } from './session';
 import { formatDuration } from './week';
 
 // Optional, local-only engagement. Every feature is off until the student opts in and
@@ -29,7 +29,7 @@ export function isProgressOptions(value: unknown): value is ProgressOptions {
   const rest = o.restDates;
   return ['streaks', 'recap', 'milestones', 'personalBests', 'celebrations'].every(key => typeof o[key] === 'boolean')
     && Array.isArray(rest) && rest.length <= MAX_REST_DATES
-    && rest.every((date, i) => isStudyDate(date) && (i === 0 || (rest[i - 1] as string) < date));
+    && [...rest].every((date, i) => isStudyDate(date) && (i === 0 || (rest[i - 1] as string) < date));
 }
 
 /** Adds a valid, new rest date in order; null when it is invalid, a duplicate, or over the cap. */
@@ -38,9 +38,11 @@ export function addRestDate(dates: readonly string[], date: string): string[] | 
   return [...dates, date].sort();
 }
 
-// Future-dated or malformed rows (clock moved back) never count; an invalid today counts nothing.
+// Only valid study dates through today and valid logged minutes contribute to progress.
 const confirmed = (sessions: readonly Session[], today: string) =>
-  isStudyDate(today) ? sessions.filter(s => isStudyDate(s.studyDate) && s.studyDate <= today) : [];
+  isStudyDate(today)
+    ? sessions.filter(s => isStudyDate(s.studyDate) && s.studyDate <= today && whole(s.minutes, 1440))
+    : [];
 
 // True when every date strictly between a and b is a planned rest date.
 function bridged(a: string, b: string, rest: ReadonlySet<string>): boolean {
@@ -51,7 +53,8 @@ function bridged(a: string, b: string, rest: ReadonlySet<string>): boolean {
 /** Consecutive study dates where planned rest dates neither extend nor break a run. */
 export function progressStreak(sessions: readonly Session[], today: string, restDates: readonly string[]) {
   const rest = new Set(restDates);
-  const dates = [...new Set(confirmed(sessions, today).map(s => s.studyDate))].sort();
+  const dates = [...new Set(confirmed(sessions, today).map(s => s.studyDate))]
+    .filter(date => !rest.has(date)).sort();
   let longest = 0;
   let run = 0;
   let last = '';

@@ -12,6 +12,7 @@ import './progress.css';
 type Props = {
   sessions: readonly Session[];
   today: string;
+  verified?: boolean;
   options?: ProgressOptions;
   save: (value: ProgressOptions) => Promise<boolean>;
 };
@@ -117,9 +118,9 @@ function SharePreview({ lines }: { lines: string[] }) {
 }
 
 /** Optional, local-only progress. The parent owns persistence through `save` and mounting. */
-export function Progress({ sessions, today, options = DEFAULT_PROGRESS_OPTIONS, save }: Props) {
+export function Progress({ sessions, today, verified = true, options = DEFAULT_PROGRESS_OPTIONS, save }: Props) {
   const headingId = useId();
-  const valid = isStudyDate(today);
+  const valid = verified && isStudyDate(today);
   const streak = valid && options.streaks ? progressStreak(sessions, today, options.restDates) : null;
   const milestones = valid && options.milestones ? milestonesReached(sessions, today) : [];
   const fresh = valid && options.milestones && options.celebrations ? milestonesReachedToday(sessions, today) : [];
@@ -130,7 +131,7 @@ export function Progress({ sessions, today, options = DEFAULT_PROGRESS_OPTIONS, 
     <section className="progress" aria-labelledby={headingId}>
       <h2 id={headingId}>Progress</h2>
       <p className="progress__note">Optional and private. Nothing is shared, uploaded or tracked.</p>
-      {!valid && <p role="alert">Progress is unavailable. The local date could not be verified.</p>}
+      {verified && !valid && <p role="alert">Progress is unavailable. The local date could not be verified.</p>}
 
       {fresh.length > 0 && (
         <p className="progress__celebrate" role="status">Milestone reached today: {fresh.map(m => m.label).join(', ')}.</p>
@@ -166,7 +167,7 @@ export function Progress({ sessions, today, options = DEFAULT_PROGRESS_OPTIONS, 
 
       {valid && options.recap && <StudyReturnRecap source={{ kind: 'confirmed-sessions', sessions }} today={today} />}
 
-      {valid && <SharePreview lines={lines} />}
+      {valid && <SharePreview key={JSON.stringify(options)} lines={lines} />}
 
       <Settings options={options} save={save} />
     </section>

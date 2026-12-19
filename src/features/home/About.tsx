@@ -1,17 +1,20 @@
+import type { Ref } from 'react';
 import { DUE_AFTER_DAYS } from '../../domain/reminders';
 import { formatDuration } from '../../domain/week';
 import { Confidence, Lock, OpenTally } from './PublicParts';
 import { added, dayLabels, due, github, goal, lowest, portfolio, progress, revised, science, total, updatedProgress, updatedTotal } from './example';
 import './about.css';
 
-export function About() {
+export type AboutProps = { headingRef: Ref<HTMLHeadingElement> };
+
+export function About({ headingRef }: AboutProps) {
   const reminder = due.find(row => row.subject === science.subject);
   return (
     <>
       <section className="about-hero" aria-labelledby="about-title">
         <div className="about-intro">
           <div className="figure-label">About Tally</div>
-          <h1 id="about-title" tabIndex={-1}>
+          <h1 id="about-title" ref={headingRef} tabIndex={-1}>
             What should I<br /> <span>revise</span> next?
           </h1>
           <p>You spent 30 minutes on Maths and 30 on Science. Maths felt clear. Science still felt shaky. Which would you revisit tomorrow?</p>

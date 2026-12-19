@@ -28,3 +28,7 @@ Last verified Pomodoro push ecb168f50cbf693e8fa07c2f621738130145c5f4. See VERIFY
 ### Focus and reporting checkpoint
 
 Storage push 09ecebfa1e40efb93400a1dd2f6476de65f68d38 and reports push baf685baa4643e83df0113ce44143e031e980090 verified. Continue V17 formats, then run npm run check and the QA matrix with one browser worker. Review FT-15 under Firefox and WebKit, especially restart persistence. S0 and manual device gates remain open. GPT workers returned workspace credit errors on the V17 batch. Sonnet received the three independent assignments.
+
+### Progress and privacy
+
+Last verified remote before this increment was 09089537b9739056540f0b8376aedd4c497b3070. V18-001 through 007 passed selected-profile review. GPT workers resumed. Check offline CSV, enlarged text, interaction timings and current S0 evidence next. The original profile still has legacy storage limits. Use the latest VERIFY entries over earlier checkpoint instructions.

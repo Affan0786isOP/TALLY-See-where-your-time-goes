@@ -178,11 +178,17 @@ export async function openProfile(id: string): Promise<ComponentProps<typeof App
     profileSummary() {
       const reviewed = current.stamp;
       const count = (n: number, label: string) => n + ' ' + label + (n === 1 ? '' : 's');
+      const plan = current.workspace?.plan;
       const description = [
         count(current.presets?.items.length ?? 0, 'preset'),
         count(current.data.sessions.length, 'session'), count(current.data.exams.length, 'exam'),
         count(current.focus.pending.length, 'pending review'), current.focus.run ? 'one timer' : 'no timer',
-        ...(current.workspace ? ['study plans, progress choices and personal preferences'] : []),
+        ...(current.credits?.length ? [count(current.credits.length, 'confirmed Focus link')] : []),
+        ...(plan ? [count(plan.subjectGoals.length, 'subject goal'), count(plan.examTargets.length, 'exam target'),
+          count(plan.timetable.length, 'weekly block'), count(plan.timetableOverrides.length, 'schedule change'),
+          count(plan.reviewDates.length, 'manual review date')] : []),
+        ...(current.workspace?.progress ? ['progress choices', count(current.workspace.progress.restDates.length, 'rest day')] : []),
+        ...(current.workspace?.preferences ? ['personal preferences'] : []),
         ...(current.settings ? ['Focus preferences'] : []),
         ...(current.undo ? ['one restore Undo copy'] : []),
         ...(current.activity ? ['backup history and reminders'] : []),

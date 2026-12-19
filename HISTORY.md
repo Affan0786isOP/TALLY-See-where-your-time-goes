@@ -2,6 +2,8 @@
 
 ## v1.4.0-roadmap-completion (unreleased)
 
+Progress now hides derived summaries when the profile cannot be verified and keeps unsaved choices available for review. Reset lists the affected planning and progress records.
+
 Selected profiles now retain links between confirmed Focus runs and History during backup, restore and Undo. Pomodoro settings persist with the timer.
 
 Development continues from the v1.3.0 tag on one owner-authorized branch. [The roadmap ledger](docs/planning/ROADMAP-PROGRESS.md) tracks the outstanding work through v1.9 and separate v2 exploration. The first storage change protects discovery and explicit copy in the IndexedDB candidate.

@@ -62,7 +62,7 @@ export function WorkspaceTools({ source, today, onLogRevision, verify, submit }:
           onLogRevision={onLogRevision} save={value => save({ kind: 'study-plan', value })} />
       </Tool>
       <Tool title="Personal progress">
-        <Progress sessions={data.sessions} today={today} options={workspace?.progress}
+        <Progress verified={ready} sessions={data.sessions} today={today} options={workspace?.progress}
           save={value => save({ kind: 'progress-options', value })} />
       </Tool>
       <Tool title="Preferences">

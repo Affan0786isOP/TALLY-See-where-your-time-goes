@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import type { ShellStorage } from '../../app/state';
 import { resolveTheme, systemPrefersDark, type ResolvedTheme } from '../../app/theme';
 import type { PublicRoute } from '../../app/route';
@@ -7,19 +7,39 @@ import { DUE_AFTER_DAYS } from '../../domain/reminders';
 import { readEntry } from '../../storage/local';
 import { Navbar } from '../../ui/Navbar';
 import './home.css';
+import type { AboutProps } from './About';
 import { Story } from './Story';
 import { OpenTally, PublicFooter } from './PublicParts';
 import { added, dayLabels, due, goal, progress, subjects, total } from './example';
 
 const About = lazy(() => import('./About')
   .then(module => ({ default: module.About }))
-  .catch(() => ({ default: () => (
+  .catch(() => ({ default: ({ headingRef }: AboutProps) => (
     <section>
-      <h1 tabIndex={-1}>About Tally</h1>
+      <h1 ref={headingRef} tabIndex={-1}>About Tally</h1>
       <p role="alert">This page could not load. Check your connection and reload to try again.</p>
       <button className="text-button" type="button" onClick={() => location.reload()}>Reload</button>
     </section>
   ) })));
+
+function AboutPage() {
+  const pendingFocus = useRef<Element | null>(null);
+  const rememberFocus = useCallback((status: HTMLParagraphElement | null) => {
+    if (status) pendingFocus.current = document.activeElement;
+  }, []);
+  const focusHeading = useCallback((heading: HTMLHeadingElement | null) => {
+    // The route's focus effect may have run before the lazy heading existed.
+    // Respect focus moved to another control while the page was loading.
+    if (heading && pendingFocus.current && document.activeElement === pendingFocus.current) {
+      heading.focus({ preventScroll: true });
+    }
+  }, []);
+  return (
+    <Suspense fallback={<p role="status" ref={rememberFocus}>Loading About…</p>}>
+      <About headingRef={focusHeading} />
+    </Suspense>
+  );
+}
 
 const longest = Math.max(...subjects.map(row => row.minutes));
 const days = dayLabels.map((label, index) => ({
@@ -173,7 +193,7 @@ export function Home({ storage, route }: { storage: ShellStorage; route: PublicR
         ? 'Tally could not verify your theme change. Reload to check the saved theme.'
         : 'Your theme choice could not be saved.'}</p>}
       <main>
-        {route === 'about' ? <Suspense fallback={<p role="status">Loading About…</p>}><About /></Suspense> : <>
+        {route === 'about' ? <AboutPage /> : <>
           <div className="home-hero">
             <div className="home-intro">
               <h1 tabIndex={-1}>See where your<br /> <span>time</span> goes.</h1>

@@ -47,6 +47,26 @@ test('Home closing keeps the actions, privacy note and footer together', async (
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
 });
 
+test('keyboard navigation focuses About after the first chunk finishes loading', async ({ page }) => {
+  let releaseChunk!: () => void;
+  const waitForRelease = new Promise<void>(resolve => { releaseChunk = resolve; });
+  await page.route('**/assets/About-*.js', async route => {
+    await waitForRelease;
+    await route.continue();
+  });
+  await page.goto('/#/home');
+  try {
+    const about = page.getByRole('region', { name: 'Make time count.' }).getByRole('link', { name: 'About Tally' });
+    await about.press('Enter');
+    await expect(page).toHaveURL(/#\/about$/);
+    await expect(page.getByRole('status').filter({ hasText: 'Loading About' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(0);
+  } finally {
+    releaseChunk();
+  }
+  await expect(page.getByRole('heading', { level: 1, name: 'What should I revise next?' })).toBeFocused();
+});
+
 test('empty entry, fictional week, About and Dashboard share navigation without writing records', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveURL(/#\/home$/);
