@@ -4,6 +4,8 @@
 
 ### v1.3.0 roadmap sprint — review build only
 
+The sprint is stopped at the owner's request. See the [final local results](docs/planning/roadmap-sprint-review.md#full-browser-rerun-after-the-focus-fix) and [open items](docs/planning/roadmap-sprint-checkpoint.md). This is not a release.
+
 - Download a CSV of all confirmed sessions on Dashboard or the displayed matches in History. Known stale, invalid, or incomplete data refuses the download rather than exporting a different set.
 - Open the normal study form directly from the first due revision reminder. Only the subject is prefilled; nothing is saved automatically.
 - Keep a draft when another tab’s detected change prevents a save. A detected change also blocks unsafe reset or recovery retry. These are not guarantees against simultaneous saves.

@@ -23,3 +23,7 @@ After each verified slice: inspect mobile and desktop entry points, record actio
 ## Current handoff
 
 Affan approved available subagents after the requested Astra launches were unavailable. Local baseline and branch checks have since run. For current implementation, isolated proofs, test evidence and blockers, use the [checkpoint](roadmap-sprint-checkpoint.md) and [review](roadmap-sprint-review.md). The plan remains single-branch and does not authorize release or submission.
+
+## Sprint closed
+
+Affan stopped this sprint on 19 December 2026. The branch is for review only; no remaining item is queued for automatic implementation, merge, deployment, publication, or submission. The original steps above describe the historical plan, not a live queue. Start with the [checkpoint](roadmap-sprint-checkpoint.md) and [backlog](roadmap-sprint-improvements.md) if Affan asks to resume.

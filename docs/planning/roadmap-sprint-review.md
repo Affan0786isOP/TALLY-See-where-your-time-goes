@@ -41,7 +41,7 @@ Finish the ordinary-save mitigation for observed cross-tab changes, preserving d
 
 Persistent Focus and Restore/Undo remain disabled while actual write and older-profile transition gates are unresolved. No GitHub Actions inspection, main changes, deployment, or competition submission.
 
-## Latest browser quality gate
+## Earlier browser quality gate
 
 The [Goal field](roadmap-sprint-goal-error-focus.md), [mobile Filters focus](roadmap-sprint-filter-focus.md), [exams unavailable state](roadmap-sprint-exam-readability.md), and [announcement separation](roadmap-sprint-announcement-channels.md) are in this sprint branch. The exact `b17e079` runtime passed **505 of 510** default Chromium browser cases (five expected skips, **zero failures**) and **62/62** targeted retries. The prior full run's eight ambiguous announcement selectors were resolved without weakening the single-announcement-per-change assertion; the separate renderer crash did not recur. See [the exact broader verification](roadmap-sprint-browser-regression.md). The explicitly separate simultaneous-write diagnostic still blocks real shared Focus or Restore activation.
 

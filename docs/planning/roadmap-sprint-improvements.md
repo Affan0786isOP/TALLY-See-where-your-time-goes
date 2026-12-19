@@ -1,6 +1,6 @@
 # Tally sprint · improvement backlog
 
-This is the review-branch improvement loop, not a release claim. Work in order inside this branch and keep exact source/test evidence. Check the [master roadmap](ROADMAP.md) for wider version plans.
+This is the review-branch improvement loop, not a release claim. This sprint is stopped. Treat remaining backlog items as proposals for a new owner-authorized work session, not an implementation queue. Check the [master roadmap](ROADMAP.md) for wider version plans.
 
 | Priority | Finding and decision | Implementation and acceptance |
 | --- | --- | --- |
@@ -14,3 +14,5 @@ This is the review-branch improvement loop, not a release claim. Work in order i
 | Later | More charts or forecasts should not outrun reliable records. | Start v1.5 with an explainable calendar-period comparison only after backup/restore gate. Keep later study planning, customization, milestones, accessibility and v2.0 exploration explicitly separated in the master roadmap. No accounts, sync, AI, analytics, SEO, or external data by default. |
 
 Improvement updates: record the chosen problem, observation, why now, exact commit, fixtures, test command, and remaining limitations. Re-evaluate after every verified implementation. Never use a sample result to claim all browsers, devices or stored user data are safe.
+
+The Manage exams keyboard focus defect was resolved and verified in the [final runtime](roadmap-sprint-review.md#full-browser-rerun-after-the-focus-fix).

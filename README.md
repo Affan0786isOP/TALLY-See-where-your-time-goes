@@ -21,6 +21,8 @@ Log a study session, see where the last seven days went and decide what to revis
 | Running and testing TALLY | [Local setup](#run-locally) · [Verification](#verify) · [Privacy](#privacy-and-limitations) |
 | Following development | [Version history](HISTORY.md) · [Changelog](CHANGELOG.md) · [Branch conventions](CONTRIBUTING.md) · [Roadmap](docs/planning/ROADMAP.md) |
 
+**Sprint review:** All six required StudySprint features are locally verified. See the [final verification](docs/planning/roadmap-sprint-review.md#full-browser-rerun-after-the-focus-fix) and [remaining roadmap](docs/planning/ROADMAP.md#sprint-implementation-status--19-december-2026). This branch is unreleased.
+
 ## Try it in 60 seconds
 
 1. In a fresh browser profile, choose **Open TALLY** on Home to reach Dashboard. Choose **Load sample data**. The three fictional sessions total 3 hours, or 30% of the 10-hour goal. Science has the lowest confidence and is due for revision.
