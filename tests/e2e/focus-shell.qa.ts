@@ -3,7 +3,7 @@ import { expect, primaryNavigation, test } from './fixtures';
 
 const fixture = '/tests/e2e/fixtures/focus-shell.html';
 const time = Date.UTC(2026, 11, 19, 4, 50);
-const defaultLinks = ['Home', 'Dashboard', 'History', 'Study tools'];
+const coreLinks = ['Home', 'Dashboard', 'History', 'Study tools'];
 const noWrites = { storageSet: 0, storageRemove: 0, storageClear: 0, idbOpen: 0, idbDelete: 0 };
 
 async function monitorStorage(page: Page) {
@@ -44,7 +44,7 @@ test('normal App boot never exposes Focus, including explicit Focus hash and pub
   await page.goto('/#/focus');
   await expect(heading(page, 'Dashboard')).toBeVisible();
   await expect(heading(page, 'Focus')).toHaveCount(0);
-  await expect((await primaryNavigation(page)).getByRole('link')).toHaveText(defaultLinks);
+  await expect((await primaryNavigation(page)).getByRole('link')).toHaveText([...coreLinks, 'About']);
   expect(await readStorageCalls(page)).toMatchObject(noWrites);
   expect(await fixtureWrites(page)).toBeUndefined();
 
@@ -71,7 +71,7 @@ test('fixture actual shell protects a dirty draft while preserving the temporary
   await monitorStorage(page);
   await page.goto(`${fixture}#/dashboard`);
   const nav = await primaryNavigation(page);
-  await expect(nav.getByRole('link')).toHaveText([...defaultLinks, 'Focus']);
+  await expect(nav.getByRole('link')).toHaveText([...coreLinks, 'Focus', 'About']);
   await nav.getByRole('link', { name: 'Focus', exact: true }).press('Enter');
 
   const main = page.getByRole('main');

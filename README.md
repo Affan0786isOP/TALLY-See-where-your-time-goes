@@ -30,7 +30,7 @@ Use a fresh browser profile so the example stays separate from your own records.
 
 ## What this version includes
 
-The source here is **v1.3.0**. The prepared demo video shows **v1.2.1**. To reproduce the version in this repository, run it locally. The hosted version can change independently.
+The source here is **v1.3.1**. The prepared demo video shows **v1.2.1**. To reproduce the version in this repository, run it locally. The hosted version can change independently.
 
 Compare the last seven dates with the preceding seven and inspect daily totals. **Log study** prefills the first due subject. You still choose the details and save the session yourself.
 

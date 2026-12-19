@@ -67,3 +67,7 @@ The corrected build at e235cad includes the Sonnet exam lifecycle fix and Astra'
 | Python and Node.js | Dependency inventory and evidence packaging | dependencies.tsv and Stage 12 archive | Executed |
 
 Planning tools and earlier research are recorded in 8B §8.3B. Carry those forward separately from implementation evidence.
+
+## v1.3.1 navigation
+
+ChatGPT (Codex) used GitHub and Git to review and integrate the shared navigation change. Node.js 24.18.0, npm, Vitest and Playwright supported verification. Local Chromium runs used the @sparticuz/chromium binary outside the project dependencies.

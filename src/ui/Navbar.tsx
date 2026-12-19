@@ -63,13 +63,13 @@ export function Navbar({ route, resolved, onChoose, locked, onAdd, studyRoutes =
   const home = route === 'home' || route === 'about';
   const links = (
     <>
-      <a href="#/home" aria-current={route === 'home' ? 'page' : undefined}>Home</a>
-      {home ? <a href={hrefFor('about')} aria-current={route === 'about' ? 'page' : undefined}>About</a> :
-        studyRoutes.map(name => (
-          <a key={name} href={hrefFor(name)} aria-current={name === route ? 'page' : undefined}>
-            {ROUTE_LABEL[name]}
-          </a>
-        ))}
+      <a href={hrefFor('home')} aria-current={route === 'home' ? 'page' : undefined}>Home</a>
+      {studyRoutes.map(name => (
+        <a key={name} href={hrefFor(name)} aria-current={name === route ? 'page' : undefined}>
+          {ROUTE_LABEL[name]}
+        </a>
+      ))}
+      <a href={hrefFor('about')} aria-current={route === 'about' ? 'page' : undefined}>About</a>
     </>
   );
   const openTally = <a className="nav-action" href={hrefFor('dashboard')}>Open TALLY <span aria-hidden="true">↗</span></a>;
