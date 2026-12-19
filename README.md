@@ -1,22 +1,23 @@
-# TALLY - See where your time goes
+# TALLY · See where your time goes
 
-Tally helps students log study sessions, track a weekly goal and decide what to revise. It runs in the browser without an account.
+**IAIB 2026 · StudySprint — Smart Study Planner**
 
-[Screenshot gallery](docs/assets/screenshots/README.md) · [Changelog](CHANGELOG.md) · [Version history](HISTORY.md) · [Git workflow and naming](CONTRIBUTING.md) · [Tools and credits](docs/submission/tool-disclosures.md)
+Log a study session, see where the last seven days went and decide what to revise next. TALLY keeps records in your browser and works without an account.
 
-Version 1.1.1 adds a single light and dark mode toggle with a circular reveal from the point you click or tap.
+[Try it in 60 seconds](#try-it-in-60-seconds) · [Five-minute review](docs/submission/README.md) · [Project brief](docs/IAIB-2026-StudySprint.md) · [Screenshot gallery](docs/assets/screenshots/README.md)
 
-### Navigation in v1.1.2
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/v1.2.0/dashboard-1280-dark.png">
+  <img src="docs/assets/screenshots/v1.2.0/dashboard-1280-light.png" alt="TALLY Dashboard showing three hours of study towards a ten-hour goal and a Science reminder">
+</picture>
 
-Scroll past 40 pixels to shrink the header into a floating bar. Scroll back to 40 pixels or less to expand it. With reduced motion enabled, the bar stays expanded. On short screens or with enlarged text, it scrolls away to leave room for the page. The theme icon stays still when the circular reveal finishes.
+## Explore the project
 
-## Home and About in v1.2 (unreleased)
-
-A first visit opens Home. **How it works** follows a fictional week through one more Science session. About shows why Sunday’s session clears the reminder, how it takes the weekly total from 30% to 35% and where your records stay. **Open TALLY** takes you to Dashboard. Neither public page loads samples into your records.
-
-A visit to the bare address opens Dashboard when this browser has saved sessions or exams. Use `/#/home` or `/#/about` to visit the public pages directly. The study routes remain `/#/dashboard`, `/#/history` and `/#/study-tools`. The header switches to a menu on narrow screens.
-
-See the [v1.2.0 handoff](docs/planning/v1.2.0-handoff.md) and [v1.2.1 About review](docs/planning/v1.2.1-about-page.md) for verification.
+| For | Start here |
+| --- | --- |
+| Evaluating the six required features | [Review guide](docs/submission/README.md) · [Scoring criteria](docs/IAIB-2026-StudySprint.md#10-evaluation--100-marks) · [Tools and credits](docs/submission/tool-disclosures.md) |
+| Running and testing TALLY | [Local setup](#run-locally) · [Verification](#verify) · [Privacy](#privacy-and-limitations) |
+| Following development | [Version history](HISTORY.md) · [Changelog](CHANGELOG.md) · [Branch conventions](CONTRIBUTING.md) · [Roadmap](docs/planning/ROADMAP.md) |
 
 ## Try it in 60 seconds
 
@@ -25,7 +26,24 @@ See the [v1.2.0 handoff](docs/planning/v1.2.0-handoff.md) and [v1.2.1 About revi
 3. Open **History**. Search for Science, filter by date or subject, and edit the newest session. Use **More** to delete it after checking the daily total.
 4. Open **Study tools** to add an exam. The next upcoming exam appears on Dashboard. Past exams stay available in Study tools.
 
-![Tally Dashboard with three sample hours and a Science reminder](docs/assets/screenshots/dashboard-desktop-light.png)
+## Home and About in v1.2.1
+
+A first visit opens Home. **How it works** follows a fictional week through one more Science session. About shows why Sunday’s session clears the reminder, how it takes the weekly total from 30% to 35% and where your records stay. **Open TALLY** takes you to Dashboard. Neither public page loads samples into your records.
+
+A visit to the bare address opens Dashboard when this browser has saved sessions or exams. Use `/#/home` or `/#/about` to visit the public pages directly. The study routes remain `/#/dashboard`, `/#/history` and `/#/study-tools`. The header switches to a menu on narrow screens.
+
+See the [v1.2.0 handoff](docs/planning/v1.2.0-handoff.md) and [v1.2.1 About review](docs/planning/v1.2.1-about-page.md) for verification.
+
+<details>
+<summary>Theme and navigation changes in v1.1</summary>
+
+Version 1.1.1 adds a single light and dark mode toggle with a circular reveal from the point you click or tap.
+
+### Navigation in v1.1.2
+
+Scroll past 40 pixels to shrink the header into a floating bar. Scroll back to 40 pixels or less to expand it. With reduced motion enabled, the bar stays expanded. On short screens or with enlarged text, it scrolls away to leave room for the page. The theme icon stays still when the circular reveal finishes.
+
+</details>
 
 ## How Tally calculates progress
 
