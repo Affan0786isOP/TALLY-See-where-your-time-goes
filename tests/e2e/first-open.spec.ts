@@ -131,6 +131,7 @@ for (const theme of ['light', 'dark']) {
     await openData(page);
     await sample(page).click();
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await openData(page);
     await clear(page).click();
     await expect(dialog(page)).toBeVisible();
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
