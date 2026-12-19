@@ -1,0 +1,3 @@
+# Typed Focus IndexedDB storage evidence
+
+Set `TALLY_S0_SPIKE=1` and run the opt-in `focus-run-spike` cases under `playwright.qa.config.ts`. Three cases each in Chromium 158, Firefox 162 and WebKit 27.2: **9/9 passed**. In fresh fictional contexts, two empty readers competed and one transaction admitted a validated run; both pages reloaded the same winner. A paused 120-second run reloaded, refused a stale revision and resumed with exactly 45 seconds elapsed/75 left. Corrupt storage failed validation without a replacement or repair. Fictional `tally.data` bytes were unchanged. No Focus route, reset integration, actual student history, or proof of old-tab coordination.
