@@ -4,7 +4,7 @@ The branch is a private review candidate, not a release. This checkpoint separat
 
 Affan paused at 2:28 p.m. IST and resumed work at 2:36 p.m. IST on 19 December. The same private branch and local-only limits apply.
 
-**834** local tests passed. The earlier keyboard-fix runtime passed **545** default Chromium checks (five expected skips) and **312** checks in the separate Chromium, Firefox and WebKit suite. These local suites overlap; neither verifies hosted or physical-device behavior. [Runtime and exact results](roadmap-sprint-review.md#full-browser-rerun-after-the-focus-fix).
+**834** local tests passed. The earlier keyboard-fix runtime passed **545** default Chromium checks (five expected skips) and **312** checks in the separate Chromium, Firefox and WebKit suite. These local suites overlap; neither verifies hosted or physical-device behavior. The mounted comparison runtime passed **868** local tests, **559** default Chromium cases (five expected skips), **354** overlapping cross-browser cases, and **12** separate standalone-card cases. See the [exact verification record](roadmap-sprint-period-comparison-card.md#full-local-regression). [Runtime and exact results](roadmap-sprint-review.md#full-browser-rerun-after-the-focus-fix).
 
 ## Enabled in the branch app
 

@@ -6,7 +6,7 @@ Tally helps students record study time, understand confidence and choose what to
 
 ## Sprint implementation status · 19 December 2026
 
-The table below covers the private [one-branch sprint](roadmap-sprint-checkpoint.md), not a released version. All six mandatory StudySprint features passed the [local judge walkthrough](../submission/README.md#six-required-features). **834** local tests passed. The earlier keyboard-fix runtime passed **545** default Chromium checks (five expected skips) and **312** checks in the separate Chromium, Firefox and WebKit suite. These local suites overlap; neither verifies hosted or physical-device behavior. [Exact evidence and limits](roadmap-sprint-review.md#full-browser-rerun-after-the-focus-fix).
+The table below covers the private [one-branch sprint](roadmap-sprint-checkpoint.md), not a released version. All six mandatory StudySprint features passed the [local judge walkthrough](../submission/README.md#six-required-features). **834** local tests passed. The earlier keyboard-fix runtime passed **545** default Chromium checks (five expected skips) and **312** checks in the separate Chromium, Firefox and WebKit suite. These local suites overlap; neither verifies hosted or physical-device behavior. The mounted comparison runtime passed **868** local tests, **559** default Chromium cases (five expected skips), **354** overlapping cross-browser cases, and **12** separate standalone-card cases. See the [exact verification record](roadmap-sprint-period-comparison-card.md#full-local-regression). [Exact evidence and limits](roadmap-sprint-review.md#full-browser-rerun-after-the-focus-fix).
 
 | Milestone | Working on the branch | Still open |
 | --- | --- | --- |
