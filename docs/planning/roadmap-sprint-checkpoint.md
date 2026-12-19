@@ -17,6 +17,8 @@ The branch is a private review candidate, not a release. This checkpoint separat
 
 ## Gate before normal shared writes
 
+The [portable backup review contract](roadmap-sprint-portable-backup-contract.md) separates what a complete backup includes from what confirms that its source is settled. It is a proposal, not a mounted backup or an approved production schema.
+
 A real profile transition needs review and verified guarded receipts across add/edit/delete/goal/theme/exam/repair/reset, including capacity, failures, crash/reload, older-tab isolation, rollback and user-visible recovery. The synthetic race suites deliberately remain separate from normal green tests. Observed failures are evidence that the gate remains open, not a measure of everyday loss. Do not activate migration, durable Focus logging, Restore or Undo to make a milestone look complete.
 
 ## Verification and next checks

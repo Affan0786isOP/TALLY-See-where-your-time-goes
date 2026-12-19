@@ -30,6 +30,8 @@ One private review branch from the [v1.2.1 source baseline](https://github.com/A
 | [`0dded38`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/0dded38d70d5bb90b320cbb2b0a04dde492947d9) | Add a screen-reader description to the confidence group and confirm the exact pinned replay. |
 | [`8ca70f1`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/8ca70f1e309dadd75a4d8be33690016d0a879162) | Put a locally verified F5 goal save in the unrecorded 2:45 draft. |
 | [`3a287ec`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/3a287ec37196fc35a71f6b337fcf2f2cdc90719f) | Verify a running fictional Focus countdown through full browser close and reopen. |
+| [`6acb9db`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/6acb9db9593bedabf138db00ee2d2252b1dfe36d) | Verify one pending Focus review in an isolated restart fixture without a History write. |
+| [`0bb836f`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/0bb836f65fd4ac4d9fcc07f843d0ef4ceaf4be60) | Document current milestone status and open gates without calling the release complete. |
 
 ## v1.2 integration
 
