@@ -48,6 +48,13 @@ export function App({ storage = shellStorage, now = realNow, guardedAddSession }
   // An adapter must settle by a bounded deadline and fence uncertain outcomes before retry.
   guardedAddSession?: GuardedAddSession;
 }) {
+  useEffect(() => {
+    const observe = storage.observePrimaryChange;
+    if (!observe) return;
+    window.addEventListener('storage', observe);
+    return () => window.removeEventListener('storage', observe);
+  }, [storage]);
+
   const guardRef = useRef<ExitGuard | null>(null);
   const route = useHashRoute(resume => guardRef.current?.(resume) ?? true);
   const home = route === 'home' || route === 'about';

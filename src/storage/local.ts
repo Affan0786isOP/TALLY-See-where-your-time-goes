@@ -16,6 +16,7 @@ type Snapshot = Data & {
 };
 const primary = 'tally.data';
 const backup = 'tally.recovery';
+const savedDataChanged = 'Saved data changed. Reload to review it before trying again.';
 const fresh = (): Envelope => ({
   schemaVersion: 1, sessions: [], goalMinutes: 600, theme: 'system', exams: [], timer: null,
 });
@@ -46,6 +47,29 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
   let pendingBackup: string | null = null;
   // Sticky only in this adapter/tab. Observing a CSV conflict never changes stores.
   let exportStale = false;
+  let observedPrimaryChange = false;
+
+  // The legacy comparison can read old bytes on some schedules. An already
+  // delivered external write is a separate reason to stop an ordinary save.
+  // This does not serialize writes or cover an event the tab has not observed.
+  function observePrimaryChange(event: StorageEvent): void {
+    if (!event.isTrusted || !snapshot?.writable || snapshot.loadFailed
+      || (event.key !== primary && event.key !== null)) return;
+    try {
+      if (event.storageArea !== access()) return;
+    } catch {
+      return; // Ordinary saves retain their existing read/compare failure path.
+    }
+    if (event.newValue !== raw) observedPrimaryChange = true;
+  }
+
+  function refusesObservedConflict(current: Snapshot): boolean {
+    if (!observedPrimaryChange) return false;
+    // Keep recovery, Clear all, public preferences, and other storage paths
+    // on their existing checks. Do not repair, rebase, or write on detection.
+    snapshot = { ...current, notice: savedDataChanged };
+    return true;
+  }
 
   // Best-effort comparison: it does not serialize the download with a different
   // tab's write, and a missing event plus a byte-identical change is undetectable.
@@ -162,7 +186,7 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
       const encoded = JSON.stringify(proposal);
       if (io.getItem(primary) !== raw) {
         pendingBackup = null;
-        publish(false, 'Saved data changed. Reload to review it before trying again.');
+        publish(false, savedDataChanged);
         return false;
       }
       io.setItem(primary, encoded);
@@ -177,15 +201,16 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
   }
 
   function save(next: Data): boolean {
-    if (!load().writable || !validTheme(next.theme) || !whole(next.goalMinutes, 10080)
+    const current = load();
+    if (!current.writable || !validTheme(next.theme) || !whole(next.goalMinutes, 10080)
       || !next.sessions.every(isSession) || hasConflict(next.sessions)) return false;
-    return commit({ sessions: next.sessions, goalMinutes: next.goalMinutes, theme: next.theme });
+    return !refusesObservedConflict(current) && commit({ sessions: next.sessions, goalMinutes: next.goalMinutes, theme: next.theme });
   }
 
   function saveExams(exams: Exam[]): boolean {
     const current = load();
     if (!current.writable || !current.examsReadable || parseExams(exams) === null) return false;
-    return commit({ exams });
+    return !refusesObservedConflict(current) && commit({ exams });
   }
 
   function retryBackupRemoval(): boolean {
@@ -243,5 +268,5 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
     }
   }
 
-  return { load, save, verifyCsvSnapshot, savePublicTheme, saveTheme: (theme: Theme) => save({ ...load(), theme }), saveExams, resetConfirmed, retryBackupRemoval };
+  return { load, save, verifyCsvSnapshot, observePrimaryChange, savePublicTheme, saveTheme: (theme: Theme) => save({ ...load(), theme }), saveExams, resetConfirmed, retryBackupRemoval };
 }

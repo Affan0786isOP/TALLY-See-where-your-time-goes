@@ -5,6 +5,7 @@ const store = createLocalStorage();
 export const shellStorage: ShellStorage = {
   load: store.load,
   verifyCsvSnapshot: store.verifyCsvSnapshot,
+  observePrimaryChange: store.observePrimaryChange,
   resetConfirmed: store.resetConfirmed,
   retryBackupRemoval: store.retryBackupRemoval,
   savePublicTheme: store.savePublicTheme,
