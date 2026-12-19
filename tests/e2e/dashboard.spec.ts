@@ -51,7 +51,7 @@ test('shows the week, goal progress and subjects from the stored sessions', asyn
   await expect(main(page).getByText('10–16 Dec 2026 · Last 7 days')).toBeVisible();
   await expect(bar(page)).toHaveAttribute('aria-valuenow', '180');
   await expect(bar(page)).toHaveAttribute('aria-valuetext', '30% · 3 h of 10 h');
-  await expect(main(page).getByText("You're 7 hours short of this week's target.")).toBeVisible();
+  await expect(main(page).getByText("7 h remaining")).toBeVisible();
   await expect(main(page).locator('summary').first()).toBeVisible();
 });
 
@@ -141,10 +141,10 @@ test('MOB-09: an extreme ratio stays readable and the bar stays capped', async (
   expect(await noOverflow(page)).toBe(true);
 });
 
-test('an empty week points to the first session and shows insufficient data for the weakest subject (F5-23)', async ({ page }) => {
+test('an empty week points to the first session without empty analytics (F5-23)', async ({ page }) => {
   await start(page, []);
-  await expect(main(page).getByText('Log your first session to see how your time adds up.')).toBeVisible();
-  await expect(main(page).getByRole('region', { name: 'Weakest subject' })).toContainText('Insufficient data');
+  await expect(main(page).getByText('Log your first session to see your progress.')).toBeVisible();
+  await expect(main(page).getByRole('region', { name: 'Weakest subject' })).toHaveCount(0);
 });
 
 test('unreadable saved data shows the unavailable state, not zero progress', async ({ page }) => {

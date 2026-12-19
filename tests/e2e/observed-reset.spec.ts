@@ -1,3 +1,4 @@
+import { openData } from './openData';
 import type { Page } from '@playwright/test';
 import { expect, observeErrors, SEED, test } from './fixtures';
 
@@ -25,6 +26,7 @@ async function openResetFixture(page: Page, problems: string[]) {
     }
   }), PRIMARY);
   await page.goto('/#/dashboard');
+  await openData(page);
   await page.getByRole('main').getByRole('button', { name: 'Clear all data', exact: true }).click();
   await expect(confirm(page)).toBeVisible();
   return peer;

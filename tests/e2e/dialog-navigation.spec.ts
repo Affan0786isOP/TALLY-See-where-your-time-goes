@@ -1,3 +1,4 @@
+import { openData } from './openData';
 import { historyH } from '../fixtures/history';
 import { expect, SEED, test, followTab } from './fixtures';
 
@@ -5,6 +6,7 @@ test('Back cancels Clear and leaves stored sessions untouched', async ({ page })
   await page.addInitScript(seed => localStorage.setItem('tally.data', JSON.stringify(seed)), { ...SEED, sessions: historyH });
   await page.goto('/#/history');
   await followTab(page, 'Dashboard');
+  await openData(page);
   await page.getByRole('button', { name: 'Clear all data', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.goBack();

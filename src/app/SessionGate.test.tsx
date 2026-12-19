@@ -125,8 +125,7 @@ describe('History filters beside the Dashboard (F4 component rows)', () => {
     expect(screen.getByText('2 matches · 50 min')).toBeInTheDocument();
     await dashboard(user);
     expect(weekly()).toBe('165');
-    expect(within(screen.getByRole('region', { name: 'Time to revise' })).queryByText(/Science/)).toBeNull();
-    expect(screen.getByText('No revision due')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Time to revise' })).toBeNull();
 
     await history(user);
     await user.click(filters().getByRole('button', { name: 'Clear all' }));
@@ -159,10 +158,10 @@ describe('Dashboard after saved corrections', () => {
   });
 
   it.each([
-    ['F3-13', 'Maths', 210, '35%', '6 h 30 min short'],
-    ['F3-14', 'Science', 180, '30%', 'No revision due'],
-    ['F3-15', 'Science', 120, '20%', 'No revision due'],
-    ['F3-10', 'Science', 0, '0%', '10 hours short'],
+    ['F3-13', 'Maths', 210, '35%', '6 h 30 min remaining'],
+    ['F3-14', 'Science', 180, '30%', '7 h remaining'],
+    ['F3-15', 'Science', 120, '20%', '8 h remaining'],
+    ['F3-10', 'Science', 0, '0%', '0 h'],
   ] as const)('%s recomputes the week and alerts', async (id, subject, total, percent, feedback) => {
     const { user } = setup(id === 'F3-10' ? [{ ...sampleS[2]!, minutes: 30 }] : sampleS);
     if (id === 'F3-15' || id === 'F3-10') {
@@ -183,8 +182,8 @@ describe('Dashboard after saved corrections', () => {
     expect(text).toContain(feedback);
     if (total === 0) {
       expect(document.querySelectorAll('.subject-row')).toHaveLength(0);
-      expect(screen.getByRole('region', { name: 'Weakest subject' })).toHaveTextContent('Insufficient data');
-      expect(screen.getByRole('region', { name: 'Time to revise' })).not.toHaveTextContent('Science');
+      expect(screen.queryByRole('region', { name: 'Weakest subject' })).toBeNull();
+      expect(screen.queryByRole('region', { name: 'Time to revise' })).toBeNull();
     }
   });
 

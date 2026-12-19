@@ -10,7 +10,7 @@ const derive = (sessions: readonly Session[], today = PERIOD_TODAY) => compareSt
 
 it('shows both exact date ranges, readable totals and an absolute comparison', () => {
   const { container } = render(<PeriodComparisonCard comparison={derive(periodSessions)} />);
-  expect(screen.getByRole('region', { name: 'Study time comparison' })).toBeVisible();
+  expect(screen.getByRole('region', { name: 'Weekly comparison' })).toBeVisible();
   expect(screen.getByText('Last 7 days', { exact: true })).toBeVisible();
   expect(screen.getByText('Previous 7 days', { exact: true })).toBeVisible();
   const dates = [...container.querySelectorAll('time')].map(time => [time.dateTime, time.textContent]);
@@ -21,7 +21,7 @@ it('shows both exact date ranges, readable totals and an absolute comparison', (
   expect(screen.getByText('1 h 30 min')).toBeVisible();
   expect(screen.getByText('30 min')).toBeVisible();
   expect(screen.getByText('1 h more logged than in the previous 7 days.')).toBeVisible();
-  expect(screen.getByText(/today, which is still in progress/)).toBeVisible();
+  expect(screen.getByText(/today, which is still in progress/)).not.toBeVisible();
   const bars = [...container.querySelectorAll('.period-comparison__fill')].map(bar => Number(bar.getAttribute('width')));
   expect(bars[0]).toBe(100);
   expect(bars[1]).toBeCloseTo(100 / 3);
@@ -76,7 +76,7 @@ it('describes absolute less and equal positive times without percentages', () =>
   expect(screen.queryByText(/%/)).not.toBeInTheDocument();
 });
 
-it('adds no keyboard stop and leaves both surrounding controls reachable', async () => {
+it('keeps the explanation and both surrounding controls reachable', async () => {
   const user = userEvent.setup();
   render(<>
     <button type="button">Before</button>
@@ -87,7 +87,12 @@ it('adds no keyboard stop and leaves both surrounding controls reachable', async
   const after = screen.getByRole('button', { name: 'After' });
   before.focus();
   await user.tab();
+  expect(screen.getByText('How it works')).toHaveFocus();
+  await user.click(screen.getByText('How it works'));
+  expect(screen.getByText(/Saved sessions for this site/)).toBeVisible();
+  await user.tab();
   expect(after).toHaveFocus();
+  await user.tab({ shift: true });
   await user.tab({ shift: true });
   expect(before).toHaveFocus();
 });

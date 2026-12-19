@@ -35,7 +35,7 @@ const sentence = (subject: string, days: number) => `You haven't studied ${subje
 const region = (name: string | RegExp) => within(screen.getByRole('region', { name }));
 const revise = () => region('Time to revise');
 const weakest = () => region('Weakest subject');
-const chart = () => region(/Study time by subject/);
+const chart = () => region(/By subject/);
 const go = async (user: User, link: 'Dashboard' | 'History') => { await user.click(screen.getByRole('link', { name: link })); };
 
 async function add(user: User, v: { subject: string; minutes: string; confidence: string; date?: string }) {
@@ -70,8 +70,7 @@ describe('Revision reminders through add and delete (F6-02, F6-20, F6-21, F6-10)
     expect(revise().getByText(sentence('Science', 3))).toBeInTheDocument();
 
     await add(user, { subject: 'Science', minutes: '30', confidence: '4' });
-    expect(revise().queryByText(/haven't studied/)).toBeNull();
-    expect(revise().getByText('No revision due')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Time to revise' })).toBeNull();
     expect(chart().getByText('Science').closest('summary')).toHaveTextContent('1 h 15 min');
     expect(store.sessions).toHaveLength(2);
 
@@ -95,8 +94,7 @@ describe('Revision reminders through add and delete (F6-02, F6-20, F6-21, F6-10)
     const { user, store } = setup([row({ subject: 'Science', studyDate: '2026-12-13' })]);
     await remove(user, /^More actions for Science/);
     expect(store.sessions).toEqual([]);
-    expect(revise().queryByText(/haven't studied/)).toBeNull();
-    expect(revise().getByText('Your first session')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Time to revise' })).toBeNull();
   });
 
   it('F6-05: deleting the newest of two Science sessions restores the 3-day warning', async () => {
@@ -104,7 +102,7 @@ describe('Revision reminders through add and delete (F6-02, F6-20, F6-21, F6-10)
       row({ subject: 'Science', studyDate: '2026-12-13', minutes: 30 }),
       row({ subject: 'Science', studyDate: '2026-12-16', minutes: 40 }),
     ]);
-    expect(revise().queryByText(/haven't studied/)).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Time to revise' })).toBeNull();
     const user = userEvent.setup();
     await remove(user, /^More actions for Science · 16 Dec 2026 · 40 min/);
     expect(revise().getByText(sentence('Science', 3))).toBeInTheDocument();
@@ -128,7 +126,7 @@ describe('Revision reminders through add and delete (F6-02, F6-20, F6-21, F6-10)
     expect(store.sessions.map((s) => s.studyDate).sort()).toEqual(['2026-12-12', '2026-12-13']);
     expect(revise().getByText(sentence('Science', 3))).toBeInTheDocument();
     await moveDate(/^Edit Science · 13 Dec 2026 · 30 min/, '2026-12-16');
-    expect(revise().queryByText(/haven't studied/)).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Time to revise' })).toBeNull();
   });
 });
 
@@ -190,11 +188,11 @@ describe('Subject spelling after mutation (F5-33, 5.4)', () => {
 describe('Goal feedback through mutation (F6-13, F6-14, F6-17, F6-19)', () => {
   it('F6-13 then F6-14: adding 120 minutes moves 7 hours short to 5, and deleting it returns to 7', async () => {
     const { user } = setup([row({ subject: 'Maths', studyDate: '2026-12-16', minutes: 180 })]);
-    expect(screen.getByText("You're 7 hours short of this week's target.")).toBeInTheDocument();
+    expect(screen.getByText("7 h remaining")).toBeInTheDocument();
     await add(user, { subject: 'English', minutes: '120', confidence: '3' });
-    expect(screen.getByText("You're 5 hours short of this week's target.")).toBeInTheDocument();
+    expect(screen.getByText("5 h remaining")).toBeInTheDocument();
     await remove(user, /^More actions for English/);
-    expect(screen.getByText("You're 7 hours short of this week's target.")).toBeInTheDocument();
+    expect(screen.getByText("7 h remaining")).toBeInTheDocument();
   });
 
   it('F6-19 and F5-24: a blank goal is rejected and the 7-hour shortfall and saved goal remain', async () => {
@@ -207,7 +205,7 @@ describe('Goal feedback through mutation (F6-13, F6-14, F6-17, F6-19)', () => {
     expect(within(dialog).getByText('Weekly goal is required.')).toBeInTheDocument();
     expect(store.goalWrites).toEqual([]);
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
-    expect(screen.getByText("You're 7 hours short of this week's target.")).toBeInTheDocument();
+    expect(screen.getByText("7 h remaining")).toBeInTheDocument();
     expect(store.goal).toBe(600);
   });
 
@@ -219,7 +217,7 @@ describe('Goal feedback through mutation (F6-13, F6-14, F6-17, F6-19)', () => {
     await user.type(within(dialog).getByLabelText('Hours'), '5');
     await user.clear(within(dialog).getByLabelText('Minutes'));
     await user.click(within(dialog).getByRole('button', { name: 'Save goal' }));
-    expect(screen.getByText("You're 2 hours short of this week's target.")).toBeInTheDocument();
+    expect(screen.getByText("2 h remaining")).toBeInTheDocument();
   });
 });
 
@@ -234,7 +232,7 @@ describe('Calendar rollover with data (DT-01, DT-05)', () => {
 
   it('DT-05: Science studied 14 Dec shows no warning on 16 Dec, then the 3-day warning on 17 Dec after the tab resumes', () => {
     setup([row({ subject: 'Science', studyDate: '2026-12-14' })]);
-    expect(revise().queryByText(/haven't studied/)).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Time to revise' })).toBeNull();
     advanceTo('2026-12-17');
     expect(revise().getByText(sentence('Science', 3))).toBeInTheDocument();
   });

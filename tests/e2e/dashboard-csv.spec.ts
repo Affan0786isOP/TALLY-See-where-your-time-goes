@@ -1,3 +1,4 @@
+import { openData } from './openData';
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import type { Session } from '../../src/domain/session';
@@ -9,7 +10,7 @@ const sessions: Session[] = [
   { id: '00000000-0000-4000-8000-000000000002', studyDate: '2026-12-18', createdAt: 2, subject: 'Science', topic: '+réviser, "now"', minutes: 30, confidence: 4 },
   { id: '00000000-0000-4000-8000-000000000003', studyDate: '2026-12-18', createdAt: 3, subject: 'Maths', minutes: 45, confidence: 2 },
 ];
-const dataPanel = (page: Page) => page.getByRole('region', { name: 'Your data' });
+const dataPanel = (page: Page) => page.getByRole('region', { name: 'Manage data' });
 const clear = (page: Page) => dataPanel(page).getByRole('button', { name: 'Clear all data' });
 
 async function start(page: Page, raw: string | null = null) {
@@ -24,6 +25,7 @@ test('Your data downloads all confirmed sessions, including dates outside this w
   await page.getByRole('searchbox').fill('Maths');
   await expect(page.getByRole('button', { name: 'Export 1 matching session as CSV' })).toBeEnabled();
   await followTab(page, 'Dashboard');
+  await openData(page);
   const panel = dataPanel(page);
   const button = panel.getByRole('button', { name: 'Export all 3 sessions as CSV' });
   await expect(button).toHaveAccessibleDescription(/Spreadsheet copy, not a full backup/);
@@ -55,8 +57,9 @@ test('Your data downloads all confirmed sessions, including dates outside this w
 
 test('Your data keeps sample and reset controls available when fresh data has no export', async ({ page }) => {
   await start(page);
+  await openData(page);
   const panel = dataPanel(page);
-  await expect(panel.getByRole('button', { name: 'Export all 0 sessions as CSV' })).toBeDisabled();
+  await expect(panel.getByRole('button', { name: /Export all/ })).toHaveCount(0);
   await expect(panel.getByRole('button', { name: 'Load sample data' })).toBeEnabled();
   await clear(page).click();
   await page.getByRole('dialog', { name: 'Clear all data?' }).getByRole('button', { name: 'Cancel' }).click();
@@ -66,6 +69,7 @@ test('Your data keeps sample and reset controls available when fresh data has no
 
 test('Your data omits export when saved sessions are unreadable, while retaining clear controls', async ({ page }) => {
   await start(page, '{invalid JSON');
+  await openData(page);
   const panel = dataPanel(page);
   await expect(panel.getByText(/CSV export is unavailable/)).toBeVisible();
   await expect(panel.getByRole('button', { name: /as CSV/ })).toHaveCount(0);
@@ -89,6 +93,7 @@ for (const data of [
 ]) {
   test(`with ${data.label}, nonzero visible rows are not exportable in either route`, async ({ page }) => {
     await start(page, JSON.stringify({ ...SEED, sessions: data.sessions }));
+    await openData(page);
     const panel = dataPanel(page);
     await expect(panel.getByText(/CSV export is unavailable/)).toBeVisible();
     await expect(panel.getByRole('button', { name: /as CSV/ })).toHaveCount(0);
@@ -111,6 +116,7 @@ async function openPeer(page: Page, problems: string[]) {
   await observeErrors(peer, problems);
   await start(peer, JSON.stringify({ ...SEED, sessions }));
   await start(page);
+  await openData(page);
   await expect(dataPanel(page).getByRole('button', { name: 'Export all 3 sessions as CSV' })).toBeEnabled();
   return peer;
 }
@@ -128,9 +134,10 @@ test('an external Clear all data blocks both CSV entry points without touching H
   await draft.getByLabel('Subject').fill('Unsaved Biology');
   await draft.getByLabel('Topic (optional)').fill('My synthetic draft');
 
+  await openData(peer);
   await clear(peer).click();
   await peer.getByRole('dialog', { name: 'Clear all data?' }).getByRole('button', { name: 'Clear all data' }).click();
-  await expect(dataPanel(peer).getByRole('button', { name: 'Export all 0 sessions as CSV' })).toBeDisabled();
+  await expect(dataPanel(peer).getByRole('button', { name: /Export all/ })).toHaveCount(0);
   const afterClear = await localBytes(peer);
   expect(await peer.evaluate(() => localStorage.getItem('tally.data'))).toBeNull();
   await expect(page.getByText(reloadNote)).toBeAttached();
@@ -144,13 +151,15 @@ test('an external Clear all data blocks both CSV entry points without touching H
   await filtered.evaluate((button: HTMLButtonElement) => button.click());
   await expect(page.getByText(/CSV download requested:/)).toHaveCount(0);
   await followTab(page, 'Dashboard');
+  await openData(page);
   const all = dataPanel(page).getByRole('button', { name: 'Export all 3 sessions as CSV' });
   await expect(all).toBeDisabled();
+  await openData(page);
   await expect(dataPanel(page).getByText(reloadNote)).toBeVisible();
   expect(await localBytes(page)).toBe(afterClear);
 
   await page.reload();
-  await expect(dataPanel(page).getByRole('button', { name: 'Export all 0 sessions as CSV' })).toBeDisabled();
+  await expect(dataPanel(page).getByRole('button', { name: /Export all/ })).toHaveCount(0);
   await expect(page.getByText(reloadNote)).toHaveCount(0);
 });
 
@@ -166,17 +175,21 @@ test('click-time CSV read blocks an external addition even when the event is not
   await form.getByLabel('Minutes studied').fill('15');
   await form.getByRole('radio', { name: '3', exact: true }).press('Space');
   await form.getByRole('button', { name: 'Save session' }).click();
+  await openData(peer);
   await expect(dataPanel(peer).getByRole('button', { name: 'Export all 4 sessions as CSV' })).toBeEnabled();
 
+  await openData(page);
   const oldExport = dataPanel(page).getByRole('button', { name: 'Export all 3 sessions as CSV' });
   await expect(oldExport).toBeEnabled();
   const afterAdd = await localBytes(peer);
   await oldExport.click();
+  await openData(page);
   await expect(dataPanel(page).getByText(reloadNote)).toBeVisible();
   await expect(oldExport).toBeDisabled();
   await expect(page.getByText(/CSV download requested:/)).toHaveCount(0);
   expect(await localBytes(page)).toBe(afterAdd);
   await page.reload();
+  await openData(page);
   await expect(dataPanel(page).getByRole('button', { name: 'Export all 4 sessions as CSV' })).toBeEnabled();
 });
 
@@ -187,6 +200,7 @@ test('unrelated keys and a saved-theme change with unchanged sessions keep expor
   }));
   await peer.evaluate(() => localStorage.setItem('unrelated-fixture', 'not study data'));
   await expect(page.locator('body')).toHaveAttribute('data-last-storage-key', 'unrelated-fixture');
+  await openData(page);
   const all = dataPanel(page).getByRole('button', { name: 'Export all 3 sessions as CSV' });
   await expect(all).toBeEnabled();
   await peer.evaluate(() => {
@@ -211,6 +225,7 @@ test('a same-tab session save keeps its updated export current', async ({ page }
   await form.getByRole('radio', { name: '3', exact: true }).press('Space');
   await form.getByRole('button', { name: 'Save session' }).click();
   const downloading = page.waitForEvent('download');
+  await openData(page);
   await dataPanel(page).getByRole('button', { name: 'Export all 4 sessions as CSV' }).click();
   expect(await readFile(await (await downloading).path(), 'utf8')).toContain('"Biology","",15,3');
   await expect(page.getByText(reloadNote)).toHaveCount(0);
@@ -218,6 +233,7 @@ test('a same-tab session save keeps its updated export current', async ({ page }
 
 test('an observed origin-wide clear requires reload even if identical bytes are quickly restored', async ({ page, problems }) => {
   const peer = await openPeer(page, problems);
+  await openData(page);
   const all = dataPanel(page).getByRole('button', { name: 'Export all 3 sessions as CSV' });
   await expect(all).toBeEnabled();
   const saved = await peer.evaluate(() => localStorage.getItem('tally.data'));
@@ -227,6 +243,7 @@ test('an observed origin-wide clear requires reload even if identical bytes are 
     if (raw !== null) localStorage.setItem('tally.data', raw);
   }, saved);
   await expect(all).toBeDisabled();
+  await openData(page);
   await expect(dataPanel(page).getByText(reloadNote)).toBeVisible();
   expect(await peer.evaluate(() => localStorage.getItem('tally.data'))).toBe(saved);
 });

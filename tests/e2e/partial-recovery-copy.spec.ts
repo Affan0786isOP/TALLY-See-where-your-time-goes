@@ -1,3 +1,4 @@
+import { openData } from './openData';
 import type { Page } from '@playwright/test';
 import type { Session } from '../../src/domain/session';
 import { expect, followTab, SEED, test } from './fixtures';
@@ -70,6 +71,7 @@ for (const [name, raw] of [
     } else {
       await expect(main(page).getByText('Lowest confidence · All time')).toBeVisible();
       await expect(main(page).getByRole('button', { name: 'Log study for Science' })).toBeEnabled();
+      await openData(page);
       await expect(csvButton(page)).toBeEnabled();
     }
     await followTab(page, 'History');

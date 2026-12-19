@@ -35,7 +35,7 @@ describe('Dashboard in the app (4.1 A, 4.6 A)', () => {
   it('shows the week against the saved goal', () => {
     setup();
     expect(within(main()).getByText('30%')).toBeInTheDocument();
-    expect(within(main()).getByText("You're 7 hours short of this week's target.")).toBeInTheDocument();
+    expect(within(main()).getByText("7 h remaining")).toBeInTheDocument();
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '180');
   });
 
@@ -58,7 +58,7 @@ describe('Dashboard in the app (4.1 A, 4.6 A)', () => {
     expect(saveSessions).not.toHaveBeenCalled();
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(within(main()).getByText('60%')).toBeInTheDocument();
-    expect(within(main()).getByText("You're 2 hours short of this week's target.")).toBeInTheDocument();
+    expect(within(main()).getByText("2 h remaining")).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Weekly goal saved · 5 h');
     expect(editGoal()).toHaveFocus();
   });
