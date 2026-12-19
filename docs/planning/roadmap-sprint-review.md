@@ -52,3 +52,6 @@ The [Goal field](roadmap-sprint-goal-error-focus.md), [mobile Filters focus](roa
 - [v1.5 period comparison](roadmap-sprint-period-comparison-math.md) now has standalone math and tests, not a Dashboard card. The combined local check passed **787** unit/component cases, lint, type checking, build and asset/QA/font budgets. The app's compiled JavaScript is byte-identical to the runtime tested at `a18a096` (`7b570977dc7e311775a7d0deae1161076de9fee65ef5c40330c8b92110316bbd`).
 
 - The [standalone v1.5 study time card](roadmap-sprint-period-comparison-card.md) adds exact date ranges, plain-language totals, and distinct empty/unreadable states. It is fixture-only: Dashboard and the normal app bundle do not include it.
+
+- [The v1.6 manual revision shortcut](roadmap-sprint-revision-shortcut.md) is implemented on the sprint branch, without an automatic write or a change to the due ranking. The full branch-level replay is separate from the verified focused journeys.
+- [The v1.7 Compact spacing fixture](../../tests/fixtures/density-preview/README.md) uses actual components but remains development-only. The savings at 320 and 1280 px do not justify a persisted setting. System theme, keyboard order, target size, and generated app output were unchanged in the isolated comparison.
