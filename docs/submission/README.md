@@ -10,12 +10,22 @@ Use a fresh browser profile and choose **Open TALLY** on Home. The gallery is lo
 2. Log **Science, today, 30 minutes, confidence 4** and save. Dashboard reaches **3 h 30 min**, **35%**, with **6 h 30 min remaining**. The reminder clears, but the earlier **1/5** stays in the all-time confidence summary. A new revision session is not a claim of mastery.
 3. Reload, find the new record in **History**, and edit it to 45 minutes. Dashboard reaches **3 h 45 min (37%)**. Then use **More** to delete only the new record: Dashboard returns to **3 h (30%)** and Science is due again.
 
+
+#### Mobile evidence: the same fictional profile before and after
+
+<p>
+  <img width="260" src="../assets/screenshots/sprint-science/science-before.png" alt="Before: 3 hours of 10 logged, 30%, Science due and earlier confidence 1 out of 5.">
+  <img width="260" src="../assets/screenshots/sprint-science/science-after.png" alt="After a 30-minute Science session: 35%, no revision due, and the same earlier 1 out of 5.">
+</p>
+
+[Capture notes and exact build](../assets/screenshots/sprint-science/README.md). Local phone-width emulation on the unreleased sprint, not a physical phone or hosted check.
+
 ## Six required features
 
 | Requirement | What to try and expect | Reproducible browser check |
 | --- | --- | --- |
 | **F1 · Add an entry** | Submit a blank form first: it explains missing fields and saves nothing. A valid date, subject, positive whole minutes and confidence 1–5 save one session. | [Entry: F1-01/02 and F1-09/10](../../tests/e2e/entry.spec.ts) |
-| **F2 · Saved history** | Reload or reopen in the same browser profile and site origin. History still lists sessions with the newest dates first. | [History: F2-01 and F2-04](../../tests/e2e/history.spec.ts) |
+| **F2 · Saved history** | Reload or reopen in the same browser profile and site origin. History still lists sessions with the newest dates first. | [History: F2-01 and F2-04](../../tests/e2e/history.spec.ts) · [Full browser restart](../../tests/e2e/restart.spec.ts) |
 | **F3 · Edit and delete** | Correct a session’s duration, then delete it via **More**. Dashboard figures recalculate; other entries remain. | [Edit: F3-01/11 and F3-08/09](../../tests/e2e/edit.spec.ts) · [Reminder recalculation](../../tests/e2e/reminder-integration.spec.ts) |
 | **F4 · Filter or search** | Search for Science, or filter by subject and date. Both date endpoints are included. The list changes, not the weekly total. | [Filters: F4-02/03/04/05](../../tests/e2e/filters.spec.ts) |
 | **F5 · Goal and dashboard** | Edit the weekly goal. Confirm the progress bar, total and subject chart use today and the previous six local dates. The lowest recorded confidence is shown separately. | [Dashboard: weekly totals, subject chart and F5-11](../../tests/e2e/dashboard.spec.ts) |
