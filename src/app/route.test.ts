@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hrefFor, parseHash } from './route';
+import { AVAILABLE_ROUTES, hrefFor, parseHash, readRoute } from './route';
 
 describe('parseHash', () => {
   it.each([
@@ -26,6 +26,15 @@ describe('parseHash', () => {
   it('falls back to dashboard when the caller does not list study tools (NAV-05)', () => {
     expect(parseHash('#/study-tools', ['dashboard', 'history'])).toBe('dashboard');
   });
+});
+
+it('keeps Focus unavailable unless an explicit route allowlist includes it', () => {
+  expect(AVAILABLE_ROUTES).toEqual(['dashboard', 'history', 'study-tools']);
+  expect(readRoute('#/focus')).toBe('dashboard');
+  const fixtureRoutes = [...AVAILABLE_ROUTES, 'focus'] as const;
+  expect(readRoute('#/focus', fixtureRoutes)).toBe('focus');
+  expect(readRoute('#/home', fixtureRoutes)).toBe('home');
+  expect(readRoute('#/about', fixtureRoutes)).toBe('about');
 });
 
 describe('hrefFor', () => {

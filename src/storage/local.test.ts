@@ -53,6 +53,28 @@ it.each([undefined, JSON.stringify(data)])('protects a changed primary after ope
   expect(keys.get(backup)).toBe(mixed);
 });
 
+it.each([undefined, JSON.stringify(data)])('refuses a delivered primary conflict before reset reads (%s)', original => {
+  const { store, keys, io } = fixture(original);
+  keys.set(backup, mixed);
+  store.load();
+  const latest = JSON.stringify({ ...data, sessions: [maths, science] });
+  keys.set(primary, latest);
+  io.getItem.mockImplementation((key) => key === primary ? original ?? null : keys.get(key) ?? null);
+  store.observePrimaryChange({
+    isTrusted: true, storageArea: io, key: primary, oldValue: original ?? null, newValue: latest,
+  } as unknown as StorageEvent);
+  io.getItem.mockClear();
+
+  expect(store.resetConfirmed()).toBe('failed');
+  expect(store.resetConfirmed()).toBe('failed');
+  expect(store.load()).toMatchObject({ writable: false, notice: 'Stored data changed. Reload before clearing data.' });
+  expect(io.getItem).not.toHaveBeenCalled();
+  expect(io.setItem).not.toHaveBeenCalled();
+  expect(io.removeItem).not.toHaveBeenCalled();
+  expect(keys.get(primary)).toBe(latest);
+  expect(keys.get(backup)).toBe(mixed);
+});
+
 it('preserves the opened backup-only snapshot if primary removal fails', () => {
   const { store, io, keys } = fixture();
   keys.set(backup, mixed);
@@ -89,6 +111,93 @@ it.each([primary, backup])('ST-14 refuses a stale retry when %s changes', key =>
   expect(store.retryBackupRemoval()).toBe(false);
   expect(store.load().backupPending).toBe(false);
   expect(io.removeItem).not.toHaveBeenCalled();
+});
+
+it.each(['replacement', 'removal', 'clear', 'equal-again'] as const)(
+  'an observed %s retires a known backup retry even if a getter still reports the old copy', (scenario) => {
+    const { store, io, keys } = fixture();
+    keys.set(backup, 'original fictional recovery');
+    expect(store.load().backupPending).toBe(true);
+    const event = (key: string | null, oldValue: string | null, newValue: string | null) => (
+      store.observePrimaryChange({ isTrusted: true, storageArea: io, key, oldValue, newValue } as unknown as StorageEvent)
+    );
+    const original = keys.get(backup)!;
+    const next = 'new fictional recovery';
+    if (scenario === 'replacement' || scenario === 'equal-again') {
+      keys.set(backup, next);
+      event(backup, original, next);
+    } else if (scenario === 'clear') {
+      keys.clear();
+      event(null, null, null);
+    } else {
+      keys.delete(backup);
+      event(backup, original, null);
+    }
+    if (scenario === 'equal-again') {
+      keys.set(backup, original);
+      event(backup, next, original);
+    }
+    const expected = keys.get(backup);
+    expect(io.setItem).not.toHaveBeenCalled();
+    expect(io.removeItem).not.toHaveBeenCalled();
+    io.getItem.mockImplementation((key) => key === backup ? original : keys.get(key) ?? null);
+    io.getItem.mockClear();
+
+    expect(store.retryBackupRemoval()).toBe(false);
+    expect(store.retryBackupRemoval()).toBe(false);
+    expect(store.load()).toMatchObject({
+      backupPending: false, writable: false, notice: 'Stored data changed. Reload before removing a backup.',
+    });
+    expect(io.getItem).not.toHaveBeenCalled();
+    expect(io.setItem).not.toHaveBeenCalled();
+    expect(io.removeItem).not.toHaveBeenCalled();
+    expect(keys.get(backup)).toBe(expected);
+  },
+);
+
+it('protects a pending backup after an observed primary change, even when the primary getter reports absence', () => {
+  const { store, io, keys } = fixture();
+  keys.set(backup, 'fictional recovery');
+  store.load();
+  const latest = JSON.stringify(data);
+  keys.set(primary, latest);
+  store.observePrimaryChange({
+    isTrusted: true, storageArea: io, key: primary, oldValue: null, newValue: latest,
+  } as unknown as StorageEvent);
+  io.getItem.mockImplementation(key => key === primary ? null : keys.get(key) ?? null);
+  io.getItem.mockClear();
+  expect(store.retryBackupRemoval()).toBe(false);
+  expect(io.getItem).not.toHaveBeenCalled();
+  expect(io.removeItem).not.toHaveBeenCalled();
+  expect(keys.get(primary)).toBe(latest);
+  expect(keys.get(backup)).toBe('fictional recovery');
+});
+
+it('untrusted, wrong-area, unrelated and unchanged backup events do not block an exact retry', () => {
+  const { store, io, keys } = fixture();
+  keys.set(backup, 'fictional recovery');
+  store.load();
+  const event = { isTrusted: true, storageArea: io, key: backup, oldValue: 'fictional recovery', newValue: 'changed' };
+  for (const noise of [
+    { isTrusted: false }, { storageArea: {} }, { key: 'other' }, { newValue: event.oldValue },
+  ]) store.observePrimaryChange({ ...event, ...noise } as unknown as StorageEvent);
+  expect(io.removeItem).not.toHaveBeenCalled();
+  expect(store.retryBackupRemoval()).toBe(true);
+  expect(io.removeItem).toHaveBeenCalledExactlyOnceWith(backup);
+  expect(keys.has(backup)).toBe(false);
+});
+
+it('a recovery event before a pending retry exists does not poison a later confirmed reset', () => {
+  const { store, io, keys } = fixture(JSON.stringify(data));
+  store.load();
+  keys.set(backup, 'fictional recovery');
+  store.observePrimaryChange({
+    isTrusted: true, storageArea: io, key: backup, oldValue: null, newValue: keys.get(backup),
+  } as unknown as StorageEvent);
+  expect(store.retryBackupRemoval()).toBe(false);
+  expect(io.removeItem).not.toHaveBeenCalled();
+  expect(store.resetConfirmed()).toBe('success');
+  expect(io.removeItem.mock.calls).toEqual([[primary], [backup]]);
 });
 
 it.each([[malformed, 0], ['', 0], [mixed, 1]] as const)(
@@ -292,4 +401,56 @@ it('B1: confirmed reset clears exams', () => {
   expect(store.resetConfirmed()).toBe('success');
   expect(keys.has(primary)).toBe(false);
   expect(store.load()).toMatchObject({ exams: [], hasStudyToolsData: false });
+});
+
+it('checks only the exact ordered saved rows without writing', () => {
+  const { store, io } = fixture(JSON.stringify({ ...data, sessions: [maths, science] }));
+  expect(store.verifyComparisonSnapshot([maths, science])).toBe(false);
+  store.load();
+  expect(store.verifyComparisonSnapshot([{ ...maths }, { ...science }])).toBe(true);
+  expect(store.verifyComparisonSnapshot([science, maths])).toBe(false);
+  expect(store.verifyComparisonSnapshot([maths])).toBe(false);
+  expect(store.verifyComparisonSnapshot([{ ...maths, minutes: 40 }, science])).toBe(false);
+  expect(io.setItem).not.toHaveBeenCalled();
+  expect(io.removeItem).not.toHaveBeenCalled();
+});
+
+it.each([undefined, JSON.stringify(data)])('rejects a remaining or unreadable recovery copy (%s)', raw => {
+  const { store, keys, io } = fixture(raw);
+  keys.set(backup, 'original');
+  const opened = store.load();
+  expect(store.verifyComparisonSnapshot(opened.sessions)).toBe(false);
+  keys.delete(backup);
+  expect(store.verifyComparisonSnapshot(opened.sessions)).toBe(true);
+  io.getItem.mockImplementation(key => key === backup ? fail() : keys.get(key) ?? null);
+  expect(store.verifyComparisonSnapshot(opened.sessions)).toBe(false);
+  expect(io.setItem).not.toHaveBeenCalled();
+  expect(io.removeItem).not.toHaveBeenCalled();
+});
+
+it('does not let identical bytes re-enable comparison after a trusted relevant event', () => {
+  const original = JSON.stringify(data);
+  const { store, io } = fixture(original);
+  const rows = store.load().sessions;
+  const event = (key: string | null, isTrusted: boolean, storageArea: unknown = io) =>
+    ({ key, isTrusted, storageArea }) as unknown as StorageEvent;
+  expect(store.observeComparisonChange(event(primary, false))).toBe(false);
+  expect(store.observeComparisonChange(event('unrelated', true))).toBe(false);
+  expect(store.observeComparisonChange(event(primary, true, {}))).toBe(false);
+  expect(store.verifyComparisonSnapshot(rows)).toBe(true);
+  expect(store.observeComparisonChange(event(backup, true))).toBe(true);
+  expect(store.verifyComparisonSnapshot(rows)).toBe(false);
+  const fresh = createLocalStorage(() => io);
+  expect(fresh.verifyComparisonSnapshot(fresh.load().sessions)).toBe(true);
+});
+
+it('refuses an observed byte mismatch even if the old bytes reappear', () => {
+  const original = JSON.stringify(data);
+  const { store, keys } = fixture(original);
+  const rows = store.load().sessions;
+  expect(store.verifyComparisonSnapshot(rows)).toBe(true);
+  keys.set(primary, JSON.stringify({ ...data, sessions: [science] }));
+  expect(store.verifyComparisonSnapshot(rows)).toBe(false);
+  keys.set(primary, original);
+  expect(store.verifyComparisonSnapshot(rows)).toBe(false);
 });

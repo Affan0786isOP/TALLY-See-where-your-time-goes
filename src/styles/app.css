@@ -344,10 +344,13 @@ html:has(.modal-backdrop) {
   padding-bottom: 12px;
   border-bottom: 1px solid var(--line);
 }
+.sheet-head:has(> #entry-title),
+.sheet-head:has(> #exam-title) { flex-wrap: wrap; }
 .sheet-head h2 {
   margin: 0;
   letter-spacing: -0.03em;
 }
+.session-conflict-status:empty { position: absolute; }
 .sheet-head .text-button { background: var(--color-canvas); }
 .sheet-head .text-button:hover, .confirm-actions .text-button:hover { background: var(--tint); }
 .confirm.filters .sheet-head { margin-bottom: 16px; }
@@ -808,6 +811,24 @@ html:has(.modal-backdrop) {
   color: var(--color-success);
   font-weight: 600;
 }
+@media (forced-colors: active) {
+  .goal-card {
+    color: CanvasText;
+    background: Canvas;
+    --color-secondary: CanvasText;
+    --color-primary: CanvasText;
+    --color-success: CanvasText;
+  }
+  .goal-card .text-button:focus-visible { outline-color: Highlight; }
+  .goal-card .progress {
+    background: Canvas;
+    outline: 1px solid CanvasText;
+  }
+  .goal-card .progress-fill {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}
 /* Revision reminders (4.8 A+B): one focal gap, every other reminder as a compact row. */
 .revision, .dashboard > :is(.streak, .next-exam, [aria-labelledby='subjects-title']) {
   background: var(--surface);
@@ -836,6 +857,11 @@ html:has(.modal-backdrop) {
 }
 .revision:has(.focus) #revise-title { color: inherit; }
 .focus { font-weight: 600; overflow-wrap: anywhere; }
+.revision .revision-action {
+  color: inherit;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
 .revise-empty { font-weight: 600; }
 .revise-empty + .muted { margin: 4px 0 0; }
 .due-list {
@@ -950,7 +976,7 @@ html:has(.modal-backdrop) {
   .dashboard > :is(.streak, .next-exam, [aria-labelledby='subjects-title']), .revision > section {
     padding: 20px 24px;
   }
-  .dashboard > .data-controls, .dashboard > .next-exam {
+  .dashboard > .data-controls, .dashboard > .next-exam, .dashboard > .period-comparison {
     grid-column: 1 / -1;
     max-width: none;
   }

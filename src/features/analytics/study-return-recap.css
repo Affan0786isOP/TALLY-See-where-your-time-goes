@@ -1,0 +1,31 @@
+.study-return-recap {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  overflow-wrap: anywhere;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-surface);
+}
+
+.study-return-recap :where(h2, p) { margin: 0; }
+.study-return-recap h2 {
+  font-size: var(--text-section-size);
+  line-height: var(--text-section-lh);
+}
+
+.study-return-recap__toggle {
+  justify-self: start;
+  min-block-size: 44px;
+  text-align: start;
+}
+
+.study-return-recap__contents {
+  padding-block-start: var(--space-2);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.study-return-recap__contents p + p { margin-block-start: var(--space-2); }
+.study-return-recap__note { color: var(--color-secondary); }

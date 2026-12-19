@@ -1,0 +1,5 @@
+# Guarded form and real browser receipt · opt-in fixture
+
+Use `npx playwright test --config tests/qa/guarded-transaction.config.ts`. Test-only same-origin App forms, separate fictional IndexedDB/localStorage keys, and actual browser transactions; no default adapter or production wiring. Capture the seeded ready generation before opening the fixture editor. Hold the winning reservation while checking the contender, verify the post-image and committed receipt for success, preserve the pending receipt on uncertainty, and use a bounded test caller deadline. Real I/O here is only against fictional QA keys.
+
+**12/12 checks** (four each Chromium 158, Firefox 162 and WebKit 27.2): one corroborated 1,440-minute result and a retained losing draft, stale revision refusal, after-primary fault with no auto-replay, and deadline release without a late write. Actual study/recovery keys and default writer counters untouched. This does not resolve real Tally storage, OS/browser process crashes or legacy tabs ignoring the receipt. The old v1.2.1 boundary remains a separate confirmed failure to fence.

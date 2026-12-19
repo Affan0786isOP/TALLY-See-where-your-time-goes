@@ -1,5 +1,14 @@
 # Tally tool disclosures
 
+## v1.3.0-roadmap-sprint (v1.3.0 integration)
+
+ChatGPT prepared the package version, lockfile, documentation and GitHub integration using existing sprint evidence. No fresh browser or device run was performed during version preparation.
+
+- **Agent assistance:** OpenAI ChatGPT Dot coordinated available OpenAI subagents for scope review, code, diagnostics, documentation and independent verification. The requested Astra 6.3 dispatch was unavailable; fallback subagents were authorized. This sprint does not claim Claude, Gemini, Codebase Memory, Ponytail or any bundled skill collection ran here merely because they were used earlier or are present in the repository.
+- **Development:** GitHub connector and Git for history, branch source and patches; Node.js 24.24.0 for the first local runs and the contributor-pinned Node.js 24.18.0 for a repeat; npm and JavaScript/TypeScript; React/React DOM, Vite, CSS and SVG for the app and fixture builds. The [dependency inventory](dependencies.tsv) lists package and library versions. No new shipping dependency or hosted service was added.
+- **Verification:** TypeScript and ESLint; Vitest, Testing Library and jsdom; Playwright using Chromium, Firefox and WebKit with fictional data; axe where noted; Chrome DevTools timing and CPU emulation for the isolated History experiment; LibreOffice Calc for the limited [CSV import proof](../csv-import.md). Browser builds, exact commits, fixture boundaries and expected skips are in the [evidence](../planning/roadmap-sprint-review.md). No GitHub Actions checks were inspected or run in this sprint.
+- **Boundaries:** Local fixtures are not evidence of a restorable backup, a physical phone, hosted access, an uploaded video or submission. No generated assets are needed to run Tally. The contributor-pinned Node 24.18.0 and bundled npm 11.16.0 reproduced the whole local check and default browser suite. An independent fresh cache-only install also reproduced the app build; see the [pinned verification record](../planning/roadmap-sprint-review.md#contributor-pinned-toolchain-replay).
+
 ## v1.2.1 About candidate
 
 OpenAI Codex implemented the four About sections and regression tests in T3 Code. Codebase Memory supported repository navigation. UIForge and its pixel-perfect guidance informed the layout and screenshot review. Verification used npm, Vitest, Playwright and axe with fictional study records.

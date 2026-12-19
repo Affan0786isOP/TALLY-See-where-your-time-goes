@@ -1,27 +1,97 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type ComponentType, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { type Entry } from '../domain/entry';
-import type { Session } from '../domain/session';
+import { isExam, parseExams, type Exam } from '../domain/exam';
+import { hasConflict, isSession, type Session } from '../domain/session';
 import { formatDuration, weekMinutes } from '../domain/week';
+import type { PeriodComparisonSource } from '../domain/periodComparison';
 import { Dashboard } from '../features/dashboard/Dashboard';
 import { GoalEditor } from '../features/dashboard/GoalEditor';
 import { dayText, sessionLabel } from '../features/history/group';
 import { History } from '../features/history/History';
-import { type ExamMode, StudyTools } from '../features/tools/StudyTools';
+import { type ExamChange, type ExamMode, StudyTools } from '../features/tools/StudyTools';
 import { SessionForm } from '../features/sessions/SessionForm';
 import { Modal } from '../ui/Modal';
 import { Navbar } from '../ui/Navbar';
-import { hrefFor, ROUTE_LABEL } from './route';
+import { AVAILABLE_ROUTES, hrefFor, ROUTE_LABEL, type Route } from './route';
 import { type ShellStorage, useHashRoute, useShell, useToday } from './state';
 import { Home } from '../features/home/Home';
-import type { Route } from './route';
 import { shellStorage } from './shellStorage';
 
 const realNow = () => new Date();
+const focusFixtureRoutes: readonly Route[] = [...AVAILABLE_ROUTES, 'focus'];
 
-export function App({ storage = shellStorage, now = realNow }: { storage?: ShellStorage; now?: () => Date }) {
+type GuardedResult = { status: 'committed'; sessions: readonly Session[] } | { status: 'refused' };
+type GuardedAddSession = (intent: Readonly<Session>) => Promise<GuardedResult>;
+type GuardedChange = { kind: 'edit'; previous: Readonly<Session>; next: Readonly<Session> }
+  | { kind: 'delete'; previous: Readonly<Session> };
+type GuardedChangeSession = (intent: Readonly<GuardedChange>) => Promise<GuardedResult>;
+type GuardedGoal = (intent: Readonly<{ previous: number; next: number }>) => Promise<
+  { status: 'committed'; goalMinutes: number } | { status: 'refused' }
+>;
+type GuardedExamResult = { status: 'committed'; exams: readonly Exam[] } | { status: 'refused' };
+type GuardedAddExam = (intent: Readonly<Exam>) => Promise<GuardedExamResult>;
+type GuardedChangeExam = (intent: Readonly<ExamChange>) => Promise<GuardedExamResult>;
+
+const sameExam = (left: Exam, right: Exam) => left.id === right.id && left.name === right.name
+  && left.subject === right.subject && left.examDate === right.examDate;
+
+function exactSession(left: Session, right: Session) {
+  return left.id === right.id && left.createdAt === right.createdAt && left.studyDate === right.studyDate
+    && left.subject === right.subject && left.topic === right.topic && left.minutes === right.minutes
+    && left.confidence === right.confidence;
+}
+
+function guardedSnapshot(value: unknown, required: readonly Session[]): Session[] | null {
+  if (!Array.isArray(value)) return null;
+  const rows: unknown[] = [...value];
+  if (!rows.every(isSession) || hasConflict(rows)) return null;
+  const indexed = new Map(rows.map(row => [row.id.toLowerCase(), row]));
+  if (indexed.size !== rows.length || !required.every(expected => {
+    const row = indexed.get(expected.id.toLowerCase());
+    return row && exactSession(row, expected);
+  })) return null;
+  return rows.map(row => ({ ...row }));
+}
+
+export function App({ storage = shellStorage, now = realNow, guardedAddSession, guardedChangeSession, guardedGoal, guardedAddExam, guardedChangeExam, focusFixture }: {
+  storage?: ShellStorage;
+  now?: () => Date;
+  // Experimental injection used by isolated tests only. The real boot path supplies no writer.
+  // An adapter must settle by a bounded deadline and fence uncertain outcomes before retry.
+  guardedAddSession?: GuardedAddSession;
+  guardedChangeSession?: GuardedChangeSession;
+  guardedGoal?: GuardedGoal;
+  guardedAddExam?: GuardedAddExam;
+  guardedChangeExam?: GuardedChangeExam;
+  // Mount-time injection for an isolated fixture only; default boot never supplies it.
+  // The surface owns its H1. No route flag or saved preference enables it.
+  focusFixture?: ComponentType;
+}) {
+  const [FocusFixture] = useState(() => focusFixture);
+  const availableRoutes = FocusFixture ? focusFixtureRoutes : AVAILABLE_ROUTES;
+  const [observedConflictStorage, setObservedConflictStorage] = useState<ShellStorage>();
+  useEffect(() => {
+    const observe = storage.observePrimaryChange;
+    if (!observe) return;
+    const onStorage = (event: StorageEvent) => {
+      if (observe(event)) setObservedConflictStorage(storage);
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [storage]);
+
+  const [comparisonInvalidStorage, setComparisonInvalidStorage] = useState<ShellStorage>();
+  useLayoutEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (storage.observeComparisonChange?.(event)) setComparisonInvalidStorage(storage);
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [storage]);
+
   const guardRef = useRef<ExitGuard | null>(null);
-  const route = useHashRoute(resume => guardRef.current?.(resume) ?? true);
+  const route = useHashRoute(resume => guardRef.current?.(resume) ?? true, availableRoutes);
   const home = route === 'home' || route === 'about';
   const previous = useRef(route);
   useEffect(() => {
@@ -33,18 +103,51 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
   }, [home, route]);
 
   return home ? <Home route={route} storage={storage} /> :
-    <StudyApp storage={storage} now={now} route={route} guardRef={guardRef} />;
+    <StudyApp storage={storage} now={now} route={route} guardRef={guardRef} guardedAddSession={guardedAddSession} guardedChangeSession={guardedChangeSession} guardedGoal={guardedGoal} guardedAddExam={guardedAddExam} guardedChangeExam={guardedChangeExam}
+      observedPeerChange={observedConflictStorage === storage} comparisonPeerChange={comparisonInvalidStorage === storage} FocusFixture={FocusFixture} availableRoutes={availableRoutes} />;
 }
 
 type ExitGuard = (resume: () => void) => boolean;
 
-function StudyApp({ storage, now, route, guardRef }: {
+function useComparisonRead(storage: ShellStorage, sessions: readonly Session[], eligible: boolean, epoch: number): PeriodComparisonSource {
+  const [verified, setVerified] = useState<{ storage: ShellStorage; sessions: readonly Session[]; epoch: number } | null>(null);
+  useLayoutEffect(() => {
+    if (!eligible || !storage.verifyComparisonSnapshot) return;
+    const view = { storage, sessions, epoch };
+    const refresh = () => setVerified(storage.verifyComparisonSnapshot?.(sessions) ? view : null);
+    const onVisibility = () => { if (document.visibilityState === 'visible') refresh(); };
+    refresh();
+    window.addEventListener('focus', refresh);
+    window.addEventListener('pageshow', refresh);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('focus', refresh);
+      window.removeEventListener('pageshow', refresh);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [storage, sessions, eligible, epoch]);
+  return eligible && verified?.storage === storage && verified.sessions === sessions && verified.epoch === epoch
+    ? { kind: 'confirmed-sessions', sessions }
+    : { kind: 'unavailable' };
+}
+
+function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedChangeSession, guardedGoal, guardedAddExam, guardedChangeExam, observedPeerChange, comparisonPeerChange, FocusFixture, availableRoutes }: {
   storage: ShellStorage;
   now: () => Date;
   route: Route;
   guardRef: React.RefObject<ExitGuard | null>;
+  observedPeerChange: boolean;
+  comparisonPeerChange: boolean;
+  guardedAddSession?: GuardedAddSession;
+  guardedChangeSession?: GuardedChangeSession;
+  guardedGoal?: GuardedGoal;
+  guardedAddExam?: GuardedAddExam;
+  guardedChangeExam?: GuardedChangeExam;
+  FocusFixture?: ComponentType;
+  availableRoutes: readonly Route[];
 }) {
   const [entryOpen, setEntryOpen] = useState(false);
+  const [initialSubject, setInitialSubject] = useState<string>();
   const [goalOpen, setGoalOpen] = useState(false);
   // What to do once a held exit is confirmed; non-null while the discard dialog shows (2.5).
   const [exit, setExit] = useState<null | (() => void)>(null);
@@ -53,7 +156,8 @@ function StudyApp({ storage, now, route, guardRef }: {
   const [editing, setEditing] = useState<Session | null>(null);
   const [actions, setActions] = useState<Session | null>(null);
   const [removing, setRemoving] = useState<Session | null>(null);
-  const [deleteFailed, setDeleteFailed] = useState(false);
+  const [deleteFailed, setDeleteFailed] = useState<boolean | 'unconfirmed'>(false);
+  const [deletePending, setDeletePending] = useState(false);
   const [clearOpen, setClearOpen] = useState(false);
   // Which Study tools exam dialog is open; add and edit forms are guarded like the session form (2.5).
   const [examMode, setExamMode] = useState<ExamMode | null>(null);
@@ -67,21 +171,47 @@ function StudyApp({ storage, now, route, guardRef }: {
   const [toolsKey, setToolsKey] = useState(0);
   const dirty = useRef(false);
   const open = useRef(false);
+  const guardedEditor = useRef<symbol | null>(null);
+  const guardedPending = useRef<symbol | null>(null);
+  const guardedUnconfirmed = useRef<symbol | null>(null);
+  const authority = useRef({ storage, route, guardedAddSession, guardedChangeSession, guardedGoal, guardedAddExam, guardedChangeExam });
+  const editorAuthority = useRef<typeof authority.current | null>(null);
+  const examScope = useRef<{ context: typeof authority.current; mode: ExamMode; marker: symbol; unconfirmed: boolean } | null>(null);
+  const changeExamEditor = useCallback((mode: ExamMode | null) => {
+    const context = authority.current;
+    examScope.current = mode && (mode === 'add' ? context.guardedAddExam : context.guardedChangeExam)
+      ? { context, mode, marker: Symbol('guarded exam operation'), unconfirmed: false } : null;
+    setExamMode(mode);
+  }, []);
+  useLayoutEffect(() => { authority.current = { storage, route, guardedAddSession, guardedChangeSession, guardedGoal, guardedAddExam, guardedChangeExam }; }, [storage, route, guardedAddSession, guardedChangeSession, guardedGoal, guardedAddExam, guardedChangeExam]);
+  useLayoutEffect(() => () => {
+    guardedEditor.current = null;
+    editorAuthority.current = null;
+    guardedPending.current = null;
+    guardedUnconfirmed.current = null;
+    examScope.current = null;
+  }, []);
   const examForm = examMode === 'add' || examMode === 'edit';
   useEffect(() => { open.current = entryOpen || goalOpen || examForm; }, [entryOpen, goalOpen, examForm]);
 
   const closeEditor = () => {
     dirty.current = false;
     open.current = false;
+    guardedEditor.current = null;
+    editorAuthority.current = null;
+    guardedUnconfirmed.current = null;
     setEditing(null);
+    setInitialSubject(undefined);
     setEntryOpen(false);
     setGoalOpen(false);
-    if (examMode) { setExamMode(null); setToolsKey((k) => k + 1); }
+    if (examMode) { changeExamEditor(null); setToolsKey((k) => k + 1); }
   };
 
-  const focusDestination = useRef(false);
+  const previousStudyRoute = useRef(route);
+  const focusDestination = useRef(route === 'focus');
   useEffect(() => {
     guardRef.current = (resume) => {
+      if (guardedPending.current !== null) return false;
       if (!open.current) {
         if (document.querySelector('[role="dialog"]')) {
           focusDestination.current = true;
@@ -103,14 +233,27 @@ function StudyApp({ storage, now, route, guardRef }: {
     return () => { guardRef.current = null; };
   });
   const {
-    resolved, choose, sessions, goalMinutes, saveSessions, saveGoal, exams, saveExams, examsReadable, loadFailed, notices,
-    sampleBlock, loadSample, clearData, backupPending, retryBackup,
+    resolved, choose, sessions, goalMinutes, saveSessions, publishGuardedSessions, saveGoal, publishGuardedGoal, exams, saveExams, publishGuardedExams, examsReadable, loadFailed, studyWritable, csvReadable, csvGuard, notices,
+    sampleBlock, loadSample, clearData, backupPending, retryBackup, comparisonReadEpoch,
   } = useShell(storage);
+  const partialSessionRecovery = loadFailed && sessions.length > 0;
+  const comparison = useComparisonRead(storage, sessions,
+    route === 'dashboard' && !guardedAddSession && !guardedChangeSession && !guardedGoal && !guardedAddExam && !guardedChangeExam && !comparisonPeerChange && studyWritable && !loadFailed && !backupPending, comparisonReadEpoch);
+  // Export availability does not authorize a write.
+  const canLogRevision = studyWritable && !observedPeerChange
+    && window.isSecureContext && typeof crypto.randomUUID === 'function';
   const { today, refreshToday } = useToday(now);
   const dayBefore = removing ? sessions.filter((s) => s.studyDate === removing.studyDate).reduce((sum, s) => sum + s.minutes, 0) : 0;
   const locked = entryOpen || goalOpen || actions !== null || removing !== null || clearOpen || examMode !== null;
   useEffect(() => {
-    if (focusDestination.current && !locked) {
+    const previous = previousStudyRoute.current;
+    previousStudyRoute.current = route;
+    if (previous !== route && (route === 'focus' || previous === 'focus')) focusDestination.current = true;
+    // The Dashboard’s Manage exams link unmounts on entry to Study tools.
+    // Recover lost focus without taking it from a still-focused tab or drawer opener.
+    const lostExamLinkFocus = previous === 'dashboard' && route === 'study-tools'
+      && document.activeElement === document.body;
+    if ((focusDestination.current || lostExamLinkFocus) && !locked) {
       focusDestination.current = false;
       document.querySelector<HTMLElement>('main h1')?.focus();
     }
@@ -121,6 +264,14 @@ function StudyApp({ storage, now, route, guardRef }: {
   const closeEntry = () => {
     const id = editing?.id;
     flushSync(closeEditor);
+    if (initialSubject !== undefined) {
+      const opener = document.getElementById('log-revision');
+      // A save can clear this reminder; a peer change can hide its action.
+      const target = opener?.dataset.revisionSubject === initialSubject ? opener
+        : document.getElementById('revise-title') ?? document.querySelector<HTMLElement>('main h1');
+      target?.focus();
+      return;
+    }
     // Modal restores focus to its opener; when that was a dialog already closed, fall back to the row.
     if (id && document.activeElement === document.body) {
       const row = document.querySelector<HTMLElement>(`[data-edit="${id}"]`);
@@ -133,56 +284,230 @@ function StudyApp({ storage, now, route, guardRef }: {
   };
   const closeGoal = () => flushSync(closeEditor);
   const cancelGoal = () => {
+    if (guardedPending.current !== null) return;
     if (!dirty.current) closeGoal();
     else setExit(() => closeGoal);
   };
-  const saveGoalEntry = (goal: number) => {
-    if (!saveGoal(goal)) return false;
+  const openGoal = () => {
+    guardedEditor.current = guardedGoal ? Symbol('guarded goal editor') : null;
+    editorAuthority.current = guardedGoal ? authority.current : null;
+    guardedUnconfirmed.current = null;
+    setSaved(null);
+    setGoalOpen(true);
+  };
+  const showGoal = (goal: number) => {
     setSaved(`Weekly goal saved · ${formatDuration(goal)}`);
     closeGoal();
+  };
+  const saveGuardedGoal = async (editor: symbol, goal: number) => {
+    if (guardedPending.current !== null) return false;
+    if (guardedUnconfirmed.current === editor) throw new Error('The prior goal save still needs verification.');
+    const context = authority.current;
+    guardedPending.current = editor;
+    try {
+      if (editorAuthority.current !== context || !context.guardedGoal) throw new Error('Guarded goal is unavailable.');
+      const result = await context.guardedGoal(Object.freeze({ previous: goalMinutes, next: goal }));
+      if (guardedEditor.current !== editor) return false;
+      if (authority.current !== context) throw new Error('This editor is no longer current.');
+      if (result.status === 'refused') return false;
+      if (result.status !== 'committed' || result.goalMinutes !== goal) throw new Error('The committed goal was not verified.');
+      publishGuardedGoal(goal);
+      showGoal(goal);
+      return true;
+    } catch (error) {
+      if (guardedEditor.current === editor) guardedUnconfirmed.current = editor;
+      throw error;
+    } finally {
+      if (guardedPending.current === editor) guardedPending.current = null;
+    }
+  };
+  const saveGoalEntry = (goal: number) => {
+    if (guardedEditor.current !== null) return saveGuardedGoal(guardedEditor.current, goal);
+    if (!saveGoal(goal)) return false;
+    showGoal(goal);
     return true;
   };
+  const submitGuardedExam = async (mode: ExamMode, required: readonly Exam[],
+    commit: (context: typeof authority.current) => Promise<GuardedExamResult>) => {
+    if (guardedPending.current !== null) return false;
+    const scope = examScope.current;
+    if (!scope || scope.mode !== mode || scope.unconfirmed || scope.context !== authority.current) {
+      throw new Error('Guarded exam operation is unavailable for this editor.');
+    }
+    guardedPending.current = scope.marker;
+    try {
+      const result = await commit(scope.context);
+      if (examScope.current !== scope) return false;
+      if (scope.context !== authority.current) throw new Error('This editor is no longer current.');
+      if (result.status === 'refused') return false;
+      const rows = result.status === 'committed' ? parseExams(result.exams) : null;
+      if (!rows || rows.length !== required.length || new Set(rows.map(row => row.id.toLowerCase())).size !== rows.length
+        || !required.every(item => rows.some(row => sameExam(row, item)))) {
+        throw new Error('The committed exam list could not be verified.');
+      }
+      publishGuardedExams(rows.map(row => ({ ...row })));
+      return true;
+    } catch (error) {
+      if (examScope.current === scope) scope.unconfirmed = true;
+      throw error;
+    } finally {
+      if (guardedPending.current === scope.marker) guardedPending.current = null;
+    }
+  };
+  const saveGuardedExam = (exam: Exam) => submitGuardedExam('add', [...exams, exam], async context => {
+    if (!context.guardedAddExam || !isExam(exam)) throw new Error('Guarded exam add is unavailable.');
+    return context.guardedAddExam(Object.freeze({ ...exam }));
+  });
+  const changeGuardedExam = (intent: ExamChange) => {
+    const expected = intent.kind === 'edit'
+      ? exams.map(exam => exam.id === intent.previous.id ? intent.next : exam)
+      : exams.filter(exam => exam.id !== intent.previous.id);
+    return submitGuardedExam(intent.kind, expected, async context => {
+      if (!context.guardedChangeExam || !isExam(intent.previous)
+        || (intent.kind === 'edit' && (!isExam(intent.next) || intent.next.id !== intent.previous.id))) {
+        throw new Error('Guarded exam change is unavailable.');
+      }
+      if (!exams.some(exam => sameExam(exam, intent.previous))) return { status: 'refused' };
+      const previous = Object.freeze({ ...intent.previous });
+      return context.guardedChangeExam(intent.kind === 'edit'
+        ? Object.freeze({ kind: 'edit', previous, next: Object.freeze({ ...intent.next }) })
+        : Object.freeze({ kind: 'delete', previous }));
+    });
+  };
+  const openAdd = (subject?: string) => {
+    if (guardedPending.current !== null) return;
+    // Keep the original mode for this editor; rebinding the prop must never fall back to a default write.
+    guardedEditor.current = guardedAddSession ? Symbol('guarded add editor') : null;
+    editorAuthority.current = guardedAddSession ? authority.current : null;
+    guardedUnconfirmed.current = null;
+    setInitialSubject(subject);
+    setSaved(null);
+    setEntryOpen(true);
+  };
+  const startAdd = () => openAdd();
   const startEdit = (session: Session) => {
+    if (guardedPending.current !== null) return;
+    guardedEditor.current = guardedChangeSession ? Symbol('guarded edit editor') : null;
+    editorAuthority.current = guardedChangeSession ? authority.current : null;
+    guardedUnconfirmed.current = null;
     setSaved(null);
     setActions(null);
     setEditing(session);
+    setInitialSubject(undefined);
     setEntryOpen(true);
   };
-  const save = (entry: Entry) => {
-    if (editing) {
-      // Same record: identity and creation time never change (F2-06).
-      const updated: Session = { id: editing.id, createdAt: editing.createdAt, ...entry };
-      if (!saveSessions(sessions.map((s) => (s.id === editing.id ? updated : s)))) return false;
-      setSaved(`Session updated · ${updated.subject} · ${formatDuration(updated.minutes)}`);
-      closeEntry();
-      return true;
-    }
-    if (!window.isSecureContext || typeof crypto.randomUUID !== 'function') return false;
-    const session: Session = { id: crypto.randomUUID(), createdAt: now().getTime(), ...entry };
-    if (!saveSessions([...sessions, session])) return false;
+  const showAdded = (session: Session) => {
     setSaved(`Session saved · ${session.subject} · ${formatDuration(session.minutes)}`);
     closeEntry();
     if (route === 'history' && document.activeElement === document.body) {
       document.getElementById('history-search')?.focus();
     }
+  };
+  const submitGuarded = async (editor: symbol, call: (context: typeof authority.current) => Promise<GuardedResult>,
+    required: readonly Session[], onCommitted: () => void, absentId?: string) => {
+    if (guardedPending.current !== null) return false;
+    if (guardedUnconfirmed.current === editor) throw new Error('The prior write still needs verification.');
+    const context = authority.current;
+    guardedPending.current = editor;
+    try {
+      if (editorAuthority.current !== context) throw new Error('This editor is no longer current.');
+      const result = await call(context);
+      if (guardedEditor.current !== editor) return false;
+      if (authority.current !== context) throw new Error('This editor is no longer current.');
+      if (result.status === 'refused') return false;
+      if (result.status !== 'committed') throw new Error('Save confirmation is unavailable.');
+      // Reject omitted survivors, changed required values, and a deletion that still contains its target.
+      const next = guardedSnapshot(result.sessions, required);
+      if (!next || (absentId && next.some(row => row.id.toLowerCase() === absentId.toLowerCase()))) {
+        throw new Error('The authoritative session snapshot could not be verified.');
+      }
+      publishGuardedSessions(next);
+      onCommitted();
+      return true;
+    } catch (error) {
+      if (guardedEditor.current === editor) guardedUnconfirmed.current = editor;
+      throw error;
+    } finally {
+      if (guardedPending.current === editor) guardedPending.current = null;
+    }
+  };
+  const saveGuarded = (session: Session, editor: symbol) => submitGuarded(editor, async context => {
+    if (!context.guardedAddSession || !isSession(session)) throw new Error('Guarded add is unavailable for this editor.');
+    return context.guardedAddSession(Object.freeze({ ...session }));
+  }, [...sessions, session], () => showAdded(session));
+
+  const changeGuarded = (editor: symbol, intent: GuardedChange, required: readonly Session[],
+    onCommitted: () => void) => submitGuarded(editor, async context => {
+    if (!context.guardedChangeSession || !isSession(intent.previous)
+      || (intent.kind === 'edit' && !isSession(intent.next))) throw new Error('Guarded change is unavailable for this editor.');
+    const previous = Object.freeze({ ...intent.previous });
+    return context.guardedChangeSession(intent.kind === 'edit'
+      ? Object.freeze({ kind: 'edit', previous, next: Object.freeze({ ...intent.next }) })
+      : Object.freeze({ kind: 'delete', previous }));
+  }, required, onCommitted, intent.kind === 'delete' ? intent.previous.id : undefined);
+  const save = (entry: Entry) => {
+    if (editing) {
+      // Same record: identity and creation time never change (F2-06).
+      const updated: Session = { id: editing.id, createdAt: editing.createdAt, ...entry };
+      const rows = sessions.map((s) => (s.id === editing.id ? updated : s));
+      const complete = () => {
+        setSaved(`Session updated · ${updated.subject} · ${formatDuration(updated.minutes)}`);
+        closeEntry();
+      };
+      if (guardedEditor.current !== null) return changeGuarded(guardedEditor.current,
+        { kind: 'edit', previous: editing, next: updated }, rows, complete);
+      if (!saveSessions(rows)) return false;
+      complete();
+      return true;
+    }
+    if (!window.isSecureContext || typeof crypto.randomUUID !== 'function') return false;
+    const session: Session = { id: crypto.randomUUID(), createdAt: now().getTime(), ...entry };
+    if (guardedEditor.current !== null) return saveGuarded(session, guardedEditor.current);
+    if (!saveSessions([...sessions, session])) return false;
+    showAdded(session);
     return true;
+  };
+  const startRemove = (session: Session) => {
+    guardedEditor.current = guardedChangeSession ? Symbol('guarded delete confirmation') : null;
+    editorAuthority.current = guardedChangeSession ? authority.current : null;
+    guardedUnconfirmed.current = null;
+    setRemoving(session);
+    setActions(null);
   };
   const remove = (session: Session) => {
     // Next surviving row as displayed (a filter may hide some), else the previous one (focus target after deletion).
     const order = [...document.querySelectorAll<HTMLElement>('[data-edit]')].map((el) => el.dataset.edit!);
     const at = order.indexOf(session.id);
     const survivor = order[at + 1] ?? order[at - 1];
-    if (!saveSessions(sessions.filter((s) => s.id !== session.id))) { setDeleteFailed(true); return; }
-    flushSync(() => {
-      setSaved(`Session deleted · ${session.subject} · ${formatDuration(session.minutes)}`);
-      setRemoving(null);
-      setDeleteFailed(false);
-    });
-    const target = survivor ? document.querySelector<HTMLElement>(`[data-edit="${survivor}"]`) : document.querySelector<HTMLElement>('.history-empty button, #history-search');
-    target?.focus();
+    const rows = sessions.filter((s) => s.id !== session.id);
+    const complete = () => {
+      flushSync(() => {
+        setSaved(`Session deleted · ${session.subject} · ${formatDuration(session.minutes)}`);
+        setRemoving(null);
+        setDeleteFailed(false);
+        setDeletePending(false);
+      });
+      const target = survivor ? document.querySelector<HTMLElement>(`[data-edit="${survivor}"]`) : document.querySelector<HTMLElement>('.history-empty button, #history-search');
+      target?.focus();
+    };
+    if (guardedEditor.current !== null) {
+      if (guardedPending.current !== null || guardedUnconfirmed.current === guardedEditor.current) return;
+      setDeletePending(true);
+      void changeGuarded(guardedEditor.current, { kind: 'delete', previous: session }, rows, complete)
+        .then(confirmed => { if (!confirmed) setDeleteFailed(true); },
+          () => setDeleteFailed('unconfirmed'))
+        .finally(() => setDeletePending(false));
+      return;
+    }
+    if (!saveSessions(rows)) { setDeleteFailed(true); return; }
+    complete();
   };
   const cancelRemove = () => {
+    if (guardedPending.current !== null) return;
     const id = removing?.id;
+    guardedEditor.current = null;
+    editorAuthority.current = null;
+    guardedUnconfirmed.current = null;
     // The More actions dialog that opened this one is gone, so Modal cannot restore focus itself.
     flushSync(() => { setRemoving(null); setDeleteFailed(false); });
     document.querySelector<HTMLElement>(`[data-more="${id}"]`)?.focus();
@@ -242,7 +567,7 @@ function StudyApp({ storage, now, route, guardRef }: {
   return (
     <>
       <Navbar route={route} resolved={resolved} onChoose={choose} locked={locked}
-        onAdd={() => { setSaved(null); setEntryOpen(true); }} />
+        studyRoutes={availableRoutes} onAdd={startAdd} />
       <div className="notices" role="status">
         {notices.map((text) => (
           <p key={text} className="notice">
@@ -257,12 +582,22 @@ function StudyApp({ storage, now, route, guardRef }: {
         )}
       </div>
       <main className="page" inert={locked}>
-        <h1 tabIndex={-1}>{ROUTE_LABEL[route]}</h1>
+        {route === 'focus' && FocusFixture ? <FocusFixture /> : <h1 tabIndex={-1}>{ROUTE_LABEL[route]}</h1>}
+        {partialSessionRecovery && (route === 'dashboard' || route === 'history') && (
+          <p className="muted">
+            {route === 'dashboard'
+              ? 'Some saved sessions could not be recovered. Progress and summaries use only recovered sessions.'
+              : 'Some saved sessions could not be recovered. Only recovered sessions are shown.'}
+          </p>
+        )}
         {route === 'dashboard' && (
           <Dashboard
             paused={locked}
-            sessions={sessions} exams={exams} goalMinutes={goalMinutes} today={today} unavailable={loadFailed && sessions.length === 0}
-            onEditGoal={() => { setSaved(null); setGoalOpen(true); }}
+            partialSessionRecovery={partialSessionRecovery}
+            comparison={comparison}
+            sessions={sessions} exams={exams} goalMinutes={goalMinutes} today={today} unavailable={loadFailed && sessions.length === 0} csvReadable={csvReadable} csvGuard={csvGuard}
+            onEditGoal={openGoal}
+            onLogRevision={canLogRevision ? openAdd : undefined}
             data={{
               sampleBlock, sampleFailed, backupPending, backupRetryFailed,
               onLoadSample: loadSampleEntry,
@@ -272,15 +607,17 @@ function StudyApp({ storage, now, route, guardRef }: {
           />
         )}
         {route === 'study-tools' && (
-          <StudyTools key={`tools-${epoch}-${toolsKey}`} exams={exams} readable={examsReadable} today={today} onSave={saveExams} paused={exit !== null}
-            onEditor={setExamMode} onDirtyChange={onDirtyChange} onHold={onHold}
+          <StudyTools key={`tools-${epoch}-${toolsKey}`} exams={exams} readable={examsReadable} today={today} onSave={saveExams} onGuardedAdd={guardedAddExam ? saveGuardedExam : undefined}
+            onGuardedChange={guardedChangeExam ? changeGuardedExam : undefined} paused={exit !== null}
+            onEditor={changeExamEditor} onDirtyChange={onDirtyChange} onHold={onHold}
           />
         )}
         <History
           key={epoch}
           active={route === 'history'}
-          sessions={sessions} today={today} unavailable={loadFailed && sessions.length === 0}
-          onAdd={() => { setSaved(null); setEntryOpen(true); }}
+          partialSessionRecovery={partialSessionRecovery}
+          sessions={sessions} today={today} unavailable={loadFailed && sessions.length === 0} csvReadable={csvReadable} csvGuard={csvGuard}
+          onAdd={startAdd}
           onEdit={startEdit} onMore={setActions}
         />
         <footer className="study-footer"><a href={hrefFor('about')}>About TALLY</a></footer>
@@ -289,6 +626,7 @@ function StudyApp({ storage, now, route, guardRef }: {
         <SessionForm
           sessions={sessions} goalMinutes={goalMinutes} today={today} refreshToday={refreshToday}
           onSave={save} onCancel={cancel} onDirtyChange={onDirtyChange} paused={exit !== null} editing={editing ?? undefined}
+          initialSubject={initialSubject} observedPeerChange={observedPeerChange && !(editing ? guardedChangeSession : guardedAddSession)}
         />
       )}
       {goalOpen && (
@@ -302,7 +640,7 @@ function StudyApp({ storage, now, route, guardRef }: {
           <h2 id="actions-title">{sessionLabel(actions)}</h2>
           <div className="actions-list">
             <button type="button" className="text-button" onClick={() => startEdit(actions)}>Edit session</button>
-            <button type="button" className="text-button destructive" onClick={() => { setRemoving(actions); setActions(null); }}>Delete session</button>
+            <button type="button" className="text-button destructive" onClick={() => startRemove(actions)}>Delete session</button>
             <button type="button" className="text-button" onClick={() => setActions(null)}>Cancel</button>
           </div>
         </Modal>
@@ -316,10 +654,13 @@ function StudyApp({ storage, now, route, guardRef }: {
               <span>{dayText(removing.studyDate)} · {formatDuration(removing.minutes)}</span>
             </p>
             <p>Day total: {formatDuration(dayBefore)} before, {formatDuration(dayBefore - removing.minutes)} after.</p>
-            {deleteFailed && <p role="alert" className="form-error">The session could not be deleted. It is still saved.</p>}
+            {deleteFailed && <p role="alert" className="form-error">{deleteFailed === 'unconfirmed'
+              ? 'Deletion could not be verified. Close this confirmation and reload to check your data.'
+              : guardedChangeSession ? 'This deletion was not applied. Reload to check the saved session.'
+                : 'The session could not be deleted. It is still saved.'}</p>}
             <div className="confirm-actions">
-              <button type="button" className="text-button" onClick={cancelRemove}>Keep session</button>
-              <button type="button" className="primary-button danger-button" onClick={() => remove(removing)}>Delete session</button>
+              <button type="button" className="text-button" disabled={deletePending} onClick={cancelRemove}>Keep session</button>
+              <button type="button" className="primary-button danger-button" disabled={deletePending || deleteFailed === 'unconfirmed'} onClick={() => remove(removing)}>Delete session</button>
             </div>
           </Modal>
       )}

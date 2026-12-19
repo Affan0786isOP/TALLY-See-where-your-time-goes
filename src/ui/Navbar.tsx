@@ -21,9 +21,10 @@ type Props = {
   resolved: ResolvedTheme;
   onChoose: (theme: ResolvedTheme) => void;
   locked?: boolean;
-} & ({ route: PublicRoute; onAdd?: never } | { route: Route; onAdd: () => void });
+} & ({ route: PublicRoute; onAdd?: never; studyRoutes?: never }
+  | { route: Route; onAdd: () => void; studyRoutes?: readonly Route[] });
 
-export function Navbar({ route, resolved, onChoose, locked, onAdd }: Props) {
+export function Navbar({ route, resolved, onChoose, locked, onAdd, studyRoutes = AVAILABLE_ROUTES }: Props) {
   const stickyTabs = useStickyTabs();
   const navbar = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -64,7 +65,7 @@ export function Navbar({ route, resolved, onChoose, locked, onAdd }: Props) {
     <>
       <a href="#/home" aria-current={route === 'home' ? 'page' : undefined}>Home</a>
       {home ? <a href={hrefFor('about')} aria-current={route === 'about' ? 'page' : undefined}>About</a> :
-        AVAILABLE_ROUTES.map(name => (
+        studyRoutes.map(name => (
           <a key={name} href={hrefFor(name)} aria-current={name === route ? 'page' : undefined}>
             {ROUTE_LABEL[name]}
           </a>

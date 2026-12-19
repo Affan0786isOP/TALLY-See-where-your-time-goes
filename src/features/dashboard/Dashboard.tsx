@@ -1,11 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { type Exam, countdownLabel, daysUntil, nextExam } from '../../domain/exam';
 import { computeStreak, weekStrip } from '../../domain/streak';
 import { formatDateLong } from '../../domain/calendar';
 import { analytics } from '../../domain/analytics';
+import { compareStudyPeriods, type PeriodComparisonSource } from '../../domain/periodComparison';
+import { PeriodComparisonCard } from '../analytics/PeriodComparisonCard';
+import { DailyStudyActivity } from './DailyStudyActivity';
 import { dueSentence, dueSubjects, goalFeedback } from '../../domain/reminders';
 import { formatDuration, goalProgress, weekDates, weekMinutes } from '../../domain/week';
 import type { Session } from '../../domain/session';
+import { CSV_UNAVAILABLE, SessionCsvExport, type CsvGuard } from '../dataProtection/SessionCsvExport';
+import { RescueCopies } from '../dataProtection/RescueCopies';
+import { groupByDay } from '../history/group';
+import './data-controls.css';
 
 type Props = {
   sessions: readonly Session[];
@@ -14,8 +21,13 @@ type Props = {
   today: string;
   // Saved sessions could not be loaded: say so instead of showing an empty week.
   unavailable: boolean;
+  partialSessionRecovery?: boolean;
+  comparison?: PeriodComparisonSource;
+  csvReadable?: boolean;
+  csvGuard?: CsvGuard;
   paused?: boolean;
   onEditGoal: () => void;
+  onLogRevision?: (subject: string) => void;
   data: DataProps;
 };
 
@@ -83,19 +95,18 @@ function useFeedbackAnnouncement(ready: boolean, paused: boolean, goalText: stri
   return message && <span key={message.key}>{message.text}</span>;
 }
 
-function DataControls({ sampleBlock, sampleFailed, backupPending, backupRetryFailed, onLoadSample, onClear, onRetryBackup }: DataProps) {
+function DataControls({
+  sampleBlock, sampleFailed, backupPending, backupRetryFailed, onLoadSample, onClear, onRetryBackup, exportSessions, csvGuard, showRescue = false,
+}: DataProps & { exportSessions: readonly Session[] | null; csvGuard?: CsvGuard; showRescue?: boolean }) {
+  const rows = useMemo(
+    () => exportSessions && groupByDay(exportSessions).flatMap((day) => day.sessions),
+    [exportSessions],
+  );
+
   return (
     <section className="data-controls" aria-labelledby="data-title">
-      <h2 id="data-title" tabIndex={-1}>Sample data and reset</h2>
-      <p>Load three fictional sessions for Maths, English and Science. Their dates are set when you load them.</p>
-      {sampleBlock && <p id="sample-note" className="muted">{sampleBlock}</p>}
-      {sampleFailed && <p role="alert" className="form-error">The sample could not be saved. Nothing was added.</p>}
-      <div className="data-actions">
-        <button type="button" className="primary-button" disabled={sampleBlock !== null} aria-describedby={sampleBlock ? 'sample-note' : undefined} onClick={onLoadSample}>
-          Load sample data
-        </button>
-        <button type="button" className="text-button" onClick={onClear}>Clear all data</button>
-      </div>
+      <h2 id="data-title" tabIndex={-1}>Your data</h2>
+      {(showRescue || backupPending) && <RescueCopies />}
       {backupPending && (
         <div className="backup-pending">
           <p>A recovery backup remains in this browser. Removing it permanently deletes that copy.</p>
@@ -103,11 +114,25 @@ function DataControls({ sampleBlock, sampleFailed, backupPending, backupRetryFai
           <button type="button" className="text-button" onClick={onRetryBackup}>Retry removing backup</button>
         </div>
       )}
+      {rows === null
+        ? <p>{CSV_UNAVAILABLE}</p>
+        : <SessionCsvExport rows={rows} filtered={false} guard={csvGuard} />}
+      <p>Load three fictional sessions for Maths, English and Science. Their dates are set when you load them.</p>
+      {sampleBlock && <p id="sample-note" className="muted">{sampleBlock}</p>}
+      {sampleFailed && <p role="alert" className="form-error">The sample could not be saved. Nothing was added.</p>}
+      <div className="data-actions">
+        <button type="button" className="primary-button" disabled={sampleBlock !== null} aria-describedby={sampleBlock ? 'sample-note' : undefined} onClick={onLoadSample}>
+          Load sample data
+        </button>
+      </div>
+      <div className="data-controls-clear">
+        <button type="button" className="text-button" onClick={onClear}>Clear all data</button>
+      </div>
     </section>
   );
 }
 
-export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailable, paused = false, onEditGoal, data }: Props) {
+export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailable, partialSessionRecovery = false, comparison, csvReadable = !unavailable, csvGuard, paused = false, onEditGoal, onLogRevision, data }: Props) {
   const studied = weekMinutes(sessions, today);
   const feedback = goalFeedback(studied, goalMinutes);
   const due = dueSubjects(sessions, today);
@@ -122,7 +147,8 @@ export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailabl
           <h2>Saved sessions could not be shown</h2>
           <p>Your saved sessions could not be loaded, so no progress is shown here. See the notice above.</p>
         </section>
-        <DataControls {...data} />
+        {comparison && <PeriodComparisonCard comparison={compareStudyPeriods({ kind: 'unavailable' }, today)} />}
+        <DataControls {...data} exportSessions={null} showRescue />
       </>
     );
   }
@@ -138,7 +164,7 @@ export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailabl
 
   return (
     <div className="dashboard">
-      <div className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</div>
+      <div className="sr-only" data-testid="dashboard-feedback-announcement" aria-live="polite" aria-atomic="true">{announcement}</div>
       <section className="goal-card" aria-labelledby="week-title">
         <svg className="week-art" viewBox="0 0 220 138" fill="none" aria-hidden="true">
           <circle cx="128" cy="68" r="61" fill="#51527B" />
@@ -187,7 +213,7 @@ export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailabl
             <>
               <p className="weakest">
                 <strong className="subject">{lowest[0].subject}</strong>
-                <span className="muted">Lowest confidence · All time</span>
+                <span className="muted">Lowest confidence · {partialSessionRecovery ? 'Recovered sessions' : 'All time'}</span>
                 <span>{lowest[0].rating}/5 on {shortDate(lowest[0].date)}</span>
               </p>
               {lowest.length > 1 && (
@@ -210,7 +236,7 @@ export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailabl
         </section>
 
         <section aria-labelledby="revise-title">
-          <h2 id="revise-title">Time to revise</h2>
+          <h2 id="revise-title" tabIndex={-1}>Time to revise</h2>
           {due.length === 0 ? (
             <>
               <p className="revise-empty">{sessions.length === 0 ? 'Your first session' : 'No revision due'}</p>
@@ -221,6 +247,13 @@ export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailabl
           ) : (
             <>
               <p className="focus">{dueSentence(due[0]!)}</p>
+              {onLogRevision && (
+                <button key={due[0]!.key} id="log-revision" data-revision-subject={due[0]!.subject}
+                  type="button" className="text-button revision-action"
+                  onClick={() => onLogRevision(due[0]!.subject)}>
+                  Log study for {due[0]!.subject}
+                </button>
+              )}
               {due.length > 1 && (
                 <ul className="due-list">
                   {due.slice(1).map(item => <li key={item.key}>{dueSentence(item)}</li>)}
@@ -275,7 +308,11 @@ export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailabl
         )}
       </section>
 
-      <DataControls {...data} />
+      {comparison && <>
+        <PeriodComparisonCard comparison={compareStudyPeriods(comparison, today)} />
+        <DailyStudyActivity source={comparison} today={today} />
+      </>}
+      <DataControls {...data} exportSessions={csvReadable ? sessions : null} csvGuard={csvGuard} showRescue={partialSessionRecovery || !csvReadable || comparison?.kind === 'unavailable'} />
     </div>
   );
 }

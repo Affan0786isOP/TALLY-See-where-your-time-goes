@@ -4,12 +4,14 @@
 
 Log a study session, see where the last seven days went and decide what to revise next. TALLY keeps records in your browser and works without an account.
 
-[Try it in 60 seconds](#try-it-in-60-seconds) · [Five-minute review](docs/submission/README.md) · [Project brief](docs/IAIB-2026-StudySprint.md) · [Screenshot gallery](docs/assets/screenshots/README.md)
+[Try it in 60 seconds](#try-it-in-60-seconds) · [Judge review and six requirements](docs/submission/README.md#six-required-features) · [Project brief](docs/IAIB-2026-StudySprint.md) · [Screenshot gallery](docs/assets/screenshots/README.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/v1.2.0/dashboard-1280-dark.png">
   <img src="docs/assets/screenshots/v1.2.0/dashboard-1280-light.png" alt="TALLY Dashboard showing three hours of study towards a ten-hour goal and a Science reminder">
 </picture>
+
+*Fictional Dashboard, captured locally in Chromium from v1.2.0. The [gallery](docs/assets/screenshots/README.md) labels each screenshot’s version and includes both themes and phone-width examples.*
 
 ## Explore the project
 
@@ -19,12 +21,15 @@ Log a study session, see where the last seven days went and decide what to revis
 | Running and testing TALLY | [Local setup](#run-locally) · [Verification](#verify) · [Privacy](#privacy-and-limitations) |
 | Following development | [Version history](HISTORY.md) · [Changelog](CHANGELOG.md) · [Branch conventions](CONTRIBUTING.md) · [Roadmap](docs/planning/ROADMAP.md) |
 
+**v1.3.0** · [Changes](CHANGELOG.md) · [Verification and remaining work](docs/planning/roadmap-sprint-evening-wave.md)
+
 ## Try it in 60 seconds
 
-1. Open Dashboard in an empty browser profile. Choose **Load sample data**. The three fictional sessions total 3 hours, or 30% of the 10-hour goal. Science has the lowest confidence and is due for revision.
+1. In a fresh browser profile, choose **Open TALLY** on Home to reach Dashboard. Choose **Load sample data**. The three fictional sessions total 3 hours, or 30% of the 10-hour goal. Science has the lowest confidence and is due for revision.
 2. Choose **Add session**, enter Science for today, select 30 minutes and confidence 4, then save. The total rises to 3 hours 30 minutes, or 35%, with 6 hours 30 minutes left. The Science reminder clears. The earlier 1/5 remains in the all-time confidence summary.
-3. Open **History**. Search for Science, filter by date or subject, and edit the newest session. Use **More** to delete it after checking the daily total.
-4. Open **Study tools** to add an exam. The next upcoming exam appears on Dashboard. Past exams stay available in Study tools.
+3. Reload and search **History** for Science: the new session survives. Edit it to 45 minutes to check that Dashboard reaches 3 hours 45 minutes (37%). Delete only that new session via **More**: the total returns to 3 hours (30%) and the reminder comes back.
+
+For the exact checks behind these results, see [the F1–F6 review](docs/submission/README.md#six-required-features).
 
 ## Home and About in v1.2.1
 
@@ -44,6 +49,14 @@ Version 1.1.1 adds a single light and dark mode toggle with a circular reveal fr
 Scroll past 40 pixels to shrink the header into a floating bar. Scroll back to 40 pixels or less to expand it. With reduced motion enabled, the bar stays expanded. On short screens or with enlarged text, it scrolls away to leave room for the page. The theme icon stays still when the circular reveal finishes.
 
 </details>
+
+## What changed in v1.3.0
+
+This branch builds on the [v1.2.1 source baseline](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/tree/24e5a4f3eef8b551018aec0ab643b629047e5dfb). Dashboard now shows two seven-day periods and daily totals. The update also adds CSV export and a manual **Log study** shortcut for the first due revision subject. The shortcut only prefills the subject; nothing is saved until you submit. Persistent Focus, Restore and Undo are not enabled. See the [branch checkpoint](docs/planning/roadmap-sprint-checkpoint.md) and [local evidence](docs/planning/roadmap-sprint-review.md) for the exact checks and open gates. This is not evidence of a hosted release or an IAIB submission.
+
+### Export study sessions
+
+On Dashboard, **Your data** exports all saved sessions. In History, the export follows the displayed search and filters. If Tally detects that another tab changed the sessions, reload before exporting. A CSV is a spreadsheet copy, not a restorable backup; anyone you share it with can read the subjects and topics. See the [spreadsheet import guide](docs/csv-import.md).
 
 ## How Tally calculates progress
 
@@ -78,7 +91,7 @@ npm run test:e2e
 npx playwright test --config playwright.qa.config.ts
 ```
 
-The first command runs lint, type checks, unit and component tests, build, bundle budgets, acceptance ID checks and font verification. Playwright starts its own server against that build. Run the suites separately with port 4174 free or set `PW_PORT` to another free port. The second suite includes Firefox, WebKit and Chromium with reduced motion.
+`npm run check` runs lint, type checks, unit and component tests, the build, asset budgets, acceptance ID checks and font verification. `npm run test:e2e` runs the default Chromium phone- and desktop-width checks. `npx playwright test --config playwright.qa.config.ts` runs the separate QA projects, including Firefox, WebKit and Chromium with reduced motion. Run the two browser suites separately with port 4174 free, or set `PW_PORT` to another free port. Record the checked-out revision and any failures or skips.
 
 ## Privacy and limitations
 
@@ -92,7 +105,9 @@ The production build includes the [MIT licence and copyright notice for React, R
 
 The [agent guide](.agent/README.md) lists optional project rules and skill collections. You can run and test Tally without installing an agent.
 
-Tally uses React, React DOM, TypeScript, Vite, CSS and SVG. Development and review used T3 Code, Codex (Astra and Sol), Claude (Sonnet and Opus), Gemini Hydrogen, Ponytail and codebase-memory-mcp. Tests use Vitest, Testing Library, jsdom, Playwright and axe. See the [tool ledger](docs/submission/tool-disclosures.md) for details and evidence.
+- **App and build:** React, React DOM, TypeScript, CSS, SVG, Node.js, npm and Vite.
+- **Verification:** ESLint, Vitest, Testing Library, jsdom, Playwright, axe and Lighthouse (recorded candidate audits).
+- **Development and review:** The project record includes T3 Code, OpenAI Codex, Claude, Gemini Hydrogen, Ponytail, Codebase Memory and selected DevForge guidance. See the [tool ledger](docs/submission/tool-disclosures.md) for stage-specific usage and [dependency inventory](docs/submission/dependencies.tsv) for library versions.
 
 DM Sans — Copyright 2014 The DM Sans Project Authors. The local Tally DM Sans variant is distributed under the [SIL Open Font License 1.1](public/fonts/OFL.txt). It adds a tabular alternative for each digit, reusing the original shapes. The source is the Latin variable WOFF2 from @fontsource-variable/dm-sans 5.3.1 (v17).
 

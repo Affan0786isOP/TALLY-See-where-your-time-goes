@@ -37,7 +37,7 @@ test('UX-03/05: one click loads the sample, then the button is disabled with a r
   expect(JSON.parse((await raw(page))!).sessions).toHaveLength(3);
   await expect(sample(page)).toBeDisabled();
   await expect(sample(page)).toHaveAccessibleDescription(/only with no sessions/i);
-  await expect(page.getByRole('heading', { name: 'Sample data and reset' })).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Your data' })).toBeFocused();
 });
 
 test('UX-06/13: existing sessions or a changed goal disable the sample with an explanation', async ({ page }) => {

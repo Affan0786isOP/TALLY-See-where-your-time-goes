@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { type Ref, useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import { subjectSuggestions } from '../../domain/entry';
 import type { Session } from '../../domain/session';
@@ -6,6 +6,7 @@ import { formatDuration } from '../../domain/week';
 import { Modal } from '../../ui/Modal';
 import { type Criteria, NO_CRITERIA, RANGE_ERROR, filterSessions, isFiltered, rangeInvalid } from './filter';
 import { dayText, groupByDay, sessionLabel } from './group';
+import { CSV_UNAVAILABLE, SessionCsvExport, type CsvGuard } from '../dataProtection/SessionCsvExport';
 
 interface Props {
   active: boolean;
@@ -13,6 +14,9 @@ interface Props {
   today: string;
   /** Saved data could not be loaded, so an empty list is not the user's real history. */
   unavailable: boolean;
+  partialSessionRecovery?: boolean;
+  csvReadable?: boolean;
+  csvGuard?: CsvGuard;
   onAdd: () => void;
   onEdit: (session: Session) => void;
   onMore: (session: Session) => void;
@@ -20,11 +24,6 @@ interface Props {
 
 // 4.5 C: inline fields on laptops, a Filters sheet on phones (the 768px layout break).
 const PHONE = '(max-width: 767.98px)';
-const subscribePhone = (notify: () => void) => {
-  const query = window.matchMedia?.(PHONE);
-  query?.addEventListener('change', notify);
-  return () => query?.removeEventListener('change', notify);
-};
 const isPhone = () => window.matchMedia?.(PHONE).matches ?? false;
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -40,15 +39,16 @@ interface FieldsProps {
   subjects: readonly string[];
   invalid: boolean;
   onChange: (patch: Partial<Criteria>) => void;
+  groupRef?: Ref<HTMLDivElement>;
 }
 
-function Fields({ id, value, subjects, invalid, onChange }: FieldsProps) {
+function Fields({ id, value, subjects, invalid, onChange, groupRef }: FieldsProps) {
   // Keep a subject that no longer has records selectable so the choice is never dropped silently.
   const match = subjects.find((s) => s.toLowerCase() === value.subject.toLowerCase());
   const options = match || !value.subject ? subjects : [...subjects, value.subject];
   const dateProps = { type: 'date', 'aria-invalid': invalid || undefined, 'aria-describedby': invalid ? `${id}-error` : undefined } as const;
   return (
-    <div className="filter-fields">
+    <div className="filter-fields" ref={groupRef}>
       <div className="field">
         <label htmlFor={`${id}-subject`}>Subject</label>
         <select id={`${id}-subject`} value={match ?? value.subject} onChange={(e) => onChange({ subject: e.target.value })}>
@@ -69,7 +69,25 @@ function Fields({ id, value, subjects, invalid, onChange }: FieldsProps) {
   );
 }
 
-export function History({ active, sessions, today, unavailable, onAdd, onEdit, onMore }: Props) {
+export function History({ active, sessions, today, unavailable, partialSessionRecovery = false, csvReadable = !unavailable, csvGuard, onAdd, onEdit, onMore }: Props) {
+  const inlineRef = useRef<HTMLDivElement>(null);
+  const filterButtonRef = useRef<HTMLButtonElement>(null);
+  const pendingFocus = useRef<'phone-button' | 'desktop-subject' | null>(null);
+  const subscribePhone = useCallback((notify: () => void) => {
+    const media = window.matchMedia?.(PHONE);
+    const change = (event: MediaQueryListEvent) => {
+      const current = document.activeElement;
+      // Snapshot focus before React removes the controls at the old breakpoint.
+      pendingFocus.current = event.matches && inlineRef.current?.contains(current)
+        ? 'phone-button'
+        : !event.matches && current === filterButtonRef.current
+          ? 'desktop-subject'
+          : null;
+      notify();
+    };
+    media?.addEventListener('change', change);
+    return () => media?.removeEventListener('change', change);
+  }, []);
   const phone = useSyncExternalStore(subscribePhone, isPhone, () => false);
   const [query, setQuery] = useState('');
   // `form` is what the fields show, `applied` the last valid set the results use,
@@ -79,10 +97,16 @@ export function History({ active, sessions, today, unavailable, onAdd, onEdit, o
   const [draft, setDraft] = useState<Criteria | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    // The sheet's opener disappears when the inline fields replace it.
+  useLayoutEffect(() => {
+    const target = pendingFocus.current;
+    pendingFocus.current = null;
+    // Don't steal focus if another control or route has already taken it.
+    if (!active || document.activeElement !== document.body) return;
+    if (phone && target === 'phone-button') filterButtonRef.current?.focus();
+    if (!phone && target === 'desktop-subject') inlineRef.current?.querySelector('select')?.focus();
+    // Preserve the phone sheet's unapplied draft and its existing focus fallback.
     if (!phone && draft && document.activeElement === document.body) searchRef.current?.focus();
-  }, [phone, draft]);
+  }, [active, phone, draft]);
 
   // Keep filters in memory across route changes without rendering hidden rows.
   if (!active && draft) setDraft(null);
@@ -112,6 +136,7 @@ export function History({ active, sessions, today, unavailable, onAdd, onEdit, o
         <h2>No sessions yet</h2>
         <p>Sessions you add will be listed here by day.</p>
         <button type="button" className="primary-button" onClick={onAdd}>Add your first session</button>
+        {csvReadable ? <SessionCsvExport rows={sessions} filtered={false} guard={csvGuard} /> : <p>{CSV_UNAVAILABLE}</p>}
       </section>
     );
   }
@@ -119,6 +144,7 @@ export function History({ active, sessions, today, unavailable, onAdd, onEdit, o
   const subjects = subjectSuggestions(sessions, today);
   const filtered = isFiltered(applied, query);
   const shown = filterSessions(sessions, applied, query);
+  const days = groupByDay(shown);
   const formInvalid = rangeInvalid(form);
   const draftInvalid = draft !== null && rangeInvalid(draft);
   const preview = draft ? filterSessions(sessions, draftInvalid ? applied : draft, query) : [];
@@ -154,9 +180,19 @@ export function History({ active, sessions, today, unavailable, onAdd, onEdit, o
           </div>
         </div>
         {phone ? (
-          <button type="button" className="text-button filters-open" onClick={() => setDraft(form)}>Filters</button>
+          <button
+            ref={filterButtonRef}
+            type="button"
+            className="text-button filters-open"
+            aria-haspopup="dialog"
+            onClick={(event) => {
+              // WebKit does not focus buttons on pointer activation. Give the modal a real opener.
+              event.currentTarget.focus({ preventScroll: true });
+              setDraft(form);
+            }}
+          >Filters</button>
         ) : (
-          <Fields id="inline" value={form} subjects={subjects} invalid={formInvalid} onChange={edit} />
+          <Fields groupRef={inlineRef} id="inline" value={form} subjects={subjects} invalid={formInvalid} onChange={edit} />
         )}
         {(filtered || formInvalid) && (
           <div className="filters-active">
@@ -168,11 +204,22 @@ export function History({ active, sessions, today, unavailable, onAdd, onEdit, o
       </div>
       <p className="history-count" aria-live="polite">
         {filtered
-          ? `${plural(shown.length, 'match', 'matches')} · ${formatDuration(sumMinutes(shown))}`
-          : plural(sessions.length, 'session', 'sessions')}
+          ? `${partialSessionRecovery
+            ? plural(shown.length, 'matching recovered session', 'matching recovered sessions')
+            : plural(shown.length, 'match', 'matches')} · ${formatDuration(sumMinutes(shown))}`
+          : partialSessionRecovery
+            ? plural(sessions.length, 'recovered session', 'recovered sessions')
+            : plural(sessions.length, 'session', 'sessions')}
       </p>
-      {shown.length === 0 && <p className="history-none">No matching sessions. Try another subject or date range.</p>}
-      {groupByDay(shown).map((day) => (
+      {csvReadable
+        ? <SessionCsvExport rows={days.flatMap((day) => day.sessions)} filtered={filtered} invalid={formInvalid} guard={csvGuard} />
+        : <p>{CSV_UNAVAILABLE}</p>}
+      {shown.length === 0 && (
+        <p className="history-none">
+          {partialSessionRecovery ? 'No matching recovered sessions.' : 'No matching sessions.'} Try another subject or date range.
+        </p>
+      )}
+      {days.map((day) => (
         <section key={day.date} className="history-day" aria-labelledby={`day-${day.date}`}>
           <div className="history-day-head">
             <h2 id={`day-${day.date}`}>
@@ -212,7 +259,7 @@ export function History({ active, sessions, today, unavailable, onAdd, onEdit, o
         </section>
       ))}
       {phone && draft && (
-        <Modal labelledBy="filters-title" className="confirm filters" onEscape={() => setDraft(null)}>
+        <Modal labelledBy="filters-title" className="confirm filters" containOutsideTab onEscape={() => setDraft(null)}>
           <div className="sheet-head">
             <h2 id="filters-title">Filters</h2>
             <button type="button" className="text-button" onClick={() => setDraft(null)}>Cancel</button>

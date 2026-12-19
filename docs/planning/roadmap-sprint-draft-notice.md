@@ -1,0 +1,5 @@
+# Early peer-change notice in a session editor
+
+A delivered trusted primary change lights one quiet notice inside ordinary Add/Edit Session; editors opened afterward can show it too. It does not focus, dismiss, auto-reload, mutate the draft, change save eligibility, or appear as a global banner. It tells the student to copy their work before reloading; after a save attempt the existing error takes over. The provisional guarded-Add fixture stays separate. Ignored, unrelated, untrusted or withheld events do not surface the early hint. An observed-change hint does not imply simultaneous writes are now safe.
+
+Full local check: **772** unit/component cases, lint, types, build and budgets. **24/24** targeted checks across Chromium, Firefox and WebKit at phone and desktop widths. With a real peer update, an already-open draft retained the focused Topic field and accepted more typing, and opened-after-change Add/Edit showed exactly one inline notice. Actual spoken output and physical phones remain untested.

@@ -254,6 +254,41 @@ test('phone sheet: preview, Cancel restores, Escape cancels, nothing applies unt
   }
 });
 
+test('phone sheet: Tab and Shift+Tab stay in Filters after clicking non-focusable content', async ({ page }) => {
+  test.skip(!isPhone(page), 'phone layout only');
+  await start(page);
+  const opener = page.getByRole('button', { name: 'Filters' });
+  const dialog = sheet(page);
+  const first = dialog.getByRole('button', { name: 'Cancel' });
+  const last = dialog.getByRole('button', { name: 'Clear all' });
+  const title = dialog.getByRole('heading', { name: 'Filters' });
+  const preview = dialog.locator('.filters-preview');
+
+  await opener.click();
+  await expect(first).toBeFocused();
+  await title.click();
+  await page.keyboard.press('Shift+Tab');
+  await expect(last).toBeFocused();
+
+  await page.keyboard.press('Tab');
+  await expect(first).toBeFocused();
+  await preview.click();
+  await page.keyboard.press('Tab');
+  await expect(first).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(last).toBeFocused();
+
+  await first.click();
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+
+  await opener.click();
+  await title.click();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+});
+
 test('an unapplied phone draft survives resizing to a laptop and back without being applied', async ({ page }) => {
   test.skip(!isPhone(page), 'starts from the phone layout');
   await start(page);

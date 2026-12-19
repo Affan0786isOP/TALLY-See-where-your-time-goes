@@ -51,7 +51,7 @@ test('DT-05: resume updates both the week and all revision gaps without writing 
   await expect(main.locator('.revision')).not.toHaveClass(/paired/);
   await expect(main).not.toContainText(/Science for 3 days/);
   const saved = await raw(page);
-  const feedback = main.locator('[aria-live="polite"]');
+  const feedback = main.getByTestId('dashboard-feedback-announcement');
   await expect(feedback).toBeEmpty();
   const changes = await feedback.evaluateHandle(el => {
     const messages: string[] = [];
@@ -77,10 +77,57 @@ test('DT-05: resume updates both the week and all revision gaps without writing 
   expect(await raw(page)).toBe(saved);
 });
 
+test('revision feedback and CSV download announce only their own changes', async ({ page }) => {
+  await start(page, overnight);
+  const main = page.getByRole('main');
+  const feedback = main.getByTestId('dashboard-feedback-announcement');
+  const csv = main.getByTestId('session-csv-announcement');
+  for (const channel of [feedback, csv]) {
+    await expect(channel).toHaveCount(1);
+    await expect(channel).toHaveAttribute('aria-live', 'polite');
+    await expect(channel).toHaveAttribute('aria-atomic', 'true');
+    await expect(channel).toBeEmpty();
+  }
+  const feedbacks = await feedback.evaluateHandle(el => {
+    const messages: string[] = [];
+    new MutationObserver(() => messages.push(el.textContent ?? '')).observe(el, {
+      subtree: true, childList: true, characterData: true,
+    });
+    return messages;
+  });
+  const downloads = await csv.evaluateHandle(el => {
+    const messages: string[] = [];
+    new MutationObserver(() => messages.push(el.textContent ?? '')).observe(el, {
+      subtree: true, childList: true, characterData: true,
+    });
+    return messages;
+  });
+
+  const requested = page.waitForEvent('download');
+  await main.getByRole('button', { name: /^Export all .* as CSV$/ }).click();
+  await requested;
+  await expect(csv).toHaveText(/^CSV download requested: tally-sessions-all-.*[.]csv$/);
+  const downloadMessage = await csv.textContent();
+  await expect(feedback).toBeEmpty();
+  expect(await feedbacks.jsonValue()).toEqual([]);
+  expect(await downloads.jsonValue()).toEqual([downloadMessage]);
+
+  await page.clock.setFixedTime(new Date('2026-12-17T00:01:00+05:30'));
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(feedback).toHaveText(/^Updated: You're 9 hours short of this week's target[.] 2 subjects due for revision, longest gap 7 days$/);
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event('focus'));
+    window.dispatchEvent(new Event('pageshow'));
+  });
+  expect(await feedbacks.jsonValue()).toEqual([await feedback.textContent()]);
+  await expect(csv).toHaveText(downloadMessage!);
+  expect(await downloads.jsonValue()).toEqual([downloadMessage]);
+});
+
 test('DT-05: rollover waits to announce until the goal dialog closes', async ({ page }) => {
   await start(page, overnight);
   const main = page.locator('main');
-  const live = main.locator('[aria-live="polite"]');
+  const live = main.getByTestId('dashboard-feedback-announcement');
   await page.getByRole('button', { name: 'Edit goal' }).click();
   await expect(main).toHaveAttribute('inert', '');
   await page.clock.setFixedTime(new Date('2026-12-17T00:01:00+05:30'));
@@ -95,7 +142,7 @@ test('DT-05: rollover waits to announce until the goal dialog closes', async ({ 
 test('5.8: a longer gap produces new feedback even when the due count stays at one', async ({ page }) => {
   await start(page, [sampleS[2]!]);
   const main = page.getByRole('main');
-  const feedback = main.locator('[aria-live="polite"]');
+  const feedback = main.getByTestId('dashboard-feedback-announcement');
   await expect(main).toContainText(scienceDue);
   await expect(feedback).toBeEmpty();
   for (const day of [17, 18]) {

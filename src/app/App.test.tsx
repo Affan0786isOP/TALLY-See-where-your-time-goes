@@ -137,7 +137,7 @@ describe('First open: sample data and reset (SD2)', () => {
     expect(screen.getByText('1/5 on 13 Dec 2026')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Load sample data' })).toBeDisabled();
     // The disabled button cannot keep focus, so the section heading takes it.
-    expect(screen.getByRole('heading', { name: 'Sample data and reset' })).toHaveFocus();
+    expect(screen.getByRole('heading', { name: 'Your data' })).toHaveFocus();
   });
 
   it('keeps the sample enabled for a theme choice alone but disables it for a changed goal or existing data', () => {
@@ -228,7 +228,7 @@ describe('First open: sample data and reset (SD2)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Retry removing backup' }));
     expect(screen.queryByRole('button', { name: 'Retry removing backup' })).toBeNull();
     expect(screen.getByRole('status')).toHaveTextContent('Recovery backup removed');
-    expect(screen.getByRole('heading', { name: 'Sample data and reset' })).toHaveFocus();
+    expect(screen.getByRole('heading', { name: 'Your data' })).toHaveFocus();
   });
   const loadSample = async () => {
     const { store } = liveStorage();

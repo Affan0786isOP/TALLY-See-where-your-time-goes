@@ -100,12 +100,13 @@ describe('GoalEditor (4.6 A, 5.2)', () => {
   });
 
   it.each([
-    ['', '', 'Weekly goal is required.', 'F5-10'],
-    ['0', '', 'Enter a weekly goal from 1 minute to 168 hours.', 'F5-12'],
-    ['168', '1', 'Enter a weekly goal from 1 minute to 168 hours.', 'F5-13'],
-    ['7.51', '', 'Choose a goal that equals a whole number of minutes.', 'F5-28'],
-    ['1', '60', 'Enter a whole number of minutes from 0 to 59.', 'minutes range'],
-  ])('rejects hours %j minutes %j with %j (%s) and focuses the field', async (h, m, message) => {
+    ['', '', 'Weekly goal is required.', 'F5-10', 'hours'],
+    ['0', '', 'Enter a weekly goal from 1 minute to 168 hours.', 'F5-12', 'hours'],
+    ['168', '1', 'Enter a weekly goal from 1 minute to 168 hours.', 'F5-13', 'hours'],
+    ['7.51', '', 'Choose a goal that equals a whole number of minutes.', 'F5-28', 'hours'],
+    ['1', '60', 'Enter a whole number of minutes from 0 to 59.', 'minutes range', 'minutes'],
+    ['5', '1.5', 'Choose a goal that equals a whole number of minutes.', 'fractional minutes', 'minutes'],
+  ])('rejects hours %j minutes %j with %j (%s) and focuses %s', async (h, m, message, _id, field) => {
     const onSave = vi.fn(() => true);
     open({ onSave });
     await userEvent.clear(hours());
@@ -115,11 +116,28 @@ describe('GoalEditor (4.6 A, 5.2)', () => {
     await save();
     expect(onSave).not.toHaveBeenCalled();
     const alert = await screen.findByText(message);
-    expect(alert).toHaveClass('field-error');
-    const invalid = [hours(), minutes()].filter((el) => el.getAttribute('aria-invalid') === 'true');
-    expect(invalid.length).toBeGreaterThan(0);
-    expect(invalid[0]).toHaveFocus();
-    expect(invalid[0]).toHaveAccessibleDescription(message);
+    expect(alert.closest('.field-error')).toBeInTheDocument();
+    const invalid = field === 'minutes' ? minutes() : hours();
+    const other = field === 'minutes' ? hours() : minutes();
+    expect(invalid).toHaveFocus();
+    expect(invalid).toHaveAttribute('aria-invalid', 'true');
+    expect(invalid).toHaveAccessibleDescription(message);
+    expect(other).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('saves a corrected Minutes field without changing the entered Hours', async () => {
+    const onSave = vi.fn(() => true);
+    open({ goalMinutes: 300, onSave });
+    await userEvent.type(minutes(), '1.5');
+    await save();
+    expect(onSave).not.toHaveBeenCalled();
+    expect(minutes()).toHaveFocus();
+    await userEvent.clear(minutes());
+    await userEvent.type(minutes(), '15');
+    expect(hours()).toHaveValue('5');
+    expect(minutes()).not.toHaveAttribute('aria-invalid');
+    await save();
+    expect(onSave).toHaveBeenCalledExactlyOnceWith(315);
   });
 
   it('accepts the 168-hour maximum (F5-14)', async () => {

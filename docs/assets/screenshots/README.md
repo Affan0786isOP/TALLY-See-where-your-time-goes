@@ -1,5 +1,9 @@
 # Tally · Candidate gallery
 
+## Unreleased sprint: Science before and after
+
+[See the matched mobile crops and capture notes](sprint-science/README.md), or [view them in the judge walkthrough](../../submission/README.md#mobile-evidence-the-same-fictional-profile-before-and-after). The older gallery below remains versioned.
+
 ## About in v1.2.1 and the other pages in v1.2.0
 
 Local Chromium production captures with reduced motion, including the updated public footer. The public pages show the fictional week. The study screens use Load sample data. The phone captures expand vertically to keep the dock clear of the records.

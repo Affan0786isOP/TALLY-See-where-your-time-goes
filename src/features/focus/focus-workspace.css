@@ -1,0 +1,410 @@
+.focus-workspace {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--color-ink);
+  background: var(--color-canvas);
+}
+
+.focus-workspace > * {
+  min-width: 0;
+}
+
+.focus-screen-reader {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.focus-workspace__top,
+.focus-workspace__top-controls,
+.focus-workspace__phase,
+.focus-workspace__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+}
+
+.focus-workspace__top {
+  justify-content: space-between;
+}
+
+.focus-workspace__top-controls .text-button,
+.focus-workspace__phase .text-button {
+  padding-inline: var(--space-2);
+  font-size: var(--text-label-size);
+}
+
+.focus-workspace__phase .text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.focus-workspace__feedback {
+  display: grid;
+  gap: var(--space-1);
+  align-items: start;
+}
+
+.focus-workspace :where(p) {
+  margin-block: 0;
+  overflow-wrap: anywhere;
+}
+
+.focus-workspace__warning {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--color-reminder);
+  color: var(--color-on-reminder);
+}
+
+.focus-workspace__modes,
+.focus-workspace__transitions {
+  border: none;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+.focus-workspace__mode-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.focus-workspace__mode {
+  position: relative;
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.focus-workspace__mode span {
+  display: grid;
+  place-items: center;
+  min-height: var(--target-min);
+  padding-inline: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-secondary);
+  font: 600 var(--text-label-size)/var(--text-label-lh) var(--font-sans);
+  overflow-wrap: anywhere;
+}
+
+.focus-workspace__mode input:checked + span {
+  background: var(--color-track);
+  border-color: var(--color-primary);
+  color: var(--color-ink);
+}
+
+.focus-workspace__mode input:focus-visible + span {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+.focus-workspace__mode:not(:has(:disabled)) {
+  cursor: pointer;
+}
+
+.focus-workspace__mode-lock {
+  margin-block-start: var(--space-1);
+  color: var(--color-secondary);
+  font-size: var(--text-label-size);
+}
+
+.focus-workspace__intro {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  align-content: start;
+  gap: var(--space-1);
+}
+
+.focus-workspace__phase {
+  justify-content: center;
+  color: var(--color-secondary);
+  font-size: var(--text-label-size);
+}
+
+.focus-workspace__phase:empty {
+  display: none;
+}
+
+.focus-workspace__subject {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.focus-workspace__subject h2 {
+  margin: 0;
+  font-size: var(--text-section-size);
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+
+.focus-workspace__duration {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.focus-workspace__stepper {
+  display: grid;
+  grid-template-columns: var(--target-min) minmax(0, 68px) var(--target-min);
+  gap: var(--space-1);
+  max-width: 100%;
+}
+
+.focus-workspace__stepper input {
+  min-inline-size: 0;
+  inline-size: 100%;
+  min-block-size: var(--target-min);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  text-align: center;
+  font: inherit;
+}
+
+.focus-workspace__stepper button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.focus-workspace__error {
+  color: var(--color-error);
+}
+
+.focus-workspace__transitions {
+  width: min(100%, 35ch);
+  text-align: start;
+}
+
+.focus-workspace__transitions legend {
+  font-weight: 700;
+}
+
+.focus-workspace__transitions label {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-block-size: var(--target-min);
+  margin-block-start: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.focus-workspace__visual {
+  display: grid;
+  justify-items: center;
+}
+
+.focus-clock {
+  position: relative;
+  display: grid;
+  inline-size: min(100%, clamp(126px, 45vw, 196px));
+  aspect-ratio: 1;
+  place-items: center;
+  text-align: center;
+  color: var(--color-ink);
+}
+
+.focus-clock--digital {
+  inline-size: min(100%, 28rem);
+  aspect-ratio: auto;
+  min-height: 115px;
+}
+
+.focus-clock__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.focus-clock__track {
+  stroke: var(--color-track);
+}
+
+.focus-clock__elapsed {
+  stroke: var(--color-annotation);
+}
+
+.focus-clock__endpoint {
+  fill: var(--color-annotation);
+}
+
+.focus-clock__tick {
+  stroke: var(--color-border);
+}
+
+.focus-clock__readout {
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.focus-clock__digits {
+  font-size: clamp(1.65rem, 8.1vw, 4rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.focus-clock__digits--hours {
+  font-size: clamp(1.175rem, 5.4vw, 3.5rem);
+}
+
+.focus-clock--digital .focus-clock__digits {
+  font-size: clamp(1.7rem, 11vw, 5rem);
+}
+
+.focus-clock--digital .focus-clock__digits--long {
+  font-size: clamp(1.65rem, 10vw, 4.5rem);
+}
+
+.focus-clock__label {
+  color: var(--color-secondary);
+  font: 500 var(--text-label-size)/var(--text-label-lh) var(--font-sans);
+}
+
+.focus-workspace__actions {
+  justify-content: center;
+  align-content: start;
+}
+
+.focus-workspace__actions button {
+  min-width: min(112px, 100%);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.focus-workspace__pending {
+  justify-self: center;
+}
+
+@media (min-width: 850px) {
+  .focus-workspace:not(.focus-workspace--fullscreen) {
+    grid-template-columns: minmax(145px, 0.8fr) minmax(232px, 1.15fr) minmax(0, 1.5fr);
+    grid-template-rows: auto auto auto auto 1fr;
+    gap: var(--space-3) var(--space-6);
+  }
+
+  .focus-workspace__top {
+    grid-area: 1 / 1 / 2 / -1;
+  }
+
+  .focus-workspace__phase .text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.focus-workspace__feedback {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+
+  .focus-workspace__modes {
+    grid-area: 3 / 1 / 4 / 2;
+  }
+
+  .focus-workspace__mode-options {
+    flex-direction: column;
+  }
+
+  .focus-workspace__mode span {
+    justify-items: start;
+    padding-inline: var(--space-3);
+  }
+
+  .focus-workspace__intro {
+    grid-area: 3 / 2 / 4 / 3;
+    justify-items: start;
+    text-align: start;
+  }
+
+  .focus-workspace__phase {
+    justify-content: start;
+  }
+
+  .focus-workspace__subject h2 {
+    font-size: var(--text-page-size);
+  }
+
+  .focus-workspace__duration {
+    justify-items: start;
+  }
+
+  .focus-workspace__visual {
+    grid-area: 3 / 3 / span 3 / 4;
+    align-items: start;
+    justify-items: end;
+  }
+
+  .focus-workspace__actions {
+    grid-area: 4 / 2 / 5 / 3;
+    justify-content: start;
+  }
+
+  .focus-workspace__pending {
+    grid-area: 4 / 1 / 5 / 2;
+    justify-self: start;
+  }
+
+  .focus-clock {
+    inline-size: min(100%, 410px);
+  }
+}
+
+.focus-workspace--fullscreen {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.focus-workspace--fullscreen .focus-clock {
+  inline-size: min(100%, 55vh, 470px);
+}
+
+.focus-workspace--fullscreen .focus-clock--digital {
+  inline-size: min(100%, 42rem);
+}
+
+.focus-candidate-details {
+  margin-block: var(--space-4);
+}
+
+.focus-candidate-panel {
+  border: 1px solid currentColor;
+  border-radius: 0.75rem;
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  margin-block: 0.75rem;
+  max-inline-size: 36rem;
+  padding: 1rem;
+}
+
+.focus-candidate-panel form,
+.focus-candidate-panel label {
+  display: grid;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.focus-candidate-panel input {
+  max-inline-size: 100%;
+}

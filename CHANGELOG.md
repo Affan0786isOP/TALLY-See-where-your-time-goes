@@ -1,8 +1,24 @@
 # Changelog
 
-## Unreleased
+## 1.3.0 — Roadmap sprint · 19 December 2026
 
-### 1.2.1 — About
+- Expand daily activity to see saved minutes for each of the past 14 local dates.
+- Download readable rescue text when storage is uncertain. Keep this copy for safekeeping only. It cannot restore a profile.
+- Keep keyboard focus when History switches layouts and distinguish exam actions by subject and date. Improve forced-colors contrast on Dashboard.
+
+- Dashboard compares saved sessions in two adjacent seven-day windows. It shows no numbers when the local view cannot be verified; a relevant peer change requires a fresh load.
+- Download a CSV of all confirmed sessions on Dashboard or the displayed matches in History. Known stale, invalid, or incomplete data refuses the download rather than exporting a different set.
+- Open the normal study form directly from the first due revision reminder. Only the subject is prefilled; nothing is saved automatically.
+- Keep a draft when another tab’s detected change prevents a save. A detected change also blocks unsafe reset or recovery retry. These are not guarantees against simultaneous saves.
+- Keep mobile History filter keyboard focus inside the sheet; identify invalid goal and exam inputs at focus time. Distinguish unreadable records from empty data, and keep CSV and revision announcements separate.
+- Know when Dashboard and History summaries reflect only recovered sessions, not a complete set.
+- Home and About fit a 320 px viewport in the 200%-text simulation, with links and keyboard destinations preserved.
+- Pressing Enter on Manage exams moves keyboard focus to the Study tools heading; primary navigation keeps its existing focus behavior.
+- The Confidence field explains which end of the scale is low and high to assistive technology, alongside any validation error.
+- At larger text sizes, Session and Exam headers wrap where needed without shrinking controls or changing the save flow.
+- Focus, backup/restore/Undo, Compact spacing, private recap and offscreen History layout remain isolated proofs, not release features. See the [sprint checkpoint](docs/planning/roadmap-sprint-checkpoint.md).
+
+## 1.2.1 — About
 
 - Compare two equally long sessions and follow the Science example to see why the study date sets the reminder and the earlier confidence rating stays in history.
 - Check how 30 more minutes take the rolling week from 30% to 35%. See how Tally rounds the percentage and caps the bar.

@@ -7,13 +7,13 @@ const MATHS = {
   id: '30d61822-d199-495c-a48f-6857ba3c88ac', createdAt: 1, studyDate: '2026-12-16', minutes: 180, confidence: 3, subject: 'Maths',
 };
 
-async function start(page: Page, sessions: object[] = [], theme = 'light') {
+async function start(page: Page, sessions: object[] = [], theme = 'light', route: 'dashboard' | 'history' = 'dashboard') {
   await page.clock.setFixedTime(NOW);
   await page.addInitScript(
     ([key, value]) => { if (!localStorage.getItem(key)) localStorage.setItem(key, value); },
     ['tally.data', JSON.stringify({ ...SEED, theme, sessions })] as const,
   );
-  await page.goto('/#/dashboard');
+  await page.goto(`/#/${route}`);
 }
 const stored = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('tally.data')!).sessions);
 const form = (page: Page) => page.getByRole('dialog', { name: 'Add session' });
@@ -28,6 +28,82 @@ async function fillValid(page: Page, subject = 'Maths') {
 }
 const noOverflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+
+for (const mode of ['Add', 'Edit'] as const) {
+  for (const enlarged of [false, true]) {
+    test(`session sheet reflows: ${mode}, ${enlarged ? '200%' : 'default'} text`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await start(page, [MATHS], 'light', mode === 'Edit' ? 'history' : 'dashboard');
+      if (enlarged) {
+        // Fixed-pixel controls otherwise stay the same size when only the root font changes.
+        await page.addStyleTag({ content: `
+          html { font-size: 200%; }
+          :root {
+            --text-label-size: .875rem; --text-label-lh: 1.25rem;
+            --text-control-size: 1rem; --text-control-lh: 1.5rem;
+          }
+          body, .primary-button, .text-button, .icon-button { font-size: 1rem; line-height: 1.5; }
+        ` });
+      }
+
+      const trigger = page.getByRole('button', { name: mode === 'Add' ? 'Add session' : /^Edit Maths/ });
+      await trigger.press('Enter');
+      const dialog = page.getByRole('dialog', { name: `${mode} session` });
+      const subject = dialog.getByLabel('Subject');
+      const cancel = dialog.getByRole('button', { name: 'Cancel', exact: true });
+      const save = dialog.getByRole('button', { name: mode === 'Add' ? 'Save session' : 'Save changes' });
+      const quickDurations = dialog.getByRole('group', { name: 'Quick durations' }).getByRole('button');
+      await expect(subject).toBeFocused();
+      if (enlarged) {
+        await expect(subject).toHaveCSS('font-size', '32px');
+        await expect(dialog.locator('label[for="entry-subject"]')).toHaveCSS('font-size', '28px');
+      }
+      expect(await noOverflow(page)).toBe(true);
+      const fit = await dialog.evaluate((sheet) => {
+        const header = sheet.querySelector('.sheet-head')!;
+        return {
+          sheet: sheet.scrollWidth - sheet.clientWidth,
+          header: header.scrollWidth - header.clientWidth,
+        };
+      });
+      expect(fit).toEqual({ sheet: 0, header: 0 });
+      if (!enlarged) {
+        const heading = await dialog.getByRole('heading', { name: `${mode} session` }).boundingBox();
+        const button = await cancel.boundingBox();
+        expect(heading && button && Math.abs(heading.y + heading.height / 2 - button.y - button.height / 2)).toBeLessThan(1);
+      }
+
+      const expectReachable = async (control: ReturnType<Page['getByRole']>) => {
+        await expect(control).toBeFocused();
+        // Native focus scrolling can leave part of a control vertically clipped.
+        await expect(control).toBeInViewport({ ratio: 0.5 });
+        const position = await control.evaluate((element) => {
+          const sheet = element.closest('.sheet')!;
+          const left = sheet.getBoundingClientRect().left + sheet.clientLeft;
+          const bounds = element.getBoundingClientRect();
+          return { clipped: bounds.left < left - 1 || bounds.right > left + sheet.clientWidth + 1,
+            scrollLeft: sheet.scrollLeft };
+        });
+        expect(position).toEqual({ clipped: false, scrollLeft: 0 });
+      };
+      // The subject is the existing initial focus. Reverse to Cancel then Save,
+      // and go forward through the first fields and quick duration buttons.
+      await page.keyboard.press('Shift+Tab');
+      await expectReachable(cancel);
+      await page.keyboard.press('Shift+Tab');
+      await expectReachable(save);
+      for (const control of [cancel, subject, dialog.getByLabel('Topic (optional)'),
+        dialog.getByLabel('Minutes studied'), ...await quickDurations.all()]) {
+        await page.keyboard.press('Tab');
+        await expectReachable(control);
+      }
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+      await expect(trigger).toBeFocused();
+      expect(await stored(page)).toEqual([MATHS]);
+    });
+  }
+}
 
 test('NAV-01 / F1-01: one tap opens the form; default entry saves one record and shows the result', async ({ page }) => {
   await start(page);
@@ -62,6 +138,59 @@ test('F1-02 / MOB-F1: blank submit shows every message, focuses the first invali
   await form(page).getByRole('button', { name: 'Save session' }).click();
   await expect(form(page)).toBeHidden();
   expect(await stored(page)).toHaveLength(1);
+});
+
+test('confidence scale stays available to accessibility APIs through validation and keyboard Add/Edit', async ({ page }) => {
+  const scale = '1 is low confidence; 5 is high confidence.';
+  const required = 'Select a confidence rating.';
+  await start(page);
+  await open(page);
+  const before = await page.evaluate(() => localStorage.getItem('tally.data'));
+  const group = form(page).getByRole('group', { name: 'Confidence' });
+  await expect(group).toHaveAccessibleDescription(scale);
+  await expect(group.getByRole('radio', { checked: true })).toHaveCount(0);
+  await form(page).getByLabel('Subject').fill('Science');
+  await form(page).getByRole('button', { name: '30 minutes', exact: true }).click();
+  await form(page).getByRole('button', { name: 'Save session' }).click();
+  await expect(group).toHaveAttribute('aria-describedby', 'entry-confidence-scale entry-confidence-error');
+  // The existing CSS error marker may be included in the generated description.
+  await expect(group).toHaveAccessibleDescription(/^1 is low confidence; 5 is high confidence\. (?:! )?Select a confidence rating\.$/);
+  await expect(group.getByText(required)).toBeVisible();
+  await expect(group.getByRole('radio', { name: '1', exact: true })).toBeFocused();
+  expect(await page.evaluate(() => localStorage.getItem('tally.data'))).toBe(before);
+
+  await page.keyboard.press('Space');
+  await page.keyboard.press('ArrowRight');
+  await expect(group.getByRole('radio', { name: '2', exact: true })).toBeFocused();
+  await expect(group.getByRole('radio', { name: '2', exact: true })).toBeChecked();
+  await expect(group).toHaveAccessibleDescription(scale);
+  await expect(group.getByText(required)).toHaveCount(0);
+  await form(page).getByRole('button', { name: 'Save session' }).click();
+  await expect(form(page)).toBeHidden();
+  await expect(page.getByRole('status')).toContainText('Session saved · Science · 30 min');
+  const added = await stored(page);
+  expect(added).toMatchObject([{ subject: 'Science', minutes: 30, confidence: 2 }]);
+
+  await followTab(page, 'History');
+  const editButton = page.getByRole('button', { name: /^Edit Science/ });
+  await editButton.click();
+  const edit = page.getByRole('dialog', { name: 'Edit session' });
+  const editGroup = edit.getByRole('group', { name: 'Confidence' });
+  await expect(editGroup).toHaveAccessibleDescription(scale);
+  const selectedRating = editGroup.getByRole('radio', { name: '2', exact: true });
+  await expect(selectedRating).toBeChecked();
+  await selectedRating.press('ArrowRight');
+  await expect(editGroup.getByRole('radio', { name: '3', exact: true })).toBeFocused();
+  await expect(editGroup.getByRole('radio', { name: '3', exact: true })).toBeChecked();
+  await expect(editGroup).toHaveAccessibleDescription(scale);
+  expect(await stored(page)).toEqual(added);
+  await edit.getByRole('button', { name: 'Save changes' }).click();
+  await expect(edit).toBeHidden();
+  await expect(editButton).toBeFocused();
+  await expect(page.getByRole('status')).toContainText('Session updated · Science · 30 min');
+  await page.reload();
+  expect(await stored(page)).toEqual([{ ...added[0], confidence: 3 }]);
+  await expect(page.getByText('Confidence 3/5')).toBeVisible();
 });
 
 test('F1-16: three Maths spellings save separately but share one suggestion and total', async ({ page }) => {

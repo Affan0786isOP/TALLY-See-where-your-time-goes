@@ -1,0 +1,5 @@
+# Period comparison math · not wired into the app
+
+Reuse existing rolling-week and calendar-key semantics. Compare the seven local dates through today with the immediately previous non-overlapping seven. Count confirmed sessions by `studyDate`, not when entered. Return both exact inclusive ranges, minutes and row counts. An unavailable snapshot does not become zero; empty and future-only windows never get a directional claim. If both contain sessions, report an exact absolute minute difference with more/less/same direction. Never infer study outside the log, forecasts, or mastery.
+
+Twelve focused cases plus existing week checks (41/41) covered the documented Dec 19/20 cutoffs, leap and year boundaries, DST-adjacent keys, future dates, repeated dates, edits/deletes, equal/empty/unavailable and invalid anchor. The combined branch local check passed 787 unit/component tests and build/budgets. The compiled JS is unchanged from the prior App seam. No storage reads/writes, current clock, Dashboard card, chart, UI, or release.

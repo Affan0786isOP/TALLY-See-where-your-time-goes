@@ -1,0 +1,54 @@
+.backup-summary {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-surface);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.backup-summary :is(h3, p, dl, dd) { margin: 0; }
+.backup-summary-meta, .backup-summary-counts dt { color: var(--color-secondary); }
+.backup-summary-counts, .backup-summary-settings {
+  display: grid;
+  gap: var(--space-2);
+}
+.backup-summary-counts > div {
+  min-inline-size: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-control);
+  background: var(--color-canvas);
+}
+.backup-summary-counts dd, .backup-summary-filename { overflow-wrap: anywhere; }
+.backup-summary-counts dd { font-weight: 650; }
+
+.backup-summary-warning {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--color-reminder);
+  color: var(--color-on-reminder);
+}
+
+.backup-summary-actions {
+  display: grid;
+  gap: var(--space-2);
+  align-items: start;
+}
+.backup-summary button[aria-disabled='true'] {
+  cursor: wait;
+  filter: none;
+}
+.backup-summary [role='status']:empty {
+  /* Keep the live region mounted, without reserving a visible grid row. */
+  position: absolute;
+}
+
+@media (min-width: 36rem) {
+  .backup-summary-counts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .backup-summary-actions {
+    grid-template-columns: repeat(2, max-content);
+    justify-content: start;
+  }
+}

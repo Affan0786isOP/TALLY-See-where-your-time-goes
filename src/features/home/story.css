@@ -253,6 +253,12 @@
   .story-facts h4 { overflow-wrap: anywhere; }
   .story-now, .story-percent { white-space: nowrap; }
 }
+@container (max-width: 10rem) {
+  .story-session { grid-template-columns: minmax(0, 1fr); }
+  .story-grid .confidence-score { flex-direction: column; align-items: flex-end; gap: .25em; }
+  .story-time { padding-inline: .65rem; }
+}
+
 @media (min-width: 58rem) and (max-width: 68rem) {
   .story-time { padding-inline: 1rem; }
   .story-time li { column-gap: .6rem; }
