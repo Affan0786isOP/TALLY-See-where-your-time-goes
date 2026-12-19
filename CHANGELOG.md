@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### v1.3.0 roadmap sprint — review build only
+
+- Download a CSV of all confirmed sessions on Dashboard or the displayed matches in History. Known stale, invalid, or incomplete data refuses the download rather than exporting a different set.
+- Open the normal study form directly from the first due revision reminder. Only the subject is prefilled; nothing is saved automatically.
+- Keep a draft when another tab’s detected change prevents a save. A detected change also blocks unsafe reset or recovery retry. These are not guarantees against simultaneous saves.
+- Keep mobile History filter keyboard focus inside the sheet; identify invalid goal and exam inputs at focus time. Distinguish unreadable records from empty data, and keep CSV and revision announcements separate.
+- At larger text sizes, Session and Exam headers wrap where needed without shrinking controls or changing the save flow.
+- Focus, backup/restore/Undo, weekly comparison, Compact spacing, private recap and offscreen History layout remain isolated proofs, not release features. See the [sprint checkpoint](docs/planning/roadmap-sprint-checkpoint.md).
+
 ### 1.2.1 — About
 
 - Compare two equally long sessions and follow the Science example to see why the study date sets the reminder and the earlier confidence rating stays in history.
