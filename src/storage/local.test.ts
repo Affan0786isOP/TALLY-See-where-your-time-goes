@@ -113,6 +113,93 @@ it.each([primary, backup])('ST-14 refuses a stale retry when %s changes', key =>
   expect(io.removeItem).not.toHaveBeenCalled();
 });
 
+it.each(['replacement', 'removal', 'clear', 'equal-again'] as const)(
+  'an observed %s retires a known backup retry even if a getter still reports the old copy', (scenario) => {
+    const { store, io, keys } = fixture();
+    keys.set(backup, 'original fictional recovery');
+    expect(store.load().backupPending).toBe(true);
+    const event = (key: string | null, oldValue: string | null, newValue: string | null) => (
+      store.observePrimaryChange({ isTrusted: true, storageArea: io, key, oldValue, newValue } as unknown as StorageEvent)
+    );
+    const original = keys.get(backup)!;
+    const next = 'new fictional recovery';
+    if (scenario === 'replacement' || scenario === 'equal-again') {
+      keys.set(backup, next);
+      event(backup, original, next);
+    } else if (scenario === 'clear') {
+      keys.clear();
+      event(null, null, null);
+    } else {
+      keys.delete(backup);
+      event(backup, original, null);
+    }
+    if (scenario === 'equal-again') {
+      keys.set(backup, original);
+      event(backup, next, original);
+    }
+    const expected = keys.get(backup);
+    expect(io.setItem).not.toHaveBeenCalled();
+    expect(io.removeItem).not.toHaveBeenCalled();
+    io.getItem.mockImplementation((key) => key === backup ? original : keys.get(key) ?? null);
+    io.getItem.mockClear();
+
+    expect(store.retryBackupRemoval()).toBe(false);
+    expect(store.retryBackupRemoval()).toBe(false);
+    expect(store.load()).toMatchObject({
+      backupPending: false, writable: false, notice: 'Stored data changed. Reload before removing a backup.',
+    });
+    expect(io.getItem).not.toHaveBeenCalled();
+    expect(io.setItem).not.toHaveBeenCalled();
+    expect(io.removeItem).not.toHaveBeenCalled();
+    expect(keys.get(backup)).toBe(expected);
+  },
+);
+
+it('protects a pending backup after an observed primary change, even when the primary getter reports absence', () => {
+  const { store, io, keys } = fixture();
+  keys.set(backup, 'fictional recovery');
+  store.load();
+  const latest = JSON.stringify(data);
+  keys.set(primary, latest);
+  store.observePrimaryChange({
+    isTrusted: true, storageArea: io, key: primary, oldValue: null, newValue: latest,
+  } as unknown as StorageEvent);
+  io.getItem.mockImplementation(key => key === primary ? null : keys.get(key) ?? null);
+  io.getItem.mockClear();
+  expect(store.retryBackupRemoval()).toBe(false);
+  expect(io.getItem).not.toHaveBeenCalled();
+  expect(io.removeItem).not.toHaveBeenCalled();
+  expect(keys.get(primary)).toBe(latest);
+  expect(keys.get(backup)).toBe('fictional recovery');
+});
+
+it('untrusted, wrong-area, unrelated and unchanged backup events do not block an exact retry', () => {
+  const { store, io, keys } = fixture();
+  keys.set(backup, 'fictional recovery');
+  store.load();
+  const event = { isTrusted: true, storageArea: io, key: backup, oldValue: 'fictional recovery', newValue: 'changed' };
+  for (const noise of [
+    { isTrusted: false }, { storageArea: {} }, { key: 'other' }, { newValue: event.oldValue },
+  ]) store.observePrimaryChange({ ...event, ...noise } as unknown as StorageEvent);
+  expect(io.removeItem).not.toHaveBeenCalled();
+  expect(store.retryBackupRemoval()).toBe(true);
+  expect(io.removeItem).toHaveBeenCalledExactlyOnceWith(backup);
+  expect(keys.has(backup)).toBe(false);
+});
+
+it('a recovery event before a pending retry exists does not poison a later confirmed reset', () => {
+  const { store, io, keys } = fixture(JSON.stringify(data));
+  store.load();
+  keys.set(backup, 'fictional recovery');
+  store.observePrimaryChange({
+    isTrusted: true, storageArea: io, key: backup, oldValue: null, newValue: keys.get(backup),
+  } as unknown as StorageEvent);
+  expect(store.retryBackupRemoval()).toBe(false);
+  expect(io.removeItem).not.toHaveBeenCalled();
+  expect(store.resetConfirmed()).toBe('success');
+  expect(io.removeItem.mock.calls).toEqual([[primary], [backup]]);
+});
+
 it.each([[malformed, 0], ['', 0], [mixed, 1]] as const)(
   'ST-02/03/07/08/10 backs up %s once, reloads and accepts a new session',
   (raw, count) => {

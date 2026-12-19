@@ -18,6 +18,7 @@ const primary = 'tally.data';
 const backup = 'tally.recovery';
 const savedDataChanged = 'Saved data changed. Reload to review it before trying again.';
 const resetDataChanged = 'Stored data changed. Reload before clearing data.';
+const backupDataChanged = 'Stored data changed. Reload before removing a backup.';
 const fresh = (): Envelope => ({
   schemaVersion: 1, sessions: [], goalMinutes: 600, theme: 'system', exams: [], timer: null,
 });
@@ -49,19 +50,29 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
   // Sticky only in this adapter/tab. Observing a CSV conflict never changes stores.
   let exportStale = false;
   let observedPrimaryChange = false;
+  let observedPendingBackupChange = false;
 
-  // The legacy comparison can read old bytes on some schedules. An already
-  // delivered external write is a separate reason to stop an ordinary save.
-  // This does not serialize writes or cover an event the tab has not observed.
+  function setPendingBackup(value: string | null) {
+    if (value !== pendingBackup) observedPendingBackupChange = false;
+    pendingBackup = value;
+  }
+
+  // The legacy comparison can read old bytes. A delivered trusted peer
+  // event is separate evidence for primary saves/reset and pending backup
+  // retry; it does not serialize writes or cover unobserved events.
   function observePrimaryChange(event: StorageEvent): void {
-    if (!event.isTrusted || !snapshot?.writable || snapshot.loadFailed
-      || (event.key !== primary && event.key !== null)) return;
+    if (!event.isTrusted) return;
+    const watchPrimary = snapshot?.writable && !snapshot.loadFailed && (event.key === primary || event.key === null);
+    const watchBackup = pendingBackup !== null && snapshot?.backupPending
+      && (event.key === null || (event.key === backup && event.oldValue !== event.newValue));
+    if (!watchPrimary && !watchBackup) return;
     try {
       if (event.storageArea !== access()) return;
     } catch {
-      return; // Ordinary saves retain their existing read/compare failure path.
+      return; // Each operation retains its existing read/compare failure path.
     }
-    if (event.newValue !== raw) observedPrimaryChange = true;
+    if (watchPrimary && event.newValue !== raw) observedPrimaryChange = true;
+    if (watchBackup) observedPendingBackupChange = true;
   }
 
   function refusesObservedConflict(current: Snapshot): boolean {
@@ -118,7 +129,7 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
       io = access();
       raw = io.getItem(primary);
       if (raw === null) {
-        pendingBackup = io.getItem(backup);
+        setPendingBackup(io.getItem(backup));
         return publish(true, pendingBackup === null ? null : 'A recovery backup is stored on this device.');
       }
     } catch {
@@ -185,12 +196,12 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
       const io = access();
       const encoded = JSON.stringify(proposal);
       if (io.getItem(primary) !== raw) {
-        pendingBackup = null;
+        setPendingBackup(null);
         publish(false, savedDataChanged);
         return false;
       }
       io.setItem(primary, encoded);
-      pendingBackup = null;
+      setPendingBackup(null);
       raw = encoded;
       data = proposal;
       publish(true, null);
@@ -213,17 +224,21 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
     return !refusesObservedConflict(current) && commit({ exams });
   }
 
+  function refuseChangedBackup(): false {
+    // Retire the old removal intent; leave the live recovery bytes untouched.
+    setPendingBackup(null);
+    publish(false, backupDataChanged);
+    return false;
+  }
+
   function retryBackupRemoval(): boolean {
     if (pendingBackup === null) return false;
+    if (observedPrimaryChange || observedPendingBackupChange) return refuseChangedBackup();
     try {
       const io = access();
-      if (io.getItem(primary) !== null || io.getItem(backup) !== pendingBackup) {
-        pendingBackup = null;
-        publish(false, 'Stored data changed. Reload before removing a backup.');
-        return false;
-      }
+      if (io.getItem(primary) !== null || io.getItem(backup) !== pendingBackup) return refuseChangedBackup();
       io.removeItem(backup);
-      pendingBackup = null;
+      setPendingBackup(null);
       publish(true, null);
       return true;
     } catch {
@@ -245,7 +260,7 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
       const io = access();
       originalBackup = io.getItem(backup);
       if (io.getItem(primary) !== raw || (raw === null && originalBackup !== pendingBackup)) {
-        pendingBackup = null;
+        setPendingBackup(null);
         publish(false, resetDataChanged);
         return 'failed';
       }
@@ -255,7 +270,7 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
     }
     data = fresh();
     raw = null;
-    pendingBackup = originalBackup;
+    setPendingBackup(originalBackup);
     publish(true, null);
     if (pendingBackup === null || retryBackupRemoval()) return 'success';
     if (pendingBackup !== null) publish(true, 'Reset incomplete. A recovery backup remains. Retry removing the backup.');
