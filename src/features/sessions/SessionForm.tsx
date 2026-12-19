@@ -22,6 +22,7 @@ type Props = {
   onDirtyChange: (dirty: boolean) => void;
   paused: boolean;
   observedPeerChange?: boolean;
+  initialSubject?: string;
   // Set when editing: prefills the form and excludes this record from daily and weekly totals.
   editing?: Session;
 };
@@ -32,10 +33,10 @@ const Check = () => (
   </svg>
 );
 
-export function SessionForm({ sessions, goalMinutes, today, refreshToday, onSave, onCancel, onDirtyChange, paused, editing, observedPeerChange = false }: Props) {
+export function SessionForm({ sessions, goalMinutes, today, refreshToday, onSave, onCancel, onDirtyChange, paused, editing, initialSubject = '', observedPeerChange = false }: Props) {
   const [initial] = useState<Draft>(() => editing
     ? { subject: editing.subject, topic: editing.topic ?? '', minutes: String(editing.minutes), date: editing.studyDate, confidence: String(editing.confidence) }
-    : { subject: '', topic: '', minutes: '', date: today, confidence: '' });
+    : { subject: initialSubject, topic: '', minutes: '', date: today, confidence: '' });
   const [draft, setDraft] = useState(initial);
   const [submitted, setSubmitted] = useState(false);
   const [attemptedSave, setAttemptedSave] = useState(false);

@@ -94,6 +94,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPe
   availableRoutes: readonly Route[];
 }) {
   const [entryOpen, setEntryOpen] = useState(false);
+  const [initialSubject, setInitialSubject] = useState<string>();
   const [goalOpen, setGoalOpen] = useState(false);
   // What to do once a held exit is confirmed; non-null while the discard dialog shows (2.5).
   const [exit, setExit] = useState<null | (() => void)>(null);
@@ -138,6 +139,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPe
     editorAuthority.current = null;
     guardedUnconfirmed.current = null;
     setEditing(null);
+    setInitialSubject(undefined);
     setEntryOpen(false);
     setGoalOpen(false);
     if (examMode) { setExamMode(null); setToolsKey((k) => k + 1); }
@@ -169,9 +171,12 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPe
     return () => { guardRef.current = null; };
   });
   const {
-    resolved, choose, sessions, goalMinutes, saveSessions, publishGuardedSessions, saveGoal, exams, saveExams, examsReadable, loadFailed, csvReadable, csvGuard, notices,
+    resolved, choose, sessions, goalMinutes, saveSessions, publishGuardedSessions, saveGoal, exams, saveExams, examsReadable, loadFailed, studyWritable, csvReadable, csvGuard, notices,
     sampleBlock, loadSample, clearData, backupPending, retryBackup,
   } = useShell(storage);
+  // Export availability does not authorize a write.
+  const canLogRevision = studyWritable && !observedPeerChange
+    && window.isSecureContext && typeof crypto.randomUUID === 'function';
   const { today, refreshToday } = useToday(now);
   const dayBefore = removing ? sessions.filter((s) => s.studyDate === removing.studyDate).reduce((sum, s) => sum + s.minutes, 0) : 0;
   const locked = entryOpen || goalOpen || actions !== null || removing !== null || clearOpen || examMode !== null;
@@ -190,6 +195,14 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPe
   const closeEntry = () => {
     const id = editing?.id;
     flushSync(closeEditor);
+    if (initialSubject !== undefined) {
+      const opener = document.getElementById('log-revision');
+      // A save can clear this reminder; a peer change can hide its action.
+      const target = opener?.dataset.revisionSubject === initialSubject ? opener
+        : document.getElementById('revise-title') ?? document.querySelector<HTMLElement>('main h1');
+      target?.focus();
+      return;
+    }
     // Modal restores focus to its opener; when that was a dialog already closed, fall back to the row.
     if (id && document.activeElement === document.body) {
       const row = document.querySelector<HTMLElement>(`[data-edit="${id}"]`);
@@ -211,15 +224,17 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPe
     closeGoal();
     return true;
   };
-  const startAdd = () => {
+  const openAdd = (subject?: string) => {
     if (guardedPending.current !== null) return;
     // Keep the original mode for this editor; rebinding the prop must never fall back to a default write.
     guardedEditor.current = guardedAddSession ? Symbol('guarded add editor') : null;
     editorAuthority.current = guardedAddSession ? authority.current : null;
     guardedUnconfirmed.current = null;
+    setInitialSubject(subject);
     setSaved(null);
     setEntryOpen(true);
   };
+  const startAdd = () => openAdd();
   const startEdit = (session: Session) => {
     if (guardedPending.current !== null) return;
     guardedEditor.current = null;
@@ -227,6 +242,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPe
     setSaved(null);
     setActions(null);
     setEditing(session);
+    setInitialSubject(undefined);
     setEntryOpen(true);
   };
   const showAdded = (session: Session) => {
@@ -377,6 +393,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPe
             paused={locked}
             sessions={sessions} exams={exams} goalMinutes={goalMinutes} today={today} unavailable={loadFailed && sessions.length === 0} csvReadable={csvReadable} csvGuard={csvGuard}
             onEditGoal={() => { setSaved(null); setGoalOpen(true); }}
+            onLogRevision={canLogRevision ? openAdd : undefined}
             data={{
               sampleBlock, sampleFailed, backupPending, backupRetryFailed,
               onLoadSample: loadSampleEntry,
@@ -403,7 +420,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPe
         <SessionForm
           sessions={sessions} goalMinutes={goalMinutes} today={today} refreshToday={refreshToday}
           onSave={save} onCancel={cancel} onDirtyChange={onDirtyChange} paused={exit !== null} editing={editing ?? undefined}
-          observedPeerChange={observedPeerChange && !guardedAddSession}
+          initialSubject={initialSubject} observedPeerChange={observedPeerChange && !guardedAddSession}
         />
       )}
       {goalOpen && (

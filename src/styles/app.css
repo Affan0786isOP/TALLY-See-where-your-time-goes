@@ -837,6 +837,11 @@ html:has(.modal-backdrop) {
 }
 .revision:has(.focus) #revise-title { color: inherit; }
 .focus { font-weight: 600; overflow-wrap: anywhere; }
+.revision .revision-action {
+  color: inherit;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
 .revise-empty { font-weight: 600; }
 .revise-empty + .muted { margin: 4px 0 0; }
 .due-list {

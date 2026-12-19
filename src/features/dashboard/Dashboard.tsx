@@ -21,6 +21,7 @@ type Props = {
   csvGuard?: CsvGuard;
   paused?: boolean;
   onEditGoal: () => void;
+  onLogRevision?: (subject: string) => void;
   data: DataProps;
 };
 
@@ -124,7 +125,7 @@ function DataControls({
   );
 }
 
-export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailable, csvReadable = !unavailable, csvGuard, paused = false, onEditGoal, data }: Props) {
+export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailable, csvReadable = !unavailable, csvGuard, paused = false, onEditGoal, onLogRevision, data }: Props) {
   const studied = weekMinutes(sessions, today);
   const feedback = goalFeedback(studied, goalMinutes);
   const due = dueSubjects(sessions, today);
@@ -227,7 +228,7 @@ export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailabl
         </section>
 
         <section aria-labelledby="revise-title">
-          <h2 id="revise-title">Time to revise</h2>
+          <h2 id="revise-title" tabIndex={-1}>Time to revise</h2>
           {due.length === 0 ? (
             <>
               <p className="revise-empty">{sessions.length === 0 ? 'Your first session' : 'No revision due'}</p>
@@ -238,6 +239,13 @@ export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailabl
           ) : (
             <>
               <p className="focus">{dueSentence(due[0]!)}</p>
+              {onLogRevision && (
+                <button key={due[0]!.key} id="log-revision" data-revision-subject={due[0]!.subject}
+                  type="button" className="text-button revision-action"
+                  onClick={() => onLogRevision(due[0]!.subject)}>
+                  Log study for {due[0]!.subject}
+                </button>
+              )}
               {due.length > 1 && (
                 <ul className="due-list">
                   {due.slice(1).map(item => <li key={item.key}>{dueSentence(item)}</li>)}

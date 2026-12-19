@@ -110,7 +110,7 @@ describe('History filters beside the Dashboard (F4 component rows)', () => {
     await user.selectOptions(filters().getByLabelText('Subject'), 'Maths');
     expect(rows()).toHaveLength(3);
     await dashboard(user);
-    expect(within(screen.getByRole('region', { name: 'Time to revise' })).getByText(/Science/)).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Time to revise' })).getByText("You haven't studied Science for 3 days. Time to revise it!")).toBeInTheDocument();
     await history(user);
 
     await user.click(screen.getByRole('button', { name: /^Edit Maths · Algebra · 16 Dec 2026/ }));

@@ -64,7 +64,9 @@ test('F6-11: four overdue subjects, longest gap first, all visible with no cap o
     "You haven't studied Science for 4 days. Time to revise it!",
     "You haven't studied Art for 3 days. Time to revise it!",
   ]);
-  await expect(region.getByRole('button')).toHaveCount(0);
+  // A single log action is allowed; there is still no dismissal or cap control.
+  await expect(region.getByRole('button')).toHaveCount(1);
+  await expect(region.getByRole('button', { name: 'Log study for Maths', exact: true })).toBeVisible();
   await expect(region).not.toContainText(/more/i);
   expect(await noOverflow(page)).toBe(true);
 });

@@ -230,6 +230,7 @@ export function useShell(storage: ShellStorage) {
     examsReadable: snapshot.examsReadable ?? true,
     sampleBlock, loadSample, clearData, retryBackup, backupPending: snapshot.backupPending ?? false,
     loadFailed: initial.loadFailed ?? false,
+    studyWritable: !initial.loadFailed && !snapshot.loadFailed && snapshot.writable !== false,
     // A partially recovered view can show rows without proving that the export is complete.
     csvGuard: { reloadNeeded: csvReloadNeeded, check: () => !csvReloadNeeded && checkCsv() },
     csvReadable: !initial.loadFailed && !snapshot.loadFailed && snapshot.writable !== false,
