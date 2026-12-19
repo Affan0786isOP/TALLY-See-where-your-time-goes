@@ -25,13 +25,13 @@ Each row counts once. Only COMPLETE earns credit. Partial integration, candidate
 | S-07 | COMPLETE | Theme | S-03 | Public and app changes preserve concurrent records | theme-authority and profile-switch in the running app |
 | S-08 | COMPLETE | Exams | S-03 | Guard add, edit and delete against stale snapshots | exam-editor-authority and exam-change-authority and profile-switch in the running app |
 | S-09 | PARTIAL | Dirty drafts | S-04 through S-08 | Preserve typed fields and focus on refusal or cross-tab change | concurrent editor journeys |
-| S-10 | PARTIAL | Recovery and repair | S-02 | Retain rescue copies and block unsupported states | malformed, quota and retry fixtures |
-| S-11 | PARTIAL | Reset | S-02 | Count all affected records, recheck and invalidate prior epoch atomically | race suspended tabs and interrupted clear |
+| S-10 | PARTIAL | Recovery and repair | S-02 | Retain rescue copies and block unsupported states | profile-recovery and profileRescue verify identity-bound text preservation. Repair remains open. |
+| S-11 | PARTIAL | Reset | S-02 | Count all affected records, recheck and invalidate prior epoch atomically | profile-crash covers both commit boundaries. profile-database verifies older epochs are rejected. |
 | S-12 | PARTIAL | Sealed migration | S-02 | Preview exact source and empty target, opt in, revalidate, verify durable copy, retain original | authority-copy plus interrupted adoption |
-| S-13 | PARTIAL | Legacy isolation | S-12 | Old Add, repair and Clear cannot modify adopted profile | Fixed v1.2.1 tab and reopened app passed in three engines. OS suspension remains open. |
+| S-13 | PARTIAL | Legacy isolation | S-12 | Old Add, repair and Clear cannot modify adopted profile | Fixed v1.2.1 tab and reopened app passed in three engines. Chromium also passed with a debugger-suspended writer. OS suspension remains open. |
 | S-14 | PARTIAL | Rollback | S-12 | Explicit transfer preserves both profiles and discloses divergence | revert after later legacy edits |
 | S-15 | PARTIAL | Concurrent writers | S-03 | No acknowledged write disappears across supported engines | Chromium, Firefox and WebKit simultaneous actions |
-| S-16 | PARTIAL | Crash and quota safety | S-03 | Never replay on ambiguous storage failure | interrupt before and after commit, restart browser |
+| S-16 | PARTIAL | Crash and quota safety | S-03 | Never replay on ambiguous storage failure | profile-database, profile-crash and restart. Full browser process termination during a write remains open. |
 | S-17 | COMPLETE | Sample data | S-02 | Insert all sample records once into an eligible profile | race sample and manual Add and profile-sample in the running app |
 | X-01 | EXPLORATORY | Optional accounts | local profile | Document identity separation, consent and deletion | review data flows and costs |
 | X-02 | EXPLORATORY | Encrypted sync | X-01 | Specify key recovery, conflicts and device revocation | review offline and loss scenarios |

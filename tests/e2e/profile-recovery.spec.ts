@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).first();
 const original = (page: Page) => page.evaluate(() => localStorage.getItem('tally.data'));
@@ -67,60 +68,75 @@ test('malformed profile pointer blocks fallback, preserves original data, and al
   }
 });
 
-test('corrupt profile database blocks fallback, preserves original and stored records, and allows explicit return to original', async ({ page }) => {
-  const raw = await prepareOriginal(page);
+for (const identified of [true, false]) {
+  test(`corrupt profile blocks fallback and preserves records with ${identified ? 'known' : 'missing'} identity`, async ({ page }) => {
+    const raw = await prepareOriginal(page);
+    const damaged = { ...(identified ? { version: 2, stamp: { profile: 'fictional-corrupt-profile' } } : {}),
+      corrupt: 'fictional-broken-payload' };
+    await page.evaluate(async damaged => {
+      await new Promise<void>((resolve, reject) => {
+        const request = indexedDB.open('tally.profile.v2', 1);
+        request.onupgradeneeded = () => {
+          request.result.createObjectStore('candidate');
+        };
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const db = request.result;
+          const tx = db.transaction('candidate', 'readwrite');
+          tx.objectStore('candidate').put(damaged, 'current');
+          tx.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+          tx.onerror = () => {
+            db.close();
+            reject(tx.error);
+          };
+        };
+      });
+      localStorage.setItem('tally.profile.selected', 'fictional-corrupt-profile');
+    }, damaged);
 
-  await page.evaluate(async () => {
-    await new Promise<void>((resolve, reject) => {
-      const request = indexedDB.open('tally.profile.v2', 1);
-      request.onupgradeneeded = () => {
-        request.result.createObjectStore('candidate');
-      };
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => {
-        const db = request.result;
-        const tx = db.transaction('candidate', 'readwrite');
-        tx.objectStore('candidate').put({ corrupt: 'fictional-broken-payload' }, 'current');
-        tx.oncomplete = () => {
-          db.close();
-          resolve();
+    await page.reload();
+
+    await expectRecoveryScreen(page);
+    expect(await selection(page)).toBe('fictional-corrupt-profile');
+    expect(await original(page)).toBe(raw);
+    expect(await databaseNames(page)).toContain('tally.profile.v2');
+
+    await button(page, 'Check for rescue copy').click();
+    if (identified) {
+      await expect(page.getByText(/private text that may include timer details/)).toBeVisible();
+      const download = page.waitForEvent('download');
+      await button(page, 'Download rescue text').click();
+      const file = await download;
+      expect(file.suggestedFilename()).toBe('tally-profile-rescue.txt');
+      expect(await readFile(await file.path(), 'utf8')).toBe(JSON.stringify(damaged));
+    } else {
+      await expect(page.getByRole('status')).toContainText('No rescue copy found');
+      await expect(button(page, 'Download rescue text')).toHaveCount(0);
+    }
+    const storedAfterRead = await page.evaluate(async () => {
+      return await new Promise<unknown>((resolve, reject) => {
+        const request = indexedDB.open('tally.profile.v2', 1);
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const db = request.result;
+          const tx = db.transaction('candidate', 'readonly');
+          const read = tx.objectStore('candidate').get('current');
+          read.onsuccess = () => {
+            db.close();
+            resolve(read.result);
+          };
+          read.onerror = () => {
+            db.close();
+            reject(read.error);
+          };
         };
-        tx.onerror = () => {
-          db.close();
-          reject(tx.error);
-        };
-      };
+      });
     });
-    localStorage.setItem('tally.profile.selected', 'fictional-corrupt-profile');
+    expect(storedAfterRead).toEqual(damaged);
+
+    await returnToOriginal(page, raw);
   });
-
-  await page.reload();
-
-  await expectRecoveryScreen(page);
-  expect(await selection(page)).toBe('fictional-corrupt-profile');
-  expect(await original(page)).toBe(raw);
-  expect(await databaseNames(page)).toContain('tally.profile.v2');
-
-  const storedAfterRead = await page.evaluate(async () => {
-    return await new Promise<unknown>((resolve, reject) => {
-      const request = indexedDB.open('tally.profile.v2', 1);
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => {
-        const db = request.result;
-        const tx = db.transaction('candidate', 'readonly');
-        const read = tx.objectStore('candidate').get('current');
-        read.onsuccess = () => {
-          db.close();
-          resolve(read.result);
-        };
-        read.onerror = () => {
-          db.close();
-          reject(read.error);
-        };
-      };
-    });
-  });
-  expect(storedAfterRead).toEqual({ corrupt: 'fictional-broken-payload' });
-
-  await returnToOriginal(page, raw);
-});
+}

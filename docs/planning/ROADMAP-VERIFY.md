@@ -1,5 +1,15 @@
 # Verification ledger
 
+## S-10, S-11, S-13 and S-16 on parent ddb8964e51ac7e0b66fac1acd152dab9576fe1ff
+
+Same Windows host, Node 24.18.0. No physical device or OS shutdown evidence.
+
+- TypeScript, targeted ESLint and npm test -- src/storage/profileRescue.test.ts src/features/dataProtection/ProfileRescue.test.tsx --maxWorkers=1 passed (8/8). npm run build and node scripts/check-budgets.mjs passed (98.63 KiB JS, 12.50 KiB CSS, 91.97 KiB fonts gzip).
+- node node_modules/@playwright/test/cli.js test profile-crash.spec.ts profile-recovery.spec.ts --workers=1 --reporter=list passed 12/12. CDP Page.crash interrupted the disposable Chromium renderer after put but before transaction completion, and after completion but before readback. Reopening in the same browser context showed the complete previous state or the single committed reset, respectively. The persistent Chromium restart suite is separate.
+- Reused the archived v1.2.1 build with TALLY_LEGACY_ISOLATION_DIST and guarded-profile-isolation.config.ts -g "pre-existing legacy". Firefox and WebKit passed. Chromium did not emit the expected freeze signal on two attempts. With --project=chromium and an observed Debugger.paused event across the copy, the legacy writer resumed and passed Add, reopened repair and Clear (1/1). OS-level suspension is unverified.
+
+- node node_modules/@playwright/test/cli.js test -c playwright.qa.config.ts profile-recovery.spec.ts -g "corrupt profile" --reporter=list passed 12/12 with no skips. Chromium, Firefox and WebKit at 320 and 1280 pixels verified exact downloaded text for the matching identity and no download option when identity was missing. The Chromium cases overlap the earlier run.
+
 ## S-03 and S-16 on parent 73afdc2bc9ab17924744ca4c1d548733b0938277
 
 Windows, Node 24.18.0, npm 11.16.0. TypeScript and targeted ESLint passed. Zero skips.

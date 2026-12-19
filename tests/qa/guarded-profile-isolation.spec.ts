@@ -19,7 +19,7 @@ const OLD_SEED: Session = {
 };
 const LEGACY_BACKUP = JSON.stringify({ sessions: [OLD_SEED], goalMinutes: 600, theme: 'system' });
 
-test('a pre-existing legacy tab and its reopened app cannot modify the copied v2 profile', async ({ page, context }) => {
+test('a pre-existing legacy tab and its reopened app cannot modify the copied v2 profile', async ({ page, context, browserName }) => {
   await page.goto(origin + '/tests/qa/study-authority-fixture.html');
   const original = JSON.stringify({ schemaVersion: 1, sessions: [OLD_SEED], goalMinutes: 600, theme: 'system', exams: [], timer: null });
   await page.evaluate(raw => localStorage.setItem('tally.data', raw), original);
@@ -27,6 +27,15 @@ test('a pre-existing legacy tab and its reopened app cannot modify the copied v2
   await old.clock.setFixedTime(new Date(TODAY + 'T12:00:00+05:30'));
   await old.goto(origin + LEGACY_PREFIX + '#/dashboard');
   await expect(old.getByRole('region', { name: 'Sample data and reset' })).toBeVisible();
+  const lifecycle = browserName === 'chromium' ? await context.newCDPSession(old) : null;
+  if (lifecycle) {
+    // Suspend this legacy renderer across the copy. This proves a paused
+    // writer can resume, without claiming a particular OS lifecycle event.
+    await lifecycle.send('Debugger.enable');
+    const paused = new Promise<void>(resolve => lifecycle.once('Debugger.paused', () => resolve()));
+    void lifecycle.send('Runtime.evaluate', { expression: 'debugger; window.qaLegacyResumed = true' });
+    await paused;
+  }
   const paths = { copy: '/src/storage/legacyCopy.ts', database: '/src/storage/profileDatabase.ts' };
   const result = await page.evaluate(async paths => {
     const { prepareLegacyCopy } = await import(paths.copy);
@@ -42,6 +51,11 @@ test('a pre-existing legacy tab and its reopened app cannot modify the copied v2
   }, paths.database);
   const stable = await read();
   expect(stable).toMatchObject({ status: 'committed', value: { version: 2, data: { sessions: [OLD_SEED] } } });
+  if (lifecycle) {
+    await lifecycle.send('Debugger.resume');
+    await expect.poll(() => old.evaluate(() => Reflect.get(window, 'qaLegacyResumed'))).toBe(true);
+    await lifecycle.detach();
+  }
   expect(await inspectLegacy(old)).toEqual({ primary: original, recovery: null });
   await add(old, 'Old tab only', '10');
   expect(await read()).toEqual(stable);

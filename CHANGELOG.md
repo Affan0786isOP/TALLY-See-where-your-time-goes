@@ -2,6 +2,7 @@
 
 ## Unreleased · roadmap completion
 
+- If a separate profile cannot open, check for a private rescue text copy before switching back. Tally only offers a download for an identifiable record it can encode without losing fields.
 - Added regression coverage for interrupted profile writes. A failed save must preserve the last committed timer and cannot duplicate a completed operation.
 
 - Switch themes immediately in WebKit to avoid a crash when navigating during the transition.

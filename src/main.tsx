@@ -24,14 +24,22 @@ else {
   const id = selected;
   root.render(<main className="page"><p role="status">Checking your local profile…</p></main>);
   void import('./app/profileRuntime').then(module => module.openProfile(id)).then(mount).catch(() => {
-    root.render(<main className="page">
-      <h1>Profile unavailable</h1>
-      <p role="alert">TALLY could not verify the selected profile. No records were changed.</p>
-      <button className="primary-button" onClick={() => location.reload()}>Try again</button>
-      <button className="text-button" onClick={() => {
-        try { localStorage.removeItem(selectionKey); location.reload(); }
-        catch { window.alert('Your browser blocked the profile switch.'); }
-      }}>Open original profile</button>
-    </main>);
+    const unavailable = (Rescue?: React.ComponentType<{ id: string }>) =>
+      root.render(<main className="page">
+        <h1>Profile unavailable</h1>
+        <p role="alert">TALLY could not verify the selected profile. No records were changed.</p>
+        {Rescue && <Rescue id={id} />}
+        <button className="primary-button" onClick={() => location.reload()}>Try again</button>
+        <button className="text-button" onClick={() => {
+          try {
+            if (localStorage.getItem(selectionKey) === id) localStorage.removeItem(selectionKey);
+            location.reload();
+          }
+          catch { window.alert('Your browser blocked the profile switch.'); }
+        }}>Open original profile</button>
+      </main>);
+    unavailable();
+    void import('./features/dataProtection/ProfileRescue')
+      .then(module => unavailable(module.ProfileRescue)).catch(() => { /* Keep retry and return available offline. */ });
   });
 }

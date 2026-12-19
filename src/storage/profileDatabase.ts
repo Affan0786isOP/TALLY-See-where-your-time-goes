@@ -2,12 +2,12 @@ import { createAuthorityTransaction, type AuthorityResult } from './authorityTra
 import { initialProfile, isProfileState, planProfileMutation, type ProfileRequest, type ProfileState } from './profileModel';
 import type { AuthorityData } from './studyAuthorityModel';
 
-const name = 'tally.profile.v2';
+export const profileDatabaseName = 'tally.profile.v2';
 
 /** One transaction touches the entire profile. The legacy source is never opened
  * here. Only the explicit copy flow may supply initial Study records. */
 export function createProfileDatabase(factory: IDBFactory | undefined, deadlineMs = 4000) {
-  const transact = createAuthorityTransaction(factory, name, isProfileState, deadlineMs);
+  const transact = createAuthorityTransaction(factory, profileDatabaseName, isProfileState, deadlineMs);
 
   function read() {
     return transact<ProfileState>('readonly', current => ({

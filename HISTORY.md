@@ -10,7 +10,8 @@ Development continues from the v1.3.0 tag on one owner-authorized branch. [The r
 - `a50359a` derives Study changes and Focus transitions inside one transaction.
 - `73afdc2` checks the original source and verifies the new profile before any switch.
 - `2003e95` verified interrupted writes and lost acknowledgements on three browser engines.
-- Dashboard now offers an explicit copy and profile selection flow. The original remains the default until the student chooses the verified copy.
+- `ddb8964` added a profile chooser and guarded Study actions.
+- Added a read-only rescue option for damaged profiles and tested recovery around reset.
 
 The first twelve versions were reconstructed from earlier development work. The PR dates record the migration. The original development and integration branches were removed after the migration. Each version identifies its source revision in the [changelog](CHANGELOG.md). Follow the [Git workflow](CONTRIBUTING.md) for new versions.
 

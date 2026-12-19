@@ -105,6 +105,8 @@ Open **Dashboard → Your data → Local profiles** and choose **Review local co
 
 Choose **Use separate profile** to switch after verification. The two profiles change independently. Close or reload other tabs before continuing. To return, open **Local profiles** and choose **Return to original profile**. Changes in the separate profile stay there. A recovery copy, unreadable record or unverified timer can block copying.
 
+If TALLY cannot open a selected profile, use **Try again** or **Check for rescue copy**. If the stored identity matches and the record can be represented as text, **Download rescue text** saves a private copy for inspection. It may include timer details. You cannot restore this file in TALLY. **Open original profile** switches back without erasing the separate profile.
+
 **Clear all data** applies to the profile you have open. It resets the weekly goal to 10 hours and the theme to System. Check any recovery warning before assuming a reset finished. A separate profile survives clearing the original, and vice versa.
 
 A focus timer is a possible future addition. See the [dependency inventory](docs/submission/dependencies.tsv) for lockfile versions, including optional packages.
