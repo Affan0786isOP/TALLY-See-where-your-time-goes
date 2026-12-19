@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import { type Exam, countdownLabel, daysUntil, nextExam } from '../../domain/exam';
+import type { DateFormat, DurationFormat, PreferencesData } from '../../domain/preferences';
+import { formatDate, formatMinutes } from '../../domain/preferencesFormat';
 import { matchingRevisionExam } from '../../domain/revisionExamContext';
 import { computeStreak, weekStrip } from '../../domain/streak';
-import { formatDateLong } from '../../domain/calendar';
 import { analytics } from '../../domain/analytics';
 import { compareStudyPeriods, type PeriodComparisonSource } from '../../domain/periodComparison';
 import { PeriodComparisonCard } from '../analytics/PeriodComparisonCard';
 import { DailyStudyActivity } from './DailyStudyActivity';
 import { dueSentence, dueSubjects, goalFeedback } from '../../domain/reminders';
+import { formatDateLong } from '../../domain/calendar';
 import { formatDuration, goalProgress, weekDates, weekMinutes } from '../../domain/week';
 import type { Session } from '../../domain/session';
 import { CSV_UNAVAILABLE, SessionCsvExport, type CsvGuard } from '../dataProtection/SessionCsvExport';
@@ -30,6 +32,8 @@ type Props = {
   csvReadable?: boolean;
   csvGuard?: CsvGuard;
   paused?: boolean;
+  /** Saved display choices; omitted keeps the built-in labels. The week stays the rolling last 7 days. */
+  formats?: PreferencesData['formats'];
   onEditGoal: () => void;
   onLogRevision?: (subject: string) => void;
   data: DataProps;
@@ -66,7 +70,36 @@ function rangeText(from: string, to: string): string {
   return `${a.day}–${b.day} ${b.month} ${b.year}`;
 }
 
-const total = (minutes: number) => (minutes === 0 ? '0 h' : formatDuration(minutes));
+interface Formatters {
+  date: (key: string) => string;
+  longDate: (key: string) => string;
+  dayLabel: (key: string) => string;
+  range: (from: string, to: string) => string;
+  minutes: (minutes: number) => string;
+  total: (minutes: number) => string;
+}
+
+const DEFAULT_FORMATTERS: Formatters = {
+  date: shortDate, longDate: formatDateLong, dayLabel, range: rangeText, minutes: formatDuration,
+  total: (minutes) => (minutes === 0 ? '0 h' : formatDuration(minutes)),
+};
+
+// 'long' dates and 'compact' durations are the built-in labels, so default preferences render exactly as before.
+function makeFormatters(date: DateFormat | undefined, duration: DurationFormat | undefined): Formatters {
+  const customDate = date && date !== 'long' ? date : undefined;
+  const customDuration = duration && duration !== 'compact' ? duration : undefined;
+  if (!customDate && !customDuration) return DEFAULT_FORMATTERS;
+  const dateText = customDate ? (key: string) => formatDate(key, customDate, 'en') : DEFAULT_FORMATTERS.date;
+  const minutes = customDuration ? (m: number) => formatMinutes(m, customDuration, 'en') : DEFAULT_FORMATTERS.minutes;
+  return {
+    date: dateText,
+    longDate: dateText,
+    dayLabel: customDate ? (key) => `${parts(key).weekday} ${dateText(key)}` : dayLabel,
+    range: customDate ? (from, to) => `${dateText(from)}–${dateText(to)}` : rangeText,
+    minutes,
+    total: customDuration ? minutes : DEFAULT_FORMATTERS.total,
+  };
+}
 
 const Check = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -157,9 +190,10 @@ function DataControls({
   );
 }
 
-export function Dashboard({ verifiedExams, revisionDays, streak: override, sessions, exams = [], goalMinutes, today, unavailable, partialSessionRecovery = false, comparison, csvReadable = !unavailable, csvGuard, paused = false, onEditGoal, onLogRevision, data }: Props) {
+export function Dashboard({ verifiedExams, revisionDays, streak: override, sessions, exams = [], goalMinutes, today, unavailable, partialSessionRecovery = false, comparison, csvReadable = !unavailable, csvGuard, paused = false, formats, onEditGoal, onLogRevision, data }: Props) {
+  const fmt = useMemo(() => makeFormatters(formats?.date, formats?.duration), [formats?.date, formats?.duration]);
   const studied = weekMinutes(sessions, today);
-  const feedback = goalFeedback(studied, goalMinutes);
+  const feedback = goalFeedback(studied, goalMinutes, formats && formats.duration !== 'compact' ? fmt.minutes : undefined);
   const due = revisionDays === null ? [] : dueSubjects(sessions, today, revisionDays);
   const dueSummary = revisionDays === null ? '' : due.length === 0 ? 'No revision due' : `${due.length} subject${due.length === 1 ? '' : 's'} due for revision, longest gap ${due[0]!.days} days`;
   const dueKeys = JSON.stringify(due.map(item => [item.key, item.days]));
@@ -215,18 +249,18 @@ export function Dashboard({ verifiedExams, revisionDays, streak: override, sessi
         <div className="section-head">
           <div>
             <h2 id="week-title">Your week</h2>
-            <p className="muted">{rangeText(dates[0]!, today)} · Last 7 days</p>
+            <p className="muted">{fmt.range(dates[0]!, today)} · Last 7 days</p>
           </div>
           <button type="button" className="text-button" onClick={onEditGoal}>Edit goal</button>
         </div>
         <p className="goal-total">
-          <span className="metric">{total(studied)}</span> <span className="muted">of {total(goalMinutes)}</span>
+          <span className="metric">{fmt.total(studied)}</span> <span className="muted">of {fmt.total(goalMinutes)}</span>
           <span className="metric percent">{progress.percent}</span>
         </p>
         <div
           className={progress.reached ? 'progress reached' : 'progress'} role="progressbar" aria-label="Weekly goal progress"
           aria-valuemin={0} aria-valuemax={goalMinutes} aria-valuenow={Math.min(studied, goalMinutes)}
-          aria-valuetext={`${progress.percent} · ${formatDuration(studied)} of ${formatDuration(goalMinutes)}`}
+          aria-valuetext={`${progress.percent} · ${fmt.minutes(studied)} of ${fmt.minutes(goalMinutes)}`}
         >
           <div className="progress-fill" style={{ width: `${progress.fill}%` }} />
         </div>
@@ -241,14 +275,14 @@ export function Dashboard({ verifiedExams, revisionDays, streak: override, sessi
               <p className="weakest">
                 <strong className="subject">{lowest[0].subject}</strong>
                 <span className="muted">Lowest confidence · {partialSessionRecovery ? 'Recovered sessions' : 'All time'}</span>
-                <span>{lowest[0].rating}/5 on {shortDate(lowest[0].date)}</span>
+                <span>{lowest[0].rating}/5 on {fmt.date(lowest[0].date)}</span>
               </p>
               {lowest.length > 1 && (
                 <details className="confidence-ties">
                   <summary>Others with the same low score ({lowest.length - 1})</summary>
                   <ul>
                     {lowest.slice(1).map(item => (
-                      <li key={item.subject}>{item.subject} · {item.rating}/5 on {shortDate(item.date)}</li>
+                      <li key={item.subject}>{item.subject} · {item.rating}/5 on {fmt.date(item.date)}</li>
                     ))}
                   </ul>
                 </details>
@@ -275,8 +309,8 @@ export function Dashboard({ verifiedExams, revisionDays, streak: override, sessi
           ) : (
             <>
               <p className="focus">{dueSentence(due[0]!)}</p>
-              <p className="muted">Longest gap first. Last logged on <time dateTime={due[0]!.date}>{formatDateLong(due[0]!.date)}</time>.</p>
-              {matching && <p>Matching exam: {matching.name} on <time dateTime={matching.examDate}>{formatDateLong(matching.examDate)}</time>.
+              <p className="muted">Longest gap first. Last logged on <time dateTime={due[0]!.date}>{fmt.longDate(due[0]!.date)}</time>.</p>
+              {matching && <p>Matching exam: {matching.name} on <time dateTime={matching.examDate}>{fmt.longDate(matching.examDate)}</time>.
                 {' '}Exam dates do not change the order or indicate readiness.</p>}
               {onLogRevision && (
                 <button key={due[0]!.key} id="log-revision" data-revision-subject={due[0]!.subject}
@@ -303,7 +337,7 @@ export function Dashboard({ verifiedExams, revisionDays, streak: override, sessi
           </div>
           <p className="next-exam-count">{countdownLabel(daysUntil(upcoming.examDate, today))}</p>
           <p className="next-exam-name"><strong>{upcoming.name}</strong></p>
-          <p className="muted">{[upcoming.subject, formatDateLong(upcoming.examDate)].filter(Boolean).join(' · ')}</p>
+          <p className="muted">{[upcoming.subject, fmt.longDate(upcoming.examDate)].filter(Boolean).join(' · ')}</p>
         </section>
       )}
 
@@ -317,7 +351,7 @@ export function Dashboard({ verifiedExams, revisionDays, streak: override, sessi
               <li key={date} className={studied ? 'studied' : undefined}>
                 <span className="streak-dot" aria-hidden="true" />
                 <time className="streak-day" dateTime={date}>
-                  {dayLabel(date).split(' ').map(part => <span key={part}>{part} </span>)}
+                  {fmt.dayLabel(date).split(' ').map(part => <span key={part}>{part} </span>)}
                 </time>
                 <span className="sr-only"> {studied ? 'Studied' : 'No study'}</span>
               </li>
@@ -335,23 +369,24 @@ export function Dashboard({ verifiedExams, revisionDays, streak: override, sessi
             : sessions.length === 0 ? 'Log your first session to see how your time adds up.'
             : 'No sessions in the last 7 days. Earlier sessions remain in History.'}</p>
         ) : (
-          rows.map(row => <SubjectRow key={row.subject} row={row} dates={dates} widest={widest} />)
+          rows.map(row => <SubjectRow key={row.subject} row={row} dates={dates} widest={widest} fmt={fmt} />)
         )}
       </section>
 
       {comparison && <>
-        <PeriodComparisonCard comparison={compareStudyPeriods(comparison, today)} />
-        <DailyStudyActivity source={comparison} today={today} />
+        <PeriodComparisonCard formats={formats} comparison={compareStudyPeriods(comparison, today)} />
+        <DailyStudyActivity formats={formats} source={comparison} today={today} />
       </>}
       <DataControls {...data} exportSessions={csvReadable ? sessions : null} csvGuard={csvGuard} showRescue={partialSessionRecovery || !csvReadable || comparison?.kind === 'unavailable'} />
     </div>
   );
 }
 
-function SubjectRow({ row, dates, widest }: {
+function SubjectRow({ row, dates, widest, fmt }: {
   row: ReturnType<typeof analytics>['rows'][number];
   dates: string[];
   widest: number;
+  fmt: Formatters;
 }) {
   const [expanded, setExpanded] = useState(false);
   const dayMax = expanded ? Math.max(...row.daily) : 0;
@@ -359,15 +394,15 @@ function SubjectRow({ row, dates, widest }: {
     <details className="subject-row" onToggle={event => setExpanded(event.currentTarget.open)}>
       <summary>
         <span className="subject">{row.subject}</span>
-        <span className="duration">{formatDuration(row.minutes)}</span>
+        <span className="duration">{fmt.minutes(row.minutes)}</span>
         <Bar value={row.minutes} max={widest} />
       </summary>
       {expanded && (
         <ul className="daily">
           {dates.map((date, i) => (
             <li key={date}>
-              <span>{dayLabel(date)}</span>
-              <span>{formatDuration(row.daily[i]!)}</span>
+              <span>{fmt.dayLabel(date)}</span>
+              <span>{fmt.minutes(row.daily[i]!)}</span>
               <Bar value={row.daily[i]!} max={dayMax} />
             </li>
           ))}

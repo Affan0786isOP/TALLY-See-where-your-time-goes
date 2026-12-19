@@ -1,13 +1,11 @@
 import { type Ref, memo, useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import { subjectSuggestions } from '../../domain/entry';
-import type { DateFormat, DurationFormat, PreferencesData } from '../../domain/preferences';
-import { formatDate, formatMinutes } from '../../domain/preferencesFormat';
+import type { PreferencesData } from '../../domain/preferences';
 import type { Session } from '../../domain/session';
-import { formatDuration } from '../../domain/week';
 import { Modal } from '../../ui/Modal';
 import { type Criteria, NO_CRITERIA, RANGE_ERROR, filterSessions, isFiltered, rangeInvalid } from './filter';
-import { type DayGroup, dayText, groupByDay, sessionLabel } from './group';
+import { type DayGroup, type Formatters, historyFormatters, groupByDay, sessionLabel } from './group';
 import { CSV_UNAVAILABLE, SessionCsvExport, type CsvGuard } from '../dataProtection/SessionCsvExport';
 
 interface Props {
@@ -32,27 +30,6 @@ const isPhone = () => window.matchMedia?.(PHONE).matches ?? false;
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const sumMinutes = (list: readonly Session[]) => list.reduce((sum, s) => sum + s.minutes, 0);
-
-interface Formatters {
-  date: (key: string) => string;
-  minutes: (minutes: number) => string;
-  /** Per-session length; the built-in form is "N min". */
-  row: (minutes: number) => string;
-}
-
-const DEFAULT_FORMATTERS: Formatters = { date: dayText, minutes: formatDuration, row: (m) => `${m} min` };
-
-// The 'long' date and 'compact' duration choices are History's existing output, so default
-// preferences render exactly as before.
-function makeFormatters(date: DateFormat | undefined, duration: DurationFormat | undefined): Formatters {
-  if (!date || !duration) return DEFAULT_FORMATTERS;
-  const minutes = duration === 'compact' ? formatDuration : (m: number) => formatMinutes(m, duration, 'en');
-  return {
-    date: date === 'long' ? dayText : (key) => formatDate(key, date, 'en'),
-    minutes,
-    row: duration === 'compact' ? DEFAULT_FORMATTERS.row : minutes,
-  };
-}
 
 function criteriaText(c: Criteria, fmt: Formatters) {
   return [c.subject, c.from && `From ${fmt.date(c.from)}`, c.to && `To ${fmt.date(c.to)}`].filter(Boolean).join(' · ');
@@ -179,7 +156,7 @@ const HistoryDay = memo(function HistoryDay({ day, isToday, filtered, fmt, onEdi
 });
 
 export function History({ active, sessions, today, unavailable, partialSessionRecovery = false, csvReadable = !unavailable, csvGuard, formats, onAdd, onEdit, onMore }: Props) {
-  const fmt = useMemo(() => makeFormatters(formats?.date, formats?.duration), [formats?.date, formats?.duration]);
+  const fmt = useMemo(() => historyFormatters(formats?.date, formats?.duration), [formats?.date, formats?.duration]);
   const inlineRef = useRef<HTMLDivElement>(null);
   const filterButtonRef = useRef<HTMLButtonElement>(null);
   const pendingFocus = useRef<'phone-button' | 'desktop-subject' | null>(null);

@@ -4,6 +4,7 @@
 
 - Keep Focus run links with confirmed records across JSON restore and Undo. Check the Undo deadline on every profile launch and show recovery guidance if cleanup fails.
 - Save Pomodoro transitions and show estimated finish times in Focus setup.
+- Apply saved date and study-time formats to the Dashboard, History actions and period comparisons. Reset appearance without resetting formats or study records.
 - Compare weekly and monthly study, explore confidence and simulate goals. Set subject goals and exam plans, adjust revision dates, choose display formats and opt in to private progress summaries in a separate profile.
 - Reuse History grouping when filters clear and avoid building rows on inactive pages.
 - Follow a five-step walkthrough or search the FAQ from the study workspace. Load Help and About on demand.

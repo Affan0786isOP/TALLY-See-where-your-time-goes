@@ -45,8 +45,8 @@ function spoken(minutes: number, minutesUnit: 'minute' | 'min'): string {
   return minutesUnit === 'min' ? `${m} min` : plural(m, 'minute');
 }
 
-export function goalFeedback(studied: number, goal: number): { reached: boolean; text: string } {
-  if (studied < goal) return { reached: false, text: `You're ${spoken(goal - studied, 'minute')} short of this week's target.` };
+export function goalFeedback(studied: number, goal: number, duration: typeof spoken = spoken): { reached: boolean; text: string } {
+  if (studied < goal) return { reached: false, text: `You're ${duration(goal - studied, 'minute')} short of this week's target.` };
   const over = studied - goal;
-  return { reached: true, text: over > 0 ? `Weekly goal reached! ${spoken(over, 'min')} over` : 'Weekly goal reached!' };
+  return { reached: true, text: over > 0 ? `Weekly goal reached! ${duration(over, 'min')} over` : 'Weekly goal reached!' };
 }

@@ -3,12 +3,12 @@ import { createPortal, flushSync } from 'react-dom';
 import { type Entry } from '../domain/entry';
 import { isExam, parseExams, type Exam } from '../domain/exam';
 import { hasConflict, isSession, type Session } from '../domain/session';
-import { formatDuration, weekMinutes } from '../domain/week';
+import { weekMinutes } from '../domain/week';
 import type { PeriodComparisonSource } from '../domain/periodComparison';
 import { Dashboard } from '../features/dashboard/Dashboard';
 import { HelpPanel } from '../features/help/HelpPanel';
 import { GoalEditor } from '../features/dashboard/GoalEditor';
-import { dayText, sessionLabel } from '../features/history/group';
+import { historyFormatters, sessionLabel } from '../features/history/group';
 import { History } from '../features/history/History';
 import { type ExamChange, type ExamMode, StudyTools } from '../features/tools/StudyTools';
 import { SessionForm } from '../features/sessions/SessionForm';
@@ -250,6 +250,9 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
     sampleBlock, loadSample, clearData, backupPending, retryBackup, comparisonReadEpoch,
   } = useShell(storage);
   const partialSessionRecovery = loadFailed && sessions.length > 0;
+  const formats = storage.readFormats?.();
+  const historyFormat = historyFormatters(formats?.date, formats?.duration);
+  const formatDuration = historyFormat.minutes;
   const comparison = useComparisonRead(storage, sessions,
     route === 'dashboard' && (!!storage.profileSummary || (!guardedAddSession && !guardedChangeSession && !guardedGoal && !guardedAddExam && !guardedChangeExam)) && !comparisonPeerChange && studyWritable && !loadFailed && !backupPending, comparisonReadEpoch);
   // Export availability does not authorize a write.
@@ -617,6 +620,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
         )}
         {route === 'dashboard' && (
           <Dashboard
+            formats={formats}
             {...storage.dashboardOptions?.(today)}
             paused={locked}
             partialSessionRecovery={partialSessionRecovery}
@@ -640,7 +644,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
           />
         )}
         <History
-          formats={storage.readFormats?.()}
+          formats={formats}
           key={epoch}
           active={route === 'history'}
           partialSessionRecovery={partialSessionRecovery}
@@ -669,7 +673,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
       )}
       {actions && (
         <Modal labelledBy="actions-title" className="confirm actions" onEscape={() => setActions(null)}>
-          <h2 id="actions-title">{sessionLabel(actions)}</h2>
+          <h2 id="actions-title">{sessionLabel(actions, historyFormat)}</h2>
           <div className="actions-list">
             <button type="button" className="text-button" onClick={() => startEdit(actions)}>Edit session</button>
             <button type="button" className="text-button destructive" onClick={() => startRemove(actions)}>Delete session</button>
@@ -683,7 +687,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
             <p className="delete-what">
               <strong>{removing.subject}</strong>
               {removing.topic && <span>{removing.topic}</span>}
-              <span>{dayText(removing.studyDate)} · {formatDuration(removing.minutes)}</span>
+              <span>{historyFormat.date(removing.studyDate)} · {formatDuration(removing.minutes)}</span>
             </p>
             <p>Day total: {formatDuration(dayBefore)} before, {formatDuration(dayBefore - removing.minutes)} after.</p>
             {deleteFailed && <p role="alert" className="form-error">{deleteFailed === 'unconfirmed'
