@@ -1,6 +1,8 @@
 # Tally tool disclosures
 
-## v1.3.0-roadmap-sprint (private review branch)
+## v1.3.0-roadmap-sprint (v1.3.0 integration)
+
+ChatGPT prepared the package version, lockfile, documentation and GitHub integration using existing sprint evidence. No fresh browser or device run was performed during version preparation.
 
 - **Agent assistance:** OpenAI ChatGPT Dot coordinated available OpenAI subagents for scope review, code, diagnostics, documentation and independent verification. The requested Astra 6.3 dispatch was unavailable; fallback subagents were authorized. This sprint does not claim Claude, Gemini, Codebase Memory, Ponytail or any bundled skill collection ran here merely because they were used earlier or are present in the repository.
 - **Development:** GitHub connector and Git for history, branch source and patches; Node.js 24.24.0 for the first local runs and the contributor-pinned Node.js 24.18.0 for a repeat; npm and JavaScript/TypeScript; React/React DOM, Vite, CSS and SVG for the app and fixture builds. The [dependency inventory](dependencies.tsv) lists package and library versions. No new shipping dependency or hosted service was added.

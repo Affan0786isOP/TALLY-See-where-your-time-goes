@@ -21,7 +21,7 @@ Log a study session, see where the last seven days went and decide what to revis
 | Running and testing TALLY | [Local setup](#run-locally) · [Verification](#verify) · [Privacy](#privacy-and-limitations) |
 | Following development | [Version history](HISTORY.md) · [Changelog](CHANGELOG.md) · [Branch conventions](CONTRIBUTING.md) · [Roadmap](docs/planning/ROADMAP.md) |
 
-**Sprint review:** All six required StudySprint features are locally verified. See the [final verification](docs/planning/roadmap-sprint-review.md#full-browser-rerun-after-the-focus-fix) and [remaining roadmap](docs/planning/ROADMAP.md#sprint-implementation-status--19-december-2026). This branch is unreleased.
+**v1.3.0** · [Changes](CHANGELOG.md) · [Verification and remaining work](docs/planning/roadmap-sprint-evening-wave.md)
 
 ## Try it in 60 seconds
 
@@ -50,9 +50,9 @@ Scroll past 40 pixels to shrink the header into a floating bar. Scroll back to 4
 
 </details>
 
-## Unreleased sprint work
+## What changed in v1.3.0
 
-This branch builds on the [v1.2.1 source baseline](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/tree/24e5a4f3eef8b551018aec0ab643b629047e5dfb). Its review build adds CSV export and a manual **Log study** shortcut for the first due revision subject. The shortcut only prefills the subject; nothing is saved until you submit. Persistent Focus, Restore and Undo are not enabled. See the [branch checkpoint](docs/planning/roadmap-sprint-checkpoint.md) and [local evidence](docs/planning/roadmap-sprint-review.md) for the exact checks and open gates. This is not evidence of a hosted release or an IAIB submission.
+This branch builds on the [v1.2.1 source baseline](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/tree/24e5a4f3eef8b551018aec0ab643b629047e5dfb). Dashboard now shows two seven-day periods and daily totals. The update also adds CSV export and a manual **Log study** shortcut for the first due revision subject. The shortcut only prefills the subject; nothing is saved until you submit. Persistent Focus, Restore and Undo are not enabled. See the [branch checkpoint](docs/planning/roadmap-sprint-checkpoint.md) and [local evidence](docs/planning/roadmap-sprint-review.md) for the exact checks and open gates. This is not evidence of a hosted release or an IAIB submission.
 
 ### Export study sessions
 

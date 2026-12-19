@@ -1,10 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.3.0 — Roadmap sprint · 19 December 2026
 
-### v1.3.0 roadmap sprint — review build only
-
-Affan paused at 2:28 p.m. IST and resumed work at 2:36 p.m. IST on 19 December. The same private branch and local-only limits apply. See the [final local results](docs/planning/roadmap-sprint-review.md#full-browser-rerun-after-the-focus-fix) and [open items](docs/planning/roadmap-sprint-checkpoint.md). This is not a release.
+- Expand daily activity to see saved minutes for each of the past 14 local dates.
+- Download readable rescue text when storage is uncertain. Keep this copy for safekeeping only. It cannot restore a profile.
+- Keep keyboard focus when History switches layouts and distinguish exam actions by subject and date. Improve forced-colors contrast on Dashboard.
 
 - Dashboard compares saved sessions in two adjacent seven-day windows. It shows no numbers when the local view cannot be verified; a relevant peer change requires a fresh load.
 - Download a CSV of all confirmed sessions on Dashboard or the displayed matches in History. Known stale, invalid, or incomplete data refuses the download rather than exporting a different set.
@@ -18,7 +18,7 @@ Affan paused at 2:28 p.m. IST and resumed work at 2:36 p.m. IST on 19 December. 
 - At larger text sizes, Session and Exam headers wrap where needed without shrinking controls or changing the save flow.
 - Focus, backup/restore/Undo, Compact spacing, private recap and offscreen History layout remain isolated proofs, not release features. See the [sprint checkpoint](docs/planning/roadmap-sprint-checkpoint.md).
 
-### 1.2.1 — About
+## 1.2.1 — About
 
 - Compare two equally long sessions and follow the Science example to see why the study date sets the reminder and the earlier confidence rating stays in history.
 - Check how 30 more minutes take the rolling week from 30% to 35%. See how Tally rounds the percentage and caps the bar.

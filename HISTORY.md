@@ -6,9 +6,9 @@ The repository is private. Passing a milestone does not authorize deployment or 
 
 The Dashboard source at c6ed3de contains two milestones. Version 0.6.0 includes weekly goals and their regression tests. Version 0.7.0 restores the subject charts, confidence rankings and their test cases.
 
-## v1.3.0-roadmap-sprint (unreleased)
+## v1.3.0-roadmap-sprint · 19 December 2026
 
-One private review branch from the [v1.2.1 source baseline](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/tree/24e5a4f3eef8b551018aec0ab643b629047e5dfb). [All work commits](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/compare/24e5a4f3eef8b551018aec0ab643b629047e5dfb...v1.3.0-roadmap-sprint) · [Roadmap checkpoint](docs/planning/roadmap-sprint-checkpoint.md) · [Verification and decisions](docs/planning/roadmap-sprint-review.md). This is not a version bump, merge, tag, hosted release or submission. Earlier work subjects were retained as recorded; from [`43bdaeb`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/43bdaeba09df384e451e045837a1579b14c056d6), new work commits use the exact branch-name prefix from [CONTRIBUTING](CONTRIBUTING.md).
+One private review branch from the [v1.2.1 source baseline](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/tree/24e5a4f3eef8b551018aec0ab643b629047e5dfb). [All work commits](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/compare/24e5a4f3eef8b551018aec0ab643b629047e5dfb...v1.3.0-roadmap-sprint) · [Roadmap checkpoint](docs/planning/roadmap-sprint-checkpoint.md) · [Verification and decisions](docs/planning/roadmap-sprint-review.md). The version covers enabled features only. The [evening ledger](docs/planning/roadmap-sprint-evening-wave.md) distinguishes isolated experiments from changes available in the app. Earlier work subjects were retained as recorded; from [`43bdaeb`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/43bdaeba09df384e451e045837a1579b14c056d6), new work commits use the exact branch-name prefix from [CONTRIBUTING](CONTRIBUTING.md).
 
 | Work commits | Outcome |
 | --- | --- |
