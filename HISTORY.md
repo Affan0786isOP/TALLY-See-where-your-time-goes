@@ -17,6 +17,7 @@ The [working plan](docs/planning/v1.2.0-home-and-about.md) and [review handoff](
 | d801ec0 | Public journeys, drawer-aware browser checks and cross-browser test selection |
 | ed80ee4 | Twenty local production screenshots with fictional records |
 | 6f27003 | Minimum 44px footer links, regression coverage and refreshed captures |
+| f89c27a | Shorter Home opening, browser privacy note and regression tests for the transition to the weekly review |
 
 ## Source records
 
