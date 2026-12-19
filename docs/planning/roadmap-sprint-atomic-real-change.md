@@ -1,0 +1,7 @@
+# Atomic study authority through real History edit and delete (QA only)
+
+This uses the actual History view, session editor and delete confirmation against explicitly seeded fictional sessions in a separate IndexedDB namespace. App accepts an optional guarded-change callback; the normal entry point supplies none, and the App imports no database or new dependency. The optional paths use the existing guarded editor context and pending fence. An uncertain delete is not reported as a definite refusal or successful deletion. This fixture does not implement main-app storage activation, old-profile migration, restore, reset, or other mutation types.
+
+The fixture captures the authoritative stamp before editor or delete-confirmation activation and checks the shown previous record against the exact scoped data before attempting a mutation. A peer saves a changed version of the same session ID. The original edit is refused without losing its draft, and its original delete confirmation cannot erase the peer's replacement. A fresh observer sees the replacement and can explicitly delete that version. Both committed receipts and their exact revisions are read back, neither stale attempt earns a receipt, and the legacy sentinels and default-storage callback counters remain unchanged.
+
+Run: `npx playwright test --config tests/qa/change-editor-authority.config.ts --workers 1`. Modern browser tools exercise synthetic app interactions; this is not a physical-device or spoken assistive-technology check.

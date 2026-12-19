@@ -63,7 +63,9 @@ type Change = { kind: 'stale' | 'unchanged' | 'applied'; snapshot: FocusSnapshot
  * No method in this adapter reads or writes study records, settings or backups.
  */
 export function createFocusTimerStore(factory: IDBFactory | undefined) {
-  const db = createFocusDatabase(factory, isFocusSnapshot);
+  // JavaScript deadlines bound how long visible UI waits. They cannot prove
+  // cancellation or advance while the browser suspends our event loop.
+  const db = createFocusDatabase(factory, isFocusSnapshot, { openMs: 2000, transactionMs: 2000 });
   return {
     async read() {
       const result = await db.read();

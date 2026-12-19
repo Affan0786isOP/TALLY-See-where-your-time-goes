@@ -21,7 +21,8 @@ export function useFocusCandidate() {
   const alive = useRef(false);
   const flight = useRef(false);
   const refreshFlight = useRef(false);
-  const commandUnconfirmed = useRef(false);
+  const explicitReadRequired = useRef(false);
+  const [blockedAutomaticGeneration, setBlockedAutomaticGeneration] = useState<number>();
   const requestFence = useRef(0);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string>();
@@ -43,7 +44,7 @@ export function useFocusCandidate() {
     setReading(observedAt);
   }, []);
   const refresh = useCallback(async (explicit = false) => {
-    if (refreshFlight.current || flight.current || (commandUnconfirmed.current && !explicit)) return;
+    if (refreshFlight.current || flight.current || (explicitReadRequired.current && !explicit)) return;
     refreshFlight.current = true;
     const frame = requestFence.current;
     try {
@@ -51,11 +52,14 @@ export function useFocusCandidate() {
       if (!alive.current || frame !== requestFence.current) return;
       if (result.status !== 'committed' || (known.current && result.value.generation <= known.current.snapshot.generation
         && !sameFocusAuthority(result.value, known.current.snapshot))) {
+        explicitReadRequired.current = true;
+        if (result.status === 'read-timeout') setMessage('The Focus storage check took too long. Retry when ready.');
         setStatus('failed');
         return;
       }
       adopt(result.value);
-      commandUnconfirmed.current = false;
+      explicitReadRequired.current = false;
+      if (explicit) setMessage(undefined);
       setStatus('ready');
     } finally {
       refreshFlight.current = false;
@@ -95,7 +99,8 @@ export function useFocusCandidate() {
       });
       if (!alive.current) return;
       if (result.status !== 'committed') {
-        commandUnconfirmed.current = true;
+        explicitReadRequired.current = true;
+        setBlockedAutomaticGeneration(expected.generation);
         setMessage('Focus did not confirm the change. Check storage before trying again.');
         setStatus('failed');
         return;
@@ -138,16 +143,18 @@ export function useFocusCandidate() {
     ? readFocusTimer(run, { kind: 'visible', ...reading, anchor: mounted.anchor, checkElapsed: mounted.checkElapsed })
     : null;
   const shouldComplete = projection?.state === 'running' && projection.remainingMs === 0;
+  const manualCompletion = shouldComplete && mounted?.snapshot.generation === blockedAutomaticGeneration;
   useEffect(() => {
-    if (shouldComplete && !busy && status === 'ready' && document.visibilityState !== 'hidden') {
+    if (shouldComplete && !manualCompletion && !busy && status === 'ready' && document.visibilityState !== 'hidden') {
       // Coalesce with concurrent tab transitions through the version fence.
       const task = window.setTimeout(() => act({ type: 'tick' }), 0);
       return () => window.clearTimeout(task);
     }
-  }, [act, busy, shouldComplete, status]);
+  }, [act, busy, manualCompletion, shouldComplete, status]);
 
   return {
-    status, busy, message, run, projection, generation: mounted?.snapshot.generation, refresh: () => void refresh(true), act,
+    status, busy, message, run, projection, manualCompletion,
+    confirmCompletion: () => act({ type: 'tick' }), generation: mounted?.snapshot.generation, refresh: () => void refresh(true), act,
     pending: mounted?.snapshot.data.kind === 'pending' ? mounted.snapshot.data.review : null,
     pendingMode: mounted?.snapshot.data.kind === 'pending' ? mounted.snapshot.data.mode : undefined,
     start(config: FocusConfig, topic: { subject: string; topic: string }) {

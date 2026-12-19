@@ -160,6 +160,8 @@ export default function FocusCandidate() {
     <section className="focus-candidate-details" aria-label="Focus options">
       <p>Timer and review stay in this browser. Focus does not add study records.</p>
       {controller.message && <p>{controller.message}</p>}
+      {controller.manualCompletion && <button type="button" className="text-button" disabled={controller.busy}
+        onClick={controller.confirmCompletion}>Check timer</button>}
       {(run || pending) && <button ref={button} type="button" className="text-button" disabled={controller.busy}
         onClick={() => openPanel('discard')}>Discard timer</button>}
       {panel && <section ref={panelRef} className="focus-candidate-panel" tabIndex={-1}>

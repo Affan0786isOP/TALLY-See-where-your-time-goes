@@ -20,9 +20,11 @@ import { shellStorage } from './shellStorage';
 const realNow = () => new Date();
 const focusFixtureRoutes: readonly Route[] = [...AVAILABLE_ROUTES, 'focus'];
 
-type GuardedAddSession = (intent: Readonly<Session>) => Promise<
-  { status: 'committed'; sessions: readonly Session[] } | { status: 'refused' }
->;
+type GuardedResult = { status: 'committed'; sessions: readonly Session[] } | { status: 'refused' };
+type GuardedAddSession = (intent: Readonly<Session>) => Promise<GuardedResult>;
+type GuardedChange = { kind: 'edit'; previous: Readonly<Session>; next: Readonly<Session> }
+  | { kind: 'delete'; previous: Readonly<Session> };
+type GuardedChangeSession = (intent: Readonly<GuardedChange>) => Promise<GuardedResult>;
 
 function exactSession(left: Session, right: Session) {
   return left.id === right.id && left.createdAt === right.createdAt && left.studyDate === right.studyDate
@@ -42,12 +44,13 @@ function guardedSnapshot(value: unknown, required: readonly Session[]): Session[
   return rows.map(row => ({ ...row }));
 }
 
-export function App({ storage = shellStorage, now = realNow, guardedAddSession, focusFixture }: {
+export function App({ storage = shellStorage, now = realNow, guardedAddSession, guardedChangeSession, focusFixture }: {
   storage?: ShellStorage;
   now?: () => Date;
   // Experimental injection used by isolated tests only. The real boot path supplies no writer.
   // An adapter must settle by a bounded deadline and fence uncertain outcomes before retry.
   guardedAddSession?: GuardedAddSession;
+  guardedChangeSession?: GuardedChangeSession;
   // Mount-time injection for an isolated fixture only; default boot never supplies it.
   // The surface owns its H1. No route flag or saved preference enables it.
   focusFixture?: ComponentType;
@@ -87,7 +90,7 @@ export function App({ storage = shellStorage, now = realNow, guardedAddSession, 
   }, [home, route]);
 
   return home ? <Home route={route} storage={storage} /> :
-    <StudyApp storage={storage} now={now} route={route} guardRef={guardRef} guardedAddSession={guardedAddSession}
+    <StudyApp storage={storage} now={now} route={route} guardRef={guardRef} guardedAddSession={guardedAddSession} guardedChangeSession={guardedChangeSession}
       observedPeerChange={observedConflictStorage === storage} comparisonPeerChange={comparisonInvalidStorage === storage} FocusFixture={FocusFixture} availableRoutes={availableRoutes} />;
 }
 
@@ -115,7 +118,7 @@ function useComparisonRead(storage: ShellStorage, sessions: readonly Session[], 
     : { kind: 'unavailable' };
 }
 
-function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPeerChange, comparisonPeerChange, FocusFixture, availableRoutes }: {
+function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedChangeSession, observedPeerChange, comparisonPeerChange, FocusFixture, availableRoutes }: {
   storage: ShellStorage;
   now: () => Date;
   route: Route;
@@ -123,6 +126,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPe
   observedPeerChange: boolean;
   comparisonPeerChange: boolean;
   guardedAddSession?: GuardedAddSession;
+  guardedChangeSession?: GuardedChangeSession;
   FocusFixture?: ComponentType;
   availableRoutes: readonly Route[];
 }) {
@@ -136,7 +140,8 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPe
   const [editing, setEditing] = useState<Session | null>(null);
   const [actions, setActions] = useState<Session | null>(null);
   const [removing, setRemoving] = useState<Session | null>(null);
-  const [deleteFailed, setDeleteFailed] = useState(false);
+  const [deleteFailed, setDeleteFailed] = useState<boolean | 'unconfirmed'>(false);
+  const [deletePending, setDeletePending] = useState(false);
   const [clearOpen, setClearOpen] = useState(false);
   // Which Study tools exam dialog is open; add and edit forms are guarded like the session form (2.5).
   const [examMode, setExamMode] = useState<ExamMode | null>(null);
@@ -153,9 +158,9 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPe
   const guardedEditor = useRef<symbol | null>(null);
   const guardedPending = useRef<symbol | null>(null);
   const guardedUnconfirmed = useRef<symbol | null>(null);
-  const authority = useRef({ storage, route, guardedAddSession });
+  const authority = useRef({ storage, route, guardedAddSession, guardedChangeSession });
   const editorAuthority = useRef<typeof authority.current | null>(null);
-  useLayoutEffect(() => { authority.current = { storage, route, guardedAddSession }; }, [storage, route, guardedAddSession]);
+  useLayoutEffect(() => { authority.current = { storage, route, guardedAddSession, guardedChangeSession }; }, [storage, route, guardedAddSession, guardedChangeSession]);
   useLayoutEffect(() => () => {
     guardedEditor.current = null;
     editorAuthority.current = null;
@@ -209,7 +214,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPe
   } = useShell(storage);
   const partialSessionRecovery = loadFailed && sessions.length > 0;
   const comparison = useComparisonRead(storage, sessions,
-    route === 'dashboard' && !guardedAddSession && !comparisonPeerChange && studyWritable && !loadFailed && !backupPending, comparisonReadEpoch);
+    route === 'dashboard' && !guardedAddSession && !guardedChangeSession && !comparisonPeerChange && studyWritable && !loadFailed && !backupPending, comparisonReadEpoch);
   // Export availability does not authorize a write.
   const canLogRevision = studyWritable && !observedPeerChange
     && window.isSecureContext && typeof crypto.randomUUID === 'function';
@@ -277,8 +282,9 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPe
   const startAdd = () => openAdd();
   const startEdit = (session: Session) => {
     if (guardedPending.current !== null) return;
-    guardedEditor.current = null;
-    editorAuthority.current = null;
+    guardedEditor.current = guardedChangeSession ? Symbol('guarded edit editor') : null;
+    editorAuthority.current = guardedChangeSession ? authority.current : null;
+    guardedUnconfirmed.current = null;
     setSaved(null);
     setActions(null);
     setEditing(session);
@@ -292,27 +298,26 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPe
       document.getElementById('history-search')?.focus();
     }
   };
-  const saveGuarded = async (session: Session, editor: symbol) => {
+  const submitGuarded = async (editor: symbol, call: (context: typeof authority.current) => Promise<GuardedResult>,
+    required: readonly Session[], onCommitted: () => void, absentId?: string) => {
     if (guardedPending.current !== null) return false;
-    if (guardedUnconfirmed.current === editor) throw new Error('The prior add still needs verification.');
+    if (guardedUnconfirmed.current === editor) throw new Error('The prior write still needs verification.');
     const context = authority.current;
-    const submit = context.guardedAddSession;
     guardedPending.current = editor;
     try {
-      if (editorAuthority.current !== context || !submit || !isSession(session)) {
-        throw new Error('Guarded add is unavailable for this editor.');
-      }
-      const result = await submit(Object.freeze({ ...session }));
+      if (editorAuthority.current !== context) throw new Error('This editor is no longer current.');
+      const result = await call(context);
       if (guardedEditor.current !== editor) return false;
       if (authority.current !== context) throw new Error('This editor is no longer current.');
       if (result.status === 'refused') return false;
       if (result.status !== 'committed') throw new Error('Save confirmation is unavailable.');
-      // Add-only test contract: don't publish an acknowledgement that omits a known
-      // row, changed this intent, or returns invalid/colliding data.
-      const next = guardedSnapshot(result.sessions, [...sessions, session]);
-      if (!next) throw new Error('The authoritative session snapshot could not be verified.');
+      // Reject omitted survivors, changed required values, and a deletion that still contains its target.
+      const next = guardedSnapshot(result.sessions, required);
+      if (!next || (absentId && next.some(row => row.id.toLowerCase() === absentId.toLowerCase()))) {
+        throw new Error('The authoritative session snapshot could not be verified.');
+      }
       publishGuardedSessions(next);
-      showAdded(session);
+      onCommitted();
       return true;
     } catch (error) {
       if (guardedEditor.current === editor) guardedUnconfirmed.current = editor;
@@ -321,13 +326,33 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPe
       if (guardedPending.current === editor) guardedPending.current = null;
     }
   };
+  const saveGuarded = (session: Session, editor: symbol) => submitGuarded(editor, async context => {
+    if (!context.guardedAddSession || !isSession(session)) throw new Error('Guarded add is unavailable for this editor.');
+    return context.guardedAddSession(Object.freeze({ ...session }));
+  }, [...sessions, session], () => showAdded(session));
+
+  const changeGuarded = (editor: symbol, intent: GuardedChange, required: readonly Session[],
+    onCommitted: () => void) => submitGuarded(editor, async context => {
+    if (!context.guardedChangeSession || !isSession(intent.previous)
+      || (intent.kind === 'edit' && !isSession(intent.next))) throw new Error('Guarded change is unavailable for this editor.');
+    const previous = Object.freeze({ ...intent.previous });
+    return context.guardedChangeSession(intent.kind === 'edit'
+      ? Object.freeze({ kind: 'edit', previous, next: Object.freeze({ ...intent.next }) })
+      : Object.freeze({ kind: 'delete', previous }));
+  }, required, onCommitted, intent.kind === 'delete' ? intent.previous.id : undefined);
   const save = (entry: Entry) => {
     if (editing) {
       // Same record: identity and creation time never change (F2-06).
       const updated: Session = { id: editing.id, createdAt: editing.createdAt, ...entry };
-      if (!saveSessions(sessions.map((s) => (s.id === editing.id ? updated : s)))) return false;
-      setSaved(`Session updated · ${updated.subject} · ${formatDuration(updated.minutes)}`);
-      closeEntry();
+      const rows = sessions.map((s) => (s.id === editing.id ? updated : s));
+      const complete = () => {
+        setSaved(`Session updated · ${updated.subject} · ${formatDuration(updated.minutes)}`);
+        closeEntry();
+      };
+      if (guardedEditor.current !== null) return changeGuarded(guardedEditor.current,
+        { kind: 'edit', previous: editing, next: updated }, rows, complete);
+      if (!saveSessions(rows)) return false;
+      complete();
       return true;
     }
     if (!window.isSecureContext || typeof crypto.randomUUID !== 'function') return false;
@@ -337,22 +362,47 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPe
     showAdded(session);
     return true;
   };
+  const startRemove = (session: Session) => {
+    guardedEditor.current = guardedChangeSession ? Symbol('guarded delete confirmation') : null;
+    editorAuthority.current = guardedChangeSession ? authority.current : null;
+    guardedUnconfirmed.current = null;
+    setRemoving(session);
+    setActions(null);
+  };
   const remove = (session: Session) => {
     // Next surviving row as displayed (a filter may hide some), else the previous one (focus target after deletion).
     const order = [...document.querySelectorAll<HTMLElement>('[data-edit]')].map((el) => el.dataset.edit!);
     const at = order.indexOf(session.id);
     const survivor = order[at + 1] ?? order[at - 1];
-    if (!saveSessions(sessions.filter((s) => s.id !== session.id))) { setDeleteFailed(true); return; }
-    flushSync(() => {
-      setSaved(`Session deleted · ${session.subject} · ${formatDuration(session.minutes)}`);
-      setRemoving(null);
-      setDeleteFailed(false);
-    });
-    const target = survivor ? document.querySelector<HTMLElement>(`[data-edit="${survivor}"]`) : document.querySelector<HTMLElement>('.history-empty button, #history-search');
-    target?.focus();
+    const rows = sessions.filter((s) => s.id !== session.id);
+    const complete = () => {
+      flushSync(() => {
+        setSaved(`Session deleted · ${session.subject} · ${formatDuration(session.minutes)}`);
+        setRemoving(null);
+        setDeleteFailed(false);
+        setDeletePending(false);
+      });
+      const target = survivor ? document.querySelector<HTMLElement>(`[data-edit="${survivor}"]`) : document.querySelector<HTMLElement>('.history-empty button, #history-search');
+      target?.focus();
+    };
+    if (guardedEditor.current !== null) {
+      if (guardedPending.current !== null || guardedUnconfirmed.current === guardedEditor.current) return;
+      setDeletePending(true);
+      void changeGuarded(guardedEditor.current, { kind: 'delete', previous: session }, rows, complete)
+        .then(confirmed => { if (!confirmed) setDeleteFailed(true); },
+          () => setDeleteFailed('unconfirmed'))
+        .finally(() => setDeletePending(false));
+      return;
+    }
+    if (!saveSessions(rows)) { setDeleteFailed(true); return; }
+    complete();
   };
   const cancelRemove = () => {
+    if (guardedPending.current !== null) return;
     const id = removing?.id;
+    guardedEditor.current = null;
+    editorAuthority.current = null;
+    guardedUnconfirmed.current = null;
     // The More actions dialog that opened this one is gone, so Modal cannot restore focus itself.
     flushSync(() => { setRemoving(null); setDeleteFailed(false); });
     document.querySelector<HTMLElement>(`[data-more="${id}"]`)?.focus();
@@ -470,7 +520,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPe
         <SessionForm
           sessions={sessions} goalMinutes={goalMinutes} today={today} refreshToday={refreshToday}
           onSave={save} onCancel={cancel} onDirtyChange={onDirtyChange} paused={exit !== null} editing={editing ?? undefined}
-          initialSubject={initialSubject} observedPeerChange={observedPeerChange && !guardedAddSession}
+          initialSubject={initialSubject} observedPeerChange={observedPeerChange && !(editing ? guardedChangeSession : guardedAddSession)}
         />
       )}
       {goalOpen && (
@@ -484,7 +534,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPe
           <h2 id="actions-title">{sessionLabel(actions)}</h2>
           <div className="actions-list">
             <button type="button" className="text-button" onClick={() => startEdit(actions)}>Edit session</button>
-            <button type="button" className="text-button destructive" onClick={() => { setRemoving(actions); setActions(null); }}>Delete session</button>
+            <button type="button" className="text-button destructive" onClick={() => startRemove(actions)}>Delete session</button>
             <button type="button" className="text-button" onClick={() => setActions(null)}>Cancel</button>
           </div>
         </Modal>
@@ -498,10 +548,13 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPe
               <span>{dayText(removing.studyDate)} · {formatDuration(removing.minutes)}</span>
             </p>
             <p>Day total: {formatDuration(dayBefore)} before, {formatDuration(dayBefore - removing.minutes)} after.</p>
-            {deleteFailed && <p role="alert" className="form-error">The session could not be deleted. It is still saved.</p>}
+            {deleteFailed && <p role="alert" className="form-error">{deleteFailed === 'unconfirmed'
+              ? 'Deletion could not be verified. Close this confirmation and reload to check your data.'
+              : guardedChangeSession ? 'This deletion was not applied. Reload to check the saved session.'
+                : 'The session could not be deleted. It is still saved.'}</p>}
             <div className="confirm-actions">
-              <button type="button" className="text-button" onClick={cancelRemove}>Keep session</button>
-              <button type="button" className="primary-button danger-button" onClick={() => remove(removing)}>Delete session</button>
+              <button type="button" className="text-button" disabled={deletePending} onClick={cancelRemove}>Keep session</button>
+              <button type="button" className="primary-button danger-button" disabled={deletePending || deleteFailed === 'unconfirmed'} onClick={() => remove(removing)}>Delete session</button>
             </div>
           </Modal>
       )}
