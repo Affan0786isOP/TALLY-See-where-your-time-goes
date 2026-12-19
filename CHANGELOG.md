@@ -2,6 +2,8 @@
 
 ## Unreleased · roadmap completion
 
+- Added regression coverage for interrupted profile writes. A failed save must preserve the last committed timer and cannot duplicate a completed operation.
+
 - The experimental profile copy now checks existing Focus storage before and after copying. A changed source or an unknown timer blocks confirmation. Original records stay in place.
 
 - Added a shared profile store under test. A completed Focus timer waits for review and contributes no study time automatically. Reset clears the run and waiting reviews along with study records and rejects commands from older tabs.

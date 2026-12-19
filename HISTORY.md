@@ -2,6 +2,8 @@
 
 ## v1.4.0-roadmap-completion (unreleased)
 
+Verified the shared profile against interrupted writes and lost acknowledgements on three browser engines.
+
 Development continues from the v1.3.0 tag on one owner-authorized branch. [The roadmap ledger](docs/planning/ROADMAP-PROGRESS.md) tracks the outstanding work through v1.9 and separate v2 exploration. The first storage change protects discovery and explicit copy in the IndexedDB candidate.
 
 - `8802e61` established the roadmap audit and verification ledger.

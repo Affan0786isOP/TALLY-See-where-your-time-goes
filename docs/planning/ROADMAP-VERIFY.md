@@ -1,5 +1,11 @@
 # Verification ledger
 
+## S-03 and S-16 on parent 73afdc2bc9ab17924744ca4c1d548733b0938277
+
+Windows, Node 24.18.0, npm 11.16.0. TypeScript and targeted ESLint passed. Zero skips.
+
+- node node_modules/@playwright/test/cli.js test -c tests/qa/profile-database.config.ts --reporter=list passed 21/21 on all three engines combined, zero skips. This reruns the earlier 12 and adds simulated QuotaExceededError, abort after put success, and dropped completion in each engine. No physical disk exhaustion or forced OS shutdown was simulated.
+
 ## S-12 and S-13 · copy on parent a50359a4290a6b8b4afec1c60da4606788d7ae7d
 
 Windows, Node 24.18.0, npm 11.16.0. TypeScript and targeted ESLint passed. Run node node_modules/@playwright/test/cli.js test -c tests/qa/NAME.config.ts --reporter=list with each name below. Zero skips.

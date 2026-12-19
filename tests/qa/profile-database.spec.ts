@@ -36,6 +36,56 @@ async function open(page: Page) {
 const read = (page: Page) => page.evaluate(() => window.profileTest.read());
 const submit = (page: Page, request: ProfileRequest) => page.evaluate(p => window.profileTest.mutate(p), request);
 
+for (const fault of ['quota', 'abort'] as const) {
+  test(`${fault} during a write preserves the previous timer and its receipt`, async ({ page }) => {
+    await open(page);
+    await page.evaluate(() => window.profileTest.initialize('fictional'));
+    const stable = await submit(page, start);
+    expect(stable.status).toBe('committed');
+    const failed = await page.evaluate(async ({ fault, proposal }) => {
+      const put = IDBObjectStore.prototype.put;
+      IDBObjectStore.prototype.put = function(value: unknown, key?: IDBValidKey) {
+        if (fault === 'quota') throw new DOMException('Fictional full disk', 'QuotaExceededError');
+        const write = put.call(this, value, key);
+        write.addEventListener('success', () => this.transaction.abort(), { once: true });
+        return write;
+      };
+      try { return await window.profileTest.mutate(proposal); }
+      finally { IDBObjectStore.prototype.put = put; }
+    }, { fault, proposal: finish });
+    expect(failed).toEqual({ status: 'transaction-failed' });
+    await open(page);
+    expect(await read(page)).toEqual(stable);
+    expect(await submit(page, finish)).toMatchObject({ status: 'committed', value: {
+      focus: { run: null, pending: [{ review: { runId: 'run-1' } }] }, data: { sessions: [] },
+    } });
+  });
+}
+
+test('a lost completion signal is reconciled by exact readback without repeating the write', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => window.profileTest.initialize('fictional'));
+  const result = await page.evaluate(async proposal => {
+    const transaction = IDBDatabase.prototype.transaction;
+    let writes = 0;
+    IDBDatabase.prototype.transaction = function(...args: Parameters<typeof transaction>) {
+      const tx = transaction.apply(this, args);
+      if (tx.mode === 'readwrite') {
+        writes++;
+        Object.defineProperty(tx, 'oncomplete', { configurable: true, set: () => undefined });
+      }
+      return tx;
+    };
+    try { return { response: await window.profileTest.mutate(proposal), writes }; }
+    finally { IDBDatabase.prototype.transaction = transaction; }
+  }, start);
+  expect(result.writes).toBe(1);
+  expect(result.response).toMatchObject({ status: 'committed', value: { receipts: [{ token: start.token }] } });
+  await open(page);
+  expect(await read(page)).toEqual(result.response);
+  expect(await submit(page, start)).toEqual({ status: 'blocked', reason: 'stale' });
+});
+
 test('Study and Focus share a revision, survive reload and reject pre-reset tabs', async ({ page, context }) => {
   await open(page);
   const other = await context.newPage();
