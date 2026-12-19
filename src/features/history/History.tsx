@@ -14,6 +14,7 @@ interface Props {
   today: string;
   /** Saved data could not be loaded, so an empty list is not the user's real history. */
   unavailable: boolean;
+  partialSessionRecovery?: boolean;
   csvReadable?: boolean;
   csvGuard?: CsvGuard;
   onAdd: () => void;
@@ -72,7 +73,7 @@ function Fields({ id, value, subjects, invalid, onChange }: FieldsProps) {
   );
 }
 
-export function History({ active, sessions, today, unavailable, csvReadable = !unavailable, csvGuard, onAdd, onEdit, onMore }: Props) {
+export function History({ active, sessions, today, unavailable, partialSessionRecovery = false, csvReadable = !unavailable, csvGuard, onAdd, onEdit, onMore }: Props) {
   const phone = useSyncExternalStore(subscribePhone, isPhone, () => false);
   const [query, setQuery] = useState('');
   // `form` is what the fields show, `applied` the last valid set the results use,
@@ -173,13 +174,21 @@ export function History({ active, sessions, today, unavailable, csvReadable = !u
       </div>
       <p className="history-count" aria-live="polite">
         {filtered
-          ? `${plural(shown.length, 'match', 'matches')} · ${formatDuration(sumMinutes(shown))}`
-          : plural(sessions.length, 'session', 'sessions')}
+          ? `${partialSessionRecovery
+            ? plural(shown.length, 'matching recovered session', 'matching recovered sessions')
+            : plural(shown.length, 'match', 'matches')} · ${formatDuration(sumMinutes(shown))}`
+          : partialSessionRecovery
+            ? plural(sessions.length, 'recovered session', 'recovered sessions')
+            : plural(sessions.length, 'session', 'sessions')}
       </p>
       {csvReadable
         ? <SessionCsvExport rows={days.flatMap((day) => day.sessions)} filtered={filtered} invalid={formInvalid} guard={csvGuard} />
         : <p>{CSV_UNAVAILABLE}</p>}
-      {shown.length === 0 && <p className="history-none">No matching sessions. Try another subject or date range.</p>}
+      {shown.length === 0 && (
+        <p className="history-none">
+          {partialSessionRecovery ? 'No matching recovered sessions.' : 'No matching sessions.'} Try another subject or date range.
+        </p>
+      )}
       {days.map((day) => (
         <section key={day.date} className="history-day" aria-labelledby={`day-${day.date}`}>
           <div className="history-day-head">

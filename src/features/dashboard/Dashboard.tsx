@@ -17,6 +17,7 @@ type Props = {
   today: string;
   // Saved sessions could not be loaded: say so instead of showing an empty week.
   unavailable: boolean;
+  partialSessionRecovery?: boolean;
   csvReadable?: boolean;
   csvGuard?: CsvGuard;
   paused?: boolean;
@@ -125,7 +126,7 @@ function DataControls({
   );
 }
 
-export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailable, csvReadable = !unavailable, csvGuard, paused = false, onEditGoal, onLogRevision, data }: Props) {
+export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailable, partialSessionRecovery = false, csvReadable = !unavailable, csvGuard, paused = false, onEditGoal, onLogRevision, data }: Props) {
   const studied = weekMinutes(sessions, today);
   const feedback = goalFeedback(studied, goalMinutes);
   const due = dueSubjects(sessions, today);
@@ -205,7 +206,7 @@ export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailabl
             <>
               <p className="weakest">
                 <strong className="subject">{lowest[0].subject}</strong>
-                <span className="muted">Lowest confidence · All time</span>
+                <span className="muted">Lowest confidence · {partialSessionRecovery ? 'Recovered sessions' : 'All time'}</span>
                 <span>{lowest[0].rating}/5 on {shortDate(lowest[0].date)}</span>
               </p>
               {lowest.length > 1 && (

@@ -174,6 +174,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPe
     resolved, choose, sessions, goalMinutes, saveSessions, publishGuardedSessions, saveGoal, exams, saveExams, examsReadable, loadFailed, studyWritable, csvReadable, csvGuard, notices,
     sampleBlock, loadSample, clearData, backupPending, retryBackup,
   } = useShell(storage);
+  const partialSessionRecovery = loadFailed && sessions.length > 0;
   // Export availability does not authorize a write.
   const canLogRevision = studyWritable && !observedPeerChange
     && window.isSecureContext && typeof crypto.randomUUID === 'function';
@@ -388,9 +389,17 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPe
       </div>
       <main className="page" inert={locked}>
         {route === 'focus' && FocusFixture ? <FocusFixture /> : <h1 tabIndex={-1}>{ROUTE_LABEL[route]}</h1>}
+        {partialSessionRecovery && (route === 'dashboard' || route === 'history') && (
+          <p className="muted">
+            {route === 'dashboard'
+              ? 'Some saved sessions could not be recovered. Progress and summaries use only recovered sessions.'
+              : 'Some saved sessions could not be recovered. Only recovered sessions are shown.'}
+          </p>
+        )}
         {route === 'dashboard' && (
           <Dashboard
             paused={locked}
+            partialSessionRecovery={partialSessionRecovery}
             sessions={sessions} exams={exams} goalMinutes={goalMinutes} today={today} unavailable={loadFailed && sessions.length === 0} csvReadable={csvReadable} csvGuard={csvGuard}
             onEditGoal={() => { setSaved(null); setGoalOpen(true); }}
             onLogRevision={canLogRevision ? openAdd : undefined}
@@ -410,6 +419,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPe
         <History
           key={epoch}
           active={route === 'history'}
+          partialSessionRecovery={partialSessionRecovery}
           sessions={sessions} today={today} unavailable={loadFailed && sessions.length === 0} csvReadable={csvReadable} csvGuard={csvGuard}
           onAdd={startAdd}
           onEdit={startEdit} onMore={setActions}

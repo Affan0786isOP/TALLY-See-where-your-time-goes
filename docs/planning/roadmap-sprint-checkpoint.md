@@ -4,7 +4,7 @@ The branch is a private review candidate, not a release. This checkpoint separat
 
 ## Enabled in the branch app
 
-- Dashboard exports all confirmed sessions; History exports exactly the visible matched rows. Known unsafe/partial/stale data refuses the download. CSV is local and does not modify records or backups. See [CSV verification](roadmap-sprint-csv-stale-guard.md) and the [spreadsheet import guide](../csv-import.md).
+- Dashboard exports all confirmed sessions; History exports exactly the visible matched rows. Known unsafe/partial/stale data refuses the download. CSV is local and does not modify records or backups. [Partial recovery labels](roadmap-sprint-partial-recovery-copy.md) make clear when summaries are based only on recovered sessions. See [CSV verification](roadmap-sprint-csv-stale-guard.md) and the [spreadsheet import guide](../csv-import.md).
 - Observed peer changes prevent known stale edits, resets and backup retries; a study form keeps its draft. These checks do not coordinate simultaneous writers or old code. Goal validation, phone filter keyboard focus, unreadable-storage copy and status announcements received targeted improvements.
 - [Manual revision shortcut](roadmap-sprint-revision-shortcut.md) prefills only the highest-priority subject and uses manual Save. [Exam validation focus](roadmap-sprint-exam-validation-focus.md) attaches the error before moving focus. The [Session](roadmap-sprint-session-sheet-reflow.md) and [Exam](roadmap-sprint-exam-header-reflow.md) headers wrap when large text needs space.
 
