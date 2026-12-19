@@ -45,6 +45,12 @@ Scroll past 40 pixels to shrink the header into a floating bar. Scroll back to 4
 
 </details>
 
+## Export study sessions
+
+On Dashboard, **Your data** exports all saved sessions. In History, the export follows the displayed search and filters. If Tally detects that another tab changed the sessions, reload before exporting. A CSV is a spreadsheet copy, not a restorable backup; anyone you share it with can read the subjects and topics. See the [spreadsheet import guide](docs/csv-import.md).
+
+This development branch includes an opt-in [CSV browser test suite](docs/planning/roadmap-sprint-checkpoint.md#what-works-on-this-branch). Persistent Focus, Restore and Undo are not enabled.
+
 ## How Tally calculates progress
 
 | Feature | Rule |
