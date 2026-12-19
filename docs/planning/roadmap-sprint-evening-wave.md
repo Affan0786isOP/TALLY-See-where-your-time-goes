@@ -18,6 +18,8 @@ Affan restarted implementation at 7:52 p.m. IST. Use this single private branch 
 
 Node 24.18.0: lint and types pass; 899 unit/component checks pass. Build, assets budgets (95.08 KiB JS and 12.23 KiB CSS gzip), QA IDs and font checks pass. An overlapping targeted 84-case local Chromium, Firefox and WebKit suite passed, including comparison, new daily activity, History, exams and rescue. After replacing the rescue status role with a scoped live region to preserve the app's single status role, all 12 rescue cases passed again across the same engines and widths. These are not physical-phone, spoken assistive technology, full current regression, or hosted tests.
 
+- [Real Add editor proof](roadmap-sprint-atomic-real-editor.md): three browser engines passed. The winning synthetic session is read back from IndexedDB with its exact receipt; the losing tab keeps its draft and cannot silently retry against a newer revision. Legacy keys and default app remain untouched.
+
 ## Next gates
 
-Bind actual study flows to one authority and verify editor drafts, old/new profile isolation and explicit copy before activation. Finish Focus deadlines, durable whole-product reset and explicit History transfer. Verify complete JSON scope and preview placement, Undo and interrupted-restore recovery. Remaining analytics/revision/customization/recap are partial or proposals; v2.0 is exploration only.
+Extend the tested Add editor seam to edit, delete, goal, theme, exam and reset. Verify old/new profile isolation and explicit copy before activation. Finish Focus deadlines, durable whole-product reset and explicit History transfer. Verify complete JSON scope and preview placement, Undo and interrupted-restore recovery. Remaining analytics/revision/customization/recap are partial or proposals; v2.0 is exploration only.
