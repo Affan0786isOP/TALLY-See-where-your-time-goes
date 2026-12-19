@@ -31,7 +31,7 @@ Each row counts once. Only COMPLETE earns credit. Partial integration, candidate
 | S-13 | PARTIAL | Legacy isolation | S-12 | Old Add, repair and Clear cannot modify adopted profile | Fixed v1.2.1 tab and reopened app passed in three engines. Chromium also passed with a debugger-suspended writer. OS suspension remains open. |
 | S-14 | PARTIAL | Rollback | S-12 | Explicit transfer preserves both profiles and discloses divergence | revert after later legacy edits |
 | S-15 | PARTIAL | Concurrent writers | S-03 | No acknowledged write disappears across supported engines | Chromium, Firefox and WebKit simultaneous actions |
-| S-16 | PARTIAL | Crash and quota safety | S-03 | Never replay on ambiguous storage failure | profile-database, profile-crash and restart. Full browser process termination during a write remains open. |
+| S-16 | PARTIAL | Crash and quota safety | S-03 | Never replay on ambiguous storage failure | profile-database, profile-crash and restart. Full Chromium termination during reset passed at both commit boundaries. Other engines have transaction fault evidence only. |
 | S-17 | COMPLETE | Sample data | S-02 | Insert all sample records once into an eligible profile | race sample and manual Add and profile-sample in the running app |
 | X-01 | EXPLORATORY | Optional accounts | local profile | Document identity separation, consent and deletion | review data flows and costs |
 | X-02 | EXPLORATORY | Encrypted sync | X-01 | Specify key recovery, conflicts and device revocation | review offline and loss scenarios |

@@ -58,7 +58,10 @@ export function createAuthorityTransaction<State>(factory: IDBFactory | undefine
             return;
           }
           try {
-            tx = db.transaction(storeName, mode === 'readonly' ? 'readonly' : 'readwrite');
+            // Request a durable flush before acknowledging an edit. The
+            // receipt and its postcondition still require a fresh readback.
+            tx = mode === 'readonly' ? db.transaction(storeName, 'readonly')
+              : db.transaction(storeName, 'readwrite', { durability: 'strict' });
             tx.oncomplete = () => finish(decided);
             tx.onabort = () => finish(decided.status === 'invalid-state' ? decided : { status: 'transaction-failed' });
             const store = tx.objectStore(storeName);

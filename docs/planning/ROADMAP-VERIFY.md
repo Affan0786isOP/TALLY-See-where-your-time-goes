@@ -1,5 +1,11 @@
 # Verification ledger
 
+## S-11 and S-16 on parent 2eaf363faa79eb416e016bdaa4a59d38ac2bfb25
+
+Windows, Node 24.18.0. npm run typecheck, targeted ESLint, npm run build and node scripts/check-budgets.mjs passed. Initial JS 98.62 KiB, CSS 12.50 KiB and fonts 91.97 KiB gzip.
+
+- node node_modules/@playwright/test/cli.js test profile-crash.spec.ts restart.spec.ts --workers=1 --reporter=list passed 16/16 with zero skips. Both desktop and mobile emulation exercised renderer termination and full browser termination (CDP Browser.crash in dedicated temporary user directories) during reset before commit and after commit before readback. After relaunch, the previous snapshot survived before commit. After commit the reset epoch advanced exactly once, with a single reset receipt. Original localStorage bytes matched in both cases. This does not simulate a physical power failure.
+
 ## S-10, S-11, S-13 and S-16 on parent ddb8964e51ac7e0b66fac1acd152dab9576fe1ff
 
 Same Windows host, Node 24.18.0. No physical device or OS shutdown evidence.

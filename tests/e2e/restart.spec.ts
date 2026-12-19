@@ -1,3 +1,4 @@
+import { checkInterruptedReset, interruptReset, selectSample } from './profileCrashFixture';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -133,3 +134,19 @@ test('F2-07: deleting the last session survives a full browser restart', async (
   expect(await reopened.evaluate(() => JSON.parse(localStorage.getItem('tally.data')!)))
     .toMatchObject({ sessions: [], goalMinutes: 480 });
 });
+
+for (const boundary of ['before commit', 'before readback'] as const) {
+  test('full Chromium crash during reset ' + boundary, async ({ openProfile }) => {
+    const raw = await selectSample(await openProfile());
+    // A clean restart first isolates the reset from any pending profile selection.
+    const page = await openProfile();
+    await page.goto('/#/dashboard');
+    await expect(page.getByRole('button', { name: /Local profiles .* Separate copy/ })).toBeVisible();
+    const client = await interruptReset(page, boundary);
+    const closed = page.context().waitForEvent('close');
+    // This browser is launched by openProfile with a fresh disposable directory.
+    void client.send('Browser.crash').catch(() => {});
+    await closed;
+    await checkInterruptedReset(await openProfile(), boundary, raw);
+  });
+}
