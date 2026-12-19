@@ -129,3 +129,7 @@ Windows Node 24.18.0. npm run typecheck, targeted ESLint, npm run build and node
 ### Shared receipt rescue on ab1ec916358487b1f0f24a1d3e8deee72d68c952
 
 Windows Node 24.18.0. Reproduced null output after a real model mutation with a shared stamp (1 failed of 3). npm test -- profileRescue --maxWorkers=1 passed all 9 after the fix. Typecheck, targeted ESLint, build and size budgets passed. Playwright test -c playwright.qa.config.ts profile-recovery.spec.ts -g "corrupt profile" --reporter=list passed 12/12 with no skips. Chromium, Firefox and WebKit at 320 and 1280 verified exact rescue download for the selected identity, refusal for unknown identity and unchanged damaged rows.
+
+### Selected profile JSON on e9cf5a50ddddbe369ce78add733ac420adf66a95
+
+Windows Node 24.18.0. First round-trip run rejected pending reviews because a portable file has no device receipts. Separate validation now keeps that database invariant. npm test -- profileBackup profileModel profileReview backupEnvelope --maxWorkers=2 passed 29/29. A fixture used the wrong clock kind and was corrected to recovery. The profileBackup suite passed again. Typecheck, targeted ESLint, production build and budgets passed (98.81 KiB JS). Playwright test profile-backup.spec.ts --workers=1 --reporter=list passed 6/6 Chromium desktop/mobile with running and paused exclusions, offline-only download behavior and cross-tab refusal. No skips. This does not verify restore.

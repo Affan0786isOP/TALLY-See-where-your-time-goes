@@ -35,7 +35,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * Inspect only the UTF-8 framing. A candidate has not passed schema validation
  * and is not eligible for restore. Nested values and metadata remain untrusted.
  */
-export function preflightBackupEnvelope(bytes: Uint8Array): PreflightResult {
+export function preflightBackupEnvelope(bytes: Uint8Array, strict = false): PreflightResult {
   if (bytes.byteLength > MAX_TALLY_BACKUP_BYTES) return { kind: 'too-large' };
 
   let text: string;
@@ -65,6 +65,7 @@ export function preflightBackupEnvelope(bytes: Uint8Array): PreflightResult {
 
   if (!REQUIRED_FIELDS.every((name) => Object.hasOwn(envelope, name))) return { kind: 'invalid-envelope' };
 
+  if (strict && Object.keys(envelope).length !== REQUIRED_FIELDS.length + 2) return { kind: 'invalid-envelope' };
   return {
     kind: 'candidate',
     envelope: {

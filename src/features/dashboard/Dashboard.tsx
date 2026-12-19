@@ -34,6 +34,7 @@ type Props = {
 // First-open sample and full reset controls (SD2). `sampleBlock` is the reason loading is unavailable.
 export type DataProps = {
   separateProfile?: boolean;
+  Backup?: ComponentType;
   sampleBlock: string | null;
   sampleFailed: boolean;
   backupPending: boolean;
@@ -97,7 +98,7 @@ function useFeedbackAnnouncement(ready: boolean, paused: boolean, goalText: stri
 }
 
 function DataControls({
-  separateProfile = false,
+  separateProfile = false, Backup,
   sampleBlock, sampleFailed, backupPending, backupRetryFailed, onLoadSample, onClear, onRetryBackup, exportSessions, csvGuard, showRescue = false,
 }: DataProps & { exportSessions: readonly Session[] | null; csvGuard?: CsvGuard; showRescue?: boolean }) {
   const [Chooser, setChooser] = useState<ComponentType<{ selected: boolean }>>();
@@ -111,6 +112,7 @@ function DataControls({
   return (
     <section className="data-controls" aria-labelledby="data-title">
       <h2 id="data-title" tabIndex={-1}>Your data</h2>
+      {Backup && <Backup />}
       {!separateProfile && (showRescue || backupPending) && <RescueCopies />}
       <button type="button" className="text-button" aria-expanded={profilesOpen} aria-controls="local-profiles" onClick={() => {
         setProfilesOpen(!profilesOpen);

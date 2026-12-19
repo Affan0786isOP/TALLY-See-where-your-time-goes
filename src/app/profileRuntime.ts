@@ -1,5 +1,6 @@
 import { createElement, type ComponentProps } from 'react';
 import { FocusWriteAborted } from '../storage/profileFocus';
+import { ProfileBackup } from '../features/dataProtection/ProfileBackup';
 import { ProfileTimer } from '../features/focus/ProfileTimer';
 import type { App } from './App';
 import type { ShellStorage } from './state';
@@ -89,7 +90,18 @@ export async function openProfile(id: string): Promise<ComponentProps<typeof App
     } finally { pending = false; }
   }
 
+  async function readForBackup() {
+    if (stale || pending) return null;
+    const before = current;
+    const result = await db.read();
+    if (result.status !== 'committed' || before !== current || pending || stale
+      || localStorage.getItem(selectionKey) !== id
+      || JSON.stringify(result.value) !== JSON.stringify(before)) return null;
+    return result.value;
+  }
+
   const storage: ShellStorage = {
+    Backup: () => createElement(ProfileBackup, { read: readForBackup }),
     Focus: props => createElement(ProfileTimer, { ...props, timer }),
     load: () => ({
       ...current.data, sessions: [...current.data.sessions], exams: [...current.data.exams],

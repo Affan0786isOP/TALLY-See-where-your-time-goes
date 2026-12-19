@@ -623,7 +623,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
             onEditGoal={openGoal}
             onLogRevision={canLogRevision ? openAdd : undefined}
             data={{
-              separateProfile: !!storage.profileSummary,
+              separateProfile: !!storage.profileSummary, Backup: storage.Backup,
               sampleBlock: dataPending ? 'Saving changes…' : sampleBlock, sampleFailed, backupPending, backupRetryFailed,
               onLoadSample: loadSampleEntry,
               onClear: () => { setSaved(null); setClearReview(storage.profileSummary?.()); setClearOpen(true); },

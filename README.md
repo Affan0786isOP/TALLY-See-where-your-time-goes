@@ -109,6 +109,10 @@ If TALLY cannot open a selected profile, use **Try again** or **Check for rescue
 
 **Clear all data** applies to the profile you have open. It resets the weekly goal to 10 hours and the theme to System. Check any recovery warning before assuming a reset finished. A separate profile survives clearing the original, and vice versa.
 
+### Back up the separate profile
+
+On Dashboard, open **Your data** and choose **Back up**. Review the counts before choosing **Download**. The JSON file contains private study details, including saved review drafts. Keep it somewhere private. Running and paused timers, unsaved edits, recovery copies and device history stay out of the file. If the profile changes, cancel and reopen the summary. Restore and Undo are still in development.
+
 ### Focus in the separate profile
 
 Choose **Start focus** on Dashboard for a 25-minute countdown with a blank subject. In Focus, **Quick settings** lets you choose where Dashboard starts open and enable optional completion sound. The tab title shows time and completion without the subject.

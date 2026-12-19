@@ -30,3 +30,7 @@ Use the same changeProfileFocus transitions and FocusWorkspace as the saved time
 ### Reset confirmation
 
 Capture the selected profile stamp and inventory together when the user opens Clear all data. The confirmation callback checks the stamp after any pending theme write and the IndexedDB transaction checks it again. This covers same-tab timer completion as well as changes from other tabs. The original profile keeps its own recovery path.
+
+### JSON portability
+
+Reuse the v1 envelope and the reviewed BackupSummary directly under Your data for selected profiles. Back up an atomic snapshot, verify it against a new read before starting the local download and exclude the run, device receipts and generation. The file holds ordered preset pins with Focus preferences. A validation-only portable generation allows checking frozen batches independently of the device history. Never install that object as a stored profile. A restore must reconcile reviews, rebind the generations and generate a new device receipt within the destination transaction. The empty-Focus inspection fixture remains separate.

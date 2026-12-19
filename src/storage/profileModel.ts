@@ -42,7 +42,7 @@ function exact(value: unknown, keys: string[]): value is Record<string, unknown>
 const profileKinds = new Set<string>(['start-focus', 'advance-focus', 'cancel-focus', 'discard-review', 'load-sample',
   'focus-settings', 'keep-review', 'prepare-review', 'confirm-review', 'reopen-review', 'save-preset', 'delete-preset', 'pin-preset', 'unpin-preset']);
 
-export function isProfileState(value: unknown): value is ProfileState {
+function validContents(value: unknown): value is ProfileState {
   const fields = ['version', 'stamp', 'data', 'focus', 'receipts'];
   if (value && typeof value === 'object' && 'settings' in value) {
     if (!validSettings(value.settings)) return false;
@@ -67,6 +67,22 @@ export function isProfileState(value: unknown): value is ProfileState {
       reserved.add(id);
     }
   }
+  return true;
+}
+
+// A portable projection is input for restore planning only. Without receipts
+// it cannot authorize a write or stand in for a verified database row.
+export function isPortableProjection(value: unknown): value is ProfileState {
+  if (!validContents(value) || value.focus.run || value.receipts.length || value.stamp.profile !== 'portable'
+    || value.stamp.epoch !== 0 || value.stamp.revision !== 0) return false;
+  for (const rows of [value.data.sessions, value.data.exams]) {
+    if (new Set(rows.map(item => item.id.toLowerCase())).size !== rows.length) return false;
+  }
+  return true;
+}
+
+export function isProfileState(value: unknown): value is ProfileState {
+  if (!validContents(value)) return false;
   const tokens = new Set<string>();
   let cursor = value.stamp;
   if (value.receipts.length === 0 && (value.focus.run !== null || value.focus.pending.length !== 0)) return false;
