@@ -27,7 +27,7 @@
 }
 
 /* Fig. 03 */
-.story-session { padding-inline: 2%; }
+.story-session { min-height: 0; padding: 0 2% 2.5rem; }
 .story-session .figure-label { width: 55%; margin-inline: 0; }
 .story-grid {
   display: grid;
@@ -147,6 +147,7 @@
   .story p { font-size: 1rem; }
   .story .figure-label, .story-session .figure-label { width: 100%; margin-bottom: 0; }
   .story-session, .story-insights { padding-inline: 0; }
+  .story-session { padding-top: 0; }
   .story-grid { grid-template-columns: 100%; gap: 2rem; }
   .story-session h2 { font-size: min(10.4vw, 2.9rem); }
   .story-percent { font-size: 1.6rem; }

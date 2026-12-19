@@ -17,6 +17,7 @@ it('preserves unreadable records and shows only the fictional week on explicit H
   history.replaceState(null, '', '/#/home');
   render(<App />);
   expect(screen.getAllByText('Science is due for revision')).toHaveLength(2);
+  expect(screen.getByText('Last studied 3 days ago. Today’s session covers Motion.')).toBeVisible();
   expect(screen.getAllByText('30%')).toHaveLength(2);
   const days = screen.getByRole('list', { name: 'Sample study time by day' }).children;
   expect(days).toHaveLength(7);

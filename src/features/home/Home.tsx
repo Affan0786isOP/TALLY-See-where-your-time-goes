@@ -10,7 +10,7 @@ import './home.css';
 import { About } from './About';
 import { Story } from './Story';
 import { OpenTally, PublicFooter } from './PublicParts';
-import { dayLabels, due, goal, progress, subjects, total } from './example';
+import { added, dayLabels, due, goal, progress, subjects, total } from './example';
 
 const longest = Math.max(...subjects.map(row => row.minutes));
 const days = dayLabels.map((label, index) => ({
@@ -61,19 +61,22 @@ function WeekReview() {
             </div>
           ))}
         </dl>
-        <RevisionNote />
+        <RevisionNote showNextSession />
       </div>
     </section>
   );
 }
 
-function RevisionNote() {
+function RevisionNote({ showNextSession = false }: { showNextSession?: boolean }) {
   return due.map(row => (
     <div className="week-note" key={row.subject}>
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
         <circle cx="12" cy="12" r="10" /><path d="M12 5v7h6" />
       </svg>
-      {row.subject} is due for revision
+      <span>{row.subject} is due for revision</span>
+      {showNextSession && row.subject === added.subject && (
+        <span className="review-next">Last studied {row.days} days ago. Today’s session covers {added.topic}.</span>
+      )}
     </div>
   ));
 }

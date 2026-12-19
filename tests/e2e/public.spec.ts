@@ -12,6 +12,8 @@ test('empty entry, fictional week, About and Dashboard share navigation without 
     expect(box?.width).toBeGreaterThanOrEqual(44);
     expect(box?.height).toBeGreaterThanOrEqual(44);
   }
+  const review = page.getByRole('region', { name: 'Where did the time go?' });
+  await expect(review.getByText('Last studied 3 days ago. Today’s session covers Motion.')).toBeVisible();
   await expect(page.locator('.story-meter')).toContainText('6 h 30 min left');
   await expect(page.locator('.story-meter')).toContainText('35%');
   await expect(page.locator('.story-facts')).toContainText('1/5 on Thursday');
@@ -44,6 +46,9 @@ test('empty entry, fictional week, About and Dashboard share navigation without 
 test('public routes isolate records and never recover unreadable data, even on theme change', async ({ page }) => {
   await page.goto('/#/about');
   for (const raw of ['broken', JSON.stringify({ ...SEED, schemaVersion: 99 })]) {
+    // Let About finish loading Newsreader before a full navigation can cancel it.
+    await page.locator('.about-hero').waitFor();
+    await page.evaluate(() => document.fonts.ready);
     await page.evaluate(value => localStorage.setItem('tally.data', value), raw);
     await page.goto('/');
     await expect(page).toHaveURL(/#\/home$/);

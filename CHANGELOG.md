@@ -4,6 +4,7 @@
 
 - Open Home on a first visit and Dashboard when sessions or exams are saved. Existing direct study links still work.
 - See the start of the weekly review alongside the opening on laptops. Home now explains that records stay in the browser and no account is needed.
+- Follow the three-day Science reminder into the example session on Motion. The phone review keeps the weekly goal on one line when space allows and separates weekday labels at larger text sizes.
 - Follow a fictional Science session from a seven-day chart to its updated weekly goal and revision reminder. Read About for the calculation rules and where records live.
 - Share the responsive navigation and Indigo Ink and Berry colours across public pages, study screens and dialogs.
 

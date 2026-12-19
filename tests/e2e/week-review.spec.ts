@@ -1,5 +1,23 @@
 import { expect, test } from '@playwright/test';
 
+test('enlarged weekday labels stay separate on a narrow phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/#/home');
+  await page.addStyleTag({ content: 'html { font-size: 24px }' });
+  await page.locator('.review-day').first().waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  const labels = await page.locator('.review-day').evaluateAll(days => days.map(day => {
+    const range = document.createRange();
+    range.selectNodeContents(day);
+    const { left, right } = range.getBoundingClientRect();
+    return { left, right };
+  }));
+  expect(labels).toHaveLength(7);
+  for (let i = 1; i < labels.length; i++) {
+    expect(labels[i]!.left).toBeGreaterThan(labels[i - 1]!.right);
+  }
+});
+
 for (const [width, height] of [[320, 640], [390, 844], [1280, 720], [1440, 900]] as const) {
   test(`Home opening at ${width}×${height} shows the actions and leads into the sample week`, async ({ page }) => {
     await page.setViewportSize({ width, height });
@@ -20,7 +38,7 @@ for (const [width, height] of [[320, 640], [390, 844], [1280, 720], [1440, 900]]
 
 for (const width of [320, 1280]) {
   test(`sample week at ${width}px preserves the Home route and study data`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 720 });
+    await page.setViewportSize({ width, height: width === 320 ? 640 : 720 });
     await page.emulateMedia({ reducedMotion: width === 320 ? 'reduce' : 'no-preference' });
     await page.goto('/#/home');
     const before = await page.evaluate(() => localStorage.getItem('tally.data'));
@@ -28,6 +46,14 @@ for (const width of [320, 1280]) {
     const review = page.getByRole('region', { name: 'Where did the time go?' });
     await expect(review.getByRole('heading')).toBeFocused();
     await expect(review.getByText('Science is due for revision')).toBeInViewport();
+    await expect(review.getByText(/Today’s session covers Motion/)).toBeInViewport({ ratio: 1 });
+    const gap = await page.evaluate(() => {
+      const chart = document.querySelector('.review-sheet')!.getBoundingClientRect();
+      const session = document.querySelector('.story-session .figure-label')!.getBoundingClientRect();
+      return session.top - chart.bottom;
+    });
+    expect(gap).toBeGreaterThanOrEqual(width === 320 ? 36 : 64);
+    expect(gap).toBeLessThanOrEqual(width === 320 ? 56 : 96);
     await expect(review.getByRole('listitem')).toHaveCount(7);
     await expect(review.getByText('30%')).toBeVisible();
     await expect.poll(() => review.evaluate(section => {
