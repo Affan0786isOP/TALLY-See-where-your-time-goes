@@ -87,3 +87,23 @@ it('keeps the historical low when today clears the reminder', () => {
   expect(lowest).toMatchObject({ subject: 'Science', rating: 1 });
   expect(revised).toBe(true);
 });
+
+it('explains the separate comparison, reminder and rolling goal without saving the examples', () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+  history.replaceState(null, '', '/#/about');
+  render(<App />);
+  const comparison = within(screen.getByRole('figure', { name: 'Same time, different confidence' }));
+  const [maths, science] = comparison.getAllByRole('listitem');
+  expect(maths).toHaveTextContent('Maths30 min4/5');
+  expect(science).toHaveTextContent('Science30 min1/5');
+  const reminder = within(screen.getByRole('region', { name: /What sets a reminder/ }));
+  const [thursday, sunday, after] = reminder.getAllByRole('listitem');
+  expect(thursday).toHaveTextContent(/Thursday.*Science.*1\/5/);
+  expect(sunday).toHaveTextContent(/Sunday morning.*3 days ago.*Science due for revision/);
+  expect(after).toHaveTextContent(/Motion.*clears the reminder.*1\/5 stays in your history.*4\/5/);
+  expect(screen.getByText('Today')).toHaveAttribute('aria-current', 'date');
+  expect(screen.getByText(/180 of 600 minutes/)).toHaveTextContent(/30%.*210 minutes/);
+  expect(screen.getByText('210 ÷ 600 × 100 = 35%')).toBeVisible();
+  expect(screen.getByText(/Clearing site data/)).toHaveTextContent(/browser profile/);
+  expect(localStorage.length).toBe(0);
+});
