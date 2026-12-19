@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { inspectPortableBackup } from '../../domain/portableBackup';
 import { MAX_TALLY_BACKUP_BYTES } from '../../domain/backupEnvelope';
 import { RestorePreview, type RestorePreviewState } from './RestorePreview';
@@ -19,6 +19,10 @@ type Props = {
   readDevice: () => RestoreReviewDevice;
   subscribeDeviceChange: (listener: () => void) => () => void;
 };
+
+type View = { authority: Props; kind: 'checking' }
+  | { authority: Props; kind: 'reviewed'; preview: RestorePreviewState };
+const stale: RestorePreviewState = { kind: 'stale' };
 
 type Inspection = ReturnType<typeof inspectPortableBackup>;
 type Refusal = Extract<Inspection, { kind: 'blocked' }>['reason'];
@@ -51,19 +55,29 @@ export function RestoreFileReview({ readDevice, subscribeDeviceChange }: Props) 
   const request = useRef(0);
   const deviceChange = useRef(0);
   const focusResult = useRef(false);
-  const [preview, setPreview] = useState<RestorePreviewState>();
-  const [loading, setLoading] = useState(false);
+  const authority = useMemo(() => ({ readDevice, subscribeDeviceChange }), [readDevice, subscribeDeviceChange]);
+  const committedAuthority = useRef<Props | null>(null);
+  const [view, setView] = useState<View>();
+  const preview = view?.authority !== authority && view ? stale : view?.kind === 'reviewed' ? view.preview : undefined;
+  const loading = view?.authority === authority && view.kind === 'checking';
 
-  useEffect(() => {
-    const dispose = subscribeDeviceChange(() => {
+  // Bind to function identities for both the read and peer invalidation source.
+  // Render already drops old counts; the layout cleanup stops outstanding reads
+  // before the new provider can be used. No provider change triggers a reread.
+  useLayoutEffect(() => {
+    committedAuthority.current = authority;
+    const dispose = authority.subscribeDeviceChange(() => {
+      if (committedAuthority.current !== authority) return;
       deviceChange.current += 1;
-      setPreview((old) => old?.kind === 'verified' ? { kind: 'stale' } : old);
+      setView((old) => old?.authority === authority && old.kind === 'reviewed' && old.preview.kind === 'verified'
+        ? { ...old, preview: stale } : old);
     });
     return () => {
-      request.current += 1; // ignore any delayed read once the surface unmounts
+      committedAuthority.current = null;
+      request.current += 1;
       dispose();
     };
-  }, [subscribeDeviceChange]);
+  }, [authority]);
 
   const titleId = `${id}-title`;
   useEffect(() => {
@@ -73,17 +87,23 @@ export function RestoreFileReview({ readDevice, subscribeDeviceChange }: Props) 
     }
   }, [preview, titleId]);
 
-  function checkDevice(): RestoreReviewDevice {
-    try { return readDevice(); }
-    catch { return { kind: 'unavailable', reason: 'device-read' }; }
+  function captureDevice(): { observation: RestoreReviewDevice; fingerprint: string | null } {
+    try {
+      // A provider may return the same mutated object on its next read. Record
+      // the first bytes now, and own the display copy rendered into the preview.
+      const fingerprint = JSON.stringify(authority.readDevice());
+      const observation = JSON.parse(fingerprint) as RestoreReviewDevice;
+      return { observation, fingerprint };
+    } catch {
+      return { observation: { kind: 'unavailable', reason: 'device-read' }, fingerprint: null };
+    }
   }
 
   function cancel() {
     request.current += 1;
     selected.current = null;
     focusResult.current = false;
-    setLoading(false);
-    setPreview(undefined);
+    setView(undefined);
     input.current?.focus();
   }
 
@@ -91,33 +111,31 @@ export function RestoreFileReview({ readDevice, subscribeDeviceChange }: Props) 
     selected.current = file;
     const ticket = ++request.current;
     const startedAt = deviceChange.current;
-    setPreview(undefined);
-    setLoading(true);
+    setView({ authority, kind: 'checking' });
     function finish(result: RestorePreviewState) {
-      if (ticket !== request.current) return;
+      if (ticket !== request.current || committedAuthority.current !== authority) return;
       const inputFocused = document.activeElement === input.current;
       // Never take focus from a different control after an asynchronous read.
       focusResult.current = inputFocused || document.activeElement === document.body;
-      setLoading(false);
-      setPreview(result);
+      setView({ authority, kind: 'reviewed', preview: result });
     }
     if (file.size > MAX_TALLY_BACKUP_BYTES) {
       finish(refusalState('too-large'));
       return;
     }
-    const before = checkDevice();
+    const before = captureDevice();
     let bytes: Uint8Array;
     try { bytes = new Uint8Array(await file.arrayBuffer()); }
     catch { finish({ kind: 'unavailable', reason: 'file-read' }); return; }
-    if (ticket !== request.current) return;
+    if (ticket !== request.current || committedAuthority.current !== authority) return;
     const inspected = inspectPortableBackup(bytes);
     if (inspected.kind === 'blocked') { finish(refusalState(inspected.reason)); return; }
-    if (before.kind === 'unavailable') { finish(before); return; }
-    const after = checkDevice();
+    if (before.observation.kind === 'unavailable') { finish(before.observation); return; }
+    const current = captureDevice();
+    const after = current.observation;
     if (after.kind === 'unavailable') { finish(after); return; }
-    if (startedAt !== deviceChange.current || before.revision !== after.revision
-      || JSON.stringify(before) !== JSON.stringify(after)) {
-      finish({ kind: 'stale' });
+    if (startedAt !== deviceChange.current || before.fingerprint !== current.fingerprint) {
+      finish(stale);
       return;
     }
 
