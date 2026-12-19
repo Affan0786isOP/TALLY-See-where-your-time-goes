@@ -1,6 +1,6 @@
 # Tally sprint review · 19 December 2026
 
-This review covers the evidence through branch commit `cbcbc67`, not every later commit. [Live branch](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/tree/v1.3.0-roadmap-sprint) · [Work plan](roadmap-sprint-2026-12-19.md) · [Prioritized improvements](roadmap-sprint-improvements.md) · [Run checks](roadmap-sprint-checkpoint.md)
+The original review was compiled at `cbcbc67`; later entries pin evidence to their own code. Start with the [current branch checkpoint](roadmap-sprint-checkpoint.md) for enabled work, experiments and open gates. [Live branch](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/tree/v1.3.0-roadmap-sprint) · [Work plan](roadmap-sprint-2026-12-19.md) · [Prioritized improvements](roadmap-sprint-improvements.md) · [Run checks](roadmap-sprint-checkpoint.md)
 
 ## Working in the app on this branch
 

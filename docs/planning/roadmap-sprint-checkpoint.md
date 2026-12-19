@@ -1,27 +1,33 @@
 # Tally sprint checkpoint · 19 December 2026
 
-## What works on this branch
+The branch is a private review candidate, not a release. This checkpoint covers app code through `88c3d99` and the preceding, separately identified local proofs.
 
-Dashboard exports all confirmed sessions; History exports the rows it displays. Both refuse unsafe data and detected cross-tab changes. CSV uses a local download and does not change storage or backup status. See the [CSV implementation checks](roadmap-sprint-csv-stale-guard.md) and [spreadsheet guide](../csv-import.md).
+## Enabled in the branch app
+
+- Dashboard exports all confirmed sessions; History exports exactly the visible matched rows. Known unsafe/partial/stale data refuses the download. CSV is local and does not modify records or backups. See [CSV verification](roadmap-sprint-csv-stale-guard.md) and the [spreadsheet import guide](../csv-import.md).
+- Observed peer changes prevent known stale edits, resets and backup retries; a study form keeps its draft. These checks do not coordinate simultaneous writers or old code. Goal validation, phone filter keyboard focus, unreadable-storage copy and status announcements received targeted improvements.
+- [Manual revision shortcut](roadmap-sprint-revision-shortcut.md) prefills only the highest-priority subject and uses manual Save. [Exam validation focus](roadmap-sprint-exam-validation-focus.md) attaches the error before moving focus.
+
+## Isolated, not enabled in the normal app
+
+- Focus clock, isolated IndexedDB, frozen review, test-only consent and App navigation. No default Focus route or timer-to-History write.
+- Versioned study-profile receipts, sealed synthetic snapshots and test-only guarded Add. No actual migration or live-copy promise.
+- v1.4 file envelope, validation, backup preview and Undo/reminder eligibility. No normal app backup, Restore, Undo or automatic reminders.
+- [v1.5 comparison card](roadmap-sprint-period-comparison-card.md), [v1.7 Compact experiment](../../tests/fixtures/density-preview/README.md), and [v1.8 study-return recap](roadmap-sprint-study-return.md). Study comparison and recap need a confirmed read source and a placement decision. The Compact savings do not justify storing a preference now.
+
+## Gate before normal shared writes
+
+A real profile transition needs review and verified guarded receipts across add/edit/delete/goal/theme/exam/repair/reset, including capacity, failures, crash/reload, older-tab isolation, rollback and user-visible recovery. The synthetic race suites deliberately remain separate from normal green tests. Observed failures are evidence that the gate remains open, not a measure of everyday loss. Do not activate migration, durable Focus logging, Restore or Undo to make a milestone look complete.
+
+## Verification and next checks
 
 ```sh
 npm ci
 npm run check
 npx playwright install chromium firefox webkit
-npx playwright test --config playwright.csv.config.ts
+npx playwright test --workers 2
 ```
 
-The CSV config lists the same 72 cases that passed across three engines and two widths, independent of normal QA. Give the preview a free `PW_PORT`. The baseline write race has a separate opt-in config and is expected to be reproducible until fixed; do not equate the green CSV suite with repaired writes.
+Default and opt-in suites use disposable fictional data and independent local preview ports. Keep exact code/asset snapshots, known skips and failures in the [review](roadmap-sprint-review.md); do not combine dissimilar runs. Automated checks miss some physical phone, spoken screen-reader and spreadsheet import behavior. No GitHub Actions inspection, hosting changes, production promotion, public release or IAIB submission are in this sprint.
 
-## What is isolated
-
-- Focus clock, controlled view, temporary controller, guarded store/peek and frozen review reconciliation. Focus IndexedDB probe passed 63 cases; there is no routed persistent Focus or study-history write from Focus.
-- Backup summary, UTF-8/JSON envelope and confirmed-session validation. No backup exporter, real restore or Undo is enabled by these pieces.
-- Study write receipt proof, opt-in race tests and optional async SessionForm support. The real legacy build bypasses the receipt on Add and Clear all; a fresh observer can detect it, not prevent it. Keep any future app-level guarded add test opt-in and clearly mark synthetic results.
-- Read-only v1.5 comparison is a proposal after data safety, not implementation. No cloud, sync, release, publication or submission.
-
-## Where to continue
-
-[Plan](roadmap-sprint-2026-12-19.md) · [Decisions and evidence](roadmap-sprint-evidence-2026-12-19.md) · [Improvement list](roadmap-sprint-improvements.md) · [Main roadmap](ROADMAP.md)
-
-Update this checkpoint after each independently verified user-facing slice. Record the exact branch SHA and open gates rather than claiming the roadmap is complete. Work only on the existing sprint branch; no Actions, merge or production changes.
+[Plan](roadmap-sprint-2026-12-19.md) · [Prioritized backlog](roadmap-sprint-improvements.md) · [Master roadmap](ROADMAP.md)
