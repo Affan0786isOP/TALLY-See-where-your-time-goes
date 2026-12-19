@@ -220,7 +220,7 @@ export function History({ active, sessions, today, unavailable, csvReadable = !u
         </section>
       ))}
       {phone && draft && (
-        <Modal labelledBy="filters-title" className="confirm filters" onEscape={() => setDraft(null)}>
+        <Modal labelledBy="filters-title" className="confirm filters" containOutsideTab onEscape={() => setDraft(null)}>
           <div className="sheet-head">
             <h2 id="filters-title">Filters</h2>
             <button type="button" className="text-button" onClick={() => setDraft(null)}>Cancel</button>
