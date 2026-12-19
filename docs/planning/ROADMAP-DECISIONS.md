@@ -1,0 +1,10 @@
+# Roadmap decisions
+
+## 19 December 2026 · baseline
+
+- The owner authorized one development branch, `v1.4.0-roadmap-completion`, across unreleased versions. This overrides the usual per-version branch convention for this work only. Keep the 1.3.0 manifests aligned until release scope and version are reconciled. No production, submission, tag, merge or SEO changes.
+- The v1.3.0 tag and fetched main match at 2eddf9d1226b8f2977ae164646bff69058dd2312. The checkout previously held v1.2.1 with unrelated untracked debug.log and docs/stage-notes. Leave both untouched.
+- src/main.tsx reads the legacy entry and mounts App without guarded writers. The Study authority is QA-only. The separate unified fixture uses a fictional identity and a two-field review. Neither proves production migration, full Focus validation or atomic restore.
+- Reuse the validated Study planner and IndexedDB completion semantics. A versioned profile must bind every operation to identity, epoch, revision and token. Read-only discovery must leave an absent database absent. Route changes require explicit, verified adoption. Never silently fall back to a legacy writer after an uncertain result. Preserve the legacy source and show later changes separately.
+- Keep the existing visual system and approved references. Use disposable profiles and fictional records. Keep v2 exploration offline and proposal-only.
+- Codex Astra coordinated the audit. Antigravity listed Gemini Hydrogen, but its Focus request failed tool-schema validation before execution. Luna completed the Focus audit. Hydrogen completed the backup, later features and quality audits. No quota or cost figures were supplied. Codebase-memory had unresolved calls after the branch change, so source and tests take precedence. No Context Mode or Ponytail tool was listed.

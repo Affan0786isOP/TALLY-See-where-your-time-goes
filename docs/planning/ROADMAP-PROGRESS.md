@@ -1,0 +1,40 @@
+# Roadmap completion ledger
+
+Baseline credit is 12/118 (10.2%). IA-02 includes Chromium desktop restart F2-05, F2-07 and F3-11. Recheck all completed rows after integration.
+
+Each row counts once. Only COMPLETE earns credit. Partial integration, candidate-only evidence and open exploration earn zero. Keep acceptance case IDs in the linked plans as mandatory subchecks. Recalculate after each verified increment. Original scope lives in [ROADMAP](ROADMAP.md).
+
+[Data protection](ROADMAP-BACKUP.md) ? [v1.5 through v1.8](ROADMAP-FEATURES.md) ? [Quality](ROADMAP-QUALITY.md) ? [Focus](ROADMAP-FOCUS.md) · [Verification](ROADMAP-VERIFY.md) · [Decisions](ROADMAP-DECISIONS.md) · [Handoff](ROADMAP-HANDOFF.md)
+
+| ID | Status | Requirement | Dependencies | Acceptance | Verification |
+|---|---|---|---|---|---|
+| IA-01 | COMPLETE | Add | baseline | Reject invalid dates, minutes, confidence and blanks, persist valid data | core-gate and SessionEntry |
+| IA-02 | COMPLETE | History | IA-01 | Newest first after refresh and reopen | core-gate and restart |
+| IA-03 | COMPLETE | Edit and delete | IA-02 | Recompute totals and alerts immediately | edit and core-gate |
+| IA-04 | COMPLETE | Filters | IA-02 | Combine date and subject without changing totals | history and core-gate |
+| IA-05 | COMPLETE | Goal and charts | IA-01 | Show rolling seven-day hours, subjects, weakest rating and weekly progress | dashboard and core-gate |
+| IA-06 | COMPLETE | Alerts | IA-05 | Recompute inactivity and remaining time after changes | reminder-integration and core-gate |
+| S-01 | TEST-ONLY | Profile discovery | baseline | Absent reads and refused writes leave no database, reject unknown layouts | IndexedDB inventory before and after reload |
+| S-02 | TEST-ONLY | Shared authority | S-01 | Study, Focus and recovery use one validated transaction, identity, revision and epoch | two-tab unified-profile-authority plus normal boot |
+| S-03 | TEST-ONLY | Receipts | S-02 | Require completion, original token and exact postcondition before acknowledging uncertain writes | abort, dropped ack, replay and receipt expiry |
+| S-04 | TEST-ONLY | Guarded Add | S-03 | Check day capacity and collisions inside transaction | real-editor-authority |
+| S-05 | TEST-ONLY | Edit and delete | S-03 | Compare original row and reject stale commands | change-editor-authority |
+| S-06 | TEST-ONLY | Goal | S-03 | Compare previous value before changing target | goal-editor-authority |
+| S-07 | TEST-ONLY | Theme | S-03 | Public and app changes preserve concurrent records | theme-authority |
+| S-08 | TEST-ONLY | Exams | S-03 | Guard add, edit and delete against stale snapshots | exam-editor-authority and exam-change-authority |
+| S-09 | PARTIAL | Dirty drafts | S-04 through S-08 | Preserve typed fields and focus on refusal or cross-tab change | concurrent editor journeys |
+| S-10 | PARTIAL | Recovery and repair | S-02 | Retain rescue copies and block unsupported states | malformed, quota and retry fixtures |
+| S-11 | TEST-ONLY | Reset | S-02 | Count all affected records, recheck and invalidate prior epoch atomically | race suspended tabs and interrupted clear |
+| S-12 | TEST-ONLY | Sealed migration | S-02 | Preview exact source and empty target, opt in, revalidate, verify durable copy, retain original | authority-copy plus interrupted adoption |
+| S-13 | TEST-ONLY | Legacy isolation | S-12 | Old Add, repair and Clear cannot modify adopted profile | fixed v1.2.1 tab, suspend and reopen |
+| S-14 | NOT STARTED | Rollback | S-12 | Explicit transfer preserves both profiles and discloses divergence | revert after later legacy edits |
+| S-15 | TEST-ONLY | Concurrent writers | S-03 | No acknowledged write disappears across supported engines | Chromium, Firefox and WebKit simultaneous actions |
+| S-16 | PARTIAL | Crash and quota safety | S-03 | Never replay on ambiguous storage failure | interrupt before and after commit, restart browser |
+| S-17 | NOT STARTED | Sample data | S-02 | Insert all sample records once into an eligible profile | race sample and manual Add |
+| X-01 | EXPLORATORY | Optional accounts | local profile | Document identity separation, consent and deletion | review data flows and costs |
+| X-02 | EXPLORATORY | Encrypted sync | X-01 | Specify key recovery, conflicts and device revocation | review offline and loss scenarios |
+| X-03 | EXPLORATORY | Calendar | consent | Compare file and scoped integrations | review timezone and duplicate handling |
+| X-04 | EXPLORATORY | Native clients | profile format | Compare packaging, device storage and platform costs | review capability matrix |
+| X-05 | EXPLORATORY | AI planning | consent | Assess offline alternatives and data minimization | review errors and operating costs |
+| X-06 | EXPLORATORY | Collaboration | X-01 | Document permission boundaries and revocation | review abuse and privacy cases |
+| X-07 | EXPLORATORY | Architecture and cost | X-01 through X-06 | Map dependencies, consent and variable cost drivers | decision review without provisioning |
