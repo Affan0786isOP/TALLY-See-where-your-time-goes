@@ -1,0 +1,5 @@
+# Revision and CSV announcement separation
+
+Stage 08's contract is one polite revision message per relevant change, silent at first, not one polite DOM region on the whole dashboard. The CSV export has its own download feedback. Keep both behaviors unchanged; give the tests stable feature-specific hooks and require each channel to stay quiet during the other action. Actual CSV download records one exact export DOM mutation; midnight rollover records one exact revision mutation; repeat focus/page-show must not repeat it.
+
+Initial broad Chromium run: 479 passed, 4 expected skips, 9 failures. Eight were the prior generic polite-region locator matching both features. The ninth was a mobile CSV browser renderer crash and passed unchanged in the serial targeted rerun; it was not an application assertion fix. The revised feature-specific run passed 50/50 Chromium desktop/mobile cases; all 67 Dashboard unit cases and combined 774 checks passed. Whole latest browser rerun and manual screen-reader speech are distinct checks.

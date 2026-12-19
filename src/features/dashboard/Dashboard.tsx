@@ -155,7 +155,7 @@ export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailabl
 
   return (
     <div className="dashboard">
-      <div className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</div>
+      <div className="sr-only" data-testid="dashboard-feedback-announcement" aria-live="polite" aria-atomic="true">{announcement}</div>
       <section className="goal-card" aria-labelledby="week-title">
         <svg className="week-art" viewBox="0 0 220 138" fill="none" aria-hidden="true">
           <circle cx="128" cy="68" r="61" fill="#51527B" />

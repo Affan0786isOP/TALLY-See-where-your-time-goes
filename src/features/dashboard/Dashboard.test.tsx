@@ -203,7 +203,7 @@ const reminders = () => screen.getByRole('region', { name: 'Time to revise' });
 const dueTexts = () => [
   ...reminders().querySelectorAll('.focus, li'),
 ].map((el) => el.textContent);
-const live = (container: HTMLElement) => container.querySelector('[aria-live="polite"]')!;
+const live = (container: HTMLElement) => within(container).getByTestId('dashboard-feedback-announcement');
 
 describe('Revision reminders (4.8 A+B, 5.6)', () => {
   it('F6-11: highlights the longest gap once and lists the rest uncapped, with no dismissal or +N more', () => {
@@ -323,6 +323,7 @@ describe('Live feedback announcements (5.8)', () => {
 
   it('is a polite atomic live region that is not a status role (App owns the save notice)', () => {
     const { container } = show([]);
+    expect(live(container)).toHaveAttribute('aria-live', 'polite');
     expect(live(container)).toHaveAttribute('aria-atomic', 'true');
     expect(screen.queryByRole('status')).toBeNull();
   });

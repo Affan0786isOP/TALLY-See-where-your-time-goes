@@ -101,7 +101,7 @@ test('SEC-03: a markup-like subject stays literal in the chart, confidence, aler
 test('the announcer is silent at load, then says one polite message after a change', async ({ page }) => {
   await start(page, sampleS);
   const main = page.getByRole('main');
-  const live = main.locator('[aria-live="polite"]');
+  const live = main.getByTestId('dashboard-feedback-announcement');
   await expect(live).toHaveCount(1);
   await expect(live).toBeEmpty();
   await addSession(page, 'Science', '30', '4');

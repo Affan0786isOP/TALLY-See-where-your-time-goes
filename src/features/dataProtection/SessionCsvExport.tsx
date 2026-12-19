@@ -67,7 +67,7 @@ export function SessionCsvExport({ rows, filtered, invalid = false, guard }: Pro
         Spreadsheet copy, not a full backup. Anyone you share it with can read your subjects and topics.
         Formula-like text gets a leading apostrophe for safety.
       </p>
-      <div className="session-csv-status" aria-live="polite" aria-atomic="true">
+      <div className="session-csv-status" data-testid="session-csv-announcement" aria-live="polite" aria-atomic="true">
         {guard?.reloadNeeded
           ? "Saved sessions changed or can't be verified. Reload this tab before exporting."
           : result?.kind === 'requested' && `CSV download requested: ${result.filename}`}
