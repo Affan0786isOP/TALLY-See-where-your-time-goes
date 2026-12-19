@@ -1,7 +1,7 @@
 import { createAuthorityTransaction } from './authorityTransaction';
 import { profileDatabaseName } from './profileDatabase';
 import { selectionKey } from './profileSelection';
-import { isOperationId } from './studyAuthorityModel';
+import { isAuthorityStamp, isOperationId } from './studyAuthorityModel';
 
 // Rescue text is an inspection of a damaged record. Never use it as an
 // authority, a restore input or a reason to repair the stored record.
@@ -14,7 +14,11 @@ export function profileRescueText(value: unknown, id: string): string | null {
     return JSON.stringify(value, (_, item: unknown) => {
       if (item === null || typeof item === 'boolean' || typeof item === 'string'
         || (Number.isFinite(item) && !Object.is(item, -0))) return item;
-      if (typeof item !== 'object' || seen.has(item)) throw Error('Not a JSON tree');
+      // A committed row shares its stamp with the receipt, and consecutive
+      // receipts share their boundary. Only these flat values can repeat.
+      if (typeof item !== 'object' || (seen.has(item) && !isAuthorityStamp(item))) {
+        throw Error('Not a JSON tree');
+      }
       seen.add(item);
       if (Array.isArray(item)) {
         const keys = Object.keys(item);

@@ -20,7 +20,8 @@ Development continues from the v1.3.0 tag on one owner-authorized branch. [The r
 - `5c8deee` added explicit storage for incomplete review edits in the separate profile.
 - `8929aa8` added a Dashboard countdown, browser tab status, completion sound and subject suggestions.
 - `29cee2e` added explicit temporary timer consent after a confirmed storage abort.
-- Bound the selected profile reset to the revision and counts shown at confirmation.
+- `ab1ec91` bound the selected profile reset to the revision and counts shown at confirmation.
+- Fixed rescue downloads after a profile mutation.
 
 The first twelve versions were reconstructed from earlier development work. The PR dates record the migration. The original development and integration branches were removed after the migration. Each version identifies its source revision in the [changelog](CHANGELOG.md). Follow the [Git workflow](CONTRIBUTING.md) for new versions.
 

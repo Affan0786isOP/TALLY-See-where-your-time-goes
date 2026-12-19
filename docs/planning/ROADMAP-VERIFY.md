@@ -125,3 +125,7 @@ Windows Node 24.18.0. npm run typecheck, targeted ESLint, npm run build and node
 ### Reset scope on 29cee2e3e0b300d5c60ca706f8d4af5fc2db4fe2
 
 Windows Node 24.18.0. npm run typecheck, targeted ESLint, npm run build and node scripts/check-budgets.mjs passed at 98.79 KiB JS. Playwright test profile-focus.spec.ts profile-sample.spec.ts -g "during reset|after reset|pinned custom" --workers=1 passed 6/6 Chromium. After final count wording, Playwright test -c playwright.qa.config.ts profile-focus.spec.ts profile-temporary.spec.ts -g "during reset|saved timer appearing|Dashboard starts|subject suggestions" --reporter=list passed 24/24, zero skips, Chromium, Firefox and WebKit each at 320 and 1280. The suite includes same-tab timer completion while confirming reset, competing starts, double-click and preference reload, and manual subject selection. No physical hardware claim.
+
+### Shared receipt rescue on ab1ec916358487b1f0f24a1d3e8deee72d68c952
+
+Windows Node 24.18.0. Reproduced null output after a real model mutation with a shared stamp (1 failed of 3). npm test -- profileRescue --maxWorkers=1 passed all 9 after the fix. Typecheck, targeted ESLint, build and size budgets passed. Playwright test -c playwright.qa.config.ts profile-recovery.spec.ts -g "corrupt profile" --reporter=list passed 12/12 with no skips. Chromium, Firefox and WebKit at 320 and 1280 verified exact rescue download for the selected identity, refusal for unknown identity and unchanged damaged rows.

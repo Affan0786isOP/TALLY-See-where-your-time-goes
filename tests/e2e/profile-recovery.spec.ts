@@ -71,7 +71,8 @@ test('malformed profile pointer blocks fallback, preserves original data, and al
 for (const identified of [true, false]) {
   test(`corrupt profile blocks fallback and preserves records with ${identified ? 'known' : 'missing'} identity`, async ({ page }) => {
     const raw = await prepareOriginal(page);
-    const damaged = { ...(identified ? { version: 2, stamp: { profile: 'fictional-corrupt-profile' } } : {}),
+    const stamp = { profile: 'fictional-corrupt-profile', epoch: 0, revision: 1 };
+    const damaged = { ...(identified ? { version: 2, stamp, receipts: [{ after: stamp }] } : {}),
       corrupt: 'fictional-broken-payload' };
     await page.evaluate(async damaged => {
       await new Promise<void>((resolve, reject) => {
@@ -83,6 +84,8 @@ for (const identified of [true, false]) {
         request.onsuccess = () => {
           const db = request.result;
           const tx = db.transaction('candidate', 'readwrite');
+          // Recreate the shared reference even when the transport cloned by value.
+          if (damaged.stamp && damaged.receipts) damaged.receipts[0]!.after = damaged.stamp;
           tx.objectStore('candidate').put(damaged, 'current');
           tx.oncomplete = () => {
             db.close();

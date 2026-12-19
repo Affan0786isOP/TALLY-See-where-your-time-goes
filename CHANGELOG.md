@@ -2,6 +2,7 @@
 
 ## Unreleased · roadmap completion
 
+- Preserve rescue text for damaged profiles whose receipts share a revision record.
 - Require a fresh clear-data review if the selected profile changes while the confirmation is open.
 - Offer a temporary timer after an aborted start and a fresh check of the saved profile.
 - Start a 25-minute countdown from Dashboard. Choose where it opens, search previous subjects and optionally play a local completion sound.

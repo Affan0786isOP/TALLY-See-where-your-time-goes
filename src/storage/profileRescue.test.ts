@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { initialProfile, planProfileMutation } from './profileModel';
 import { profileRescueText } from './profileRescue';
 
 const record = { version: 2, stamp: { profile: 'fictional' }, data: { sessions: ['Broken', null] } };
@@ -18,4 +19,17 @@ describe('profile rescue text', () => {
       expect(profileRescueText({ ...record, data }, 'fictional')).toBeNull();
     }
   });
+});
+
+it('can rescue damaged study data after IndexedDB preserves shared receipt stamps', () => {
+  const initial = initialProfile('fictional')!;
+  const result = planProfileMutation(initial, {
+    token: 'first', expected: initial.stamp, command: { kind: 'set-goal', minutes: 480 },
+  });
+  if (result.kind !== 'put') throw Error(result.reason);
+  const damaged = structuredClone(result.next);
+  expect(damaged.stamp).toBe(damaged.receipts[0]?.after);
+  const broken = { ...damaged, data: { ...damaged.data, goalMinutes: 'broken' } };
+  expect(profileRescueText(broken, 'fictional')).toBe(JSON.stringify(broken));
+  expect(profileRescueText(broken, 'different')).toBeNull();
 });
