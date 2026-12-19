@@ -1,3 +1,4 @@
+/* global process, document, window, getComputedStyle, Node, HTMLElement, Event, scrollTo, requestAnimationFrame, console -- Node runner and Playwright page callbacks */
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
