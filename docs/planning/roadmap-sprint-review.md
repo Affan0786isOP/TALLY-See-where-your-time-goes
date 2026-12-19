@@ -31,3 +31,12 @@ This review covers the evidence through branch commit `cbcbc67`, not every later
 ## Still open
 
 Finish the ordinary-save mitigation for observed cross-tab changes, preserving dirty drafts. It is not the simultaneous-write fix. Define and test the actual app's editor-open generation, retry fencing across reload, reset/repair and legacy transition before enabling real shared timer-to-history writes or Restore/Undo. Continue with reversible improvements, not a merge, release or submission.
+
+## Updates after the original review
+
+- [CSV stale-tab protection](roadmap-sprint-csv-stale-guard.md) remains separate from write atomicity. The [observed-save](roadmap-sprint-observed-save-guard.md), [public-theme/reset](roadmap-sprint-observed-public-and-reset.md), and [recovery retry](roadmap-sprint-observed-backup-retry.md) guards all refuse known outdated operations without automatic reload or data removal. The simultaneous real-form gate still failed: 27/36 after the ordinary-save mitigation in a finite rerun, not a statistical regression comparison to the earlier 33/36.
+- [Candidate profile isolation](roadmap-sprint-profile-isolation.md) passed in three engines against actual legacy Add/Clear using separate fictional namespaces on the same origin. [Versioned rollout](roadmap-sprint-profile-rollout.md) remains a proposal with an explicitly reviewed copy/import. No public profile migration or default write path was enabled.
+- [Backup reminder eligibility](roadmap-sprint-backup-reminder-eligibility.md) requires both ten accepted sessions and thirty elapsed 24-hour days from verified first use or JSON backup start. It does not write or schedule anything. The full local check at `55c6db3` passed **772** unit/component cases, lint, types, production build, budgets, QA IDs and fonts.
+- Broader local smoke: **102** Home/About and existing core cases (17 each at 320 and 1280 across Chromium, Firefox and WebKit) passed on the runtime through the public-theme/reset changes. Recovery-retry checks were run separately on their later patch. The CSV and storage-specific test counts above are separate suites, not totals to add to the smoke number.
+
+Persistent Focus and Restore/Undo remain disabled while actual write and older-profile transition gates are unresolved. No GitHub Actions inspection, main changes, deployment, or competition submission.
