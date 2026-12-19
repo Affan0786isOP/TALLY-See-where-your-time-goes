@@ -19,6 +19,7 @@ The [working plan](docs/planning/v1.2.0-home-and-about.md) and [review handoff](
 | 6f27003 | Minimum 44px footer links, regression coverage and refreshed captures |
 | f89c27a | Shorter Home opening, browser privacy note and regression tests for the transition to the weekly review |
 | 3cca734 | Science reminder and session transition, compact phone goal and readable weekday labels at enlarged text sizes |
+| 68033a4 | Combined Science session, progress and revision result with responsive reading order and enlarged-text coverage |
 
 ## Source records
 
