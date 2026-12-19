@@ -3,7 +3,7 @@ import base, { getChromiumLaunchOptions } from './playwright.config';
 
 // Firefox supports narrow viewports but not Playwright's isMobile emulation.
 const chromiumLaunchOptions = getChromiumLaunchOptions();
-const browserRegressionSpecs = /(?:public|core-gate|extras|extras-integration|exam-exits|dialog-navigation|weekly-comparison|rescue-copies|history-filter-focus|exam-action-a11y|profile-(?:switch|sample|recovery|focus|temporary|backup))\.spec\.ts$/;
+const browserRegressionSpecs = /(?:public|core-gate|extras|extras-integration|exam-exits|dialog-navigation|weekly-comparison|rescue-copies|history-filter-focus|exam-action-a11y|profile-(?:switch|sample|recovery|focus|temporary|backup|reminders))\.spec\.ts$/;
 const storageSpike = process.env.TALLY_S0_SPIKE === '1';
 const engines = ['chromium', 'firefox', 'webkit'] as const;
 export default defineConfig({

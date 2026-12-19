@@ -65,7 +65,7 @@ export async function openProfile(id: string): Promise<ComponentProps<typeof App
     pending = true;
     try {
       if (localStorage.getItem(selectionKey) !== id) { stale = true; return null; }
-      const result = await db.mutate({ token: crypto.randomUUID(), expected: current.stamp, command });
+      const result = await db.mutate({ nowMs: Date.now(), token: crypto.randomUUID(), expected: current.stamp, command });
       if (result.status === 'committed') {
         const before = current.focus.run;
         current = result.value;
@@ -101,7 +101,10 @@ export async function openProfile(id: string): Promise<ComponentProps<typeof App
   }
 
   const storage: ShellStorage = {
-    Backup: () => createElement(ProfileBackup, { read: readForBackup }),
+    Backup: () => createElement(ProfileBackup, {
+      read: readForBackup, source: timer,
+      submit: async (command, reviewed) => !!await write(command, reviewed),
+    }),
     Focus: props => createElement(ProfileTimer, { ...props, timer }),
     load: () => ({
       ...current.data, sessions: [...current.data.sessions], exams: [...current.data.exams],
@@ -116,6 +119,7 @@ export async function openProfile(id: string): Promise<ComponentProps<typeof App
         count(current.data.sessions.length, 'session'), count(current.data.exams.length, 'exam'),
         count(current.focus.pending.length, 'pending review'), current.focus.run ? 'one timer' : 'no timer',
         ...(current.settings ? ['Focus preferences'] : []),
+        ...(current.activity ? ['backup history and reminders'] : []),
       ].join(', ');
       return {
         description,

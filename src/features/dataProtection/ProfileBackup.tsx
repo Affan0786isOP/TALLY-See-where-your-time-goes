@@ -1,10 +1,16 @@
-import { useEffect, useRef, useState, type ComponentProps, type KeyboardEvent } from 'react';
+import type { ActivityCommand } from '../../domain/backupActivity';
+import { BackupReminder } from './BackupReminder';
+import { useSyncExternalStore, useEffect, useRef, useState, type ComponentProps, type KeyboardEvent } from 'react';
 import { prepareProfileBackup } from '../../storage/profileBackup';
 import type { ProfileState } from '../../storage/profileModel';
 import { BackupSummary } from './BackupSummary';
 import { startLocalDataDownload } from './startLocalDataDownload';
 
-type Props = { read: () => Promise<ProfileState | null> };
+type Props = {
+  read: () => Promise<ProfileState | null>;
+  source: { subscribe(fn: () => void): () => void; read(): ProfileState };
+  submit: (command: ActivityCommand, reviewed: ProfileState['stamp']) => Promise<boolean>;
+};
 
 type Draft = NonNullable<ReturnType<typeof prepareProfileBackup>>;
 type Panel =
@@ -34,7 +40,12 @@ function inventoryOf({ profile, draft }: { profile: ProfileState; draft: Draft }
   } as const;
 }
 
-export function ProfileBackup({ read }: Props) {
+export function ProfileBackup({ read, source, submit }: Props) {
+  const live = useSyncExternalStore(source.subscribe, source.read);
+  const [unconfirmed, setUnconfirmed] = useState(false);
+  const last = live.activity?.started ? new Date(live.activity.baselineMs) : null;
+  const lastStart = last ? { kind: 'known' as const, dateTime: last.toISOString(), dateLabel: last.toLocaleDateString() }
+    : { kind: 'none' as const };
   const [panel, setPanel] = useState<Panel>({ kind: 'closed' });
   const [attempt, setAttempt] = useState<Attempt>({ kind: 'idle' });
   const opener = useRef<HTMLButtonElement>(null);
@@ -65,16 +76,32 @@ export function ProfileBackup({ read }: Props) {
   }
 
   async function download() {
-    if (panel.kind !== 'ready') return;
+    if (panel.kind !== 'ready' || attempt.kind === 'starting') return;
     const { snapshot, draft } = panel;
     const mine = ++run.current;
     setAttempt({ kind: 'starting' });
     let fresh: ProfileState | null = null;
     try { fresh = await read(); } catch { /* treated as changed */ }
     if (mine !== run.current) return;
-    const same = !!fresh && JSON.stringify(fresh) === snapshot;
-    setAttempt(same && startLocalDataDownload(draft) === 'started'
-      ? { kind: 'started', filename: draft.filename } : { kind: 'failed' });
+    if (!fresh || JSON.stringify(fresh) !== snapshot || startLocalDataDownload(draft) !== 'started') {
+      setAttempt({ kind: 'failed' });
+      return;
+    }
+    setAttempt({ kind: 'started', filename: draft.filename });
+    const timeMs = Date.now();
+    if (!fresh.activity?.started) {
+      try { void navigator.storage?.persist?.().catch(() => false); }
+      catch { /* A storage permission decision cannot undo a local download. */ }
+    }
+    const recorded = await submit({ kind: 'backup-start', timeMs }, fresh.stamp).catch(() => false);
+    if (mine !== run.current) return;
+    setUnconfirmed(!recorded);
+    if (recorded) {
+      const updated = source.read();
+      if (updated.stamp.profile !== fresh.stamp.profile || updated.stamp.epoch !== fresh.stamp.epoch
+        || updated.stamp.revision !== fresh.stamp.revision + 1 || updated.activity?.baselineMs !== timeMs) return;
+      setPanel({ ...panel, profile: updated, snapshot: JSON.stringify(updated) });
+    }
   }
 
   function escape(event: KeyboardEvent) {
@@ -85,6 +112,9 @@ export function ProfileBackup({ read }: Props) {
 
   return (
     <>
+      {panel.kind === 'closed' && <BackupReminder activity={live.activity} onBackUp={() => void open()}
+        submit={command => submit(command, live.stamp)} />}
+      {unconfirmed && <p role="alert">Backup started. The date could not be verified. Check your file before continuing.</p>}
       <button
         ref={opener} type="button" className="text-button" aria-expanded={panel.kind !== 'closed'}
         onClick={() => { void open(); }} onKeyDown={escape}
@@ -102,7 +132,7 @@ export function ProfileBackup({ read }: Props) {
           attempt={attempt} onDownload={() => undefined} onCancel={cancel} />
       )}
       {panel.kind === 'ready' && (
-        <BackupSummary inventory={inventoryOf(panel)} lastStart={{ kind: 'unavailable' }}
+        <BackupSummary inventory={inventoryOf(panel)} lastStart={lastStart}
           attempt={attempt} onDownload={() => { void download(); }} onCancel={cancel} />
       )}
     </>

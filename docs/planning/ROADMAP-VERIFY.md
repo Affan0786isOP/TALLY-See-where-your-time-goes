@@ -133,3 +133,9 @@ Windows Node 24.18.0. Reproduced null output after a real model mutation with a 
 ### Selected profile JSON on e9cf5a50ddddbe369ce78add733ac420adf66a95
 
 Windows Node 24.18.0. First round-trip run rejected pending reviews because a portable file has no device receipts. Separate validation now keeps that database invariant. npm test -- profileBackup profileModel profileReview backupEnvelope --maxWorkers=2 passed 29/29. A fixture used the wrong clock kind and was corrected to recovery. The profileBackup suite passed again. Typecheck, targeted ESLint, production build and budgets passed (98.81 KiB JS). Playwright test profile-backup.spec.ts --workers=1 --reporter=list passed 6/6 Chromium desktop/mobile with running and paused exclusions, offline-only download behavior and cross-tab refusal. No skips. This does not verify restore.
+
+### Reminder tracking and persistence on 6e5e31de594874517015b81fbb7bb455d82af54b
+
+Windows Node 24.18.0. Profile backup QA passed 18/18 on three engines at 320/1280. npm test -- backup profile --maxWorkers=2 passed 182. A timing regression during lint cleanup was caught by BackupReminder.test.tsx. Switched to a subscription for the elapsed-time decision. The overlapping backupReminder and backupActivity subset passed 29/29 after the change. Typecheck, targeted ESLint, production build and budgets passed, JS 98.81 KiB. Chromium profile-backup passed 8/8. Cross-engine profile-reminders and persistence checks passed 11/12. WebKit desktop opt-out failed intermittently (1/2 repeat passed). The test advanced six simulated days during startup, including the real profile reader's four-second timeout. Wait for the confirmed comparison before advancing.
+
+Updated Playwright test -c playwright.qa.config.ts profile-reminders.spec.ts --project=webkit-1280 --repeat-each=3 --reporter=list passed all three runs with no skips.

@@ -113,6 +113,10 @@ If TALLY cannot open a selected profile, use **Try again** or **Check for rescue
 
 On Dashboard, open **Your data** and choose **Back up**. Review the counts before choosing **Download**. The JSON file contains private study details, including saved review drafts. Keep it somewhere private. Running and paused timers, unsaved edits, recovery copies and device history stay out of the file. If the profile changes, cancel and reopen the summary. Restore and Undo are still in development.
 
+Only starting a JSON backup updates its date. This date cannot tell you whether the file reached your downloads folder. The browser may decline a request to keep device storage persistent. Keep a separate copy of the file.
+
+Reminders appear after both 30 elapsed days and 10 newly confirmed sessions. Without a recorded backup or prior baseline, counting starts with the first new session or reminder preference. Older sessions and sample records do not count. Snooze for 1, 7 or 30 days, or turn reminders off under **Backup settings**.
+
 ### Focus in the separate profile
 
 Choose **Start focus** on Dashboard for a 25-minute countdown with a blank subject. In Focus, **Quick settings** lets you choose where Dashboard starts open and enable optional completion sound. The tab title shows time and completion without the subject.

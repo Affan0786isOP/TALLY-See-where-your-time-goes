@@ -2,6 +2,7 @@
 
 ## Unreleased · roadmap completion
 
+- See when the last JSON backup started. Snooze or turn off local backup reminders on Dashboard.
 - Back up a separate profile as local JSON after reviewing the contents. Active timers stay on the device.
 - Preserve rescue text for damaged profiles whose receipts share a revision record.
 - Require a fresh clear-data review if the selected profile changes while the confirmation is open.

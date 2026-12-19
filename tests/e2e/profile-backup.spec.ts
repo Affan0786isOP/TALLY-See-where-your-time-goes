@@ -95,3 +95,33 @@ test('second tab mutation between BackupSummary and Download blocks file with ro
   expect(await legacyData(page)).toBe(raw);
   expect(await legacyData(peer)).toBe(raw);
 });
+
+test('a refused persistent storage request leaves backup usable and starts are recorded locally', async ({ page }) => {
+  let requests = 0;
+  await page.exposeFunction('recordPersistRequest', () => { requests++; });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'storage', { configurable: true, value: {
+      async persist() {
+        await (window as unknown as { recordPersistRequest(): Promise<void> }).recordPersistRequest();
+        return false;
+      },
+    } });
+  });
+  await selectSample(page);
+  for (const prior of [false, true]) {
+    await button(page, 'Back up').click();
+    const summary = summaryRegion(page);
+    if (prior) await expect(summary).toContainText('Last backup started on this device');
+    const started = page.waitForEvent('download');
+    await button(page, 'Download').click();
+    const file = await started;
+    const body = JSON.parse(await readFile(await file.path(), 'utf8'));
+    expect(Object.keys(body).sort()).toEqual(['appVersion', 'data', 'exportedAt', 'focus', 'format', 'formatVersion']);
+    expect(body.focus).not.toHaveProperty('activity');
+    await expect(summary).toContainText('Last backup started on this device');
+    await expect(summary.getByRole('status')).toContainText('Backup started');
+    await expect.poll(() => requests).toBe(1);
+    await page.reload();
+  }
+  expect(requests).toBe(1);
+});
