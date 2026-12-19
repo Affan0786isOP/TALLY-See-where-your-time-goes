@@ -158,3 +158,16 @@ it('keeps preset pins through other writes, rejects stale commands and clears th
   expect(isProfileState({ ...reset, presets: saved.presets })).toBe(false);
   expect(isProfileState({ ...manual, presets: { items: [], pins: [preset.id] } })).toBe(false);
 });
+
+it('persists Focus preferences without changing the timer and removes them on reset', () => {
+  const active = change(initialProfile('fictional')!, 'start', start);
+  const settings = { sound: true, destination: 'mini' as const };
+  const next = change(active, 'adjust', { kind: 'focus-settings', settings });
+  expect(next.focus).toEqual(active.focus);
+  expect(next.settings).toEqual(settings);
+  expect(isProfileState(JSON.parse(JSON.stringify(next)))).toBe(true);
+  for (const invalid of [{ ...settings, extra: true }, { sound: true }, { ...settings, destination: 'unknown' }]) {
+    expect(isProfileState({ ...next, settings: invalid })).toBe(false);
+  }
+  expect(change(next, 'clear', { kind: 'reset', confirmation: 'clear-entire-profile' }).settings).toBeUndefined();
+});

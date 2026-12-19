@@ -582,8 +582,8 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
   const changes = editing || goalOpen || examMode === 'edit';
 
   useEffect(() => {
-    document.title = `${ROUTE_LABEL[route]} · Tally`;
-  }, [route]);
+    if (!storage.Focus) document.title = `${ROUTE_LABEL[route]} · Tally`;
+  }, [route, storage.Focus]);
 
   return (
     <>
@@ -605,7 +605,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
       <main className="page" inert={locked}>
         {route === 'focus' && FocusFixture ? <FocusFixture /> : route !== 'focus' || !storage.Focus
           ? <h1 tabIndex={-1}>{ROUTE_LABEL[route]}</h1> : null}
-        {storage.Focus && <storage.Focus active={route === 'focus'} publish={publishGuardedSessions} />}
+        {storage.Focus && <storage.Focus pageLabel={ROUTE_LABEL[route]} active={route === 'focus'} publish={publishGuardedSessions} />}
         {partialSessionRecovery && (route === 'dashboard' || route === 'history') && (
           <p className="muted">
             {route === 'dashboard'

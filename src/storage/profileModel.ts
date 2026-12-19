@@ -10,8 +10,15 @@ import {
   type AuthorityCommand, type AuthorityData, type AuthorityStamp,
 } from './studyAuthorityModel';
 
+export type FocusSettings = { sound: boolean; destination: 'focus' | 'mini' | 'fullscreen' };
+function validSettings(value: unknown): value is FocusSettings {
+  return exact(value, ['sound', 'destination']) && typeof value.sound === 'boolean'
+    && (value.destination === 'focus' || value.destination === 'mini' || value.destination === 'fullscreen');
+}
+
 export type ProfileCommand = Exclude<AuthorityCommand, { kind: 'reset' }> | ProfileFocusCommand
   | ReviewCommand | PresetCommand
+  | { kind: 'focus-settings'; settings: FocusSettings }
   | { kind: 'keep-review'; id: string; draft: ReviewDraft }
   | { kind: 'reset'; confirmation: 'clear-entire-profile' }
   | { kind: 'load-sample'; today: string; createdAt: number; ids: readonly string[] };
@@ -22,6 +29,7 @@ export type ProfileState = {
   stamp: AuthorityStamp;
   data: AuthorityData;
   focus: ProfileFocus;
+  settings?: FocusSettings;
   presets?: FocusPresets;
   receipts: readonly ProfileReceipt[];
 };
@@ -32,10 +40,14 @@ function exact(value: unknown, keys: string[]): value is Record<string, unknown>
 }
 
 const profileKinds = new Set<string>(['start-focus', 'advance-focus', 'cancel-focus', 'discard-review', 'load-sample',
-  'keep-review', 'prepare-review', 'confirm-review', 'reopen-review', 'save-preset', 'delete-preset', 'pin-preset', 'unpin-preset']);
+  'focus-settings', 'keep-review', 'prepare-review', 'confirm-review', 'reopen-review', 'save-preset', 'delete-preset', 'pin-preset', 'unpin-preset']);
 
 export function isProfileState(value: unknown): value is ProfileState {
   const fields = ['version', 'stamp', 'data', 'focus', 'receipts'];
+  if (value && typeof value === 'object' && 'settings' in value) {
+    if (!validSettings(value.settings)) return false;
+    fields.push('settings');
+  }
   if (value && typeof value === 'object' && 'presets' in value) {
     if (!isFocusPresets(value.presets)) return false;
     fields.push('presets');
@@ -70,7 +82,7 @@ export function isProfileState(value: unknown): value is ProfileState {
     if (receipt.effect === 'reset') {
       if (i !== 0) return false;
       if (value.receipts.length > 1) return true;
-      return !value.presets && value.data.sessions.length === 0 && value.data.exams.length === 0
+      return !value.settings && !value.presets && value.data.sessions.length === 0 && value.data.exams.length === 0
         && value.data.theme === 'system' && value.data.goalMinutes === 600
         && value.focus.run === null && value.focus.pending.length === 0;
     }
@@ -96,9 +108,14 @@ export function planProfileMutation(current: ProfileState, request: ProfileReque
   const { command } = request;
   const stamp = nextStamp(current.stamp, command.kind);
   if (!stamp) return { kind: 'blocked', reason: 'stamp-exhausted' };
-  let { data, focus, presets } = current;
+  let { data, focus, presets, settings } = current;
   switch (command.kind) {
+    case 'focus-settings':
+      if (!validSettings(command.settings)) return invalid;
+      settings = { ...command.settings };
+      break;
     case 'reset': {
+      settings = undefined;
       if (command.confirmation !== 'clear-entire-profile') return invalid;
       const empty = initialProfile(stamp.profile);
       if (!empty) return invalid;
@@ -181,6 +198,6 @@ export function planProfileMutation(current: ProfileState, request: ProfileReque
   }
   const receipt = { token: request.token, effect: command.kind, before: current.stamp, after: stamp };
   const receipts = command.kind === 'reset' ? [receipt] : [...current.receipts, receipt].slice(-maxProofs);
-  const next: ProfileState = { version: 2, stamp, data, focus, receipts, ...(presets ? { presets } : {}) };
+  const next: ProfileState = { version: 2, stamp, data, focus, receipts, ...(presets ? { presets } : {}), ...(settings ? { settings } : {}) };
   return isProfileState(next) ? { kind: 'put', next, receipt } : invalid;
 }

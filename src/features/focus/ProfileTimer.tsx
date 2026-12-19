@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { anchorFocusClock, readFocusTimer, type FocusAction, type FocusConfig } from '../../domain/focusTimer';
+import { createFocusSound, type FocusSound } from './focusSound';
+import { DEFAULT_COUNTDOWN_MINUTES, anchorFocusClock, readFocusTimer, type FocusAction, type FocusConfig } from '../../domain/focusTimer';
 import type { Session } from '../../domain/session';
 import type { ProfileCommand, ProfileState } from '../../storage/profileModel';
 import { FocusSurface } from './FocusSurface';
@@ -12,12 +13,22 @@ interface TimerPort {
   submit(command: ProfileCommand): Promise<ProfileState | null>;
 }
 
-export function ProfileTimer({ active, timer, publish }: {
-  active: boolean; timer: TimerPort; publish: (rows: Session[]) => void;
+export function ProfileTimer({ active, pageLabel, timer, publish }: {
+  active: boolean; pageLabel: string; timer: TimerPort; publish: (rows: Session[]) => void;
 }) {
   const profile = useSyncExternalStore(timer.subscribe, timer.read);
+  const subjects = useMemo(() => profile.data.sessions.map(s => s.subject), [profile.data.sessions]);
   const { run, pending } = profile.focus;
   const [busy, setBusy] = useState(false);
+  const settings = profile.settings ?? { sound: false, destination: 'focus' };
+  const sound = useRef<FocusSound | null>(null);
+  const [audioBlocked, setAudioBlocked] = useState(false);
+  const [expandRun, setExpandRun] = useState<string>();
+  useEffect(() => () => { sound.current?.dispose(); sound.current = null; }, []);
+  function enableAudio() {
+    const player = sound.current ??= createFocusSound();
+    void player.unlock().then(ok => { if (player === sound.current) setAudioBlocked(!ok); });
+  }
   const flight = useRef(false);
   const [message, setMessage] = useState<string>();
   const [blocked, setBlocked] = useState<string>();
@@ -38,7 +49,7 @@ export function ProfileTimer({ active, timer, publish }: {
   useEffect(() => {
     if (!running) return;
     const update = () => { if (!document.hidden) setNow({ epochMs: Date.now(), monotonicMs: performance.now() }); };
-    const interval = window.setInterval(update, 250);
+    const interval = window.setInterval(update, 1000);
     document.addEventListener('visibilitychange', update);
     return () => { clearInterval(interval); document.removeEventListener('visibilitychange', update); };
   }, [running]);
@@ -54,6 +65,10 @@ export function ProfileTimer({ active, timer, publish }: {
     try {
       const saved = await timer.submit(command);
       if (!saved) throw Error();
+      if (command.kind === 'advance-focus' && command.action.type === 'tick' && settings.sound && !clock?.overdue) {
+        const player = sound.current ??= createFocusSound();
+        void player.play().then(ok => { if (player === sound.current) setAudioBlocked(!ok); });
+      }
       if (command.kind === 'keep-review') setMessage('Draft saved. History is unchanged.');
       if (command.kind === 'confirm-review') {
         publish([...saved.data.sessions]);
@@ -83,23 +98,52 @@ export function ProfileTimer({ active, timer, publish }: {
     const task = setTimeout(() => act({ type: 'tick' }), 0);
     return () => clearTimeout(task);
   });
+  const seconds = projection?.remainingMs == null ? Math.floor((projection?.activeMs ?? 0) / 1000)
+    : Math.ceil(projection.remainingMs / 1000);
+  const time = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+  const phase = run?.phase.kind === 'focus' ? 'Focus' : 'Break';
+  const status = projection?.state === 'waiting' ? phase + ' ready'
+    : (running ? '' : 'Paused ') + phase + ' ' + time;
+  const cue = run ? status : pending.length ? 'Focus complete' : '';
+  useEffect(() => {
+    document.title = (cue ? cue + ' | ' : '') + pageLabel + ' \u00b7 Tally';
+  }, [cue, pageLabel]);
+  useEffect(() => {
+    if (active && expandRun) {
+      const clear = setTimeout(() => setExpandRun(undefined), 0);
+      return () => clearTimeout(clear);
+    }
+  }, [active, expandRun]);
   if (!active) {
-    if (!run && !pending.length) return null;
-    const seconds = Math.ceil((projection?.remainingMs ?? projection?.activeMs ?? 0) / 1000);
+    const shortcut = pageLabel === 'Dashboard' && !run;
+    if (!shortcut && !run && !pending.length) return null;
     return <aside className="profile-mini" aria-label="Focus timer">
-      <a href="#/focus">{run ? 'Focus ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
-        : 'Review Focus (' + pending.length + ')'}</a>
+      {shortcut && <button type="button" className="text-button" disabled={busy} onClick={async () => {
+        const id = crypto.randomUUID();
+        if (settings.sound) enableAudio();
+        if (!await submit({ kind: 'start-focus', id, config: { mode: 'countdown', minutes: DEFAULT_COUNTDOWN_MINUTES },
+          epochMs: Date.now(), subject: '', topic: '' })) return;
+        if (settings.destination === 'fullscreen') setExpandRun(id);
+        if (settings.destination !== 'mini') window.location.hash = '#/focus';
+      }}>Start focus</button>}
+      {(run || pending.length > 0) && <a href="#/focus">{run ? status
+        : 'Review Focus (' + pending.length + ')'}</a>}
       {run && projection?.state !== 'waiting' && <button disabled={busy} className="text-button"
         onClick={() => act({ type: running ? 'pause' : 'resume' })}>{running ? 'Pause' : 'Resume'}</button>}
       {message && <p role="status">{message}</p>}
     </aside>;
   }
   const finished = !run && !setup ? draft : undefined;
-  return <FocusSurface presets={profile.presets ?? { items: [], pins: [] }} manage={submit} controller={{
+  return <FocusSurface expandOnMount={!!run && run.id === expandRun} settings={settings}
+    soundBlocked={audioBlocked} onSettings={next => {
+      if (next.sound && !settings.sound) enableAudio();
+      void submit({ kind: 'focus-settings', settings: next });
+    }} subjects={subjects} presets={profile.presets ?? { items: [], pins: [] }} manage={submit} controller={{
     run, projection, busy, message, pending: finished?.review ?? null, pendingMode: finished?.mode,
     generation: profile.stamp.revision, act, manualCompletion: due && blocked === key,
     confirmCompletion: () => act({ type: 'tick' }),
     start(config: FocusConfig, topic) {
+      if (settings.sound && config.mode !== 'stopwatch') enableAudio();
       void submit({ kind: 'start-focus', id: crypto.randomUUID(), config, epochMs: Date.now(),
         subject: topic.subject.trim(), topic: topic.topic.trim() });
     },

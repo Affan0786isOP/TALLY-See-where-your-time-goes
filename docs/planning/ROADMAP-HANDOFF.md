@@ -1,6 +1,6 @@
 # Development handoff
 
-Branch `v1.4.0-roadmap-completion` starts at 2eddf9d1226b8f2977ae164646bff69058dd2312. The preset and fullscreen work was pushed at 8c0f312a040fd086932fdd8d25d3f8607104efdf. Resolve the latest tip with `git ls-remote origin refs/heads/v1.4.0-roadmap-completion` and compare with `git rev-parse HEAD`. Leave unrelated debug.log and docs/stage-notes alone.
+Branch `v1.4.0-roadmap-completion` starts at 2eddf9d1226b8f2977ae164646bff69058dd2312. Draft recovery was pushed at 5c8deee300d8dca68c7c9471e342f59747ce11b1. Resolve the latest tip with `git ls-remote origin refs/heads/v1.4.0-roadmap-completion` and compare with `git rev-parse HEAD`. Leave unrelated debug.log and docs/stage-notes alone.
 
 ## Current work
 
@@ -8,7 +8,7 @@ Dashboard offers Local profiles. Keep adoption explicit. The active pointer sele
 
 1. Run node scripts/check-roadmap.mjs and inspect ROADMAP-VERIFY for failing or pending checks. Use VITEST_MAX_WORKERS=3 on this host. Run Playwright configurations sequentially with one worker. The legacy archive is in the Windows temp directory under tally-legacy-24e5a4f-isolation/dist.
 2. Complete the remaining storage gates, including non-Chromium interruption, repair and rollback. Retain both themes and the WebKit crash regression. Use only fictional data.
-3. Focus runs in selected profiles. Keep the separate candidate store out of normal boot. Keep draft persists incomplete edits explicitly. Complete tab countdown, subject picker, sound, restart and fullscreen interactions, mobile layout and the remaining B2, FT, V3 and S0-S9 gates. Retest the real route across all three engines.
+3. Focus runs in selected profiles. Keep the separate candidate store out of normal boot. Keep draft persists incomplete edits explicitly. Check Dashboard fullscreen launch, temporary consent, sound fallback, restart and fullscreen interactions, mobile layout and the remaining B2, FT, V3 and S0-S9 gates. Retest the real route across all three engines.
 4. Continue the backup, feature, quality and exploration tables in order. No release, merge, deployment, site-wide clear or competition action is authorized.
 
 The source SHA for each increment is recorded in the next ledger update to avoid self-reference. Package and lockfile stay at 1.3.0 until release preparation.

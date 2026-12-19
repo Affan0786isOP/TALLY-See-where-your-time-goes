@@ -2,6 +2,7 @@
 
 ## Unreleased · roadmap completion
 
+- Start a 25-minute countdown from Dashboard. Choose where it opens, search previous subjects and optionally play a local completion sound.
 - Keep incomplete Focus reviews across restarts without adding study time to History.
 - Save, edit and pin Focus routines in the separate profile. Fullscreen now uses the browser when available and keeps the same timer in expanded view if denied.
 - Recovered rounds are identified in review. Unrelated profile edits leave the timer clock anchored.

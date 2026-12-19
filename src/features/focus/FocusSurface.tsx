@@ -1,3 +1,6 @@
+import type { FocusSettings } from '../../storage/profileModel';
+import { FocusSubjectPicker } from './FocusSubjectPicker';
+import { normalizeSubject } from '../../domain/entry';
 import { useEffect, useRef, useState } from 'react';
 import { DEFAULT_COUNTDOWN_MINUTES, POMODORO_PRESETS, type PomodoroTiming, type PomodoroTransitions } from '../../domain/focusTimer';
 import { FocusWorkspace, type FocusMode, type FocusWorkspaceAction, type FocusWorkspaceProps } from './FocusWorkspace';
@@ -11,7 +14,10 @@ type Panel = 'topic' | 'presets' | 'settings' | 'transitions' | 'review' | 'disc
 const presetLabels = { classic: 'Classic', deepWork: 'Deep work', quickRevision: 'Quick revision' };
 
 type Controller = Omit<ReturnType<typeof useFocusCandidate>, 'status' | 'refresh'>;
-export function FocusSurface({ controller, review, count, newTimer, presets, manage }: {
+export function FocusSurface({ controller, review, count, newTimer, presets, manage, subjects = [], settings, soundBlocked, onSettings, expandOnMount }: {
+  settings?: FocusSettings; soundBlocked?: boolean; onSettings?: (next: FocusSettings) => void;
+  expandOnMount?: boolean;
+  subjects?: readonly string[];
   presets?: FocusPresets; manage?: (command: PresetCommand) => Promise<boolean>;
   controller: Controller; review?: React.ReactNode; count?: number; newTimer?: () => void;
 }) {
@@ -20,9 +26,19 @@ export function FocusSurface({ controller, review, count, newTimer, presets, man
   const [transitions, setTransitions] = useState<PomodoroTransitions | null>(null);
   const [timing, setTiming] = useState<PomodoroTiming>(POMODORO_PRESETS.classic);
   const [topic, setTopic] = useState({ subject: '', topic: '' });
+  const [editingTopic, setEditingTopic] = useState(topic);
+  const [started, setStarted] = useState(controller.run?.id);
+  if (started !== controller.run?.id) {
+    setStarted(controller.run?.id);
+    if (controller.run) setTopic({ subject: '', topic: '' });
+  }
+  const opener = useRef<HTMLElement | null>(null);
   const [panel, setPanel] = useState<{ kind: Panel; generation: number | undefined }>();
-  const openPanel = (kind: Panel) => setPanel({ kind, generation: controller.generation });
-  const stalePanel = panel !== undefined && panel.generation !== controller.generation && !(newTimer && (panel.kind === 'review' || panel.kind === 'presets'));
+  const openPanel = (kind: Panel) => {
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setPanel({ kind, generation: controller.generation });
+  };
+  const stalePanel = panel !== undefined && panel.generation !== controller.generation && !(newTimer && (panel.kind === 'review' || panel.kind === 'presets' || panel.kind === 'settings'));
   const [expanded, setExpanded] = useState(false);
   const [fullscreenNotice, setFullscreenNotice] = useState<string>();
   const button = useRef<HTMLButtonElement>(null);
@@ -112,7 +128,8 @@ export function FocusSurface({ controller, review, count, newTimer, presets, man
   } : liveMode === 'pomodoro' ? { round: 1, rounds: timing.rounds, transition: transitions } : undefined;
   const closePanel = () => {
     setPanel(undefined);
-    requestAnimationFrame(() => button.current?.focus());
+    const target = opener.current;
+    requestAnimationFrame(() => (target?.isConnected ? target : button.current)?.focus());
   };
   const selectTransition = (transition: PomodoroTransitions) => {
     if (run) controller.act({ type: 'set-transitions', transitions: transition });
@@ -149,7 +166,7 @@ export function FocusSurface({ controller, review, count, newTimer, presets, man
       case 'transitions': if (expanded) exitFullscreen(); openPanel('transitions'); break;
       case 'edit-subject':
         if (expanded) exitFullscreen();
-        if (run) setTopic(run.topic);
+        setEditingTopic(run?.topic ?? topic);
         openPanel('topic');
         break;
       case 'presets': if (!pending) openPanel('presets'); break;
@@ -183,26 +200,36 @@ export function FocusSurface({ controller, review, count, newTimer, presets, man
     }
   };
 
+  const expandRequested = useRef(expandOnMount);
+  useEffect(() => {
+    if (expandRequested.current && !controller.busy) {
+      expandRequested.current = false;
+      handle({ type: 'fullscreen' });
+    }
+  });
+
   const dataPanel = () => {
     switch (panel?.kind) {
       case 'topic': return <>
         <h2>Focus subject</h2>
         <form onSubmit={event => {
           event.preventDefault();
-          if (stalePanel) return;
-          if (run) controller.act({ type: 'edit-topic', subject: topic.subject.trim(), topic: topic.topic.trim() }, panel?.generation);
+          const subject = normalizeSubject(editingTopic.subject);
+          if (stalePanel || [...subject].length > 60) return;
+          if (!run) setTopic({ ...editingTopic, subject });
+          if (run) controller.act({ type: 'edit-topic', subject, topic: editingTopic.topic.trim() }, panel?.generation);
           closePanel();
         }}>
-          <label>Subject (optional) <input value={topic.subject} maxLength={80}
-            onChange={event => setTopic({ ...topic, subject: event.currentTarget.value })} /></label>
-          <label>Topic (optional) <input value={topic.topic} maxLength={120}
-            onChange={event => setTopic({ ...topic, topic: event.currentTarget.value })} /></label>
+          <FocusSubjectPicker subjects={subjects} value={editingTopic.subject} disabled={controller.busy || stalePanel}
+            onChange={subject => setEditingTopic({ ...editingTopic, subject })} />
+          <label>Topic (optional) <input value={editingTopic.topic} maxLength={120}
+            onChange={event => setEditingTopic({ ...editingTopic, topic: event.currentTarget.value })} /></label>
           <button type="submit" className="primary-button" disabled={controller.busy || stalePanel}>Apply</button>
         </form>
       </>;
       case 'presets': return <>
         <h2>Presets</h2>
-        {presets && manage && <PresetManager presets={presets} config={config} subject={topic.subject}
+        {presets && manage && <PresetManager presets={presets} config={config} subject={run?.topic.subject ?? topic.subject}
           busy={controller.busy} onSelect={choosePreset} onCommand={manage} />}
         {mode === 'pomodoro' ? Object.entries(POMODORO_PRESETS).map(([key, preset]) =>
           <button type="button" className="text-button" key={key} onClick={() => { setTiming(preset); closePanel(); }}>
@@ -221,12 +248,26 @@ export function FocusSurface({ controller, review, count, newTimer, presets, man
       </>;
       case 'settings': return <>
         <h2>Quick settings</h2>
+        {settings && onSettings && <>
+          {liveMode !== 'stopwatch' && <label><input type="checkbox" checked={settings.sound}
+            disabled={controller.busy} onChange={event => onSettings({ ...settings, sound: event.currentTarget.checked })} />
+            Completion sound</label>}
+          {soundBlocked && settings.sound && <p role="status">Sound unavailable. Watch the timer for completion.</p>}
+          <label>Start from Dashboard
+            <select disabled={controller.busy} value={settings.destination}
+              onChange={event => onSettings({ ...settings, destination: event.currentTarget.value as FocusSettings['destination'] })}>
+              <option value="focus">Focus page</option>
+              <option value="mini">Dashboard with mini timer</option>
+              <option value="fullscreen">Fullscreen Focus</option>
+            </select>
+          </label>
+        </>}
         {newTimer && liveMode === 'pomodoro' ? <FocusTimingForm timing={run?.config.mode === 'pomodoro' ? run.config.timing : timing}
           busy={controller.busy || stalePanel} minRounds={run?.phase.round} onApply={next => {
             if (run) controller.act({ type: 'apply-next-round', timing: next });
             else setTiming(next);
             closePanel();
-          }} /> : <p>Timer and review stay in this browser. Notifications and sound are off.</p>}
+          }} /> : <p>Timer and review stay in this browser. No notifications are needed.</p>}
       </>;
       case 'review': return review ?? <>
         <h2>Review timer</h2>
