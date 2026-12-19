@@ -29,6 +29,7 @@ One private review branch from the [v1.2.1 source baseline](https://github.com/A
 | [`9dbb40a`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/9dbb40ad09e70afffaddde2bc3a7b05c106e3507) | Label Dashboard and History results that use only recovered sessions, keeping the underlying records and guards unchanged. |
 | [`0dded38`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/0dded38d70d5bb90b320cbb2b0a04dde492947d9) | Add a screen-reader description to the confidence group and confirm the exact pinned replay. |
 | [`8ca70f1`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/8ca70f1e309dadd75a4d8be33690016d0a879162) | Put a locally verified F5 goal save in the unrecorded 2:45 draft. |
+| [`3a287ec`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/3a287ec37196fc35a71f6b337fcf2f2cdc90719f) | Verify a running fictional Focus countdown through full browser close and reopen. |
 
 ## v1.2 integration
 
