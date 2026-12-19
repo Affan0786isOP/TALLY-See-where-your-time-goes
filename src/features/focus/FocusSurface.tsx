@@ -2,13 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import { DEFAULT_COUNTDOWN_MINUTES, POMODORO_PRESETS, type PomodoroTiming, type PomodoroTransitions } from '../../domain/focusTimer';
 import { FocusWorkspace, type FocusMode, type FocusWorkspaceAction, type FocusWorkspaceProps } from './FocusWorkspace';
 import type { useFocusCandidate } from './useFocusCandidate';
+import { PresetManager } from './PresetManager';
+import type { FocusPreset, FocusPresets, PresetCommand } from '../../domain/focusPresets';
+import type { FocusConfig } from '../../domain/focusTimer';
 import { FocusTimingForm } from './FocusTimingForm';
 
 type Panel = 'topic' | 'presets' | 'settings' | 'transitions' | 'review' | 'discard';
 const presetLabels = { classic: 'Classic', deepWork: 'Deep work', quickRevision: 'Quick revision' };
 
 type Controller = Omit<ReturnType<typeof useFocusCandidate>, 'status' | 'refresh'>;
-export function FocusSurface({ controller, review, count, newTimer }: {
+export function FocusSurface({ controller, review, count, newTimer, presets, manage }: {
+  presets?: FocusPresets; manage?: (command: PresetCommand) => Promise<boolean>;
   controller: Controller; review?: React.ReactNode; count?: number; newTimer?: () => void;
 }) {
   const [mode, setMode] = useState<FocusMode>('countdown');
@@ -18,16 +22,75 @@ export function FocusSurface({ controller, review, count, newTimer }: {
   const [topic, setTopic] = useState({ subject: '', topic: '' });
   const [panel, setPanel] = useState<{ kind: Panel; generation: number | undefined }>();
   const openPanel = (kind: Panel) => setPanel({ kind, generation: controller.generation });
-  const stalePanel = panel !== undefined && panel.generation !== controller.generation && !(newTimer && panel.kind === 'review');
+  const stalePanel = panel !== undefined && panel.generation !== controller.generation && !(newTimer && (panel.kind === 'review' || panel.kind === 'presets'));
   const [expanded, setExpanded] = useState(false);
+  const [fullscreenNotice, setFullscreenNotice] = useState<string>();
   const button = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);
+  const workspaceRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const nativeFullscreenRef = useRef(false);
+  const wasExpandedRef = useRef(false);
   useEffect(() => { if (panel) panelRef.current?.focus(); }, [panel]);
   useEffect(() => {
     if (document.activeElement === document.body) {
       document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true });
     }
   }, []);
+
+  const exitFullscreen = () => {
+    setFullscreenNotice(undefined);
+    setExpanded(false);
+    if (document.fullscreenElement === workspaceRef.current && typeof document.exitFullscreen === 'function') {
+      nativeFullscreenRef.current = false;
+      try {
+        void Promise.resolve(document.exitFullscreen()).catch(() => {});
+      } catch {
+        // Ignore exitFullscreen errors when already exiting.
+      }
+    } else {
+      nativeFullscreenRef.current = false;
+    }
+  };
+
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      const isNative = Boolean(workspaceRef.current && document.fullscreenElement === workspaceRef.current);
+      if (isNative) {
+        nativeFullscreenRef.current = true;
+        setFullscreenNotice(undefined);
+        setExpanded(true);
+      } else if (nativeFullscreenRef.current) {
+        nativeFullscreenRef.current = false;
+        setExpanded(false);
+      }
+    };
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
+  }, []);
+
+  useEffect(() => {
+    if (!expanded) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      exitFullscreen();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [expanded]);
+
+  useEffect(() => {
+    if (wasExpandedRef.current && !expanded) {
+      const target = previousFocusRef.current;
+      previousFocusRef.current = null;
+      if (target?.isConnected) {
+        target.focus({ preventScroll: true });
+      } else {
+        workspaceRef.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+      }
+    }
+    wasExpandedRef.current = expanded;
+  }, [expanded]);
 
   const { run, pending, projection } = controller;
   const liveMode = run?.config.mode ?? controller.pendingMode ?? mode;
@@ -56,13 +119,26 @@ export function FocusSurface({ controller, review, count, newTimer }: {
     else setTransitions(transition);
   };
 
+  const config: FocusConfig | null = mode === 'stopwatch' ? { mode }
+    : mode === 'countdown' ? validMinutes ? { mode, minutes } : null
+    : transitions ? { mode, transitions, timing } : null;
+  function choosePreset(preset: FocusPreset) {
+    if (run || pending) return;
+    const settings = preset.config;
+    setMode(settings.mode);
+    setTopic({ subject: preset.subject, topic: '' });
+    if (settings.mode === 'pomodoro') {
+      setTransitions(settings.transitions);
+      setTiming(settings.timing);
+    }
+    if (settings.mode === 'countdown') setDuration(String(settings.minutes));
+    closePanel();
+  }
   const handle = (action: FocusWorkspaceAction) => {
-    if (controller.busy) return;
+    if (controller.busy && action.type !== 'exit-fullscreen') return;
     switch (action.type) {
       case 'start':
-        if (mode === 'countdown' && validMinutes) controller.start({ mode, minutes }, topic);
-        else if (mode === 'stopwatch') controller.start({ mode }, topic);
-        else if (mode === 'pomodoro' && transitions !== null) controller.start({ mode, timing, transitions }, topic);
+        if (config) controller.start(config, topic);
         break;
       case 'pause': case 'resume': case 'finish': case 'skip-break': controller.act({ type: action.type }); break;
       case 'start-break': case 'start-focus': controller.act({ type: 'start-phase' }); break;
@@ -70,15 +146,40 @@ export function FocusSurface({ controller, review, count, newTimer }: {
       case 'duration': setDuration(action.value.slice(0, 16)); break;
       case 'transition': selectTransition(action.transition); break;
       case 'quick-settings': openPanel('settings'); break;
-      case 'transitions': openPanel('transitions'); break;
+      case 'transitions': if (expanded) exitFullscreen(); openPanel('transitions'); break;
       case 'edit-subject':
+        if (expanded) exitFullscreen();
         if (run) setTopic(run.topic);
         openPanel('topic');
         break;
       case 'presets': if (!pending) openPanel('presets'); break;
-      case 'review': case 'pending-reviews': openPanel('review'); break;
-      case 'fullscreen': setExpanded(true); break;
-      case 'exit-fullscreen': setExpanded(false); break;
+      case 'review': case 'pending-reviews': if (expanded) exitFullscreen(); openPanel('review'); break;
+      case 'fullscreen': {
+        previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        setFullscreenNotice(undefined);
+        const target = workspaceRef.current;
+        if (!target || document.fullscreenEnabled === false || typeof target.requestFullscreen !== 'function') {
+          nativeFullscreenRef.current = false;
+          setFullscreenNotice('Browser fullscreen is unavailable. Showing expanded focus view.');
+          setExpanded(true);
+          break;
+        }
+        try {
+          nativeFullscreenRef.current = true;
+          setExpanded(true);
+          void Promise.resolve(target.requestFullscreen()).catch(() => {
+            nativeFullscreenRef.current = false;
+            setFullscreenNotice('Browser fullscreen was blocked. Showing expanded focus view.');
+            setExpanded(true);
+          });
+        } catch {
+          nativeFullscreenRef.current = false;
+          setFullscreenNotice('Browser fullscreen was blocked. Showing expanded focus view.');
+          setExpanded(true);
+        }
+        break;
+      }
+      case 'exit-fullscreen': exitFullscreen(); break;
     }
   };
 
@@ -101,6 +202,8 @@ export function FocusSurface({ controller, review, count, newTimer }: {
       </>;
       case 'presets': return <>
         <h2>Presets</h2>
+        {presets && manage && <PresetManager presets={presets} config={config} subject={topic.subject}
+          busy={controller.busy} onSelect={choosePreset} onCommand={manage} />}
         {mode === 'pomodoro' ? Object.entries(POMODORO_PRESETS).map(([key, preset]) =>
           <button type="button" className="text-button" key={key} onClick={() => { setTiming(preset); closePanel(); }}>
             {presetLabels[key as keyof typeof presetLabels]} · {preset.focusMinutes} min focus
@@ -151,13 +254,21 @@ export function FocusSurface({ controller, review, count, newTimer }: {
   };
 
   return <>
-    <FocusWorkspace mode={liveMode} state={state} clock={{ seconds, totalSeconds }}
-      subject={run?.topic.subject ?? topic.subject} topic={run?.topic.topic ?? topic.topic} pomodoro={pomodoro}
-      countdownSetup={liveMode === 'countdown' ? { minutes: duration } : undefined} pendingCount={count ?? (pending ? 1 : 0)}
-      fullscreen={expanded} disabled={controller.busy}
-      announcement={pending ? 'Timer finished. No study record was saved.' : controller.message}
-      recoveryNotice={projection?.checkElapsed ? 'Check elapsed time in review.' : undefined} onAction={handle} />
+    <div ref={workspaceRef} className="timer-surface">
+      <FocusWorkspace mode={liveMode} state={state} clock={{ seconds, totalSeconds }}
+        subject={run?.topic.subject ?? topic.subject} topic={run?.topic.topic ?? topic.topic} pomodoro={pomodoro}
+        countdownSetup={liveMode === 'countdown' ? { minutes: duration } : undefined} pendingCount={count ?? (pending ? 1 : 0)}
+        fullscreen={expanded} disabled={controller.busy}
+        announcement={pending ? 'Timer finished. No study record was saved.' : controller.message}
+        recoveryNotice={projection?.checkElapsed ? 'Check elapsed time in review.' : undefined} onAction={handle} />
+    </div>
     <section className="focus-candidate-details" aria-label="Focus options">
+      {!run && !pending && presets?.pins.map(id => {
+        const preset = presets.items.find(item => item.id === id);
+        return preset && <button className="text-button" type="button" key={id} disabled={controller.busy}
+          onClick={() => choosePreset(preset)}>{preset.name}</button>;
+      })}
+      {fullscreenNotice && <p role="status">{fullscreenNotice}</p>}
       {newTimer ? <p>Only confirmed reviews count towards study time.</p>
         : <p>Timer and review stay in this browser. Focus does not add study records.</p>}
       {pending && newTimer && <button type="button" className="text-button" disabled={controller.busy}

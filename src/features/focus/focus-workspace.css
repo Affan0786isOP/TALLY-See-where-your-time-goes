@@ -441,3 +441,10 @@
 }
 .focus-review-editor input:not([type="radio"], [type="checkbox"]),
 .focus-timing-form input { min-inline-size: 0; inline-size: 100%; }
+
+.timer-surface:fullscreen {
+  overflow: auto;
+  padding: var(--space-4);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}

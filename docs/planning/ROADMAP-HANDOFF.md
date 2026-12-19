@@ -1,6 +1,6 @@
 # Development handoff
 
-Branch `v1.4.0-roadmap-completion` starts at 2eddf9d1226b8f2977ae164646bff69058dd2312. Focus integration was pushed at e7dd3359dc6e0f787be3a32e536858d19659bbc4. Resolve the latest tip with `git ls-remote origin refs/heads/v1.4.0-roadmap-completion` and compare with `git rev-parse HEAD`. Leave unrelated debug.log and docs/stage-notes alone.
+Branch `v1.4.0-roadmap-completion` starts at 2eddf9d1226b8f2977ae164646bff69058dd2312. The timer recovery suite was pushed at e985f62a345e55f1edca67bc47e7a203ad0f2067. Resolve the latest tip with `git ls-remote origin refs/heads/v1.4.0-roadmap-completion` and compare with `git rev-parse HEAD`. Leave unrelated debug.log and docs/stage-notes alone.
 
 ## Current work
 

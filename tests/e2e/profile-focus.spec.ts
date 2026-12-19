@@ -75,3 +75,44 @@ test('manual Pomodoro waits at the break after an overdue first round', async ({
   await button(page, 'Review').click();
   await expect(page.getByText(/1500 sec .*25 min proposed/)).toBeVisible();
 });
+
+test('a pinned custom routine survives reload without starting or surviving reset', async ({ page }) => {
+  await selectSample(page);
+  await followTab(page, 'Focus');
+  const duration = page.getByLabel('Duration (minutes)');
+  await duration.fill('17');
+  await button(page, 'Presets').click();
+  await page.getByLabel('Preset name').fill('Seventeen');
+  await button(page, 'Save current setup').click();
+  await button(page, 'Pin Seventeen').click();
+  await expect(button(page, 'Unpin Seventeen')).toBeVisible();
+  await page.reload();
+  await button(page, 'Seventeen').click();
+  await expect(duration).toHaveValue('17');
+  await expect(button(page, 'Start')).toBeEnabled();
+  await followTab(page, 'Dashboard');
+  await button(page, 'Clear all data').click();
+  await expect(page.getByRole('dialog')).toContainText('1 preset');
+  await page.getByRole('dialog').getByRole('button', { name: 'Clear all data' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await followTab(page, 'Focus');
+  await expect(button(page, 'Start')).toBeEnabled();
+  await expect(button(page, 'Seventeen')).toHaveCount(0);
+});
+
+test('denied fullscreen keeps the same paused timer and Escape restores the controls', async ({ page }) => {
+  await selectSample(page);
+  await followTab(page, 'Focus');
+  await button(page, 'Start').click();
+  await button(page, 'Pause').click();
+  await expect(button(page, 'Resume')).toBeEnabled();
+  await page.evaluate(() => {
+    Element.prototype.requestFullscreen = async () => { throw Error('Denied'); };
+  });
+  await button(page, 'Fullscreen').click();
+  await expect(page.getByText(/Showing expanded focus view/)).toBeVisible();
+  await expect(button(page, 'Resume')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(button(page, 'Fullscreen')).toBeVisible();
+  await expect(button(page, 'Resume')).toBeEnabled();
+});

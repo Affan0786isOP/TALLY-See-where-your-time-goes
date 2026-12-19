@@ -143,3 +143,18 @@ describe('unified profile', () => {
       .toEqual({ kind: 'blocked', reason: 'invalid-command' });
   });
 });
+
+it('keeps preset pins through other writes, rejects stale commands and clears them on reset', () => {
+  const base = initialProfile('fictional')!;
+  const preset = { id: 'fictional-preset', name: 'Reading', subject: 'Books', config: start.config };
+  const saved = change(base, 'saved', { kind: 'save-preset', preset, replace: false });
+  const pinned = change(saved, 'pinned', { kind: 'pin-preset', id: preset.id });
+  const manual = change(pinned, 'math', add);
+  expect(manual.presets).toEqual({ items: [preset], pins: [preset.id] });
+  expect(planProfileMutation(manual, { token: 'stale', expected: pinned.stamp,
+    command: { kind: 'delete-preset', id: preset.id } })).toEqual({ kind: 'blocked', reason: 'stale' });
+  const reset = change(manual, 'clear', { kind: 'reset', confirmation: 'clear-entire-profile' });
+  expect(reset.presets).toBeUndefined();
+  expect(isProfileState({ ...reset, presets: saved.presets })).toBe(false);
+  expect(isProfileState({ ...manual, presets: { items: [], pins: [preset.id] } })).toBe(false);
+});

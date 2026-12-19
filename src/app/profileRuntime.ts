@@ -85,9 +85,10 @@ export async function openProfile(id: string): Promise<ComponentProps<typeof App
     load: () => ({
       ...current.data, sessions: [...current.data.sessions], exams: [...current.data.exams],
       writable: !stale, notice: stale ? conflict : null,
-      hasStudyToolsData: !!(current.data.exams.length || current.focus.run || current.focus.pending.length),
+      hasStudyToolsData: !!(current.data.exams.length || current.presets?.items.length || current.focus.run || current.focus.pending.length),
     }),
     profileSummary: () => [
+      (current.presets?.items.length ?? 0) + (current.presets?.items.length === 1 ? ' preset' : ' presets'),
       `${current.data.sessions.length} sessions`, `${current.data.exams.length} exams`,
       `${current.focus.pending.length} pending reviews`, current.focus.run ? 'one timer' : 'no timer',
     ].join(', '),

@@ -94,7 +94,7 @@ export function ProfileTimer({ active, timer, publish }: {
     </aside>;
   }
   const finished = !run && !setup ? draft : undefined;
-  return <FocusSurface controller={{
+  return <FocusSurface presets={profile.presets ?? { items: [], pins: [] }} manage={submit} controller={{
     run, projection, busy, message, pending: finished?.review ?? null, pendingMode: finished?.mode,
     generation: profile.stamp.revision, act, manualCompletion: due && blocked === key,
     confirmCompletion: () => act({ type: 'tick' }),

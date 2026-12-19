@@ -2,6 +2,7 @@
 
 ## Unreleased · roadmap completion
 
+- Save, edit and pin Focus routines in the separate profile. Fullscreen now uses the browser when available and keeps the same timer in expanded view if denied.
 - Recovered rounds are identified in review. Unrelated profile edits leave the timer clock anchored.
 - The separate local profile now offers Focus from the study navigation. Review a finished timer, edit the proposed entries and explicitly save to History.
 - Focus review transactions now reserve the reviewed records and require a separate confirmation to add them to History. The workspace is still under development.

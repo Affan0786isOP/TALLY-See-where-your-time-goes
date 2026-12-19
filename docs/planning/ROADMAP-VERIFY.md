@@ -1,5 +1,11 @@
 # Verification ledger
 
+## Presets and fullscreen on parent e985f62a345e55f1edca67bc47e7a203ad0f2067
+
+Windows Node 24.18.0. Typecheck and targeted ESLint passed. npm test -- focus profile --maxWorkers=2 passed 182/182, including pin replacement, reset and stale commands. Build and budgets passed.
+
+- Playwright profile-focus.spec.ts --workers=1 --reporter=list passed 10/10 in Chromium. node node_modules/@playwright/test/cli.js test -c playwright.qa.config.ts profile-focus.spec.ts --reporter=list passed 30/30 (Chromium, Firefox and WebKit at 320 and 1280). Zero skips. These overlap. Includes three timer modes, preset persistence, reset and denied browser fullscreen with Escape. Native fullscreen lifecycle remains open. The browser build preceded the final wording and settings cleanup.
+
 ## Timer recovery on parent e7dd3359dc6e0f787be3a32e536858d19659bbc4
 
 Windows Node 24.18.0. Build and budgets passed. Playwright profile-focus.spec.ts restart.spec.ts -g "Focus survives|manual Pomodoro|a stopwatch|paused countdown" --workers=1 --reporter=list passed 8/8 on desktop and mobile Chromium emulation. No skips. Both restart cases use a disposable persistent directory, multiple browser launches and fixed local times. The five-minute countdown yielded 300 recovered seconds and no automatic credit. An earlier six-case run timed out twice because the Pomodoro radio was removed on selection. Clicking and asserting the replacement Manual button passed both cases. These results overlap.
