@@ -1,0 +1,25 @@
+import { defineConfig } from '@playwright/test';
+
+const port = Number(process.env.PW_AUTHORITY_PORT || 4391);
+const chromiumPath = process.env.PW_CHROME_PATH?.trim();
+const url = `http://127.0.0.1:${port}`;
+export default defineConfig({
+  testDir: '.',
+  testMatch: 'study-authority.spec.ts',
+  retries: 0,
+  workers: 1,
+  reporter: [['line']],
+  use: { baseURL: url, trace: 'retain-on-failure' },
+  webServer: {
+    command: `node ./node_modules/vite/bin/vite.js --host 127.0.0.1 --port ${port} --strictPort`,
+    cwd: new URL('../../', import.meta.url).pathname,
+    url,
+    reuseExistingServer: false,
+  },
+  projects: (['chromium', 'firefox', 'webkit'] as const).map(browserName => ({
+    name: browserName,
+    use: { browserName,
+      ...(browserName === 'chromium' && chromiumPath ? { launchOptions: { executablePath: chromiumPath } } : {}),
+    },
+  })),
+});

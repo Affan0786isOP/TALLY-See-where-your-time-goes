@@ -1,0 +1,7 @@
+# Study authority candidate
+
+Unreleased; synthetic QA only. Reproduced the legacy race with two real app forms and fictional records on the exact sprint runtime: 10 of 18 attempts passed, five visibly acknowledged both saves but retained only one record (one Chromium, three Firefox, one WebKit), and three browser target closures were inconclusive. This is not observed loss of anyone's real data.
+
+The candidate uses a separate, fixture-only IndexedDB namespace and writes the new snapshot and bounded receipt list in one transaction. It fences stale tabs with the profile identity, epoch and revision; reset advances the epoch. Conflicts do not merge or auto-retry. An uncertain result requires exact receipt readback; a missing receipt is not retry permission. No default App import, keys, real migration, or cross-product clear operation changes.
+
+Five model checks passed. Eighteen real IndexedDB checks passed across Chromium, Firefox and WebKit: same-revision contenders, record and settings invariants, stale reset, transaction abort after put success, withheld acknowledgement/readback, and corrupt stored data preservation. Verified by `npx playwright test --config tests/qa/study-authority.config.ts --workers 1`. The tests simulate failed and uncertain transactions, not power loss. Before activation, connect actual edit flows to one authority, prove old/new isolation and lifecycle races, and design explicit handoff, cross-store reset, Restore and Undo.

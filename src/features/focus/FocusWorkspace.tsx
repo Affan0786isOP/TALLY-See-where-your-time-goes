@@ -31,6 +31,7 @@ export type FocusWorkspaceProps = {
   pendingCount: number;
   fullscreen?: boolean;
   temporary?: boolean;
+  disabled?: boolean;
   announcement?: string;
   recoveryNotice?: string;
   onAction: (action: FocusWorkspaceAction) => void;
@@ -241,12 +242,12 @@ export function FocusWorkspace(props: FocusWorkspaceProps) {
       </div>
       <div className="focus-workspace__visual"><Clock mode={mode} state={state} clock={clock} /></div>
       <div className="focus-workspace__actions">
-        <WorkspaceButton primary disabled={isIdle && stopStart}
+        <WorkspaceButton primary disabled={props.disabled || (isIdle && stopStart)}
           onClick={action(control.type)}>
           {control.text}
         </WorkspaceButton>
-        {isLive && <WorkspaceButton onClick={action('finish')}>Finish</WorkspaceButton>}
-        {canSkip && <WorkspaceButton onClick={action('skip-break')}>Skip break</WorkspaceButton>}
+        {isLive && <WorkspaceButton disabled={props.disabled} onClick={action('finish')}>Finish</WorkspaceButton>}
+        {canSkip && <WorkspaceButton disabled={props.disabled} onClick={action('skip-break')}>Skip break</WorkspaceButton>}
         {!props.fullscreen && mode !== 'stopwatch' && !isLive && (
           <WorkspaceButton onClick={action('presets')}>Presets</WorkspaceButton>
         )}
