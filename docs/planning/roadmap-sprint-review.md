@@ -100,3 +100,9 @@ Two fresh fictional desktop Chromium contexts (1280×720, Node 24.18.0) ran the 
 - [Portable backup review contract](roadmap-sprint-portable-backup-contract.md) records the required fields, exclusions, complete-source evidence, and remaining design/release gates. Docs only; no production wire format, additional tests, writer or UI is implied.
 
 - [Pure portable inspection evidence](roadmap-sprint-portable-backup-contract.md#schema-neutral-inspection-fixture): 25 fixture cases, 834 full local tests, byte-identical normal app. An inspection match grants no write or export authority.
+
+## Full local cross-browser replay
+
+Local candidate: `b05ee0c912c87359884bac071ad369eec92eef30`, Node 24.18.0 and npm 11.16.0. The complete `npm run check` succeeded (834 tests across 55 files). Then the separate `playwright.qa.config.ts` regression matrix finished in 8.0 minutes: **300 passed, zero failed or skipped**, with 50 cases each at 320 and 1280 px in Chromium (reduced motion), Firefox and WebKit. This is separate from the earlier default Chromium suite (541 passed, five expected skips on the same normal runtime); counts are not additive coverage because suites overlap.
+
+The matrix covers selected core, public, exam and navigation workflows; it is not the entire default suite on every engine or a physical-phone or screen-reader check. The application output is unchanged by the backup inspection fixture. Focus and backup remain disabled, and hosted release and submission are not verified.
