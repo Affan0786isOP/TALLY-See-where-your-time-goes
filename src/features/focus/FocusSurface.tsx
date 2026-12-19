@@ -1,8 +1,10 @@
 import type { FocusSettings } from '../../storage/profileModel';
+import { FocusEstimate } from './FocusEstimate';
 import { FocusSubjectPicker } from './FocusSubjectPicker';
 import { normalizeSubject } from '../../domain/entry';
 import { useEffect, useRef, useState } from 'react';
 import { DEFAULT_COUNTDOWN_MINUTES, POMODORO_PRESETS, type PomodoroTiming, type PomodoroTransitions } from '../../domain/focusTimer';
+import { transitions as choices } from './transitionChoices';
 import { FocusWorkspace, type FocusMode, type FocusWorkspaceAction, type FocusWorkspaceProps } from './FocusWorkspace';
 import type { useFocusCandidate } from './useFocusCandidate';
 import { PresetManager } from './PresetManager';
@@ -10,29 +12,47 @@ import type { FocusPreset, FocusPresets, PresetCommand } from '../../domain/focu
 import type { FocusConfig } from '../../domain/focusTimer';
 import { FocusTimingForm } from './FocusTimingForm';
 
-type Panel = 'topic' | 'presets' | 'settings' | 'transitions' | 'review' | 'discard';
+type Panel = 'topic' | 'presets' | 'settings' | 'all-settings' | 'transitions' | 'review' | 'discard';
 const presetLabels = { classic: 'Classic', deepWork: 'Deep work', quickRevision: 'Quick revision' };
 
 type Controller = Omit<ReturnType<typeof useFocusCandidate>, 'status' | 'refresh'>;
-export function FocusSurface({ controller, review, count, newTimer, presets, manage, subjects = [], settings, soundBlocked, onSettings, expandOnMount, temporary, retry }: {
+export function FocusSurface({ controller, review, count, newTimer, presets, manage, subjects = [], settings, soundBlocked, onSettings, expandOnMount, temporary, retry, timeFormat }: {
   retry?: React.ReactNode;
   temporary?: boolean;
+  timeFormat?: '12h' | '24h';
   settings?: FocusSettings; soundBlocked?: boolean; onSettings?: (next: FocusSettings) => void;
   expandOnMount?: boolean;
   subjects?: readonly string[];
   presets?: FocusPresets; manage?: (command: PresetCommand) => Promise<boolean>;
   controller: Controller; review?: React.ReactNode; count?: number; newTimer?: () => void;
 }) {
+  const [estimateTime, setEstimateTime] = useState(Date.now);
+  const estimating = !controller.run && !controller.pending && !!newTimer;
+  useEffect(() => {
+    if (!estimating) return;
+    const update = () => { if (!document.hidden) setEstimateTime(Date.now()); };
+    const refresh = window.setTimeout(update, 0);
+    const interval = window.setInterval(update, 30_000);
+    document.addEventListener('visibilitychange', update);
+    return () => {
+      clearTimeout(refresh);
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', update);
+    };
+  }, [estimating]);
   const [mode, setMode] = useState<FocusMode>('countdown');
   const [duration, setDuration] = useState(String(DEFAULT_COUNTDOWN_MINUTES));
-  const [transitions, setTransitions] = useState<PomodoroTransitions | null>(null);
+  const [override, setTransitions] = useState<PomodoroTransitions | null>(null);
+  const transitions = override ?? settings?.transitions ?? null;
+  const moreSettings = useRef<HTMLButtonElement>(null);
+  const returning = useRef(false);
   const [timing, setTiming] = useState<PomodoroTiming>(POMODORO_PRESETS.classic);
   const [topic, setTopic] = useState({ subject: '', topic: '' });
   const [editingTopic, setEditingTopic] = useState(topic);
   const [started, setStarted] = useState(controller.run?.id);
   if (started !== controller.run?.id) {
     setStarted(controller.run?.id);
-    if (controller.run) setTopic({ subject: '', topic: '' });
+    if (controller.run) { setTopic({ subject: '', topic: '' }); setTransitions(null); }
   }
   const opener = useRef<HTMLElement | null>(null);
   const [panel, setPanel] = useState<{ kind: Panel; generation: number | undefined }>();
@@ -40,7 +60,7 @@ export function FocusSurface({ controller, review, count, newTimer, presets, man
     opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setPanel({ kind, generation: controller.generation });
   };
-  const stalePanel = panel !== undefined && panel.generation !== controller.generation && !(newTimer && (panel.kind === 'review' || panel.kind === 'presets' || panel.kind === 'settings'));
+  const stalePanel = panel !== undefined && panel.generation !== controller.generation && !(newTimer && (panel.kind === 'review' || panel.kind === 'presets' || panel.kind === 'settings' || panel.kind === 'all-settings'));
   const [expanded, setExpanded] = useState(false);
   const [fullscreenNotice, setFullscreenNotice] = useState<string>();
   const button = useRef<HTMLButtonElement>(null);
@@ -49,7 +69,11 @@ export function FocusSurface({ controller, review, count, newTimer, presets, man
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const nativeFullscreenRef = useRef(false);
   const wasExpandedRef = useRef(false);
-  useEffect(() => { if (panel) panelRef.current?.focus(); }, [panel]);
+  useEffect(() => {
+    if (returning.current && panel?.kind === 'settings') moreSettings.current?.focus();
+    else if (panel) panelRef.current?.focus();
+    returning.current = false;
+  }, [panel]);
   useEffect(() => {
     if (document.activeElement === document.body) {
       document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true });
@@ -129,13 +153,21 @@ export function FocusSurface({ controller, review, count, newTimer, presets, man
     round: run.phase.round, rounds: run.config.timing.rounds, transition: run.config.transitions,
   } : liveMode === 'pomodoro' ? { round: 1, rounds: timing.rounds, transition: transitions } : undefined;
   const closePanel = () => {
+    if (panel?.kind === 'all-settings') {
+      returning.current = true;
+      setPanel({ kind: 'settings', generation: controller.generation });
+      return;
+    }
     setPanel(undefined);
     const target = opener.current;
     requestAnimationFrame(() => (target?.isConnected ? target : button.current)?.focus());
   };
   const selectTransition = (transition: PomodoroTransitions) => {
-    if (run) controller.act({ type: 'set-transitions', transitions: transition });
-    else setTransitions(transition);
+    if (run?.config.mode === 'pomodoro') controller.act({ type: 'set-transitions', transitions: transition });
+    else if (settings && onSettings) {
+      setTransitions(null);
+      onSettings({ ...settings, transitions: transition });
+    } else setTransitions(transition);
   };
 
   const config: FocusConfig | null = mode === 'stopwatch' ? { mode }
@@ -164,7 +196,7 @@ export function FocusSurface({ controller, review, count, newTimer, presets, man
       case 'mode': if (!pending) setMode(action.mode); break;
       case 'duration': setDuration(action.value.slice(0, 16)); break;
       case 'transition': selectTransition(action.transition); break;
-      case 'quick-settings': openPanel('settings'); break;
+      case 'quick-settings': if (expanded) exitFullscreen(); openPanel('settings'); break;
       case 'transitions': if (expanded) exitFullscreen(); openPanel('transitions'); break;
       case 'edit-subject':
         if (expanded) exitFullscreen();
@@ -240,16 +272,23 @@ export function FocusSurface({ controller, review, count, newTimer, presets, man
           : [15, 25, 45, 60].map(value => <button type="button" className="text-button" key={value}
             onClick={() => { setDuration(String(value)); closePanel(); }}>{value} minutes</button>)}
       </>;
-      case 'transitions': return <>
-        <h2>Pomodoro transitions</h2>
-        {(['manual', 'auto-breaks', 'fully-automatic'] as const).map((choice, index) =>
-          <button type="button" className="text-button" key={choice} disabled={controller.busy || stalePanel}
-            onClick={() => { selectTransition(choice); closePanel(); }}>
-            {['Manual', 'Auto breaks', 'Fully automatic'][index]}
-          </button>)}
-      </>;
-      case 'settings': return <>
-        <h2>Quick settings</h2>
+      case 'transitions':
+      case 'settings':
+      case 'all-settings': return <>
+        <h2>{panel.kind === 'settings' ? 'Quick settings' : panel.kind === 'all-settings' ? 'Focus settings' : 'Pomodoro transitions'}</h2>
+        {(liveMode === 'pomodoro' || panel.kind === 'all-settings') && <fieldset className="focus-transition-options">
+          <legend>How should your Pomodoro rounds work?</legend>
+          {choices.map(({ key, label, summary }) =>
+            <button type="button" className="text-button" key={key} disabled={controller.busy || stalePanel}
+              aria-pressed={(pomodoro?.transition ?? settings?.transitions) === key}
+              onClick={() => {
+                selectTransition(key);
+                if (panel.kind === 'transitions') closePanel();
+              }}>
+              <strong>{label}</strong> {summary}
+            </button>)}
+        </fieldset>}
+        {panel.kind !== 'transitions' && <>
         {settings && onSettings && <>
           {liveMode !== 'stopwatch' && <label><input type="checkbox" checked={settings.sound}
             disabled={controller.busy} onChange={event => onSettings({ ...settings, sound: event.currentTarget.checked })} />
@@ -270,6 +309,9 @@ export function FocusSurface({ controller, review, count, newTimer, presets, man
             else setTiming(next);
             closePanel();
           }} /> : <p>Timer and review stay in this browser. No notifications are needed.</p>}
+        </>}
+        {panel.kind === 'settings' && onSettings && <button type="button" ref={moreSettings} className="text-button"
+          onClick={() => setPanel({ kind: 'all-settings', generation: controller.generation })}>More settings</button>}
       </>;
       case 'review': return review || <>
         <h2>Review timer</h2>
@@ -307,6 +349,7 @@ export function FocusSurface({ controller, review, count, newTimer, presets, man
         recoveryNotice={projection?.checkElapsed ? 'Check elapsed time in review.' : undefined} onAction={handle} />
     </div>
     <section className="focus-candidate-details" aria-label="Focus options">
+      {!run && !pending && newTimer && config && <FocusEstimate config={config} nowMs={estimateTime} timeFormat={timeFormat} />}
       {!run && !pending && presets?.pins.map(id => {
         const preset = presets.items.find(item => item.id === id);
         return preset && <button className="text-button" type="button" key={id} disabled={controller.busy}
@@ -322,10 +365,17 @@ export function FocusSurface({ controller, review, count, newTimer, presets, man
         onClick={controller.confirmCompletion}>Check timer</button>}
       {(run || pending) && <button ref={button} type="button" className="text-button" disabled={controller.busy}
         onClick={() => openPanel('discard')}>Discard timer</button>}
-      {panel && <section ref={panelRef} className="focus-candidate-panel" tabIndex={-1}>
+      {panel && <section ref={panelRef} className="focus-candidate-panel" tabIndex={-1}
+        onKeyDown={event => {
+          if (event.key === 'Escape' && !event.defaultPrevented) {
+            event.preventDefault();
+            event.stopPropagation();
+            closePanel();
+          }
+        }}>
         {stalePanel && <p role="status">The timer changed. Close this panel and check the current timer.</p>}
         {dataPanel()}
-        <button type="button" className="text-button" onClick={closePanel}>Close panel</button>
+        <button type="button" className="text-button" onClick={closePanel}>{panel.kind === 'all-settings' ? 'Back to quick settings' : 'Close panel'}</button>
       </section>}
     </section>
   </>;

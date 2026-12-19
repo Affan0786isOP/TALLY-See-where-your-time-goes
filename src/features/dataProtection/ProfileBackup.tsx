@@ -1,3 +1,4 @@
+import { transitions } from '../focus/transitionChoices';
 import { formatDate, formatTime } from '../../domain/preferencesFormat';
 import { toDateKey } from '../../domain/calendar';
 import { ProfileUndo } from './ProfileUndo';
@@ -35,6 +36,8 @@ function inventoryOf({ profile, draft }: { profile: ProfileState; draft: Draft }
     ...(settings ? [
       { label: 'Timer sound', value: settings.sound ? 'On' : 'Off' },
       { label: 'After starting', value: destinations[settings.destination] },
+      ...(settings.transitions ? [{ label: 'Pomodoro transitions',
+        value: transitions.find(choice => choice.key === settings.transitions)!.label }] : []),
     ] : []),
     ...(presets?.pins.length ? [{ label: 'Pinned presets', value: String(presets.pins.length) }] : []),
   ];

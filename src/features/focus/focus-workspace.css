@@ -467,3 +467,22 @@
 }
 .focus-candidate-panel select { max-inline-size: 100%; min-block-size: 44px; }
 .focus-candidate-panel input[type="checkbox"] { inline-size: auto; }
+
+.focus-estimate dl { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.focus-estimate dd { margin: 0; font-weight: 600; }
+.focus-transition-options {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  padding: 0;
+  border: none;
+}
+.focus-transition-options button {
+  text-align: start;
+  min-block-size: 44px;
+  white-space: normal;
+}
+.focus-transition-options button[aria-pressed="true"] {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

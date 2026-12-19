@@ -103,7 +103,7 @@ export function validPomodoroTiming(timing: PomodoroTiming): boolean {
     && whole(timing.longBreakMinutes, 60) && whole(timing.rounds, 12);
 }
 
-function validTransitions(transitions: PomodoroTransitions): boolean {
+export function validTransitions(transitions: unknown): transitions is PomodoroTransitions {
   return transitions === 'manual' || transitions === 'auto-breaks' || transitions === 'fully-automatic';
 }
 

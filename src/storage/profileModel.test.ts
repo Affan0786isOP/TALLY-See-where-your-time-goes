@@ -171,3 +171,23 @@ it('persists Focus preferences without changing the timer and removes them on re
   }
   expect(change(next, 'clear', { kind: 'reset', confirmation: 'clear-entire-profile' }).settings).toBeUndefined();
 });
+
+it('changes the transition preference atomically without starting a waiting break', () => {
+  const prefs = { destination: 'mini', sound: false, transitions: 'manual' } as const;
+  const selected = change(initialProfile('practice')!, 'remember', { kind: 'focus-settings', settings: prefs });
+  expect(isProfileState({ ...selected, settings: { ...prefs, transitions: 'unknown' } })).toBe(false);
+  const active = change(selected, 'start', {
+    ...start, kind: 'start-focus', config: { mode: 'pomodoro', transitions: 'manual',
+      timing: { focusMinutes: 1, shortBreakMinutes: 1, longBreakMinutes: 2, rounds: 2 } },
+  });
+  const waiting = change(active, 'wait', { ...finish, kind: 'advance-focus',
+    reading: { kind: 'recovery', epochMs: begin + 61_000 } });
+  expect(waiting.focus.run?.phase.resumedAt).toBeNull();
+  const updated = change(waiting, 'auto', { kind: 'advance-focus', revision: waiting.focus.run!.revision,
+    id: 'run-1', action: { type: 'set-transitions', transitions: 'fully-automatic' },
+    reading: { kind: 'recovery', epochMs: begin + 63_000 } });
+  expect(updated.focus.run?.phase).toEqual(waiting.focus.run?.phase);
+  expect(updated.focus.run?.config).toMatchObject({ transitions: 'fully-automatic' });
+  expect(updated.settings).toEqual({ ...prefs, transitions: 'fully-automatic' });
+  expect(isProfileState(JSON.parse(JSON.stringify(updated)))).toBe(true);
+});

@@ -188,7 +188,7 @@ export function ProfileTimer({ active, pageLabel, timer, publish }: {
     </aside>;
   }
   const finished = !run && !setup ? draft : undefined;
-  return <FocusSurface retry={retry} temporary={!!temporary} expandOnMount={!!run && run.id === expandRun} settings={temporary ? undefined : settings}
+  return <FocusSurface timeFormat={profile.workspace?.preferences?.formats.time} retry={retry} temporary={!!temporary} expandOnMount={!!run && run.id === expandRun} settings={temporary ? undefined : settings}
     soundBlocked={audioBlocked} onSettings={next => {
       if (next.sound && !settings.sound) enableAudio();
       void submit({ kind: 'focus-settings', settings: next });

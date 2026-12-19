@@ -1,3 +1,4 @@
+import { transitions } from './transitionChoices';
 import { useId, type ReactNode } from 'react';
 import './focus-workspace.css';
 
@@ -43,11 +44,7 @@ const modes = [
   { key: 'stopwatch', label: 'Stopwatch' },
 ] as const;
 
-const transitions = [
-  { key: 'manual', label: 'Manual', summary: 'You start every break and focus round.' },
-  { key: 'auto-breaks', label: 'Auto breaks', summary: 'Breaks start automatically. You start the next focus round.' },
-  { key: 'fully-automatic', label: 'Fully automatic', summary: 'Breaks and focus rounds start automatically until the cycle ends.' },
-] as const;
+
 
 const phaseLabel: Record<Phase, string> = {
   focus: 'Focus', 'short-break': 'Short break', 'long-break': 'Long break',
@@ -134,7 +131,12 @@ function Clock({ mode, state, clock }: Pick<FocusWorkspaceProps, 'mode' | 'state
 function WorkspaceButton({ children, primary = false, disabled, onClick }: {
   children: ReactNode; primary?: boolean; disabled?: boolean; onClick: () => void;
 }) {
-  return <button type="button" className={primary ? 'primary-button' : 'text-button'} disabled={disabled} onClick={onClick}>
+  return <button type="button" className={primary ? 'primary-button' : 'text-button'} disabled={disabled} onClick={event => {
+    // WebKit does not focus pointer-activated buttons. Capture the real
+    // opener before a panel or fullscreen view takes keyboard focus.
+    event.currentTarget.focus({ preventScroll: true });
+    onClick();
+  }}>
     {children}
   </button>;
 }

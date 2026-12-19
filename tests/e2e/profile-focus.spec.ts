@@ -198,3 +198,32 @@ test('a timer completing during reset requires a fresh review of what gets delet
   await expect(button(page, 'Load sample data')).toBeEnabled();
   expect(await page.evaluate(() => localStorage.getItem('tally.data'))).toBe(raw);
 });
+
+test('Pomodoro settings survive reload, return focus and preserve paused study', async ({ page }) => {
+  const original = await selectSample(page);
+  await followTab(page, 'Focus');
+  await button(page, 'Quick settings').click();
+  await button(page, 'More settings').click();
+  const full = page.getByRole('button', { name: /^Auto breaks Breaks start/ });
+  await full.click();
+  await expect(full).toHaveAttribute('aria-pressed', 'true');
+  await full.focus();
+  await page.keyboard.press('Escape');
+  await expect(button(page, 'More settings')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(button(page, 'Quick settings')).toBeFocused();
+  await page.reload();
+  await page.getByText('Pomodoro', { exact: true }).click();
+  await expect(button(page, 'Auto breaks')).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Estimated session' })).toContainText('1 h 40 min');
+  await button(page, 'Start').click();
+  await button(page, 'Pause').click();
+  await expect(button(page, 'Resume')).toBeVisible();
+  await button(page, 'Auto breaks').click();
+  await page.getByRole('button', { name: /^Manual You start/ }).click();
+  await expect(button(page, 'Manual')).toBeVisible();
+  await page.reload();
+  await expect(button(page, 'Manual')).toBeVisible();
+  await expect(button(page, 'Resume')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('tally.data'))).toBe(original);
+});

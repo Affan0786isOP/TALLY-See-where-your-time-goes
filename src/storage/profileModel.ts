@@ -1,3 +1,4 @@
+import { validTransitions, type PomodoroTransitions } from '../domain/focusTimer';
 import { changeWorkspace, isWorkspace, type Workspace, type WorkspaceCommand } from './workspace';
 import { projectRestore } from './restoreProjection';
 import { isBackupActivity, updateBackupActivity, type ActivityCommand, type BackupActivity } from '../domain/backupActivity';
@@ -13,9 +14,11 @@ import {
   type AuthorityCommand, type AuthorityData, type AuthorityStamp,
 } from './studyAuthorityModel';
 
-export type FocusSettings = { sound: boolean; destination: 'focus' | 'mini' | 'fullscreen' };
+export type FocusSettings = { transitions?: PomodoroTransitions; sound: boolean; destination: 'focus' | 'mini' | 'fullscreen' };
 function validSettings(value: unknown): value is FocusSettings {
-  return exact(value, ['sound', 'destination']) && typeof value.sound === 'boolean'
+  const hasMode = !!value && typeof value === 'object' && 'transitions' in value;
+  return (!hasMode || validTransitions(value.transitions))
+    && exact(value, hasMode ? ['sound', 'destination', 'transitions'] : ['sound', 'destination']) && typeof value.sound === 'boolean'
     && (value.destination === 'focus' || value.destination === 'mini' || value.destination === 'fullscreen');
 }
 
@@ -223,6 +226,7 @@ export function planProfileMutation(current: ProfileState, request: ProfileReque
     }
     case 'focus-settings':
       if (!validSettings(command.settings)) return invalid;
+      if (focus.run?.config.mode === 'pomodoro' && command.settings.transitions !== settings?.transitions) return invalid;
       settings = { ...command.settings };
       break;
     case 'reset': {
@@ -300,6 +304,10 @@ export function planProfileMutation(current: ProfileState, request: ProfileReque
         const changed = changeProfileFocus(focus, command);
         if (!changed) return invalid;
         focus = changed;
+        if (command.kind === 'advance-focus' && command.action.type === 'set-transitions'
+          && changed.run?.config.mode === 'pomodoro' && changed.run.config.transitions === command.action.transitions) {
+          settings = { sound: false, destination: 'focus', ...settings, transitions: changed.run.config.transitions };
+        }
       } catch { return invalid; }
       break;
     }
