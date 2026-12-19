@@ -6,7 +6,7 @@ Describe the user-visible change and link the relevant acceptance cases.
 
 ## Release evidence
 
-<!-- Series PRs list each version, PR, merge SHA and CI result. Identify the exact revision tested. -->
+<!-- Series PRs list each version, PR, merge SHA and local verification results. Identify the exact revision tested. -->
 
 ## Verification
 
