@@ -358,8 +358,5 @@
 @container (max-width: 17rem) {
   .home .compare-list li { grid-template-columns: 1fr; }
   .home .compare-list li > :last-child { grid-column: 1; }
-  .home .about-step { grid-template-columns: minmax(0, 1fr); }
-  .home .about-step-demo { grid-column: 1; }
-  .home .about-pill { white-space: normal; }
   .home .about-sheet { padding: .75rem; }
 }

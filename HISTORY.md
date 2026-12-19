@@ -6,6 +6,19 @@ The repository is private. Passing a milestone does not authorize deployment or 
 
 The Dashboard source at c6ed3de contains two milestones. Version 0.6.0 includes weekly goals and their regression tests. Version 0.7.0 restores the subject charts, confidence rankings and their test cases.
 
+## v1.2.1-about-page (unreleased)
+
+The [About review](docs/planning/v1.2.1-about-page.md) records verification and links to the screenshots. The branch starts at integration commit e11524c.
+
+| Commit | Work |
+| --- | --- |
+| fc322e4 | Plan a continuous About page with four student questions. |
+| 4e28f96 | Compare equal study times and different confidence ratings. |
+| d8c5fd1 | Show why a new Science session clears the reminder. |
+| 1f8fb4b | Calculate the rolling goal before and after Motion. |
+| bb540aa | Group browser storage guidance, creator links and Open TALLY. |
+| 3d63d16 | Cover the worked examples, opening layout and keyboard order. |
+
 ## v1.2.0-home-and-about (unreleased)
 
 The [working plan](docs/planning/v1.2.0-home-and-about.md) and [review handoff](docs/planning/v1.2.0-handoff.md) track the public pages. The approved opening, shared navbar and seven-day review are at 1b841e3, 7c348e0 and 9016d93 with subsequent refinements included in the baseline.

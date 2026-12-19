@@ -167,3 +167,32 @@ test('a public Back destination protects the draft and reset restores first entr
   await page.goto('/');
   await expect(page).toHaveURL(/#\/home$/);
 });
+
+test('About keeps the reminder in reach and the closing links in keyboard order', async ({ page, browserName }) => {
+  await page.goto('/#/about');
+  await expect(page.locator('h1')).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  if (page.viewportSize()!.width >= 1280) {
+    for (const [width, height] of [[1280, 720], [1440, 900]] as const) {
+      await page.setViewportSize({ width, height });
+      await expect(page.getByRole('figure')).toBeInViewport({ ratio: 1 });
+      await expect(page.getByRole('heading', { name: /What sets a reminder/ })).toBeInViewport({ ratio: 1 });
+    }
+  }
+  const main = page.getByRole('main');
+  const links = main.getByRole('link');
+  await expect(links).toHaveCount(3);
+  for (const link of await links.all()) {
+    const box = await link.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+  }
+  if (browserName !== 'webkit') {
+    await main.getByRole('link', { name: 'Portfolio' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(main.getByRole('link', { name: 'GitHub' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(main.getByRole('link', { name: 'Open TALLY' })).toBeFocused();
+  }
+  expect(await page.evaluate(() => localStorage.length)).toBe(0);
+});

@@ -1,10 +1,11 @@
 import { DUE_AFTER_DAYS } from '../../domain/reminders';
 import { formatDuration } from '../../domain/week';
 import { Confidence, Lock, OpenTally } from './PublicParts';
-import { added, dayLabels, github, goal, portfolio, revised, updatedProgress, updatedTotal } from './example';
+import { added, dayLabels, due, github, goal, lowest, portfolio, progress, revised, science, total, updatedProgress, updatedTotal } from './example';
 import './about.css';
 
 export function About() {
+  const reminder = due.find(row => row.subject === science.subject);
   return (
     <>
       <section className="about-hero" aria-labelledby="about-title">
@@ -13,7 +14,8 @@ export function About() {
           <h1 id="about-title" tabIndex={-1}>
             What should I<br /> <span>revise</span> next?
           </h1>
-          <p>Hours tell you how long you studied. Confidence tells you where you might need another look.</p>
+          <p>You spent 30 minutes on Maths and 30 on Science. Maths felt clear. Science still felt shaky. Which would you revisit tomorrow?</p>
+          <p>Tally saves your confidence rating alongside your study time, so you can use both to plan your next session.</p>
         </div>
         <figure className="about-compare" aria-labelledby="compare-title">
           <div className="about-sheet">
@@ -30,73 +32,47 @@ export function About() {
                 <Confidence value={1} />
               </li>
             </ul>
-            <p className="compare-note">Both sessions count towards your goal.</p>
+            <p className="compare-note">In this separate example, each session adds 30 minutes to your weekly total. You choose the rating.</p>
           </div>
         </figure>
       </section>
 
       <section className="about-workflow" aria-labelledby="workflow-title">
-        <div className="figure-label">Method 01</div>
-        <h2 id="workflow-title">
-          From a <span>session</span> to a study plan.
-        </h2>
+        <div className="figure-label">The sample week</div>
+        <h2 id="workflow-title">What sets a <span>reminder?</span></h2>
+        <p className="about-rule">
+          A subject is due when {DUE_AFTER_DAYS} calendar days have passed since you last studied it.
+          Your confidence rating doesn’t change that date. You can always revise sooner.
+        </p>
         <ol className="about-steps">
           <li className="about-step">
-            <span className="about-step-num">01</span>
             <div>
-              <h3>Log a session</h3>
-              <p>Record the date, subject, minutes and confidence.</p>
+              <h3>Thursday</h3>
+              <p>You study {science.subject} for {formatDuration(science.minutes)} and give yourself a low confidence rating.</p>
             </div>
-            <div className="about-step-demo">
-              <span className="about-pill">
-                {added.subject} · {formatDuration(added.minutes)} · {added.confidence}/5
-              </span>
-            </div>
+            <div className="about-step-demo"><Confidence value={science.confidence} /></div>
           </li>
           <li className="about-step">
-            <span className="about-step-num">02</span>
             <div>
-              <h3>Check your week</h3>
-              <p>See how your last seven days add up.</p>
+              <h3>Sunday morning</h3>
+              <p>Your last {science.subject} session was {science.daysAgo} days ago. The reminder appears even if you studied other subjects.</p>
             </div>
-            <div className="about-step-demo">
-              <div className="about-step-progress">
-                <div className="sample-metric">
-                  <span>
-                    <b>{formatDuration(updatedTotal)}</b> of {formatDuration(goal)}
-                  </span>
-                  <strong>{updatedProgress.percent}</strong>
-                </div>
-                <div className="week-track" aria-hidden="true">
-                  <i style={{ width: `${updatedProgress.fill}%` }} />
-                </div>
-              </div>
-            </div>
+            <div className="about-step-demo">{reminder && `${reminder.subject} due for revision`}</div>
           </li>
           <li className="about-step">
-            <span className="about-step-num">03</span>
             <div>
-              <h3>Choose what to revise</h3>
-              <p>A subject becomes due after {DUE_AFTER_DAYS} calendar days without a session.</p>
+              <h3>After Sunday’s session</h3>
+              <p>You spend {formatDuration(added.minutes)} on {added.topic} and feel more confident.
+                {revised && ' The new session clears the reminder.'} Thursday’s {lowest.rating}/5 stays in your history.</p>
             </div>
-            <div className="about-step-demo">
-              <span className="about-revised">
-                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="M12 5v7h6" />
-                </svg>
-                {revised ? `${added.subject} revised today` : `${added.subject} is due for revision`}
-              </span>
-            </div>
+            <div className="about-step-demo"><Confidence value={added.confidence} /></div>
           </li>
         </ol>
       </section>
 
       <section className="about-maths" aria-labelledby="maths-title">
-        <div className="figure-label">Method 02</div>
-        <h2 id="maths-title">
-          How the <span>numbers</span> work.
-        </h2>
+        <div className="figure-label">Weekly progress</div>
+        <h2 id="maths-title">Where does <span>{updatedProgress.percent}</span> come from?</h2>
         <div className="about-sheet maths-sheet">
           <div className="maths-window">
             <h3>Rolling seven days</h3>
@@ -110,35 +86,23 @@ export function About() {
                 );
               })}
             </ol>
-            <p>Today and the six local calendar dates before it. Tomorrow, Monday drops out.</p>
+            <p>Today is Sunday in this example. Tally counts today and the previous six days on your local calendar. Tomorrow, the new Monday replaces last Monday.</p>
           </div>
           <div className="maths-formula">
-            <h3>Weekly progress</h3>
+            <h3>Adding {formatDuration(added.minutes)} of Science</h3>
+            <p>Before Motion, you had {total} of {goal} minutes ({progress.percent}). The session brings you to {updatedTotal} minutes.</p>
             <p className="maths-equation">
               {updatedTotal} ÷ {goal} × 100 = {updatedProgress.percent}
             </p>
-            <p>Minutes studied ÷ goal minutes × 100</p>
             <div className="week-track" aria-hidden="true">
               <i style={{ width: `${updatedProgress.fill}%` }} />
             </div>
           </div>
         </div>
-        <div className="maths-notes">
-          <div>
-            <h3>Rounding</h3>
-            <p>
-              Percentages round down to a whole number. When you pass your goal — say 120% — the number keeps
-              climbing while the bar stops at 100%.
-            </p>
-          </div>
-          <div>
-            <h3>Confidence</h3>
-            <p>
-              Your lowest rating stays in your history as the subject’s minimum, even after a higher session. When a
-              subject becomes due depends only on its last study date, not its confidence.
-            </p>
-          </div>
-        </div>
+        <p className="maths-note">
+          Tally rounds down to a whole percent. For example, 723 minutes against a {goal}-minute goal
+          works out to 120.5%. You see 120%, and the bar stops at 100%.
+        </p>
       </section>
 
       <section className="about-closing" aria-labelledby="privacy-title">
@@ -148,12 +112,12 @@ export function About() {
               <Lock />
             </div>
             <h2 id="privacy-title">
-              Where your <span>records</span> live.
+              What stays on <span>this device?</span>
             </h2>
             <p>
-              Your study records stay in this browser profile, scoped to this site. Clearing site data can erase them.
+              Tally saves your study records for this site in the browser profile you’re using. Clearing site data can erase those records.
             </p>
-            <p className="about-privacy-note">No account, cloud backup or cross-device sync.</p>
+            <p className="about-privacy-note">There’s no account, cloud backup or sync between devices.</p>
           </div>
           <div className="about-creator">
             <h2 id="creator-title">
