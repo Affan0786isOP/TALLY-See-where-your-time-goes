@@ -6,6 +6,8 @@ export const shellStorage: ShellStorage = {
   load: store.load,
   verifyCsvSnapshot: store.verifyCsvSnapshot,
   observePrimaryChange: store.observePrimaryChange,
+  verifyComparisonSnapshot: store.verifyComparisonSnapshot,
+  observeComparisonChange: store.observeComparisonChange,
   resetConfirmed: store.resetConfirmed,
   retryBackupRemoval: store.retryBackupRemoval,
   savePublicTheme: store.savePublicTheme,

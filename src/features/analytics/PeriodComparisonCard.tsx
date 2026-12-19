@@ -24,7 +24,7 @@ function PeriodRow({ label, range, period, scale }: {
         <time dateTime={range.through}>{formatDateLong(range.through)}</time>
       </dd>
       <dd className="period-comparison__total" data-logged={logged || undefined}>
-        {logged ? formatDuration(period.minutes) : period ? 'No sessions logged' : 'Records unavailable'}
+        {logged ? formatDuration(period.minutes) : period ? 'No saved sessions for these dates' : 'Records unavailable'}
         {logged && scale > 0 && (
           <svg aria-hidden="true" focusable="false" className="period-comparison__bar" viewBox="0 0 100 4" preserveAspectRatio="none">
             <rect className="period-comparison__track" width="100" height="4" />
@@ -48,11 +48,12 @@ export function PeriodComparisonCard({ comparison }: { comparison: PeriodCompari
   return (
     <section className="period-comparison" aria-labelledby={id}>
       <h2 id={id}>Study time comparison</h2>
+      <p className="period-comparison__note">Saved sessions for this site in this browser profile.</p>
       {comparison.kind === 'invalid-date' ? (
         <p>The local date could not be verified. A study time comparison isn’t available.</p>
       ) : (
         <>
-          {comparison.kind === 'unavailable' && <p>Saved records couldn’t be read, so no totals are shown.</p>}
+          {comparison.kind === 'unavailable' && <p>Comparison unavailable. Saved records could not be verified. Reload to check again.</p>}
           <dl className="period-comparison__periods">
             <PeriodRow label="Last 7 days" range={comparison.current} period={ready?.current} scale={scale} />
             <PeriodRow label="Previous 7 days" range={comparison.previous} period={ready?.previous} scale={scale} />

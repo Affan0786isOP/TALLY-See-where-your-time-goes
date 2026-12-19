@@ -9,6 +9,8 @@
   border-radius: var(--radius-surface);
 }
 
+.history-empty + .period-comparison { margin-block: var(--space-4); }
+
 .period-comparison :where(h2, p, dl, dd) {
   margin: 0;
 }

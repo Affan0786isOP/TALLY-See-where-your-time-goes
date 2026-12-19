@@ -8,6 +8,8 @@ Affan paused at 2:28 p.m. IST and resumed work at 2:36 p.m. IST on 19 December. 
 
 ## Enabled in the branch app
 
+- Dashboard compares saved sessions in two adjacent seven-day windows. It shows no numbers when the local view cannot be verified; a relevant peer change requires a fresh load. [Scope and evidence](roadmap-sprint-period-comparison-card.md#mounted-saved-sessions-comparison).
+
 - Dashboard exports all confirmed sessions; History exports exactly the visible matched rows. Known unsafe/partial/stale data refuses the download. CSV is local and does not modify records or backups. [Partial recovery labels](roadmap-sprint-partial-recovery-copy.md) make clear when summaries are based only on recovered sessions. See [CSV verification](roadmap-sprint-csv-stale-guard.md) and the [spreadsheet import guide](../csv-import.md).
 - Observed peer changes prevent known stale edits, resets and backup retries; a study form keeps its draft. These checks do not coordinate simultaneous writers or old code. Goal validation, phone filter keyboard focus, unreadable-storage copy and status announcements received targeted improvements.
 - [Manual revision shortcut](roadmap-sprint-revision-shortcut.md) prefills only the highest-priority subject and uses manual Save. [Exam validation focus](roadmap-sprint-exam-validation-focus.md) attaches the error before moving focus. The [Session](roadmap-sprint-session-sheet-reflow.md) and [Exam](roadmap-sprint-exam-header-reflow.md) headers wrap when large text needs space.
@@ -21,7 +23,7 @@ Affan paused at 2:28 p.m. IST and resumed work at 2:36 p.m. IST on 19 December. 
 - Focus clock, isolated IndexedDB, frozen review, test-only consent and App navigation. The [clean browser restart test](roadmap-sprint-focus-full-restart.md) verifies a pre-deadline countdown in a disposable Chromium profile. The [pending review fixture](roadmap-sprint-focus-pending-review.md) verifies one completed fictional review without a History write. No default Focus route or timer-to-History write.
 - Versioned study-profile receipts, sealed synthetic snapshots and test-only guarded Add. No actual migration or live-copy promise.
 - v1.4 file envelope, validation, backup preview and Undo/reminder eligibility. No normal app backup, Restore, Undo or automatic reminders.
-- [v1.5 comparison card](roadmap-sprint-period-comparison-card.md), [v1.7 Compact experiment](../../tests/fixtures/density-preview/README.md), and [v1.8 study-return recap](roadmap-sprint-study-return.md). Study comparison and recap need a confirmed read source and a placement decision. The [weekly eligibility fixture](roadmap-sprint-period-comparison-card.md#read-source-eligibility-is-fixture-only) models refusal of incomplete histories; the actual Dashboard source is not wired. The Compact savings do not justify storing a preference now.
+- [v1.7 Compact experiment](../../tests/fixtures/density-preview/README.md), and [v1.8 study-return recap](roadmap-sprint-study-return.md). The private recap still needs a confirmed read source and a placement decision. The Compact savings do not justify storing a preference now.
 
 ## Gate before normal shared writes
 

@@ -402,3 +402,55 @@ it('B1: confirmed reset clears exams', () => {
   expect(keys.has(primary)).toBe(false);
   expect(store.load()).toMatchObject({ exams: [], hasStudyToolsData: false });
 });
+
+it('checks only the exact ordered saved rows without writing', () => {
+  const { store, io } = fixture(JSON.stringify({ ...data, sessions: [maths, science] }));
+  expect(store.verifyComparisonSnapshot([maths, science])).toBe(false);
+  store.load();
+  expect(store.verifyComparisonSnapshot([{ ...maths }, { ...science }])).toBe(true);
+  expect(store.verifyComparisonSnapshot([science, maths])).toBe(false);
+  expect(store.verifyComparisonSnapshot([maths])).toBe(false);
+  expect(store.verifyComparisonSnapshot([{ ...maths, minutes: 40 }, science])).toBe(false);
+  expect(io.setItem).not.toHaveBeenCalled();
+  expect(io.removeItem).not.toHaveBeenCalled();
+});
+
+it.each([undefined, JSON.stringify(data)])('rejects a remaining or unreadable recovery copy (%s)', raw => {
+  const { store, keys, io } = fixture(raw);
+  keys.set(backup, 'original');
+  const opened = store.load();
+  expect(store.verifyComparisonSnapshot(opened.sessions)).toBe(false);
+  keys.delete(backup);
+  expect(store.verifyComparisonSnapshot(opened.sessions)).toBe(true);
+  io.getItem.mockImplementation(key => key === backup ? fail() : keys.get(key) ?? null);
+  expect(store.verifyComparisonSnapshot(opened.sessions)).toBe(false);
+  expect(io.setItem).not.toHaveBeenCalled();
+  expect(io.removeItem).not.toHaveBeenCalled();
+});
+
+it('does not let identical bytes re-enable comparison after a trusted relevant event', () => {
+  const original = JSON.stringify(data);
+  const { store, io } = fixture(original);
+  const rows = store.load().sessions;
+  const event = (key: string | null, isTrusted: boolean, storageArea: unknown = io) =>
+    ({ key, isTrusted, storageArea }) as unknown as StorageEvent;
+  expect(store.observeComparisonChange(event(primary, false))).toBe(false);
+  expect(store.observeComparisonChange(event('unrelated', true))).toBe(false);
+  expect(store.observeComparisonChange(event(primary, true, {}))).toBe(false);
+  expect(store.verifyComparisonSnapshot(rows)).toBe(true);
+  expect(store.observeComparisonChange(event(backup, true))).toBe(true);
+  expect(store.verifyComparisonSnapshot(rows)).toBe(false);
+  const fresh = createLocalStorage(() => io);
+  expect(fresh.verifyComparisonSnapshot(fresh.load().sessions)).toBe(true);
+});
+
+it('refuses an observed byte mismatch even if the old bytes reappear', () => {
+  const original = JSON.stringify(data);
+  const { store, keys } = fixture(original);
+  const rows = store.load().sessions;
+  expect(store.verifyComparisonSnapshot(rows)).toBe(true);
+  keys.set(primary, JSON.stringify({ ...data, sessions: [science] }));
+  expect(store.verifyComparisonSnapshot(rows)).toBe(false);
+  keys.set(primary, original);
+  expect(store.verifyComparisonSnapshot(rows)).toBe(false);
+});

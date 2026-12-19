@@ -15,6 +15,8 @@ export type ShellStorage = {
   };
   verifyCsvSnapshot?(event?: StorageEvent): boolean;
   observePrimaryChange?(event: StorageEvent): boolean;
+  verifyComparisonSnapshot?(shown: readonly Session[]): boolean;
+  observeComparisonChange?(event: StorageEvent): boolean;
   resetConfirmed?(): 'success' | 'incomplete' | 'failed';
   retryBackupRemoval?(): boolean;
   savePublicTheme?(theme: ThemePref): boolean;
@@ -101,6 +103,7 @@ export function useShell(storage: ShellStorage) {
   const [goalMinutes, setGoalMinutes] = useState(initial.goalMinutes);
   const [exams, setExams] = useState(initial.exams ?? []);
   const [writeNotice, setWriteNotice] = useState<string | null>(null);
+  const [comparisonReadEpoch, setComparisonReadEpoch] = useState(0);
   const [csvReloadNeeded, setCsvReloadNeeded] = useState(() => storage.verifyCsvSnapshot?.() === false);
   const checkCsv = useCallback((event?: StorageEvent) => {
     const current = storage.verifyCsvSnapshot?.(event) ?? true;
@@ -133,6 +136,7 @@ export function useShell(storage: ShellStorage) {
       if (storage.saveTheme(next)) {
         setThemeNotice(null);
       } else {
+        setComparisonReadEpoch(n => n + 1);
         const notice = storage.load().notice;
         setThemeNotice(notice && notice !== initial.notice
           ? notice
@@ -146,6 +150,7 @@ export function useShell(storage: ShellStorage) {
   const saveSessions = useCallback(
     (next: Session[]) => {
       if (!storage.saveSessions(next)) {
+        setComparisonReadEpoch(n => n + 1);
         const notice = storage.load().notice;
         setWriteNotice(notice && notice !== initial.notice ? notice : null);
         return false;
@@ -167,6 +172,7 @@ export function useShell(storage: ShellStorage) {
   const saveGoal = useCallback(
     (next: number) => {
       if (!storage.saveGoal(next)) {
+        setComparisonReadEpoch(n => n + 1);
         const notice = storage.load().notice;
         setWriteNotice(notice && notice !== initial.notice ? notice : null);
         return false;
@@ -181,6 +187,7 @@ export function useShell(storage: ShellStorage) {
   const saveExams = useCallback(
     (next: Exam[]) => {
       if (!storage.saveExams?.(next)) {
+        setComparisonReadEpoch(n => n + 1);
         const notice = storage.load().notice;
         setWriteNotice(notice && notice !== initial.notice ? notice : null);
         return false;
@@ -207,6 +214,7 @@ export function useShell(storage: ShellStorage) {
 
   function clearData(): 'success' | 'incomplete' | 'failed' {
     const result = storage.resetConfirmed?.() ?? 'failed';
+    setComparisonReadEpoch(n => n + 1);
     const next = storage.load();
     setInitial(next);
     if (result === 'failed') return result;
@@ -221,6 +229,7 @@ export function useShell(storage: ShellStorage) {
 
   function retryBackup() {
     const removed = storage.retryBackupRemoval?.() ?? false;
+    setComparisonReadEpoch(n => n + 1);
     setInitial(storage.load());
     return removed;
   }
@@ -228,7 +237,7 @@ export function useShell(storage: ShellStorage) {
   return {
     pref, resolved, choose, sessions, goalMinutes, saveSessions, publishGuardedSessions, saveGoal, exams, saveExams,
     examsReadable: snapshot.examsReadable ?? true,
-    sampleBlock, loadSample, clearData, retryBackup, backupPending: snapshot.backupPending ?? false,
+    sampleBlock, loadSample, clearData, retryBackup, comparisonReadEpoch, backupPending: snapshot.backupPending ?? false,
     loadFailed: initial.loadFailed ?? false,
     studyWritable: !initial.loadFailed && !snapshot.loadFailed && snapshot.writable !== false,
     // A partially recovered view can show rows without proving that the export is complete.

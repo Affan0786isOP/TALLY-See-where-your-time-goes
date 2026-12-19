@@ -43,20 +43,20 @@ it('renders a day rollover from the caller supplied result without an announceme
 it('omits delta and both bars when either period has no recorded minutes', () => {
   const { container, rerender } = render(<PeriodComparisonCard comparison={derive([periodSessions[4]!])} />);
   expect(screen.getByText('1 h')).toBeVisible();
-  expect(screen.getByText('No sessions logged')).toBeVisible();
+  expect(screen.getByText('No saved sessions for these dates')).toBeVisible();
   expect(screen.queryByText(/more logged|less logged|same time/i)).not.toBeInTheDocument();
   expect(container.querySelector('svg')).toBeNull();
   rerender(<PeriodComparisonCard comparison={derive([])} />);
-  expect(screen.getAllByText('No sessions logged')).toHaveLength(2);
+  expect(screen.getAllByText('No saved sessions for these dates')).toHaveLength(2);
   expect(screen.queryByText('0 min')).not.toBeInTheDocument();
 });
 
 it('distinguishes unreadable records from no sessions and invalid dates', () => {
   const { container, rerender } = render(<PeriodComparisonCard comparison={compareStudyPeriods({ kind: 'unavailable' }, PERIOD_TODAY)} />);
   expect(screen.getAllByText('Records unavailable')).toHaveLength(2);
-  expect(screen.getByText(/couldn’t be read/)).toBeVisible();
+  expect(screen.getByText(/could not be verified/)).toBeVisible();
   expect(screen.getByText('13 December 2026')).toBeVisible();
-  expect(screen.queryByText('No sessions logged')).not.toBeInTheDocument();
+  expect(screen.queryByText('No saved sessions for these dates')).not.toBeInTheDocument();
   expect(container.querySelector('svg')).toBeNull();
   rerender(<PeriodComparisonCard comparison={derive(periodSessions, '2026-12-32')} />);
   expect(screen.getByText(/local date could not be verified/)).toBeVisible();

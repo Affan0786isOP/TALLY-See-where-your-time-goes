@@ -958,7 +958,7 @@ html:has(.modal-backdrop) {
   .dashboard > :is(.streak, .next-exam, [aria-labelledby='subjects-title']), .revision > section {
     padding: 20px 24px;
   }
-  .dashboard > .data-controls, .dashboard > .next-exam {
+  .dashboard > .data-controls, .dashboard > .next-exam, .dashboard > .period-comparison {
     grid-column: 1 / -1;
     max-width: none;
   }

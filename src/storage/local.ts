@@ -49,6 +49,7 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
   let pendingBackup: string | null = null;
   // Sticky only in this adapter/tab. Observing a CSV conflict never changes stores.
   let exportStale = false;
+  let comparisonStale = false;
   let observedPrimaryChange = false;
   let observedPendingBackupChange = false;
 
@@ -110,6 +111,39 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
       exportStale = true;
     }
     return !exportStale;
+  }
+
+  // A delivered peer change invalidates this view even if its bytes later revert.
+  function observeComparisonChange(event: StorageEvent): boolean {
+    if (!event.isTrusted || (event.key !== primary && event.key !== backup && event.key !== null)) return false;
+    try {
+      if (event.storageArea !== access()) return false;
+    } catch {
+      return false;
+    }
+    comparisonStale = true;
+    return true;
+  }
+
+  // Read-only, best-effort verification, not a cross-tab transaction.
+  function verifyComparisonSnapshot(shown: readonly Session[]): boolean {
+    if (comparisonStale || !snapshot?.writable || snapshot.loadFailed) return false;
+    if (shown.length !== data.sessions.length || !shown.every((row, index) => {
+      const saved = data.sessions[index];
+      return saved && row.id === saved.id && row.createdAt === saved.createdAt
+        && row.studyDate === saved.studyDate && row.subject === saved.subject && row.topic === saved.topic
+        && row.minutes === saved.minutes && row.confidence === saved.confidence;
+    })) return false;
+    try {
+      const io = access();
+      if (io.getItem(primary) !== raw) {
+        comparisonStale = true;
+        return false;
+      }
+      return io.getItem(backup) === null;
+    } catch {
+      return false;
+    }
   }
 
   function publish(writable: boolean, notice: string | null, loadFailed = false, examSource: 'derive' | 'unavailable' = 'derive'): Snapshot {
@@ -293,5 +327,5 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
     }
   }
 
-  return { load, save, verifyCsvSnapshot, observePrimaryChange, savePublicTheme, saveTheme: (theme: Theme) => save({ ...load(), theme }), saveExams, resetConfirmed, retryBackupRemoval };
+  return { load, save, verifyCsvSnapshot, observePrimaryChange, verifyComparisonSnapshot, observeComparisonChange, savePublicTheme, saveTheme: (theme: Theme) => save({ ...load(), theme }), saveExams, resetConfirmed, retryBackupRemoval };
 }

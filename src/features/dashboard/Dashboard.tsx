@@ -3,6 +3,8 @@ import { type Exam, countdownLabel, daysUntil, nextExam } from '../../domain/exa
 import { computeStreak, weekStrip } from '../../domain/streak';
 import { formatDateLong } from '../../domain/calendar';
 import { analytics } from '../../domain/analytics';
+import { compareStudyPeriods, type PeriodComparisonSource } from '../../domain/periodComparison';
+import { PeriodComparisonCard } from '../analytics/PeriodComparisonCard';
 import { dueSentence, dueSubjects, goalFeedback } from '../../domain/reminders';
 import { formatDuration, goalProgress, weekDates, weekMinutes } from '../../domain/week';
 import type { Session } from '../../domain/session';
@@ -18,6 +20,7 @@ type Props = {
   // Saved sessions could not be loaded: say so instead of showing an empty week.
   unavailable: boolean;
   partialSessionRecovery?: boolean;
+  comparison?: PeriodComparisonSource;
   csvReadable?: boolean;
   csvGuard?: CsvGuard;
   paused?: boolean;
@@ -126,7 +129,7 @@ function DataControls({
   );
 }
 
-export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailable, partialSessionRecovery = false, csvReadable = !unavailable, csvGuard, paused = false, onEditGoal, onLogRevision, data }: Props) {
+export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailable, partialSessionRecovery = false, comparison, csvReadable = !unavailable, csvGuard, paused = false, onEditGoal, onLogRevision, data }: Props) {
   const studied = weekMinutes(sessions, today);
   const feedback = goalFeedback(studied, goalMinutes);
   const due = dueSubjects(sessions, today);
@@ -141,6 +144,7 @@ export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailabl
           <h2>Saved sessions could not be shown</h2>
           <p>Your saved sessions could not be loaded, so no progress is shown here. See the notice above.</p>
         </section>
+        {comparison && <PeriodComparisonCard comparison={compareStudyPeriods({ kind: 'unavailable' }, today)} />}
         <DataControls {...data} exportSessions={null} />
       </>
     );
@@ -301,6 +305,7 @@ export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailabl
         )}
       </section>
 
+      {comparison && <PeriodComparisonCard comparison={compareStudyPeriods(comparison, today)} />}
       <DataControls {...data} exportSessions={csvReadable ? sessions : null} csvGuard={csvGuard} />
     </div>
   );

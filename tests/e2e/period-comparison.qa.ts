@@ -55,13 +55,13 @@ for (const theme of ['light', 'dark'] as const) {
     }
 
     await page.goto(`${fixture}?theme=${theme}&scenario=empty`);
-    await expect(card.getByText('No sessions logged', { exact: true })).toHaveCount(2);
+    await expect(card.getByText('No saved sessions for these dates', { exact: true })).toHaveCount(2);
     await expect(card.locator('svg')).toHaveCount(0);
     await expect(card.getByText(/more logged|less logged|same time/i)).toHaveCount(0);
 
     await page.goto(`${fixture}?theme=${theme}&scenario=unavailable`);
     await expect(card.getByText('Records unavailable', { exact: true })).toHaveCount(2);
-    await expect(card.getByText('No sessions logged', { exact: true })).toHaveCount(0);
+    await expect(card.getByText('No saved sessions for these dates', { exact: true })).toHaveCount(0);
     await expect(card.locator('svg')).toHaveCount(0);
   });
 }

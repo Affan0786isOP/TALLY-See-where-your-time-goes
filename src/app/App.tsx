@@ -3,6 +3,7 @@ import { createPortal, flushSync } from 'react-dom';
 import { type Entry } from '../domain/entry';
 import { hasConflict, isSession, type Session } from '../domain/session';
 import { formatDuration, weekMinutes } from '../domain/week';
+import type { PeriodComparisonSource } from '../domain/periodComparison';
 import { Dashboard } from '../features/dashboard/Dashboard';
 import { GoalEditor } from '../features/dashboard/GoalEditor';
 import { dayText, sessionLabel } from '../features/history/group';
@@ -64,6 +65,15 @@ export function App({ storage = shellStorage, now = realNow, guardedAddSession, 
     return () => window.removeEventListener('storage', onStorage);
   }, [storage]);
 
+  const [comparisonInvalidStorage, setComparisonInvalidStorage] = useState<ShellStorage>();
+  useLayoutEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (storage.observeComparisonChange?.(event)) setComparisonInvalidStorage(storage);
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [storage]);
+
   const guardRef = useRef<ExitGuard | null>(null);
   const route = useHashRoute(resume => guardRef.current?.(resume) ?? true, availableRoutes);
   const home = route === 'home' || route === 'about';
@@ -78,17 +88,40 @@ export function App({ storage = shellStorage, now = realNow, guardedAddSession, 
 
   return home ? <Home route={route} storage={storage} /> :
     <StudyApp storage={storage} now={now} route={route} guardRef={guardRef} guardedAddSession={guardedAddSession}
-      observedPeerChange={observedConflictStorage === storage} FocusFixture={FocusFixture} availableRoutes={availableRoutes} />;
+      observedPeerChange={observedConflictStorage === storage} comparisonPeerChange={comparisonInvalidStorage === storage} FocusFixture={FocusFixture} availableRoutes={availableRoutes} />;
 }
 
 type ExitGuard = (resume: () => void) => boolean;
 
-function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPeerChange, FocusFixture, availableRoutes }: {
+function useComparisonRead(storage: ShellStorage, sessions: readonly Session[], eligible: boolean, epoch: number): PeriodComparisonSource {
+  const [verified, setVerified] = useState<{ storage: ShellStorage; sessions: readonly Session[]; epoch: number } | null>(null);
+  useLayoutEffect(() => {
+    if (!eligible || !storage.verifyComparisonSnapshot) return;
+    const view = { storage, sessions, epoch };
+    const refresh = () => setVerified(storage.verifyComparisonSnapshot?.(sessions) ? view : null);
+    const onVisibility = () => { if (document.visibilityState === 'visible') refresh(); };
+    refresh();
+    window.addEventListener('focus', refresh);
+    window.addEventListener('pageshow', refresh);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('focus', refresh);
+      window.removeEventListener('pageshow', refresh);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [storage, sessions, eligible, epoch]);
+  return eligible && verified?.storage === storage && verified.sessions === sessions && verified.epoch === epoch
+    ? { kind: 'confirmed-sessions', sessions }
+    : { kind: 'unavailable' };
+}
+
+function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPeerChange, comparisonPeerChange, FocusFixture, availableRoutes }: {
   storage: ShellStorage;
   now: () => Date;
   route: Route;
   guardRef: React.RefObject<ExitGuard | null>;
   observedPeerChange: boolean;
+  comparisonPeerChange: boolean;
   guardedAddSession?: GuardedAddSession;
   FocusFixture?: ComponentType;
   availableRoutes: readonly Route[];
@@ -172,9 +205,11 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPe
   });
   const {
     resolved, choose, sessions, goalMinutes, saveSessions, publishGuardedSessions, saveGoal, exams, saveExams, examsReadable, loadFailed, studyWritable, csvReadable, csvGuard, notices,
-    sampleBlock, loadSample, clearData, backupPending, retryBackup,
+    sampleBlock, loadSample, clearData, backupPending, retryBackup, comparisonReadEpoch,
   } = useShell(storage);
   const partialSessionRecovery = loadFailed && sessions.length > 0;
+  const comparison = useComparisonRead(storage, sessions,
+    route === 'dashboard' && !guardedAddSession && !comparisonPeerChange && studyWritable && !loadFailed && !backupPending, comparisonReadEpoch);
   // Export availability does not authorize a write.
   const canLogRevision = studyWritable && !observedPeerChange
     && window.isSecureContext && typeof crypto.randomUUID === 'function';
@@ -404,6 +439,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPe
           <Dashboard
             paused={locked}
             partialSessionRecovery={partialSessionRecovery}
+            comparison={comparison}
             sessions={sessions} exams={exams} goalMinutes={goalMinutes} today={today} unavailable={loadFailed && sessions.length === 0} csvReadable={csvReadable} csvGuard={csvGuard}
             onEditGoal={() => { setSaved(null); setGoalOpen(true); }}
             onLogRevision={canLogRevision ? openAdd : undefined}

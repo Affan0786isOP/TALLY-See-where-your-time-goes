@@ -6,6 +6,7 @@
 
 Affan paused at 2:28 p.m. IST and resumed work at 2:36 p.m. IST on 19 December. The same private branch and local-only limits apply. See the [final local results](docs/planning/roadmap-sprint-review.md#full-browser-rerun-after-the-focus-fix) and [open items](docs/planning/roadmap-sprint-checkpoint.md). This is not a release.
 
+- Dashboard compares saved sessions in two adjacent seven-day windows. It shows no numbers when the local view cannot be verified; a relevant peer change requires a fresh load.
 - Download a CSV of all confirmed sessions on Dashboard or the displayed matches in History. Known stale, invalid, or incomplete data refuses the download rather than exporting a different set.
 - Open the normal study form directly from the first due revision reminder. Only the subject is prefilled; nothing is saved automatically.
 - Keep a draft when another tab’s detected change prevents a save. A detected change also blocks unsafe reset or recovery retry. These are not guarantees against simultaneous saves.
@@ -15,7 +16,7 @@ Affan paused at 2:28 p.m. IST and resumed work at 2:36 p.m. IST on 19 December. 
 - Pressing Enter on Manage exams moves keyboard focus to the Study tools heading; primary navigation keeps its existing focus behavior.
 - The Confidence field explains which end of the scale is low and high to assistive technology, alongside any validation error.
 - At larger text sizes, Session and Exam headers wrap where needed without shrinking controls or changing the save flow.
-- Focus, backup/restore/Undo, weekly comparison, Compact spacing, private recap and offscreen History layout remain isolated proofs, not release features. See the [sprint checkpoint](docs/planning/roadmap-sprint-checkpoint.md).
+- Focus, backup/restore/Undo, Compact spacing, private recap and offscreen History layout remain isolated proofs, not release features. See the [sprint checkpoint](docs/planning/roadmap-sprint-checkpoint.md).
 
 ### 1.2.1 — About
 
