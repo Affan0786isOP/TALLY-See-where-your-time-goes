@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+### 1.2.0 — Home and About
+
 - Open Home on a first visit and Dashboard when sessions or exams are saved. Existing direct study links still work.
 - See the start of the weekly review alongside the opening on laptops. Home now explains that records stay in the browser and no account is needed.
 - Follow the three-day Science reminder into the example session on Motion. The phone review keeps the weekly goal on one line when space allows and separates weekday labels at larger text sizes.

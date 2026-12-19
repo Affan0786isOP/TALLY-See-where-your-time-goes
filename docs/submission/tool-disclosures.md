@@ -1,6 +1,8 @@
 # Tally tool disclosures
 
-## v1.2.0 working branch
+## v1.2.0 integration candidate
+
+OpenAI Codex prepared the package metadata and release documentation and used GitHub, Composio, npm and Playwright for repository inspection and local verification. PR #18 records the verification results.
 
 Affan supplied the visual references. T3 Code coordinated Codex Astra for integration and tests, Claude Sonnet for the Home story and Gemini Hydrogen for About. Codebase Memory supported source navigation. The checked-in DevForge collections guided layout, reference comparison, motion and review. The application ships no generation service or reference screenshots.
 

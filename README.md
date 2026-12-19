@@ -10,7 +10,7 @@ Version 1.1.1 adds a single light and dark mode toggle with a circular reveal fr
 
 Scroll past 40 pixels to shrink the header into a floating bar. Scroll back to 40 pixels or less to expand it. With reduced motion enabled, the bar stays expanded. On short screens or with enlarged text, it scrolls away to leave room for the page. The theme icon stays still when the circular reveal finishes.
 
-## Home and About on the working branch
+## Home and About in v1.2.0 (unreleased)
 
 A first visit opens Home. **How it works** follows a fictional week through one more Science session. About explains the calculations, confidence history and browser storage. **Open TALLY** takes you to Dashboard. Neither public page loads samples into your records.
 

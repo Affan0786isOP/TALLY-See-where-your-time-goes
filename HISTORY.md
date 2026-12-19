@@ -22,6 +22,9 @@ The [working plan](docs/planning/v1.2.0-home-and-about.md) and [review handoff](
 | 68033a4 | Combined Science session, progress and revision result with responsive reading order and enlarged-text coverage |
 | ab6fe6a | Responsive Home overview of History, Study streak and Exams with layout and storage checks |
 | e1c94f3 | Compact Home closing, site-data warning, enlarged footer spacing fix and Open TALLY interaction contrast |
+| f15db80 | Refresh the Home gallery and record phase 5 verification |
+
+Affan approved Home and About at f15db80 for integration on 19 December 2026. [PR #18](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/pull/18) tracks version preparation and local checks. [PR #19](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/pull/19) tracks the full series. Publication and tags wait for final verification on main.
 
 ## Source records
 
