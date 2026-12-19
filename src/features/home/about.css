@@ -102,6 +102,7 @@
 
 .home .about-workflow h2,
 .home .about-maths h2 {
+  text-wrap: balance;
   font: 540 min(4.1vw, 3.625rem)/1.07 Newsreader, Georgia, serif;
   font-style: normal;
   letter-spacing: -.04em;
@@ -218,7 +219,7 @@
 }
 
 .home .about-closing {
-  padding-block: clamp(3.5rem, 8vh, 6rem) clamp(4rem, 9vh, 6.5rem);
+  padding-bottom: 2.5rem;
 }
 
 .home .about-closing-grid {
@@ -275,7 +276,7 @@
 .home .about-cta {
   display: flex;
   justify-content: center;
-  margin-top: clamp(2.5rem, 6vh, 4rem);
+  margin-top: 2rem;
 }
 
 .home .about-cta a.open-tally {
@@ -307,7 +308,7 @@
   }
 
   .home .about-closing {
-    padding-block: 2.5rem 3.5rem;
+    padding-bottom: 1.5rem;
   }
 
   .home .about-workflow h2,

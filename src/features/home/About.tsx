@@ -32,7 +32,7 @@ export function About() {
                 <Confidence value={1} />
               </li>
             </ul>
-            <p className="compare-note">Each session adds 30 minutes to your weekly total. You choose the rating.</p>
+            <p className="compare-note">In this separate example, each session adds 30 minutes to your weekly total. You choose the rating.</p>
           </div>
         </figure>
       </section>
@@ -112,12 +112,12 @@ export function About() {
               <Lock />
             </div>
             <h2 id="privacy-title">
-              Where your <span>records</span> live.
+              What stays on <span>this device?</span>
             </h2>
             <p>
-              Your study records stay in this browser profile, scoped to this site. Clearing site data can erase them.
+              Tally saves your study records for this site in the browser profile you’re using. Clearing site data can erase those records.
             </p>
-            <p className="about-privacy-note">No account, cloud backup or cross-device sync.</p>
+            <p className="about-privacy-note">There’s no account, cloud backup or sync between devices.</p>
           </div>
           <div className="about-creator">
             <h2 id="creator-title">
