@@ -112,3 +112,7 @@ The matrix covers selected core, public, exam and navigation workflows; it is no
 Pressing Enter on the Dashboard’s Manage exams link used to remove the focused element and leave focus on the document body. The regression failed at the destination-heading focus check in all six browser/width combinations on the baseline. The fix moves focus to the existing Study tools heading only on a Dashboard-to-Study-tools transition when focus would otherwise be lost and the app is not modal-locked. The next Tab reaches Add exam. Desktop primary navigation and mobile drawer focus follow their existing paths. A fictional-profile test checks that the exact study storage is unchanged.
 
 Contributor-pinned Node 24.18.0/npm 11.16.0: `npm run check` passed (834 tests in 55 files), and 48 focused browser cases passed across 320/1280 px in Chromium, Firefox and WebKit, including two new checks per combination. The wider 300-case run above preceded this runtime change. These are browser focus checks, not spoken screen-reader or physical-device results.
+
+### Full browser rerun after the focus fix
+
+On runtime commit `fb1978b3ddd5730e0662fbeaf9f68bc000daad4f` with contributor-pinned Node 24.18.0, the complete local default Chromium run exited 0: **545 passed, 5 expected skips** (3.8 minutes). The separate Chromium/Firefox/WebKit regression run exited 0: **312 passed, no skips** (8.2 minutes). The two suites overlap. Local results only: no GitHub Actions, physical-device, hosted or submission verification. No experimental feature was enabled.
