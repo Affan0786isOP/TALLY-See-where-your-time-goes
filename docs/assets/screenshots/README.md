@@ -1,5 +1,8 @@
 # Tally · Candidate gallery
 
+
+[Dashboard redesign candidate · three states on desktop and mobile](v1.4.0/README.md)
+
 ## Unreleased sprint: Science before and after
 
 [See the matched mobile crops and capture notes](sprint-science/README.md), or [view them in the judge walkthrough](../../submission/README.md#mobile-evidence-the-same-fictional-profile-before-and-after). The older gallery below remains versioned.

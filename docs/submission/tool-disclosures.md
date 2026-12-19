@@ -71,3 +71,7 @@ Planning tools and earlier research are recorded in 8B §8.3B. Carry those forwa
 ## v1.3.1 navigation
 
 ChatGPT (Codex) used GitHub and Git to review and integrate the shared navigation change. Node.js 24.18.0, npm, Vitest and Playwright supported verification. Local Chromium runs used the @sparticuz/chromium binary outside the project dependencies.
+
+## Dashboard redesign candidate
+
+ChatGPT (Codex) used GitHub and Git for branch review, authored the dashboard UI, inline SVG and regression tests, and used Node.js, npm, Vitest and Playwright for verification. Local Chromium used an external @sparticuz/chromium executable. The captures show a fresh profile and fictional sample records. ImageMagick was used to review the layouts.
