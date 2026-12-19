@@ -4,6 +4,8 @@
 
 Affan supplied the visual references. T3 Code coordinated Codex Astra for integration and tests, Claude Sonnet for the Home story and Gemini Hydrogen for About. Codebase Memory supported source navigation. The checked-in DevForge collections guided layout, reference comparison, motion and review. The application ships no generation service or reference screenshots.
 
+Codex implemented the continuous Home revision. UIForge’s landing-page, UI craft and pixel-perfect guidance informed the closing layout, screenshot comparisons and interaction checks.
+
 Newsreader comes from Fontsource Variable under the [SIL Open Font License](../../public/fonts/newsreader-license.txt). DM Sans remains the app and numeric face. Verification uses local npm, Vitest, Playwright, axe and Lighthouse. See the [handoff](../planning/v1.2.0-handoff.md) for results.
 
 ## v1.1.2 development
