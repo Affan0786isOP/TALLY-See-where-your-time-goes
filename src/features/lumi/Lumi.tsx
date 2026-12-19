@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { formatDateLong } from '../../domain/calendar';
 import type { Exam } from '../../domain/exam';
 import { formatDuration } from '../../domain/week';
+import { CloudTip } from './CloudTip';
 import { localPlan } from './plan';
 
 type Props = Omit<Parameters<typeof localPlan>[0], 'available'> & {
@@ -10,12 +11,16 @@ type Props = Omit<Parameters<typeof localPlan>[0], 'available'> & {
 };
 
 export function Lumi({ exam, onLog, ...facts }: Props) {
+  const [expanded, setExpanded] = useState(false);
+  const endpoint = import.meta.env.VITE_LUMI_ENDPOINT;
   const [available, setAvailable] = useState(15);
   const { remaining, suggestion } = localPlan({ ...facts, available });
   return (
-    <details className="lumi" style={{ overflowWrap: 'anywhere', gridColumn: '1 / -1', marginTop: 'var(--space-4)', padding: '12px 0', borderBlock: '1px solid var(--line)' }}>
+    <details onToggle={event => {
+      if (event.target === event.currentTarget) setExpanded(event.currentTarget.open);
+    }} className="lumi" style={{ overflowWrap: 'anywhere', gridColumn: '1 / -1', marginTop: 'var(--space-4)', padding: '12px 0', borderBlock: '1px solid var(--line)' }}>
       <summary id="lumi-entry" style={{ cursor: 'pointer', fontWeight: 600, paddingBlock: 8 }}>Lumi · What should I study next?</summary>
-      <p className="muted">Local suggestions · Your study data stays on this device.</p>
+      <p className="muted">Local suggestions · Calculated on this device.</p>
       {suggestion ? <>
         <label>Time available{' '}
           <select value={available} onChange={event => setAvailable(Number(event.target.value))}>
@@ -34,6 +39,12 @@ export function Lumi({ exam, onLog, ...facts }: Props) {
             {remaining ? `${formatDuration(remaining)} left to reach your weekly goal.` : 'Weekly goal reached. Extra practice is optional.'}
           </p>
         </div>
+        {expanded && import.meta.env.VITE_LUMI_ENABLED === 'true'
+          && /^https:\/\/[a-z0-9.-]+\.workers\.dev\/coach$/.test(endpoint) && (
+          <CloudTip key={JSON.stringify([facts, available, exam])} endpoint={endpoint}
+            request={{ intent: 'revision', subject: 'A', minutes: suggestion.minutes,
+              reason: facts.due ? 'gap' : 'historical-low' }} />
+        )}
         <button type="button" className="text-button" onClick={() => onLog(suggestion.subject)}>Log {suggestion.subject}</button>{' '}
         <button type="button" className="text-button" onClick={() => onLog()}>Choose another subject</button>
       </> : <>

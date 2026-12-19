@@ -1,7 +1,15 @@
 # Lumi · TALLY’s AI study coach
 
-**Planning only · 19 December 2026**  
+**Implementation in progress · 19 December 2026**  
 Approved name: Lumi. Avatar reference: [Visi by joshkim456](https://github.com/joshkim456/visi). Approved architecture: Cloudflare Workers AI with GPT-OSS-20B and a local rules-based fallback. Avatar figure and final layout remain open. This plan starts from TALLY v1.3.0 on `feat/ai-study-coach`.
+
+## Branch implementation
+
+The Dashboard uses a local plan by default. The optional cloud path asks GPT-OSS-20B to choose a technique from three fixed options. TALLY supplies the final text. No model prose, tool calls or generated metrics enter the interface. The preview shows the exact JSON, using A for the subject. Each request requires a separate click.
+
+Both switches default off. From workers/lumi, use Wrangler with the AI and LIMIT bindings in wrangler.jsonc. Check the rate-limit namespace is unused before deployment. For a fictional staging test set ORIGIN to the exact staging origin and ENABLED to "true" on a separate staging Worker. Build the staging client with VITE_LUMI_ENABLED=true and VITE_LUMI_ENDPOINT=https://<worker>.<subdomain>.workers.dev/coach. Keep production off pending student eligibility and privacy review, actual model output verification, quota checks and browser testing. No credentials belong in Vite.
+
+The Worker limits each network address and the shared route to six requests per minute per Cloudflare location. This does not guarantee a daily spending cap. Disable the Worker switch to stop inference. Run Vitest for src/features/lumi and src/app/App.Revision.test.tsx to verify the mocked flow.
 
 ## Student experience
 
