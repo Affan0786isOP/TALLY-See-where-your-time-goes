@@ -171,3 +171,7 @@ Windows on ecb168f50cbf693e8fa07c2f621738130145c5f4 plus pending changes. The ta
 ### Reports and confidence, based on 09ecebfa1e40efb93400a1dd2f6476de65f68d38
 
 Targeted Vitest studyReports and Reports passed 25/25. Typecheck and targeted ESLint passed. Playwright QA profile-reports chromium-1280 initially failed the History minutes label (75 min was expected in hours). Corrected the History assertion and used keyboard activation on ratings. Both cases passed on rerun. They move a record across a local year boundary and recalculate confidence after an add, edit and delete. This does not cover all engines.
+
+### Planning and Focus integration after baf685baa4643e83df0113ce44143e031e980090
+
+Windows, one Playwright worker, QA chromium-1280. Planning domain and component Vitest passed 38/38. The profile-plan journeys passed 2/2, checking moved blocks, missed work, restored schedules, manual dates and untouched History. The blocked audio Focus test also passed after waiting for the asynchronous preference update.

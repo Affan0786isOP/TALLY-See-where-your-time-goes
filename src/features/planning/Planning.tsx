@@ -84,7 +84,8 @@ export function Planning({ sessions, exams, today, plan = EMPTY_STUDY_PLAN, save
         <legend className="sr-only">Study plan controls</legend>
         <section className="study-plan-section study-plan-revision" aria-labelledby={`${id}-review`}>
           <h2 id={`${id}-review`}>Revision priorities</h2>
-          <p>Subjects appear in review date order. The most recent ratings set the interval.</p>
+          <p>Subjects appear in review date order. The lowest rating on each study day sets the interval: 1?2 suggests one day, 3 suggests three days, and 4?5 suggests five days. Two recent study days rated at least 4 suggest seven days.</p>
+          <p>These dates are suggestions. You can set a different date or return to the suggestion; changing a date does not log a session.</p>
           {reviews.length === 0 && <p>Log a study session to see its first review date.</p>}
           <ul className="study-plan-list">
             {reviews.map(review => {
@@ -97,7 +98,7 @@ export function Planning({ sessions, exams, today, plan = EMPTY_STUDY_PLAN, save
                     {overdue > 0 ? `${overdue} ${overdue === 1 ? 'day' : 'days'} overdue` : due ? 'Due today' : <>Due {dateLabel(review.dueDate)}</>}
                   </p>
                   <p>Last studied {dateLabel(review.latestDate)} · latest day confidence {review.recentConfidence}/5 · historical low {review.lowestConfidence}/5.</p>
-                  <p>{review.overridden ? <>You set this review for {dateLabel(review.dueDate)}.</> :
+                  <p>{review.overridden ? <>You set this review for {dateLabel(review.dueDate)}. The suggested date is {dateLabel(addDays(review.latestDate, review.interval))} ({review.interval} {review.interval === 1 ? 'day' : 'days'} after the last study day).</> :
                     <>Suggested interval of {review.interval} {review.interval === 1 ? 'day' : 'days'}.
                       {review.interval === 7 && ' Confidence was at least 4/5 on both of the latest study days.'}</>}</p>
                   <div className="study-plan-actions">
@@ -108,7 +109,7 @@ export function Planning({ sessions, exams, today, plan = EMPTY_STUDY_PLAN, save
                         ...plan, reviewDates: replaceRow(plan.reviewDates, row => sameSubject(row.subject, review.subject),
                           { subject: review.subject, date: field(data, 'date') }),
                       }))}>
-                        <label className="field">Review date<input name="date" type="date" required min={today > review.latestDate ? today : addDays(today, 1)} /></label>
+                        <label className="field">Review date<input name="date" type="date" required min={today > review.latestDate ? today : addDays(today, 1)} defaultValue={review.overridden && review.dueDate >= (today > review.latestDate ? today : addDays(today, 1)) ? review.dueDate : undefined} /></label>
                         <button className="primary-button">Set date</button>
                         {review.overridden && <button type="button" className="text-button" onClick={() => void persist({
                           ...plan, reviewDates: replaceRow(plan.reviewDates, row => sameSubject(row.subject, review.subject)),
@@ -164,6 +165,7 @@ export function Planning({ sessions, exams, today, plan = EMPTY_STUDY_PLAN, save
                         {preparation && target && <>
                           <p>{formatDuration(preparation.studied)} logged for this subject since {dateLabel(target.from)}. {formatDuration(preparation.remaining)} remaining.</p>
                           {preparation.remaining > 0 && <p>{preparation.perDay === null ? 'There are no preparation days left.' :
+                            preparation.perDay > 1440 ? 'This target needs more than 24 hours per day. Choose a smaller target.' :
                             <>Suggested pace of {formatDuration(preparation.perDay)} per day over {preparation.days} {preparation.days === 1 ? 'day' : 'days'}.</>}</p>}
                         </>}
                         <form className="study-plan-form" key={target?.minutes} onSubmit={event => submit(event, data => ({

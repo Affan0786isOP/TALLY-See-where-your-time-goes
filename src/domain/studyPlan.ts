@@ -81,7 +81,8 @@ export function examPreparation(exam: Exam, target: ExamTarget, sessions: readon
     key && subjectKey(session.subject) === key && session.studyDate >= target.from
       && session.studyDate <= today && session.studyDate < exam.examDate ? total + session.minutes : total, 0);
   const remaining = Math.max(0, target.minutes - studied);
-  const days = Math.max(0, daysUntil(exam.examDate, today));
+  const nextPreparationDate = today < target.from ? target.from : today;
+  const days = Math.max(0, daysUntil(exam.examDate, nextPreparationDate));
   return { studied, remaining, days, perDay: days ? Math.ceil(remaining / days) : null };
 }
 

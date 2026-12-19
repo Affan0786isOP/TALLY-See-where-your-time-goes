@@ -72,6 +72,12 @@ describe('Planning', () => {
     expect(save).toHaveBeenCalledWith(plan({ examTargets: [{ examId: EXAM_ID, minutes: 300, from: TODAY }] }));
   });
 
+  it('flags an impossible pace without recommending days longer than 24 hours', () => {
+    view({ exams: [exam], plan: plan({ examTargets: [{ examId: EXAM_ID, minutes: 14401, from: TODAY }] }) });
+    expect(screen.getByText(/more than 24 hours per day/)).toBeInTheDocument();
+    expect(screen.queryByText(/Suggested pace/)).toBeNull();
+  });
+
   it('reports pace for an existing target and asks for a subject when an exam has none', () => {
     view({
       exams: [exam, { ...exam, id: '22222222-2222-4222-8222-222222222222', name: 'Quiz', subject: '' }],
@@ -136,4 +142,25 @@ describe('Planning', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Check the subject, minutes and date');
     expect(save).not.toHaveBeenCalled();
   });
+});
+
+
+it('explains rating-based intervals and retains a manual date after a failed save', async () => {
+  const save = vi.fn().mockResolvedValue(false);
+  view({
+    save,
+    sessions: [session('2026-12-18', 'Physics', 30, 5), session('2026-12-17', 'Physics', 30, 4)],
+    plan: plan({ reviewDates: [{ subject: 'Physics', date: '2026-12-30' }] }),
+  });
+  expect(screen.getByText(/lowest rating on each study day sets the interval/)).toBeVisible();
+  const row = screen.getByRole('heading', { name: 'Physics' }).closest('li')!;
+  expect(row).toHaveTextContent('The suggested date is 25 December 2026 (7 days after the last study day).');
+  await userEvent.click(within(row).getByText(/Change review date/));
+  const date = within(row).getByLabelText('Review date');
+  expect(date).toHaveValue('2026-12-30');
+  fireEvent.change(date, { target: { value: '2026-12-31' } });
+  await userEvent.click(within(row).getByRole('button', { name: 'Set date' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('could not be saved');
+  expect(date).toHaveValue('2026-12-31');
+  expect(save).toHaveBeenCalledWith(plan({ reviewDates: [{ subject: 'Physics', date: '2026-12-31' }] }));
 });

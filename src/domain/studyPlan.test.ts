@@ -58,6 +58,22 @@ describe('examPreparation', () => {
     expect(examPreparation({ ...exam, examDate: TODAY }, target, [], TODAY).perDay).toBeNull();
     expect(examPreparation(exam, target, [row(TODAY, 'Physics', 400)], TODAY).remaining).toBe(0);
   });
+
+  it('starts the suggested pace at the saved target date after the local clock moves back', () => {
+    const movedBack = '2026-12-18';
+    const futureTarget = { ...target, from: '2026-12-25' };
+    const sessions = [row(movedBack, 'Physics', 60), row(futureTarget.from, 'Physics', 100)];
+    expect(examPreparation(exam, futureTarget, sessions, movedBack))
+      .toEqual({ studied: 0, remaining: 300, days: 4, perDay: 75 });
+  });
+
+  it('has no preparation days when the exam moves to or before the target start', () => {
+    const futureTarget = { ...target, from: '2026-12-27' };
+    for (const examDate of ['2026-12-26', '2026-12-27']) {
+      expect(examPreparation({ ...exam, examDate }, futureTarget, [], TODAY))
+        .toEqual({ studied: 0, remaining: 300, days: 0, perDay: null });
+    }
+  });
 });
 
 describe('revisionSchedule', () => {
@@ -84,6 +100,18 @@ describe('revisionSchedule', () => {
 
   it('ignores future-dated sessions', () => {
     expect(revisionSchedule(EMPTY_STUDY_PLAN, [row('2026-12-25', 'Physics')], TODAY)).toEqual([]);
+  });
+
+  it('keeps a missed override due until new study and keeps the historical low after revision', () => {
+    const schedule = plan({ reviewDates: [{ subject: 'physics', date: '2026-12-16' }] });
+    const past = [row('2026-12-12', 'Physics', 30, 5), row('2026-12-12', 'physics', 30, 1)];
+    const [missed] = revisionSchedule(schedule, past, TODAY);
+    expect(missed).toMatchObject({ latestDate: '2026-12-12', recentConfidence: 1, lowestConfidence: 1,
+      interval: 1, dueDate: '2026-12-16', overridden: true });
+
+    const [reviewed] = revisionSchedule(schedule, [...past, row(TODAY, 'Physics', 20, 5)], TODAY);
+    expect(reviewed).toMatchObject({ latestDate: TODAY, recentConfidence: 5, lowestConfidence: 1,
+      interval: 5, dueDate: '2026-12-24', overridden: false });
   });
 });
 
@@ -124,5 +152,22 @@ describe('timetableOccurrences', () => {
       timetableOverrides: [{ subject: 'Physics', date: '2026-12-18', moveTo: '2026-12-19' }],
     }), [row(TODAY, 'Physics', 60)], TODAY);
     expect(result.filter(item => item.date === TODAY).reduce((sum, item) => sum + item.logged, 0)).toBe(60);
+  });
+
+  it('carries an older make-up into the window across New Year without assigning future logs', () => {
+    const today = '2027-01-01';
+    const result = timetableOccurrences(plan({
+      timetable: [slot],
+      timetableOverrides: [
+        { subject: 'physics', date: '2026-12-18', moveTo: '2027-01-02' },
+        { subject: 'Physics', date: '2026-12-25', moveTo: '2026-12-30' },
+      ],
+    }), [row('2026-12-25', 'Physics', 60), row('2026-12-30', 'Physics', 20), row('2027-01-02', 'Physics', 60)], today);
+
+    expect(result.map(item => [item.originalDate, item.date, item.logged, item.missed])).toEqual([
+      ['2026-12-25', '2026-12-30', 20, true],
+      ['2027-01-01', '2027-01-01', 0, false],
+      ['2026-12-18', '2027-01-02', 0, false],
+    ]);
   });
 });
