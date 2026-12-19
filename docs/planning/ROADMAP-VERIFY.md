@@ -1,5 +1,9 @@
 # Verification ledger
 
+## Timer recovery on parent e7dd3359dc6e0f787be3a32e536858d19659bbc4
+
+Windows Node 24.18.0. Build and budgets passed. Playwright profile-focus.spec.ts restart.spec.ts -g "Focus survives|manual Pomodoro|a stopwatch|paused countdown" --workers=1 --reporter=list passed 8/8 on desktop and mobile Chromium emulation. No skips. Both restart cases use a disposable persistent directory, multiple browser launches and fixed local times. The five-minute countdown yielded 300 recovered seconds and no automatic credit. An earlier six-case run timed out twice because the Pomodoro radio was removed on selection. Clicking and asserting the replacement Manual button passed both cases. These results overlap.
+
 ## Selected Focus workspace on parent 92f43d3906ad1be3f0c38e72112bc908fd6cb692
 
 Windows, Node 24.18.0. The first integration check found a nullable review type and three React render purity errors. Moved the clock sample into the profile adapter and reran typecheck and targeted ESLint successfully. npm run build and node scripts/check-budgets.mjs passed at 98.70 KiB initial JS, 12.50 KiB CSS and 91.97 KiB fonts gzip.

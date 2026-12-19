@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { type BrowserContext, type Page, chromium, expect, test as base } from '@playwright/test';
 import { getChromiumLaunchOptions } from '../../playwright.config';
 import { restartSessions } from '../fixtures/history';
-import { observeErrors, SEED } from './fixtures';
+import { followTab, observeErrors, SEED } from './fixtures';
 
 const test = base.extend<{ openProfile: () => Promise<Page> }>({
   openProfile: async ({ baseURL }, use, info) => {
@@ -150,3 +150,35 @@ for (const boundary of ['before commit', 'before readback'] as const) {
     await checkInterruptedReset(await openProfile(), boundary, raw);
   });
 }
+
+test('a paused countdown survives browser restarts and elapsed recovery leaves History unchanged', async ({ openProfile }) => {
+  const first = await openProfile();
+  const raw = await selectSample(first);
+  await followTab(first, 'Focus');
+  await first.getByLabel('Duration (minutes)').fill('5');
+  const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+  await button(first, 'Start').click();
+  await button(first, 'Pause').click();
+  await expect(button(first, 'Resume')).toBeVisible();
+
+  const paused = await openProfile();
+  await paused.clock.setFixedTime(new Date('2026-12-16T10:00:00+05:30'));
+  await paused.reload();
+  await followTab(paused, 'Focus');
+  await button(paused, 'Resume').click();
+  await expect(button(paused, 'Pause')).toBeVisible();
+
+  const finished = await openProfile();
+  await finished.clock.setFixedTime(new Date('2026-12-16T10:10:00+05:30'));
+  await finished.reload();
+  await expect(finished.getByRole('main').getByRole('listitem')).toHaveCount(3);
+  await finished.getByRole('link', { name: /Review Focus/ }).click();
+  await button(finished, 'Review').click();
+  await expect(finished.getByRole('heading', { name: /review/i }).last()).toBeVisible();
+  await expect(finished.getByText(/\(recovered\)/)).toBeVisible();
+  await expect(finished.getByText(/300 sec .*5 min proposed/)).toBeVisible();
+  const reopened = await openProfile();
+  await expect(reopened.getByRole('link', { name: /Review Focus/ })).toBeVisible();
+  await expect(reopened.getByRole('main').getByRole('listitem')).toHaveCount(3);
+  expect(await reopened.evaluate(() => localStorage.getItem('tally.data'))).toBe(raw);
+});

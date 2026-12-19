@@ -334,6 +334,7 @@ export function ReviewEditor({ draft, sessions, busy, onCommand }: ReviewEditorP
                   <span>
                     Round {round.round}: {round.subject || 'Focus'}
                     {round.topic ? ` · ${round.topic}` : ''} · {seconds} sec · {round.studyDate}
+                    {round.provenance === 'recovered' && ' (recovered)'}
                     {round.unfinished ? ' · Unfinished' : ''}
                   </span>
                 </label>

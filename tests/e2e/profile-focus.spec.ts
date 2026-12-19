@@ -41,3 +41,37 @@ test('Focus survives navigation and saves a reviewed countdown only after confir
   await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(4);
   expect(await page.evaluate(() => localStorage.getItem('tally.data'))).toBe(raw);
 });
+
+test('a stopwatch can finish without automatic credit and a short review can be discarded', async ({ page }) => {
+  await selectSample(page);
+  await followTab(page, 'Focus');
+  await page.getByText('Stopwatch', { exact: true }).click();
+  await button(page, 'Start').click();
+  await button(page, 'Finish').click();
+  await button(page, 'Review').click();
+  await expect(page.getByRole('heading', { name: 'Review focus session' })).toBeVisible();
+  await expect(button(page, 'Save to History')).toHaveCount(0);
+  await button(page, 'Discard timer').click();
+  await button(page, 'Confirm discard').click();
+  await expect(button(page, 'Start')).toBeVisible();
+  await followTab(page, 'History');
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(3);
+});
+
+test('manual Pomodoro waits at the break after an overdue first round', async ({ page }) => {
+  await selectSample(page);
+  await followTab(page, 'Focus');
+  await page.getByText('Pomodoro', { exact: true }).click();
+  await page.getByRole('radio', { name: /Manual/ }).click();
+  await expect(button(page, 'Manual')).toBeVisible();
+  await button(page, 'Start').click();
+  await expect(button(page, 'Pause')).toBeVisible();
+  await page.clock.setFixedTime(new Date(Date.now() + 31 * 60000));
+  await page.reload();
+  await button(page, 'Start break').click();
+  await button(page, 'Skip break').click();
+  await expect(button(page, 'Start focus')).toBeVisible();
+  await button(page, 'Finish').click();
+  await button(page, 'Review').click();
+  await expect(page.getByText(/1500 sec .*25 min proposed/)).toBeVisible();
+});

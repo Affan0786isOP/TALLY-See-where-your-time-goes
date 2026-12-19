@@ -22,7 +22,7 @@ export async function openProfile(id: string): Promise<ComponentProps<typeof App
   let current = first.value;
   const listeners = new Set<() => void>();
   const sample = () => ({ epochMs: Date.now(), monotonicMs: performance.now() });
-  let observed = sample();
+  let observed = { ...sample(), recovered: true };
   const timer = {
     observed: () => observed,
     read: () => current,
@@ -62,8 +62,11 @@ export async function openProfile(id: string): Promise<ComponentProps<typeof App
       if (localStorage.getItem(selectionKey) !== id) { stale = true; return null; }
       const result = await db.mutate({ token: crypto.randomUUID(), expected: current.stamp, command });
       if (result.status === 'committed') {
+        const before = current.focus.run;
         current = result.value;
-        observed = sample();
+        if (before?.id !== current.focus.run?.id || before?.revision !== current.focus.run?.revision) {
+          observed = { ...sample(), recovered: false };
+        }
         listeners.forEach(listener => listener());
         // Best effort only. Every write is fenced inside IndexedDB, even when
         // another tab is suspended or this signal cannot be delivered.

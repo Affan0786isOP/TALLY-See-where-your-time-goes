@@ -1,6 +1,6 @@
 # Development handoff
 
-Branch `v1.4.0-roadmap-completion` starts at 2eddf9d1226b8f2977ae164646bff69058dd2312. The review transaction was pushed at 92f43d3906ad1be3f0c38e72112bc908fd6cb692. Resolve the latest tip with `git ls-remote origin refs/heads/v1.4.0-roadmap-completion` and compare with `git rev-parse HEAD`. Leave unrelated debug.log and docs/stage-notes alone.
+Branch `v1.4.0-roadmap-completion` starts at 2eddf9d1226b8f2977ae164646bff69058dd2312. Focus integration was pushed at e7dd3359dc6e0f787be3a32e536858d19659bbc4. Resolve the latest tip with `git ls-remote origin refs/heads/v1.4.0-roadmap-completion` and compare with `git rev-parse HEAD`. Leave unrelated debug.log and docs/stage-notes alone.
 
 ## Current work
 

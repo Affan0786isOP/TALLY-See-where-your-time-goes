@@ -7,7 +7,7 @@ import { ReviewEditor } from './ReviewEditor';
 
 interface TimerPort {
   read(): ProfileState;
-  observed(): { epochMs: number; monotonicMs: number };
+  observed(): { epochMs: number; monotonicMs: number; recovered: boolean };
   subscribe(listener: () => void): () => void;
   submit(command: ProfileCommand): Promise<ProfileState | null>;
 }
@@ -24,15 +24,16 @@ export function ProfileTimer({ active, timer, publish }: {
   const [selected, setSelected] = useState<string>();
   const [setup, setSetup] = useState(false);
   const draft = pending.find(item => item.review.runId === selected) ?? pending[0];
-  const [now, setNow] = useState(timer.observed);
+  const [now, setNow] = useState<{ epochMs: number; monotonicMs: number }>(timer.observed);
   const running = run?.phase.resumedAt != null;
   const key = run ? run.id + '/' + run.revision : '';
   const clock = useMemo(() => {
     if (!run) return null;
-    const { epochMs: epoch, monotonicMs } = timer.observed();
+    const { epochMs: epoch, monotonicMs, recovered } = timer.observed();
     const elapsed = run.phase.accumulatedMs + (run.phase.resumedAt === null ? 0 : Math.max(0, epoch - run.phase.resumedAt));
     return { anchor: anchorFocusClock(run, epoch, monotonicMs, elapsed),
-      checkElapsed: readFocusTimer(run, { kind: 'recovery', epochMs: epoch }).checkElapsed };
+      overdue: recovered && run.phase.durationMs !== null && elapsed >= run.phase.durationMs,
+      checkElapsed: recovered && readFocusTimer(run, { kind: 'recovery', epochMs: epoch }).checkElapsed };
   }, [run, timer]);
   useEffect(() => {
     if (!running) return;
@@ -42,7 +43,7 @@ export function ProfileTimer({ active, timer, publish }: {
     return () => { clearInterval(interval); document.removeEventListener('visibilitychange', update); };
   }, [running]);
   const projection = run && clock ? readFocusTimer(run, {
-    kind: 'visible', ...clock, monotonicMs: Math.max(now.monotonicMs, clock.anchor.monotonicMs), epochMs: now.monotonicMs < clock.anchor.monotonicMs ? clock.anchor.epochMs : now.epochMs,
+    kind: 'visible', anchor: clock.anchor, checkElapsed: clock.checkElapsed, monotonicMs: Math.max(now.monotonicMs, clock.anchor.monotonicMs), epochMs: now.monotonicMs < clock.anchor.monotonicMs ? clock.anchor.epochMs : now.epochMs,
   }) : null;
 
   async function submit(command: ProfileCommand) {
@@ -72,7 +73,8 @@ export function ProfileTimer({ active, timer, publish }: {
   function act(action: FocusAction) {
     if (!run || !clock) return;
     void submit({ kind: 'advance-focus', id: run.id, revision: run.revision, action,
-      reading: { ...clock, kind: 'visible', epochMs: Date.now(), monotonicMs: performance.now() } });
+      reading: clock.overdue ? { kind: 'recovery', epochMs: Date.now() }
+        : { anchor: clock.anchor, checkElapsed: clock.checkElapsed, kind: 'visible', epochMs: Date.now(), monotonicMs: performance.now() } });
   }
   const due = projection?.state === 'running' && projection.remainingMs === 0;
   useEffect(() => {
