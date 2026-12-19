@@ -1,3 +1,4 @@
+import { Lumi } from '../lumi/Lumi';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { type Exam, countdownLabel, daysUntil, nextExam } from '../../domain/exam';
 import { computeStreak, weekStrip } from '../../domain/streak';
@@ -27,6 +28,7 @@ type Props = {
   csvGuard?: CsvGuard;
   paused?: boolean;
   onEditGoal: () => void;
+  onCoachLog?: (subject?: string) => void;
   onLogRevision?: (subject: string) => void;
   data: DataProps;
 };
@@ -132,7 +134,7 @@ function DataControls({
   );
 }
 
-export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailable, partialSessionRecovery = false, comparison, csvReadable = !unavailable, csvGuard, paused = false, onEditGoal, onLogRevision, data }: Props) {
+export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailable, partialSessionRecovery = false, comparison, csvReadable = !unavailable, csvGuard, paused = false, onEditGoal, onLogRevision, onCoachLog, data }: Props) {
   const studied = weekMinutes(sessions, today);
   const feedback = goalFeedback(studied, goalMinutes);
   const due = dueSubjects(sessions, today);
@@ -264,6 +266,10 @@ export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailabl
         </section>
       </div>
 
+      {comparison?.kind === 'confirmed-sessions' && !partialSessionRecovery && csvReadable && onCoachLog && (
+        <Lumi due={due[0]} lowest={lowest[0]} studied={studied} goal={goalMinutes}
+          exam={upcoming} onLog={onCoachLog} />
+      )}
       {upcoming && (
         <section className="next-exam" aria-labelledby="next-exam-title">
           <div className="section-head">
