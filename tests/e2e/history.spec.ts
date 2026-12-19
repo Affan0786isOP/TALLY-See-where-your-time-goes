@@ -75,7 +75,7 @@ test('NAV-06: refreshing History keeps the tab active and all four records, week
   await page.keyboard.press('Escape');
   await expect(page.getByRole('heading', { level: 1, name: 'History' })).toBeVisible();
   await expect(rows(page)).toHaveCount(4);
-  await expect(page.getByText('4 sessions')).toBeVisible();
+  await expect(page.getByText('4 sessions', { exact: true })).toBeVisible();
   expect(await stored(page)).toEqual(before);
   expect(before.goalMinutes).toBe(600);
   await page.getByRole('button', { name: 'Add session' }).click();

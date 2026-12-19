@@ -6,6 +6,7 @@ import { formatDuration } from '../../domain/week';
 import { Modal } from '../../ui/Modal';
 import { type Criteria, NO_CRITERIA, RANGE_ERROR, filterSessions, isFiltered, rangeInvalid } from './filter';
 import { dayText, groupByDay, sessionLabel } from './group';
+import { HistoryCsv } from './HistoryCsv';
 
 interface Props {
   active: boolean;
@@ -112,6 +113,7 @@ export function History({ active, sessions, today, unavailable, onAdd, onEdit, o
         <h2>No sessions yet</h2>
         <p>Sessions you add will be listed here by day.</p>
         <button type="button" className="primary-button" onClick={onAdd}>Add your first session</button>
+        <HistoryCsv rows={sessions} filtered={false} />
       </section>
     );
   }
@@ -119,6 +121,7 @@ export function History({ active, sessions, today, unavailable, onAdd, onEdit, o
   const subjects = subjectSuggestions(sessions, today);
   const filtered = isFiltered(applied, query);
   const shown = filterSessions(sessions, applied, query);
+  const days = groupByDay(shown);
   const formInvalid = rangeInvalid(form);
   const draftInvalid = draft !== null && rangeInvalid(draft);
   const preview = draft ? filterSessions(sessions, draftInvalid ? applied : draft, query) : [];
@@ -171,8 +174,9 @@ export function History({ active, sessions, today, unavailable, onAdd, onEdit, o
           ? `${plural(shown.length, 'match', 'matches')} · ${formatDuration(sumMinutes(shown))}`
           : plural(sessions.length, 'session', 'sessions')}
       </p>
+      <HistoryCsv rows={days.flatMap((day) => day.sessions)} filtered={filtered} invalid={formInvalid} />
       {shown.length === 0 && <p className="history-none">No matching sessions. Try another subject or date range.</p>}
-      {groupByDay(shown).map((day) => (
+      {days.map((day) => (
         <section key={day.date} className="history-day" aria-labelledby={`day-${day.date}`}>
           <div className="history-day-head">
             <h2 id={`day-${day.date}`}>
