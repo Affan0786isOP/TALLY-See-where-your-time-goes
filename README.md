@@ -1,58 +1,38 @@
 # TALLY · See where your time goes
 
-**IAIB 2026 · StudySprint — Smart Study Planner**
+**StudySprint · Smart Study Planner · IAIB 2026 · PS03**
 
-Log a study session, see where the last seven days went and decide what to revise next. TALLY keeps records in your browser and works without an account.
+TALLY helps students decide what to study next. Log a session with a confidence rating, compare time across subjects and see which subjects need another visit. No account required.
 
-[Try it in 60 seconds](#try-it-in-60-seconds) · [Judge review and six requirements](docs/submission/README.md#six-required-features) · [Project brief](docs/IAIB-2026-StudySprint.md) · [Screenshot gallery](docs/assets/screenshots/README.md)
+[Open TALLY](https://tally.affan.co.in/) · [Review the six requirements](docs/submission/README.md#six-required-features) · [Run locally](#run-locally) · [Tools and credits](#tools-and-credits)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/v1.2.0/dashboard-1280-dark.png">
-  <img src="docs/assets/screenshots/v1.2.0/dashboard-1280-light.png" alt="TALLY Dashboard showing three hours of study towards a ten-hour goal and a Science reminder">
-</picture>
+## What changes after 30 minutes of Science?
 
-*Fictional Dashboard, captured locally in Chromium from v1.2.0. The [gallery](docs/assets/screenshots/README.md) labels each screenshot’s version and includes both themes and phone-width examples.*
+<p align="center">
+  <img width="310" src="docs/assets/screenshots/sprint-science/science-before.png" alt="Before studying Science, 3 of 10 hours logged (30%). Science is due after three days and has a low of 1/5.">
+  <img width="310" src="docs/assets/screenshots/sprint-science/science-after.png" alt="After studying Science, 3 hours 30 minutes logged (35%). No revision is due. The earlier 1/5 remains.">
+</p>
 
-## Explore the project
+The new session clears the reminder because **revision depends on recency**. Science still appears under **Weakest subject** because TALLY keeps the lowest confidence rating across the full history. That rating is a student's self-assessment, not a measure of mastery.
 
-| For | Start here |
-| --- | --- |
-| Evaluating the six required features | [Review guide](docs/submission/README.md) · [Scoring criteria](docs/IAIB-2026-StudySprint.md#10-evaluation--100-marks) · [Tools and credits](docs/submission/tool-disclosures.md) |
-| Running and testing TALLY | [Local setup](#run-locally) · [Verification](#verify) · [Privacy](#privacy-and-limitations) |
-| Following development | [Version history](HISTORY.md) · [Changelog](CHANGELOG.md) · [Branch conventions](CONTRIBUTING.md) · [Roadmap](docs/planning/ROADMAP.md) |
-
-**v1.3.0** · [Changes](CHANGELOG.md) · [Verification and remaining work](docs/planning/roadmap-sprint-evening-wave.md)
+*Matched crops from the same fictional profile, 16 December 2026. Captured locally in Chromium at an emulated 390 × 844 viewport on the sprint build. [Capture details](docs/assets/screenshots/sprint-science/README.md) · [Desktop and mobile gallery in both themes](docs/assets/screenshots/README.md)*
 
 ## Try it in 60 seconds
 
-1. In a fresh browser profile, choose **Open TALLY** on Home to reach Dashboard. Choose **Load sample data**. The three fictional sessions total 3 hours, or 30% of the 10-hour goal. Science has the lowest confidence and is due for revision.
-2. Choose **Add session**, enter Science for today, select 30 minutes and confidence 4, then save. The total rises to 3 hours 30 minutes, or 35%, with 6 hours 30 minutes left. The Science reminder clears. The earlier 1/5 remains in the all-time confidence summary.
-3. Reload and search **History** for Science: the new session survives. Edit it to 45 minutes to check that Dashboard reaches 3 hours 45 minutes (37%). Delete only that new session via **More**: the total returns to 3 hours (30%) and the reminder comes back.
+Use a fresh browser profile so the example stays separate from your own records.
 
-For the exact checks behind these results, see [the F1–F6 review](docs/submission/README.md#six-required-features).
+| Action | Expected result |
+| --- | --- |
+| Select **Open TALLY** and **Load sample data**. | Three sessions total 3 hours toward a 10-hour goal. Science is due. |
+| Choose **Add session**. Save Science for today with 30 minutes and confidence 4/5. | Progress reaches 35% with 6 hours 30 minutes left. |
+| Reload, search **History** for Science and edit the new session to 45 minutes. | Dashboard shows 3 hours 45 minutes and 37%. TALLY rounds down. |
+| Under **More**, delete only the session you added. | Progress returns to 30% and Science is due again. |
 
-## Home and About in v1.2.1
+## What this version includes
 
-A first visit opens Home. **How it works** follows a fictional week through one more Science session. About shows why Sunday’s session clears the reminder, how it takes the weekly total from 30% to 35% and where your records stay. **Open TALLY** takes you to Dashboard. Neither public page loads samples into your records.
+The source here is **v1.3.0**. The prepared demo video shows **v1.2.1**. To reproduce the version in this repository, run it locally. The hosted version can change independently.
 
-A visit to the bare address opens Dashboard when this browser has saved sessions or exams. Use `/#/home` or `/#/about` to visit the public pages directly. The study routes remain `/#/dashboard`, `/#/history` and `/#/study-tools`. The header switches to a menu on narrow screens.
-
-See the [v1.2.0 handoff](docs/planning/v1.2.0-handoff.md) and [v1.2.1 About review](docs/planning/v1.2.1-about-page.md) for verification.
-
-<details>
-<summary>Theme and navigation changes in v1.1</summary>
-
-Version 1.1.1 adds a single light and dark mode toggle with a circular reveal from the point you click or tap.
-
-### Navigation in v1.1.2
-
-Scroll past 40 pixels to shrink the header into a floating bar. Scroll back to 40 pixels or less to expand it. With reduced motion enabled, the bar stays expanded. On short screens or with enlarged text, it scrolls away to leave room for the page. The theme icon stays still when the circular reveal finishes.
-
-</details>
-
-## What changed in v1.3.0
-
-This branch builds on the [v1.2.1 source baseline](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/tree/24e5a4f3eef8b551018aec0ab643b629047e5dfb). Dashboard now shows two seven-day periods and daily totals. The update also adds CSV export and a manual **Log study** shortcut for the first due revision subject. The shortcut only prefills the subject; nothing is saved until you submit. Persistent Focus, Restore and Undo are not enabled. See the [branch checkpoint](docs/planning/roadmap-sprint-checkpoint.md) and [local evidence](docs/planning/roadmap-sprint-review.md) for the exact checks and open gates. This is not evidence of a hosted release or an IAIB submission.
+Compare the last seven dates with the preceding seven and inspect daily totals. **Log study** prefills the first due subject. You still choose the details and save the session yourself.
 
 ### Export study sessions
 
@@ -69,7 +49,7 @@ On Dashboard, **Your data** exports all saved sessions. In History, the export f
 | Streak | Count distinct consecutive study dates ending today or yesterday. Longest streak includes earlier runs. |
 | Exams | Show the earliest upcoming exam, including today. A countdown changes with the local date. Exams add no study minutes. |
 
-History filters only affect the displayed list. Session entry validates dates, whole minutes, confidence and a maximum of 1,440 minutes per day. Tally follows your device theme until you choose light or dark mode, then remembers your choice on this device.
+History filters affect the list and its CSV export. Dashboard totals always use the full set of eligible records. Session entry validates dates, whole minutes, confidence and a maximum of 1,440 minutes per day. Tally follows your device theme until you choose light or dark mode, then remembers your choice on this device.
 
 ## Run locally
 
@@ -97,11 +77,13 @@ npx playwright test --config playwright.qa.config.ts
 
 Study records stay in this browser profile on this site. There is no account, cloud backup or cross-device sync. Private browsing, clearing site storage or changing the origin can make records unavailable. Reload after another tab makes changes. Confirming **Clear all data** removes Tally records and the recovery copy, restores the 10-hour goal and resets the theme. Check any backup removal warning before assuming the reset finished.
 
-A focus timer is a possible future addition. See the [dependency inventory](docs/submission/dependencies.tsv) for lockfile versions, including optional packages.
+This version has no persistent focus timer, CSV restore or undo. See the [dependency inventory](docs/submission/dependencies.tsv) for lockfile versions, including optional packages.
 
 The production build includes the [MIT licence and copyright notice for React, React DOM and Scheduler](public/THIRD-PARTY-NOTICES.txt). When updating runtime dependencies, compare the package versions and licence texts against the notice before rebuilding.
 
-## Assets and tools
+## Tools and credits
+
+Affan built TALLY as a non-commercial student project with AI assistance in planning, implementation, debugging, testing, review and documentation. ChatGPT prepared this README and checked the two existing captures. The study calculations run locally without an AI service.
 
 The [agent guide](.agent/README.md) lists optional project rules and skill collections. You can run and test Tally without installing an agent.
 
@@ -109,8 +91,17 @@ The [agent guide](.agent/README.md) lists optional project rules and skill colle
 - **Verification:** ESLint, Vitest, Testing Library, jsdom, Playwright, axe and Lighthouse (recorded candidate audits).
 - **Development and review:** The project record includes T3 Code, OpenAI Codex, Claude, Gemini Hydrogen, Ponytail, Codebase Memory and selected DevForge guidance. See the [tool ledger](docs/submission/tool-disclosures.md) for stage-specific usage and [dependency inventory](docs/submission/dependencies.tsv) for library versions.
 
+Newsreader comes from Fontsource Variable under the [SIL Open Font License](public/fonts/newsreader-license.txt).
+
 DM Sans — Copyright 2014 The DM Sans Project Authors. The local Tally DM Sans variant is distributed under the [SIL Open Font License 1.1](public/fonts/OFL.txt). It adds a tabular alternative for each digit, reusing the original shapes. The source is the Latin variable WOFF2 from @fontsource-variable/dm-sans 5.3.1 (v17).
 
 The [checked-in WOFF2](public/fonts/dm-sans-latin-wght-normal.woff2) has SHA-256 `0408a77ceaec1866e66d2798938959fa161a840566c110e23fb0450c2deedd70`. Rebuilding can produce a different hash even when the glyphs, spacing and OpenType features match.
 
 To regenerate the font after `npm ci`, use Python with fontTools 4.62.1 and Brotli 1.2.0. Run `python scripts/build-tabular-font.py` to verify the source hash and generate the variant. Run `npm run check:fonts` to check glyph coverage and digit widths, then `npm run build` and `npm run test:e2e -- typography.spec.ts` to verify alignment in the browser.
+
+
+## Project records
+
+[Project brief](docs/IAIB-2026-StudySprint.md) · [Version history](HISTORY.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Roadmap](docs/planning/ROADMAP.md) · [Local test evidence](docs/planning/roadmap-sprint-review.md)
+
+The first twelve versions were reconstructed during repository migration. Their pull request dates reflect that migration. See the [review guide](docs/submission/README.md) for the source history and submission evidence.
