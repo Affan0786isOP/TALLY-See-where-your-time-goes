@@ -13,6 +13,7 @@ const SNOOZE_OPTIONS = [1, 7, 30] as const;
 
 export type BackupReminderProps = {
   activity?: BackupActivity;
+  preferredSnooze?: number;
   submit: (command: ActivityCommand) => Promise<boolean>;
   onBackUp: () => void;
 };
@@ -25,7 +26,7 @@ function nextDueTimeMs(activity: BackupActivity): number | null {
   return Number.isSafeInteger(targetMs) ? targetMs : null;
 }
 
-export function BackupReminder({ activity, submit, onBackUp }: BackupReminderProps) {
+export function BackupReminder({ activity, submit, onBackUp, preferredSnooze }: BackupReminderProps) {
   const headingId = useId();
   const settingsHintId = useId();
   const [pending, setPending] = useState(false);
@@ -105,7 +106,7 @@ export function BackupReminder({ activity, submit, onBackUp }: BackupReminderPro
               Back up
             </button>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-1)' }} role="group" aria-label="Snooze backup reminder">
-              {SNOOZE_OPTIONS.map((days) => (
+              {[...new Set(preferredSnooze ? [preferredSnooze, ...SNOOZE_OPTIONS] : SNOOZE_OPTIONS)].map((days) => (
                 <button
                   key={days}
                   type="button"

@@ -30,5 +30,5 @@ export const dayText = (key: string) => {
 };
 
 // One-line identity for accessible names and dialogs: subject, topic, date, duration.
-export const sessionLabel = (s: Session) =>
-  [s.subject, s.topic, dayText(s.studyDate), formatDuration(s.minutes)].filter(Boolean).join(' · ');
+export const sessionLabel = (s: Session, format = { date: dayText, minutes: formatDuration }) =>
+  [s.subject, s.topic, format.date(s.studyDate), format.minutes(s.minutes)].filter(Boolean).join(' · ');

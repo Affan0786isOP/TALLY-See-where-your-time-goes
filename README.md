@@ -113,6 +113,10 @@ If TALLY cannot open a selected profile, use **Try again** or **Check for rescue
 
 On Dashboard, open **Your data** and choose **Back up**. Review the counts before choosing **Download**. The JSON file contains private study details, including saved review drafts. Keep it somewhere private. Running and paused timers, unsaved edits, recovery copies and device history stay out of the file. If the profile changes, cancel and reopen the summary. Use **Restore a Tally backup** to check a file, preview what changes and confirm replacement. Finish any running or paused timer first. Keep a backup of the current profile. A second successful restore replaces the prior Undo copy. **Undo last restore** is available until the next edit or seven days. Imported pending reviews stay unconfirmed. If verification fails, reload and inspect History before retrying.
 
+In a separate profile, open **Study tools** to compare weeks or months, check confidence trends, try a goal without saving it, and review 12 weeks of study activity. Use **Study plan** to set subject goals, plan around exams and adjust recurring study or revision dates. Suggestions use logged study and cannot measure readiness.
+
+**Personal progress** lets you choose private recaps, milestones, rest days and personal bests. The sharing preview sends nothing. **Preferences** controls layout, theme, revision reminders and formats. The selected start of week applies to weekly reports. Your goal continues to use the last seven days. English is the only reviewed language. Profile backups also carry saved plans and choices. Restoring an older file that lacks these choices resets them.
+
 Open **Help and walkthrough** below the study workspace to follow five steps or search the FAQ. Walkthrough checkmarks last until you leave that page. Help and About load on demand and may require a connection.
 
 Only starting a JSON backup updates its date. This date cannot tell you whether the file reached your downloads folder. The browser may decline a request to keep device storage persistent. Keep a separate copy of the file.

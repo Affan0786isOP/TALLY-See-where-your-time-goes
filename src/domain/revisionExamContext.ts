@@ -13,6 +13,10 @@ type RevisionExamContext =
   | { kind: 'nothing-due' }
   | { kind: 'due'; subject: DueSubject; matchingExam: Exam | null };
 
+export function matchingRevisionExam(first: DueSubject, exams: readonly Exam[], today: string) {
+  return nextExam(exams.filter(exam => subjectKey(exam.subject) === first.key), today);
+}
+
 /** Context only. The established gap-based ranking selects the subject before
  * any exam is considered. This source contract does not verify storage itself. */
 export function revisionExamContext(
@@ -26,6 +30,6 @@ export function revisionExamContext(
   const first = dueSubjects(sessions.sessions, today)[0];
   if (!first) return { kind: 'nothing-due' };
 
-  const matchingExam = nextExam(exams.exams.filter(exam => subjectKey(exam.subject) === first.key), today);
+  const matchingExam = matchingRevisionExam(first, exams.exams, today);
   return { kind: 'due', subject: first, matchingExam };
 }

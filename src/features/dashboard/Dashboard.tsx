@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import { type Exam, countdownLabel, daysUntil, nextExam } from '../../domain/exam';
+import { matchingRevisionExam } from '../../domain/revisionExamContext';
 import { computeStreak, weekStrip } from '../../domain/streak';
 import { formatDateLong } from '../../domain/calendar';
 import { analytics } from '../../domain/analytics';
@@ -15,6 +16,9 @@ import { groupByDay } from '../history/group';
 import './data-controls.css';
 
 type Props = {
+  verifiedExams?: boolean;
+  revisionDays?: number | null;
+  streak?: { current: number; longest: number } | null;
   sessions: readonly Session[];
   exams?: readonly Exam[];
   goalMinutes: number;
@@ -153,11 +157,11 @@ function DataControls({
   );
 }
 
-export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailable, partialSessionRecovery = false, comparison, csvReadable = !unavailable, csvGuard, paused = false, onEditGoal, onLogRevision, data }: Props) {
+export function Dashboard({ verifiedExams, revisionDays, streak: override, sessions, exams = [], goalMinutes, today, unavailable, partialSessionRecovery = false, comparison, csvReadable = !unavailable, csvGuard, paused = false, onEditGoal, onLogRevision, data }: Props) {
   const studied = weekMinutes(sessions, today);
   const feedback = goalFeedback(studied, goalMinutes);
-  const due = dueSubjects(sessions, today);
-  const dueSummary = due.length === 0 ? 'No revision due' : `${due.length} subject${due.length === 1 ? '' : 's'} due for revision, longest gap ${due[0]!.days} days`;
+  const due = revisionDays === null ? [] : dueSubjects(sessions, today, revisionDays);
+  const dueSummary = revisionDays === null ? '' : due.length === 0 ? 'No revision due' : `${due.length} subject${due.length === 1 ? '' : 's'} due for revision, longest gap ${due[0]!.days} days`;
   const dueKeys = JSON.stringify(due.map(item => [item.key, item.days]));
   const announcement = useFeedbackAnnouncement(!unavailable, paused, feedback.text, dueKeys, dueSummary);
 
@@ -179,7 +183,9 @@ export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailabl
   const { rows, lowest } = analytics(sessions, today);
   const futureOnly = sessions.length > 0 && lowest.length === 0;
   const widest = Math.max(0, ...rows.map((row) => row.minutes));
-  const streak = computeStreak(sessions, today);
+  const streak = override === undefined ? computeStreak(sessions, today) : override;
+  const matching = verifiedExams && comparison?.kind === 'confirmed-sessions' && due[0]
+    ? matchingRevisionExam(due[0], exams, today) : null;
   const upcoming = nextExam(exams, today);
   const plural = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`;
 
@@ -256,18 +262,22 @@ export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailabl
           )}
         </section>
 
-        <section aria-labelledby="revise-title">
+        {revisionDays !== null && <section aria-labelledby="revise-title">
           <h2 id="revise-title" tabIndex={-1}>Time to revise</h2>
           {due.length === 0 ? (
             <>
               <p className="revise-empty">{sessions.length === 0 ? 'Your first session' : 'No revision due'}</p>
               <p className="muted">{futureOnly ? 'No sessions dated today or earlier.'
                 : sessions.length === 0 ? 'Log a session to start tracking subjects.'
+                : revisionDays && revisionDays !== 3 ? 'All logged subjects are within your revision interval.'
                 : 'Every logged subject was studied in the last two days or today.'}</p>
             </>
           ) : (
             <>
               <p className="focus">{dueSentence(due[0]!)}</p>
+              <p className="muted">Longest gap first. Last logged on <time dateTime={due[0]!.date}>{formatDateLong(due[0]!.date)}</time>.</p>
+              {matching && <p>Matching exam: {matching.name} on <time dateTime={matching.examDate}>{formatDateLong(matching.examDate)}</time>.
+                {' '}Exam dates do not change the order or indicate readiness.</p>}
               {onLogRevision && (
                 <button key={due[0]!.key} id="log-revision" data-revision-subject={due[0]!.subject}
                   type="button" className="text-button revision-action"
@@ -282,7 +292,7 @@ export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailabl
               )}
             </>
           )}
-        </section>
+        </section>}
       </div>
 
       {upcoming && (
@@ -297,7 +307,7 @@ export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailabl
         </section>
       )}
 
-      {streak.longest > 0 && (
+      {streak && streak.longest > 0 && (
         <section className="streak" aria-labelledby="streak-title">
           <h2 id="streak-title">Study streak</h2>
           <p className="streak-count"><span className="metric">{plural(streak.current)}</span></p>

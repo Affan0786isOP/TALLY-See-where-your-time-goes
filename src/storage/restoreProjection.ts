@@ -6,6 +6,7 @@ import { generationFor } from './profileReview';
 import { isAuthorityStamp, sameAuthorityStamp, type AuthorityData, type AuthorityStamp } from './studyAuthorityModel';
 
 export type RestoreProjection = {
+  workspace?: ProfileState['workspace'];
   data: AuthorityData;
   focus: ProfileFocus;
   presets?: FocusPresets;
@@ -73,6 +74,7 @@ export function projectRestore(current: ProfileState, incoming: ProfileState, ne
   if (!isProfileFocus(focus)) return null;
   return {
     data, focus,
+    ...(incoming.workspace ? { workspace: incoming.workspace } : {}),
     ...(incoming.presets ? { presets: incoming.presets } : {}),
     ...(incoming.settings ? { settings: incoming.settings } : {}),
   };

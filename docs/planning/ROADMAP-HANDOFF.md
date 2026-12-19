@@ -4,7 +4,11 @@ Branch `v1.4.0-roadmap-completion` starts at 2eddf9d1226b8f2977ae164646bff69058d
 
 ## Parallel work
 
-The verified reminder commit is cc1fccf881f7af09c9f1a5f744b49a273b0439cb. See ROADMAP-QUEUE.md. Verify Restore and Undo across crashes and engines before activation. Review ROADMAP-EXPLORATION.md against X-01 through X-07. Integrate planning, personalization and progress only through the profile transaction and portable format. Keep the separate coach branch untouched.
+The verified reminder commit is cc1fccf881f7af09c9f1a5f744b49a273b0439cb. See ROADMAP-QUEUE.md. Verify Restore and Undo across crashes and engines before activation. X-01 through X-07 passed exploration review. Integrate planning, personalization and progress only through the profile transaction and portable format. Keep the separate coach branch untouched.
+
+## Integration update
+
+Pushed Restore at 8ae11edb8071a17fc7d29b3c5a925b226af0b431, Help at 9eceeab4e9708c70069f4f73c5f3d866e1a9e109 and feature modules at e1aa2b04c67b4cb875186cc0478ab7fd8994cd67. Study tools now consume a verified profile snapshot. Plans, progress choices and preferences participate in one transaction, backup, restore, reset and Undo. The original profile remains separate. Follow ROADMAP-FEATURES for remaining verification. Next verify saved Pomodoro choices, timing estimates and quick settings. Recheck older profile writers, stale review provenance, Undo housekeeping outside Dashboard, and conflicting frozen reviews before release. Never treat profile-only coverage as protection for original tabs.
 
 ## Current work
 

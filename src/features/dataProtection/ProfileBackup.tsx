@@ -1,3 +1,5 @@
+import { formatDate, formatTime } from '../../domain/preferencesFormat';
+import { toDateKey } from '../../domain/calendar';
 import { ProfileUndo } from './ProfileUndo';
 import { ProfileRestore } from './ProfileRestore';
 import type { ActivityCommand } from '../../domain/backupActivity';
@@ -27,6 +29,9 @@ const destinations = { focus: 'Focus page', mini: 'Mini timer', fullscreen: 'Ful
 function inventoryOf({ profile, draft }: { profile: ProfileState; draft: Draft }) {
   const { data, focus, presets, settings } = profile;
   const focusSettings = [
+    ...(profile.workspace?.plan ? [{ label: 'Study plan', value: 'Included' }] : []),
+    ...(profile.workspace?.preferences ? [{ label: 'Personal preferences', value: 'Included' }] : []),
+    ...(profile.workspace?.progress ? [{ label: 'Progress choices and rest days', value: 'Included' }] : []),
     ...(settings ? [
       { label: 'Timer sound', value: settings.sound ? 'On' : 'Off' },
       { label: 'After starting', value: destinations[settings.destination] },
@@ -46,7 +51,9 @@ export function ProfileBackup({ read, source, submit }: Props) {
   const live = useSyncExternalStore(source.subscribe, source.read);
   const [unconfirmed, setUnconfirmed] = useState(false);
   const last = live.activity?.started ? new Date(live.activity.baselineMs) : null;
-  const lastStart = last ? { kind: 'known' as const, dateTime: last.toISOString(), dateLabel: last.toLocaleDateString() }
+  const formats = live.workspace?.preferences?.formats;
+  const lastStart = last ? { kind: 'known' as const, dateTime: last.toISOString(), dateLabel: formats
+    ? formatDate(toDateKey(last), formats.date, 'en') + ' ' + formatTime(last, formats.time) : last.toLocaleDateString() }
     : { kind: 'none' as const };
   const [panel, setPanel] = useState<Panel>({ kind: 'closed' });
   const [attempt, setAttempt] = useState<Attempt>({ kind: 'idle' });
@@ -114,7 +121,7 @@ export function ProfileBackup({ read, source, submit }: Props) {
 
   return (
     <>
-      {panel.kind === 'closed' && <BackupReminder activity={live.activity} onBackUp={() => void open()}
+      {panel.kind === 'closed' && <BackupReminder preferredSnooze={live.workspace?.preferences?.reminders.snoozeDays} activity={live.activity} onBackUp={() => void open()}
         submit={command => submit(command, live.stamp)} />}
       {unconfirmed && <p role="alert">Backup started. The date could not be verified. Check your file before continuing.</p>}
       <button

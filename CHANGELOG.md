@@ -2,6 +2,8 @@
 
 ## Unreleased · roadmap completion
 
+- Compare weekly and monthly study, explore confidence and simulate goals. Set subject goals and exam plans, adjust revision dates, choose display formats and opt in to private progress summaries in a separate profile.
+- Reuse History grouping when filters clear and avoid building rows on inactive pages.
 - Follow a five-step walkthrough or search the FAQ from the study workspace. Load Help and About on demand.
 - Preview and explicitly replace a separate profile from a local backup. Undo remains available for up to seven days or until the next edit.
 - See when the last JSON backup started. Snooze or turn off local backup reminders on Dashboard.

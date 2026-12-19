@@ -20,6 +20,21 @@ const session = (over: Partial<Session>): Session => ({
 });
 
 describe('Dashboard goal progress (4.1 A, 5.7)', () => {
+  it('only shows exam context for verified snapshots and respects reminder opt-out', () => {
+    const props = { sessions: fourDue, goalMinutes: 600, today: TODAY, unavailable: false,
+      onEditGoal: () => {}, data: DATA,
+      exams: [{ id: crypto.randomUUID(), subject: 'Maths', name: 'Paper A', examDate: '2026-12-20' }] };
+    const { rerender } = render(<Dashboard {...props} verifiedExams />);
+    expect(screen.queryByText(/Matching exam/)).toBeNull();
+    const comparison = { kind: 'confirmed-sessions' as const, sessions: fourDue };
+    rerender(<Dashboard {...props} comparison={comparison} />);
+    expect(screen.queryByText(/Matching exam/)).toBeNull();
+    rerender(<Dashboard {...props} comparison={comparison} verifiedExams />);
+    expect(screen.getByText(/Matching exam: Paper A/)).toBeVisible();
+    rerender(<Dashboard {...props} comparison={comparison} verifiedExams revisionDays={null} />);
+    expect(screen.queryByText('Time to revise')).toBeNull();
+  });
+
   it('shows the fictional 4.1 week: total, floored percent, shortfall and the range', () => {
     show(dashboardExample);
     expect(screen.getByRole('heading', { name: 'Your week' })).toBeInTheDocument();

@@ -13,6 +13,7 @@ type BackupCandidate = {
   exportedAt: unknown;
   data: unknown;
   focus: unknown;
+  workspace?: unknown;
 };
 
 type Refusal =
@@ -65,7 +66,9 @@ export function preflightBackupEnvelope(bytes: Uint8Array, strict = false): Pref
 
   if (!REQUIRED_FIELDS.every((name) => Object.hasOwn(envelope, name))) return { kind: 'invalid-envelope' };
 
-  if (strict && Object.keys(envelope).length !== REQUIRED_FIELDS.length + 2) return { kind: 'invalid-envelope' };
+  const workspace = Object.hasOwn(envelope, 'workspace');
+  if (workspace && !strict) return { kind: 'invalid-envelope' };
+  if (strict && Object.keys(envelope).length !== REQUIRED_FIELDS.length + (workspace ? 3 : 2)) return { kind: 'invalid-envelope' };
   return {
     kind: 'candidate',
     envelope: {
@@ -75,6 +78,7 @@ export function preflightBackupEnvelope(bytes: Uint8Array, strict = false): Pref
       exportedAt: envelope.exportedAt,
       data: envelope.data,
       focus: envelope.focus,
+      ...(workspace ? { workspace: envelope.workspace } : {}),
     },
   };
 }

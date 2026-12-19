@@ -8,6 +8,10 @@ import { type ThemePref, type ResolvedTheme, resolveTheme, systemPrefersDark } f
 
 // Keep the shell independent of the browser storage adapter.
 export type ShellStorage = {
+  readFormats?(): import('../domain/preferences').PreferencesData['formats'] | undefined;
+  dashboardOptions?(today: string): { revisionDays?: number | null; streak?: { current: number; longest: number } | null };
+  WorkspaceTools?: import('react').ComponentType<{ today: string; onLogRevision?: (subject: string) => void }>;
+  subscribeTheme?: (fn: (pref: ThemePref) => void) => () => void;
   Backup?: import('react').ComponentType;
   Focus?: import('react').ComponentType<{ active: boolean; pageLabel: string; publish: (sessions: Session[]) => void }>;
   readProfileTheme?(): ThemePref;
@@ -104,6 +108,7 @@ export function useToday(now: () => Date) {
 export function useShell(storage: ShellStorage) {
   const [initial, setInitial] = useState(() => storage.load());
   const [pref, setPref] = useState<ThemePref>(initial.theme);
+  useEffect(() => storage.subscribeTheme?.(setPref), [storage]);
   const [systemDark, setSystemDark] = useState(systemPrefersDark);
   const [themeNotice, setThemeNotice] = useState<string | null>(null);
   const themeAttempt = useRef(0);

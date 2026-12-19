@@ -17,7 +17,7 @@ const daysBetween = (from: string, to: string) =>
   Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);
 
 // Every subject whose latest study date is at least three days old, longest gap first.
-export function dueSubjects(sessions: readonly Session[], today: string): DueSubject[] {
+export function dueSubjects(sessions: readonly Session[], today: string, afterDays = DUE_AFTER_DAYS): DueSubject[] {
   const past = sessions.filter(session => session.studyDate <= today);
   const labels = subjectLabels(past);
   const latest = new Map<string, string>();
@@ -27,7 +27,7 @@ export function dueSubjects(sessions: readonly Session[], today: string): DueSub
   }
   return [...latest]
     .map(([key, date]) => ({ key, subject: labels.get(key)!, date, days: daysBetween(date, today) }))
-    .filter(due => due.days >= DUE_AFTER_DAYS)
+    .filter(due => due.days >= afterDays)
     .sort((a, b) => b.days - a.days || compareSubjectKeys(a.key, b.key));
 }
 

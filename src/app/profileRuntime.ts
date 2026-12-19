@@ -1,5 +1,9 @@
 import { createElement, type ComponentProps } from 'react';
 import { FocusWriteAborted } from '../storage/profileFocus';
+import { progressStreak } from '../domain/engagement';
+import { revisionThresholdDays } from '../domain/preferences';
+import { WorkspaceTools } from '../features/tools/WorkspaceTools';
+import { applyLayout } from '../features/personalization/layout';
 import { ProfileBackup } from '../features/dataProtection/ProfileBackup';
 import { ProfileTimer } from '../features/focus/ProfileTimer';
 import type { App } from './App';
@@ -22,6 +26,7 @@ export async function openProfile(id: string): Promise<ComponentProps<typeof App
     throw new Error('The selected profile could not be verified.');
   }
   let current = first.value;
+  applyLayout(current.workspace?.preferences?.layout ?? 'standard');
   const listeners = new Set<() => void>();
   const sample = () => ({ epochMs: Date.now(), monotonicMs: performance.now() });
   let observed = { ...sample(), recovered: true };
@@ -39,6 +44,7 @@ export async function openProfile(id: string): Promise<ComponentProps<typeof App
   };
   let stale = false;
   let pending = false;
+  let settled = Promise.resolve();
   let themeSave: Promise<boolean> | undefined;
 
   function invalidate(event?: StorageEvent) {
@@ -63,12 +69,15 @@ export async function openProfile(id: string): Promise<ComponentProps<typeof App
     if (themeSave) await themeSave;
     if (stale || pending || (reviewed && !sameAuthorityStamp(reviewed, current.stamp))) return null;
     pending = true;
+    let finish!: () => void;
+    settled = new Promise<void>(resolve => { finish = resolve; });
     try {
       if (localStorage.getItem(selectionKey) !== id) { stale = true; return null; }
       const result = await db.mutate({ nowMs: Date.now(), token: crypto.randomUUID(), expected: current.stamp, command });
       if (result.status === 'committed') {
         const before = current.focus.run;
         current = result.value;
+        applyLayout(current.workspace?.preferences?.layout ?? 'standard');
         // The shell still displays the old records until the verified reload.
         if (command.kind === 'restore' || command.kind === 'undo-restore') stale = true;
         if (before?.id !== current.focus.run?.id || before?.revision !== current.focus.run?.revision) {
@@ -91,7 +100,17 @@ export async function openProfile(id: string): Promise<ComponentProps<typeof App
       stale = true;
       if (result.status === 'uncertain') throw new Error(conflict);
       return null;
-    } finally { pending = false; }
+    } finally { pending = false; finish(); }
+  }
+
+  async function verifyWorkspace() {
+    // A rejected local edit need not trigger a profile change. Recheck once
+    // the writer has released the transaction even in that case.
+    do {
+      await settled;
+      if (await verify()) return true;
+    } while (pending && !stale);
+    return false;
   }
 
   async function readForBackup() {
@@ -105,6 +124,24 @@ export async function openProfile(id: string): Promise<ComponentProps<typeof App
   }
 
   const storage: ShellStorage = {
+    readFormats: () => current.workspace?.preferences?.formats,
+    dashboardOptions(today) {
+      const { progress, preferences } = current.workspace ?? {};
+      return {
+        revisionDays: preferences ? revisionThresholdDays(preferences) : undefined,
+        streak: progress?.streaks ? progressStreak(current.data.sessions, today, progress.restDates) : null,
+      };
+    },
+    WorkspaceTools: props => createElement(WorkspaceTools, {
+      ...props, source: timer, verify: verifyWorkspace,
+      submit: async (command, stamp) => !!await write(command, stamp),
+    }),
+    subscribeTheme: fn => {
+      let theme = current.data.theme;
+      return timer.subscribe(() => {
+        if (theme !== current.data.theme) fn(theme = current.data.theme);
+      });
+    },
     Backup: () => createElement(ProfileBackup, {
       read: readForBackup, source: timer,
       submit: async (command, reviewed) => !!await write(command, reviewed),
@@ -122,6 +159,7 @@ export async function openProfile(id: string): Promise<ComponentProps<typeof App
         count(current.presets?.items.length ?? 0, 'preset'),
         count(current.data.sessions.length, 'session'), count(current.data.exams.length, 'exam'),
         count(current.focus.pending.length, 'pending review'), current.focus.run ? 'one timer' : 'no timer',
+        ...(current.workspace ? ['study plans, progress choices and personal preferences'] : []),
         ...(current.settings ? ['Focus preferences'] : []),
         ...(current.undo ? ['one restore Undo copy'] : []),
         ...(current.activity ? ['backup history and reminders'] : []),

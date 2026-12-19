@@ -1,3 +1,4 @@
+import { changeWorkspace, isWorkspace, type Workspace, type WorkspaceCommand } from './workspace';
 import { projectRestore } from './restoreProjection';
 import { isBackupActivity, updateBackupActivity, type ActivityCommand, type BackupActivity } from '../domain/backupActivity';
 import { addDays, isStudyDate } from '../domain/calendar';
@@ -19,7 +20,7 @@ function validSettings(value: unknown): value is FocusSettings {
 }
 
 export type ProfileCommand = Exclude<AuthorityCommand, { kind: 'reset' }> | ProfileFocusCommand
-  | ReviewCommand | PresetCommand | ActivityCommand
+  | WorkspaceCommand | ReviewCommand | PresetCommand | ActivityCommand
   | { kind: 'restore'; incoming: ProfileState; confirm: true }
   | { kind: 'undo-restore' | 'discard-undo'; id: string; confirm: true }
   | { kind: 'focus-settings'; settings: FocusSettings }
@@ -34,6 +35,7 @@ export type ProfileState = {
   data: AuthorityData;
   focus: ProfileFocus;
   undo?: { id: string; epoch: number; createdAt: number; expiresAt: number; previous: ProfileState; applied: string };
+  workspace?: Workspace;
   activity?: BackupActivity;
   settings?: FocusSettings;
   presets?: FocusPresets;
@@ -45,14 +47,14 @@ function exact(value: unknown, keys: string[]): value is Record<string, unknown>
     && Reflect.ownKeys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
 }
 
-const profileKinds = new Set<string>(['start-focus', 'advance-focus', 'cancel-focus', 'discard-review', 'load-sample',
+const profileKinds = new Set<string>(['study-plan', 'progress-options', 'preferences', 'start-focus', 'advance-focus', 'cancel-focus', 'discard-review', 'load-sample',
   'restore', 'undo-restore', 'discard-undo', 'backup-start', 'backup-reminders', 'backup-snooze',
   'focus-settings', 'keep-review', 'prepare-review', 'confirm-review', 'reopen-review', 'save-preset', 'delete-preset', 'pin-preset', 'unpin-preset']);
 
 const undoWindow = 7 * 24 * 60 * 60 * 1000;
 
-function appliedValues({ data, focus, settings, presets }: Pick<ProfileState, 'data' | 'focus' | 'settings' | 'presets'>) {
-  return JSON.stringify([data, focus, settings, presets]);
+function appliedValues({ data, focus, settings, presets, workspace }: Pick<ProfileState, 'data' | 'focus' | 'settings' | 'presets' | 'workspace'>) {
+  return JSON.stringify([data, focus, settings, presets, ...(workspace ? [workspace] : [])]);
 }
 
 function snapshotOf(current: ProfileState): ProfileState {
@@ -62,6 +64,7 @@ function snapshotOf(current: ProfileState): ProfileState {
     ? { ...item, batch: { ...item.batch, generation } } : item);
   return structuredClone({
     version: 2, stamp, data: current.data, receipts: [], focus: { run: null, pending },
+    ...(current.workspace ? { workspace: current.workspace } : {}),
     ...(current.presets ? { presets: current.presets } : {}),
     ...(current.settings ? { settings: current.settings } : {}),
   });
@@ -77,6 +80,10 @@ function validContents(value: unknown): value is ProfileState {
       || undo.expiresAt !== undo.createdAt + undoWindow
       || !isPortableProjection(undo.previous)) return false;
     fields.push('undo');
+  }
+  if (value && typeof value === 'object' && 'workspace' in value) {
+    if (!isWorkspace(value.workspace)) return false;
+    fields.push('workspace');
   }
   if (value && typeof value === 'object' && 'activity' in value) {
     if (!isBackupActivity(value.activity)) return false;
@@ -94,6 +101,8 @@ function validContents(value: unknown): value is ProfileState {
     || !isAuthorityStamp(value.stamp) || !isAuthorityData(value.data) || !isProfileFocus(value.focus)
     || !Array.isArray(value.receipts) || value.receipts.length > maxProofs
     || Reflect.ownKeys(value.receipts).length !== value.receipts.length + 1) return false;
+  if (value.workspace && isWorkspace(value.workspace) && value.workspace.preferences
+    && value.workspace.preferences.theme !== value.data.theme) return false;
   // A frozen ID belongs solely to one pending review until the atomic save.
   const reserved = new Set(value.data.sessions.map(row => row.id.toLowerCase()));
   for (const { batch } of value.focus.pending) {
@@ -144,7 +153,7 @@ export function isProfileState(value: unknown): value is ProfileState {
     if (receipt.effect === 'reset') {
       if (i !== 0) return false;
       if (value.receipts.length > 1) return true;
-      return !value.activity && !value.settings && !value.presets && value.data.sessions.length === 0 && value.data.exams.length === 0
+      return !value.workspace && !value.activity && !value.settings && !value.presets && value.data.sessions.length === 0 && value.data.exams.length === 0
         && value.data.theme === 'system' && value.data.goalMinutes === 600
         && value.focus.run === null && value.focus.pending.length === 0;
     }
@@ -170,7 +179,7 @@ export function planProfileMutation(current: ProfileState, request: ProfileReque
   const { command } = request;
   const stamp = nextStamp(current.stamp, command.kind);
   if (!stamp) return { kind: 'blocked', reason: 'stamp-exhausted' };
-  let { data, focus, presets, settings, activity } = current;
+  let { data, focus, presets, settings, activity, workspace } = current;
   // The snapshot survives bookkeeping only. A committed edit removes the
   // previous snapshot in the very same row, even if values later revert.
   const preserveUndo = command.kind === 'backup-start' || command.kind === 'backup-snooze';
@@ -188,7 +197,7 @@ export function planProfileMutation(current: ProfileState, request: ProfileReque
       if (!incoming) return invalid;
       const projected = projectRestore(current, incoming, stamp, command.kind === 'undo-restore');
       if (!projected) return invalid;
-      ({ data, focus, settings, presets } = projected);
+      ({ data, focus, settings, presets, workspace } = projected);
       if (command.kind === 'restore') {
         undo = { id: request.token, epoch: stamp.epoch, createdAt: now, expiresAt: now + undoWindow,
           previous: snapshotOf(current), applied: appliedValues(projected) };
@@ -205,11 +214,19 @@ export function planProfileMutation(current: ProfileState, request: ProfileReque
       activity = updated;
       break;
     }
+    case 'study-plan': case 'progress-options': case 'preferences': {
+      const updated = changeWorkspace(workspace, command);
+      if (!updated) return invalid;
+      workspace = updated;
+      if (command.kind === 'preferences') data = { ...data, theme: command.value.theme };
+      break;
+    }
     case 'focus-settings':
       if (!validSettings(command.settings)) return invalid;
       settings = { ...command.settings };
       break;
     case 'reset': {
+      workspace = undefined;
       activity = undefined;
       settings = undefined;
       if (command.confirmation !== 'clear-entire-profile') return invalid;
@@ -292,6 +309,20 @@ export function planProfileMutation(current: ProfileState, request: ProfileReque
       data = changed;
     }
   }
+  if (workspace?.preferences) {
+    const prefs = workspace.preferences;
+    if (command.kind === 'preferences' || command.kind === 'restore' || command.kind === 'undo-restore') {
+      if ((activity?.enabled ?? true) !== prefs.reminders.backupEnabled) {
+        if (time === undefined) return invalid;
+        const changed = updateBackupActivity(activity, time, { kind: 'backup-reminders', enabled: prefs.reminders.backupEnabled });
+        if (!changed) return invalid;
+        activity = changed;
+      }
+    } else if (command.kind === 'set-theme' || command.kind === 'backup-reminders') {
+      workspace = { ...workspace, preferences: { ...prefs, theme: data.theme,
+        reminders: { ...prefs.reminders, backupEnabled: activity?.enabled ?? true } } };
+    }
+  }
   if (command.kind === 'add-session' || command.kind === 'confirm-review') {
     const added = data.sessions.length - current.data.sessions.length;
     if (added > 0) {
@@ -305,6 +336,6 @@ export function planProfileMutation(current: ProfileState, request: ProfileReque
   }
   const receipt = { token: request.token, effect: command.kind, before: current.stamp, after: stamp };
   const receipts = command.kind === 'reset' ? [receipt] : [...current.receipts, receipt].slice(-maxProofs);
-  const next: ProfileState = { version: 2, stamp, data, focus, receipts, ...(undo ? { undo } : {}), ...(activity ? { activity } : {}), ...(presets ? { presets } : {}), ...(settings ? { settings } : {}) };
+  const next: ProfileState = { version: 2, stamp, data, focus, receipts, ...(workspace ? { workspace } : {}), ...(undo ? { undo } : {}), ...(activity ? { activity } : {}), ...(presets ? { presets } : {}), ...(settings ? { settings } : {}) };
   return isProfileState(next) ? { kind: 'put', next, receipt } : invalid;
 }

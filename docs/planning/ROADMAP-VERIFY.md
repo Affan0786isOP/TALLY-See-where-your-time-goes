@@ -153,3 +153,9 @@ Windows, Node 24, disposable profiles. The targeted Vitest run covering restoreP
 ### Help and walkthrough following 8ae11edb8071a17fc7d29b3c5a925b226af0b431
 
 Windows, Node 24. Playwright help.spec.ts passed on Chromium desktop and 320 and Firefox 320. Tests include the three study routes, simulated module failure and axe on the opened panel. The integrated working tree passed lint and typecheck. The broader Vitest run passed 1,138 tests and failed one History format assertion unrelated to Help. The initial chunk exceeded 100 KiB during integration. Moving About into an on-demand chunk brought JS to 98.81 KiB in the Firefox retest build. No change to budgets.
+
+### Study tools on e1aa2b04c67b4cb875186cc0478ab7fd8994cd67 plus integration changes
+
+Chromium desktop and Firefox 320 passed the four profile-tools.spec.ts cases for simulation without writes, planning, progress and compact layout. Playwright QA Chromium 320/1280 passed eight cases in help.spec.ts and profile-tools-a11y.spec.ts including both themes, keyboard and axe. The History default duration test was corrected to the existing exact 1 h 30 min text. HistoryFormats, Reports and Preferences filters passed 40 tests. Dashboard F6-11 then found the new disclosure conflicted with the no-collapse requirement. Inline context and opt-out passed all 68 Dashboard tests. These are overlapping working-tree runs. No real phone or spoken assistive technology claim.
+
+Recheck with VITEST_MAX_WORKERS=2 and npm run check passed lint, tsc, 1,145/1,145 tests (98 files, including four incoming FocusEstimate tests), production build, budgets (JS 99.04 KiB, CSS 11.44 KiB, fonts 91.97 KiB gzip), 229 QA IDs and DM Sans verification. FocusEstimate was unmounted and is reserved for the following increment.

@@ -1,11 +1,13 @@
-import { type Ref, useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { type Ref, memo, useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import { subjectSuggestions } from '../../domain/entry';
+import type { DateFormat, DurationFormat, PreferencesData } from '../../domain/preferences';
+import { formatDate, formatMinutes } from '../../domain/preferencesFormat';
 import type { Session } from '../../domain/session';
 import { formatDuration } from '../../domain/week';
 import { Modal } from '../../ui/Modal';
 import { type Criteria, NO_CRITERIA, RANGE_ERROR, filterSessions, isFiltered, rangeInvalid } from './filter';
-import { dayText, groupByDay, sessionLabel } from './group';
+import { type DayGroup, dayText, groupByDay, sessionLabel } from './group';
 import { CSV_UNAVAILABLE, SessionCsvExport, type CsvGuard } from '../dataProtection/SessionCsvExport';
 
 interface Props {
@@ -17,6 +19,8 @@ interface Props {
   partialSessionRecovery?: boolean;
   csvReadable?: boolean;
   csvGuard?: CsvGuard;
+  /** Saved display choices; omitted keeps History's built-in formats. History shows no clock times. */
+  formats?: PreferencesData['formats'];
   onAdd: () => void;
   onEdit: (session: Session) => void;
   onMore: (session: Session) => void;
@@ -29,8 +33,29 @@ const isPhone = () => window.matchMedia?.(PHONE).matches ?? false;
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const sumMinutes = (list: readonly Session[]) => list.reduce((sum, s) => sum + s.minutes, 0);
 
-function criteriaText(c: Criteria) {
-  return [c.subject, c.from && `From ${dayText(c.from)}`, c.to && `To ${dayText(c.to)}`].filter(Boolean).join(' · ');
+interface Formatters {
+  date: (key: string) => string;
+  minutes: (minutes: number) => string;
+  /** Per-session length; the built-in form is "N min". */
+  row: (minutes: number) => string;
+}
+
+const DEFAULT_FORMATTERS: Formatters = { date: dayText, minutes: formatDuration, row: (m) => `${m} min` };
+
+// The 'long' date and 'compact' duration choices are History's existing output, so default
+// preferences render exactly as before.
+function makeFormatters(date: DateFormat | undefined, duration: DurationFormat | undefined): Formatters {
+  if (!date || !duration) return DEFAULT_FORMATTERS;
+  const minutes = duration === 'compact' ? formatDuration : (m: number) => formatMinutes(m, duration, 'en');
+  return {
+    date: date === 'long' ? dayText : (key) => formatDate(key, date, 'en'),
+    minutes,
+    row: duration === 'compact' ? DEFAULT_FORMATTERS.row : minutes,
+  };
+}
+
+function criteriaText(c: Criteria, fmt: Formatters) {
+  return [c.subject, c.from && `From ${fmt.date(c.from)}`, c.to && `To ${fmt.date(c.to)}`].filter(Boolean).join(' · ');
 }
 
 interface FieldsProps {
@@ -69,10 +94,99 @@ function Fields({ id, value, subjects, invalid, onChange, groupRef }: FieldsProp
   );
 }
 
-export function History({ active, sessions, today, unavailable, partialSessionRecovery = false, csvReadable = !unavailable, csvGuard, onAdd, onEdit, onMore }: Props) {
+const CONFIDENCE_LEVELS = [1, 2, 3, 4, 5] as const;
+
+function renderConfidenceSvg(confidence: number) {
+  return (
+    <svg width="48" height="8" viewBox="0 0 48 8" aria-hidden="true">
+      {CONFIDENCE_LEVELS.map((n) => (
+        <circle
+          key={n}
+          cx={n * 10 - 6}
+          cy="4"
+          r="3"
+          stroke="currentColor"
+          fill={n <= confidence ? 'currentColor' : 'none'}
+        />
+      ))}
+    </svg>
+  );
+}
+
+const CONFIDENCE_ICONS = new Map<number, ReturnType<typeof renderConfidenceSvg>>(
+  CONFIDENCE_LEVELS.map((level) => [level, renderConfidenceSvg(level)]),
+);
+
+interface HistoryRowProps {
+  session: Session;
+  fmt: Formatters;
+  onEdit: (session: Session) => void;
+  onMore: (session: Session) => void;
+}
+
+const HistoryRow = memo(function HistoryRow({ session, fmt, onEdit, onMore }: HistoryRowProps) {
+  const label = sessionLabel(session, fmt);
+  return (
+    <li>
+      <span className="history-what">
+        <span className="history-subject">{session.subject}</span>
+        {session.topic && <span className="history-topic">{session.topic}</span>}
+      </span>
+      <span className="history-meta">
+        <span>{fmt.row(session.minutes)}</span>
+        <span className="history-confidence">
+          {CONFIDENCE_ICONS.get(session.confidence) ?? renderConfidenceSvg(session.confidence)}
+          Confidence {session.confidence}/5
+        </span>
+      </span>
+      <span className="history-actions">
+        <button type="button" className="text-button row-edit" data-edit={session.id} aria-label={`Edit ${label}`} onClick={() => onEdit(session)}>Edit</button>
+        <button type="button" className="text-button row-more" data-more={session.id} aria-label={`More actions for ${label}`} onClick={() => onMore(session)}>More</button>
+      </span>
+    </li>
+  );
+});
+
+interface HistoryDayProps {
+  day: DayGroup;
+  isToday: boolean;
+  filtered: boolean;
+  fmt: Formatters;
+  onEdit: (session: Session) => void;
+  onMore: (session: Session) => void;
+}
+
+const HistoryDay = memo(function HistoryDay({ day, isToday, filtered, fmt, onEdit, onMore }: HistoryDayProps) {
+  return (
+    <section className="history-day" aria-labelledby={`day-${day.date}`}>
+      <div className="history-day-head">
+        <h2 id={`day-${day.date}`}>
+          {isToday && 'Today · '}
+          <time dateTime={day.date}>{fmt.date(day.date)}</time>
+        </h2>
+        <span className="history-total">
+          {filtered ? 'Matched time · ' : <span className="sr-only">Total </span>}
+          {fmt.minutes(day.minutes)}
+        </span>
+      </div>
+      <ul>
+        {day.sessions.map((session) => (
+          <HistoryRow key={session.id} session={session} fmt={fmt} onEdit={onEdit} onMore={onMore} />
+        ))}
+      </ul>
+    </section>
+  );
+});
+
+export function History({ active, sessions, today, unavailable, partialSessionRecovery = false, csvReadable = !unavailable, csvGuard, formats, onAdd, onEdit, onMore }: Props) {
+  const fmt = useMemo(() => makeFormatters(formats?.date, formats?.duration), [formats?.date, formats?.duration]);
   const inlineRef = useRef<HTMLDivElement>(null);
   const filterButtonRef = useRef<HTMLButtonElement>(null);
   const pendingFocus = useRef<'phone-button' | 'desktop-subject' | null>(null);
+  const onEditRef = useRef(onEdit);
+  const onMoreRef = useRef(onMore);
+  const handleEdit = useCallback((session: Session) => onEditRef.current(session), []);
+  const handleMore = useCallback((session: Session) => onMoreRef.current(session), []);
   const subscribePhone = useCallback((notify: () => void) => {
     const media = window.matchMedia?.(PHONE);
     const change = (event: MediaQueryListEvent) => {
@@ -98,6 +212,11 @@ export function History({ active, sessions, today, unavailable, partialSessionRe
   const searchRef = useRef<HTMLInputElement>(null);
 
   useLayoutEffect(() => {
+    onEditRef.current = onEdit;
+    onMoreRef.current = onMore;
+  }, [onEdit, onMore]);
+
+  useLayoutEffect(() => {
     const target = pendingFocus.current;
     pendingFocus.current = null;
     // Don't steal focus if another control or route has already taken it.
@@ -107,6 +226,47 @@ export function History({ active, sessions, today, unavailable, partialSessionRe
     // Preserve the phone sheet's unapplied draft and its existing focus fallback.
     if (!phone && draft && document.activeElement === document.body) searchRef.current?.focus();
   }, [active, phone, draft]);
+
+  const canShow = active && !unavailable && sessions.length > 0;
+  const filtered = isFiltered(applied, query);
+  const draftInvalid = draft !== null && rangeInvalid(draft);
+
+  const subjects = useMemo(
+    () => (canShow ? subjectSuggestions(sessions, today) : []),
+    [canShow, sessions, today],
+  );
+  const allDays = useMemo(
+    () => (canShow ? groupByDay(sessions) : []),
+    [canShow, sessions],
+  );
+  const allCsvRows = useMemo(
+    () => (canShow ? allDays.flatMap((day) => day.sessions) : []),
+    [canShow, allDays],
+  );
+  const shown = useMemo(
+    () => (canShow ? (filtered ? filterSessions(sessions, applied, query) : sessions) : []),
+    [canShow, filtered, sessions, applied, query],
+  );
+  const days = useMemo(
+    () => (canShow ? (filtered ? (shown.length === 0 ? [] : groupByDay(shown)) : allDays) : []),
+    [canShow, filtered, shown, allDays],
+  );
+  const shownMinutes = useMemo(
+    () => (canShow && filtered ? sumMinutes(shown) : 0),
+    [canShow, filtered, shown],
+  );
+  const csvRows = useMemo(
+    () => (canShow ? (filtered ? days.flatMap((day) => day.sessions) : allCsvRows) : []),
+    [canShow, filtered, days, allCsvRows],
+  );
+  const preview = useMemo(
+    () => (canShow && draft ? filterSessions(sessions, draftInvalid ? applied : draft, query) : []),
+    [canShow, draft, sessions, draftInvalid, applied, query],
+  );
+  const previewMinutes = useMemo(
+    () => (canShow && draft ? sumMinutes(preview) : 0),
+    [canShow, draft, preview],
+  );
 
   // Keep filters in memory across route changes without rendering hidden rows.
   if (!active && draft) setDraft(null);
@@ -141,13 +301,7 @@ export function History({ active, sessions, today, unavailable, partialSessionRe
     );
   }
 
-  const subjects = subjectSuggestions(sessions, today);
-  const filtered = isFiltered(applied, query);
-  const shown = filterSessions(sessions, applied, query);
-  const days = groupByDay(shown);
   const formInvalid = rangeInvalid(form);
-  const draftInvalid = draft !== null && rangeInvalid(draft);
-  const preview = draft ? filterSessions(sessions, draftInvalid ? applied : draft, query) : [];
 
   const edit = (patch: Partial<Criteria>) => {
     setDraft(null);
@@ -196,7 +350,7 @@ export function History({ active, sessions, today, unavailable, partialSessionRe
         )}
         {(filtered || formInvalid) && (
           <div className="filters-active">
-            {phone && <span>{criteriaText(applied)}</span>}
+            {phone && <span>{criteriaText(applied, fmt)}</span>}
             <button type="button" className="text-button" onClick={clearAll}>Clear all</button>
           </div>
         )}
@@ -206,13 +360,13 @@ export function History({ active, sessions, today, unavailable, partialSessionRe
         {filtered
           ? `${partialSessionRecovery
             ? plural(shown.length, 'matching recovered session', 'matching recovered sessions')
-            : plural(shown.length, 'match', 'matches')} · ${formatDuration(sumMinutes(shown))}`
+            : plural(shown.length, 'match', 'matches')} · ${fmt.minutes(shownMinutes)}`
           : partialSessionRecovery
             ? plural(sessions.length, 'recovered session', 'recovered sessions')
             : plural(sessions.length, 'session', 'sessions')}
       </p>
       {csvReadable
-        ? <SessionCsvExport rows={days.flatMap((day) => day.sessions)} filtered={filtered} invalid={formInvalid} guard={csvGuard} />
+        ? <SessionCsvExport rows={csvRows} filtered={filtered} invalid={formInvalid} guard={csvGuard} />
         : <p>{CSV_UNAVAILABLE}</p>}
       {shown.length === 0 && (
         <p className="history-none">
@@ -220,43 +374,15 @@ export function History({ active, sessions, today, unavailable, partialSessionRe
         </p>
       )}
       {days.map((day) => (
-        <section key={day.date} className="history-day" aria-labelledby={`day-${day.date}`}>
-          <div className="history-day-head">
-            <h2 id={`day-${day.date}`}>
-              {day.date === today && 'Today · '}
-              <time dateTime={day.date}>{dayText(day.date)}</time>
-            </h2>
-            <span className="history-total">
-              {filtered ? 'Matched time · ' : <span className="sr-only">Total </span>}
-              {formatDuration(day.minutes)}
-            </span>
-          </div>
-          <ul>
-            {day.sessions.map((s) => (
-              <li key={s.id}>
-                <span className="history-what">
-                  <span className="history-subject">{s.subject}</span>
-                  {s.topic && <span className="history-topic">{s.topic}</span>}
-                </span>
-                <span className="history-meta">
-                  <span>{s.minutes} min</span>
-                  <span className="history-confidence">
-                    <svg width="48" height="8" viewBox="0 0 48 8" aria-hidden="true">
-                      {[1, 2, 3, 4, 5].map(n => (
-                        <circle key={n} cx={n * 10 - 6} cy="4" r="3" stroke="currentColor" fill={n <= s.confidence ? 'currentColor' : 'none'} />
-                      ))}
-                    </svg>
-                    Confidence {s.confidence}/5
-                  </span>
-                </span>
-                <span className="history-actions">
-                  <button type="button" className="text-button row-edit" data-edit={s.id} aria-label={`Edit ${sessionLabel(s)}`} onClick={() => onEdit(s)}>Edit</button>
-                  <button type="button" className="text-button row-more" data-more={s.id} aria-label={`More actions for ${sessionLabel(s)}`} onClick={() => onMore(s)}>More</button>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <HistoryDay
+          key={day.date}
+          day={day}
+          isToday={day.date === today}
+          filtered={filtered}
+          fmt={fmt}
+          onEdit={handleEdit}
+          onMore={handleMore}
+        />
       ))}
       {phone && draft && (
         <Modal labelledBy="filters-title" className="confirm filters" containOutsideTab onEscape={() => setDraft(null)}>
@@ -266,7 +392,7 @@ export function History({ active, sessions, today, unavailable, partialSessionRe
           </div>
           <Fields id="sheet" value={draft} subjects={subjects} invalid={draftInvalid} onChange={(patch) => setDraft({ ...draft, ...patch })} />
           <p className="filters-preview" aria-live="polite">
-            {plural(preview.length, 'match', 'matches')} · {formatDuration(sumMinutes(preview))}
+            {plural(preview.length, 'match', 'matches')} · {fmt.minutes(previewMinutes)}
           </p>
           <div className="confirm-actions">
             <button type="button" className="primary-button" onClick={showResults}>Show results</button>

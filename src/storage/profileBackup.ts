@@ -17,7 +17,7 @@ export function inspectProfileBackup(bytes: Uint8Array) {
   const result = preflightBackupEnvelope(bytes, true);
   if (result.kind !== 'candidate') return result;
   const { appVersion, exportedAt, data, focus } = result.envelope;
-  if (!exact(result.envelope, ['format', 'formatVersion', 'appVersion', 'exportedAt', 'data', 'focus'])
+  if (!exact(result.envelope, ['format', 'formatVersion', 'appVersion', 'exportedAt', 'data', 'focus', ...('workspace' in result.envelope ? ['workspace'] : [])])
     || typeof appVersion !== 'string' || appVersion.length > 100
     || !/^\d+\.\d+\.\d+(?:[-+][a-z0-9.+-]+)?$/i.test(appVersion)
     || typeof exportedAt !== 'string' || !Number.isFinite(Date.parse(exportedAt))
@@ -37,6 +37,7 @@ export function inspectProfileBackup(bytes: Uint8Array) {
   }
   const profile: unknown = {
     version: 2, stamp: portable, receipts: [], data, focus: { run: null, pending },
+    ...('workspace' in result.envelope ? { workspace: result.envelope.workspace } : {}),
     presets: { items: focus.presets, pins: settings === null ? [] : settings.pins },
     ...(settings && settings.preferences !== null ? { settings: settings.preferences } : {}),
   };
@@ -54,6 +55,7 @@ export function prepareProfileBackup(profile: ProfileState, when: Date) {
   });
   const text = JSON.stringify({
     format: 'tally-backup', formatVersion: 1, appVersion: version, exportedAt: when.toISOString(), data,
+    ...(profile.workspace ? { workspace: profile.workspace } : {}),
     focus: {
       schemaVersion: 1, presets: presets?.items ?? [], pendingReviews,
       settings: settings || presets?.pins.length ? { preferences: settings ?? null, pins: presets?.pins ?? [] } : null,

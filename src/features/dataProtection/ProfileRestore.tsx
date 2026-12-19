@@ -23,7 +23,7 @@ function settingsText(settings: ProfileState['settings']) {
   return settings ? `Sound ${settings.sound ? 'on' : 'off'}, opens ${destinationLabel[settings.destination]}` : 'None saved';
 }
 
-type Shown = Pick<ProfileState, 'data' | 'focus' | 'settings' | 'presets'>;
+type Shown = Pick<ProfileState, 'data' | 'focus' | 'settings' | 'presets' | 'workspace'>;
 
 function rows(before: Shown, after: Shown): [string, ReactNode, ReactNode][] {
   return [
@@ -31,6 +31,9 @@ function rows(before: Shown, after: Shown): [string, ReactNode, ReactNode][] {
     ['Exams', before.data.exams.length, after.data.exams.length],
     ['Weekly goal', formatDuration(before.data.goalMinutes), formatDuration(after.data.goalMinutes)],
     ['Theme', themeLabel[before.data.theme], themeLabel[after.data.theme]],
+    ['Study plan', before.workspace?.plan ? 'Saved' : 'None', after.workspace?.plan ? 'Saved' : 'None'],
+    ['Personal preferences', before.workspace?.preferences ? 'Saved' : 'Default', after.workspace?.preferences ? 'Saved' : 'Default'],
+    ['Progress choices', before.workspace?.progress ? 'Saved' : 'Default', after.workspace?.progress ? 'Saved' : 'Default'],
     ['Focus settings', settingsText(before.settings), settingsText(after.settings)],
     ['Focus presets', before.presets?.items.length ?? 0, after.presets?.items.length ?? 0],
     ['Pending reviews', before.focus.pending.length, after.focus.pending.length],
@@ -173,7 +176,7 @@ export function ProfileRestore({ read, commit, onBackup }: Props) {
           <p className="restore-preview__filename"><strong>File:</strong> {file?.name}</p>
           <p>Only the separate profile changes. Your original profile stays separate.</p>
           <p>Undo lasts until your next edit or seven days, whichever comes first. Restoring again replaces any existing Undo copy.</p>
-          <p>Restore replaces saved sessions, exams, your weekly goal, theme, Focus settings and presets on this device. It does not merge study records.</p>
+          <p>Restore replaces saved sessions, exams, your weekly goal, theme, Focus settings, presets, study plan, progress choices and preferences on this device. It does not merge study records.</p>
           <table className="restore-preview__counts">
             <caption>What would change</caption>
             <thead><tr><th scope="col">Item</th><th scope="col">This device</th><th scope="col">After restore</th></tr></thead>

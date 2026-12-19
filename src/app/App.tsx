@@ -5,8 +5,8 @@ import { isExam, parseExams, type Exam } from '../domain/exam';
 import { hasConflict, isSession, type Session } from '../domain/session';
 import { formatDuration, weekMinutes } from '../domain/week';
 import type { PeriodComparisonSource } from '../domain/periodComparison';
-import { HelpPanel } from '../features/help/HelpPanel';
 import { Dashboard } from '../features/dashboard/Dashboard';
+import { HelpPanel } from '../features/help/HelpPanel';
 import { GoalEditor } from '../features/dashboard/GoalEditor';
 import { dayText, sessionLabel } from '../features/history/group';
 import { History } from '../features/history/History';
@@ -617,9 +617,10 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
         )}
         {route === 'dashboard' && (
           <Dashboard
+            {...storage.dashboardOptions?.(today)}
             paused={locked}
             partialSessionRecovery={partialSessionRecovery}
-            comparison={comparison}
+            comparison={comparison} verifiedExams={examsReadable && !observedPeerChange}
             sessions={sessions} exams={exams} goalMinutes={goalMinutes} today={today} unavailable={loadFailed && sessions.length === 0} csvReadable={csvReadable} csvGuard={csvGuard}
             onEditGoal={openGoal}
             onLogRevision={canLogRevision ? openAdd : undefined}
@@ -639,6 +640,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
           />
         )}
         <History
+          formats={storage.readFormats?.()}
           key={epoch}
           active={route === 'history'}
           partialSessionRecovery={partialSessionRecovery}
@@ -646,6 +648,9 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
           onAdd={startAdd}
           onEdit={startEdit} onMore={setActions}
         />
+        {route === 'study-tools' && storage.WorkspaceTools && (
+          <storage.WorkspaceTools today={today} onLogRevision={canLogRevision ? openAdd : undefined} />
+        )}
         <HelpPanel key={route} separateProfile={!!storage.profileSummary} />
         <footer className="study-footer"><a href={hrefFor('about')}>About TALLY</a></footer>
       </main>

@@ -42,3 +42,7 @@ Sol and Terra began reports, planning, QA and the dependency queue. Provider err
 ### Selected profile replacement
 
 The isolated IndexedDB store puts previous contents, current contents, revision, Focus and receipt in one strict transaction. The legacy two-slot sequence addresses separate stores and does not run against the original profile. Fail closed on different or partial frozen IDs. Preserve imported reviews on Undo even when prior sessions fill that day. Require editing before confirmation exceeds the daily cap. Do not publish mixed shell and database snapshots before reload.
+
+### Study tools integration
+
+Read the selected profile for reports, planning, progress and preferences. Keep plans and choices in an optional workspace object, validate all fields, carry it in the portable projection and invalidate Undo on later edits. Device backup activity stays local. Preserve the rolling goal and compare matched weekdays only in the chosen report week. Keep English until translations are reviewed. History memoization preserves native Find. The content-visibility experiment stays disabled.
