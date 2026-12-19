@@ -4,6 +4,7 @@ import type { ShellStorage } from './state';
 const store = createLocalStorage();
 export const shellStorage: ShellStorage = {
   load: store.load,
+  verifyCsvSnapshot: store.verifyCsvSnapshot,
   resetConfirmed: store.resetConfirmed,
   retryBackupRemoval: store.retryBackupRemoval,
   savePublicTheme: store.savePublicTheme,

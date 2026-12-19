@@ -28,7 +28,7 @@ async function verifyDownload(download: Download, scope: 'all' | 'filtered', exp
   expect(await readFile(await download.path())).toEqual(Buffer.from(expected, 'utf8'));
 }
 
-test('DP-09: History downloads exactly the displayed records without touching storage or uploading', async ({ page, isMobile }) => {
+test('DP-09: History downloads exactly the displayed records without touching storage or uploading', async ({ page }) => {
   await openHistory(page, sample);
   const search = page.getByRole('searchbox');
   await expect(search).toBeVisible();
@@ -48,10 +48,12 @@ test('DP-09: History downloads exactly the displayed records without touching st
   await all.click();
   await verifyDownload(await allDownload, 'all', header + motion + formulaLike + earlier + english);
 
-  if (isMobile) await page.getByRole('button', { name: 'Filters', exact: true }).click();
+  const filters = page.getByRole('button', { name: 'Filters', exact: true });
+  const hasSheet = await filters.isVisible();
+  if (hasSheet) await filters.click();
   await page.getByRole('combobox', { name: 'Subject' }).selectOption({ label: 'Science' });
   await page.getByLabel('From', { exact: true }).fill('2026-12-18');
-  if (isMobile) await page.getByRole('button', { name: 'Show results' }).click();
+  if (hasSheet) await page.getByRole('button', { name: 'Show results' }).click();
   await search.fill('réviser');
 
   const filtered = page.getByRole('button', { name: 'Export 1 matching session as CSV' });

@@ -5,7 +5,10 @@ import './session-csv.css';
 
 export const CSV_UNAVAILABLE = "CSV export is unavailable because TALLY can't verify all saved sessions.";
 
+export type CsvGuard = { reloadNeeded: boolean; check: () => boolean };
+
 type Props = {
+  guard?: CsvGuard;
   rows: readonly Session[];
   filtered: boolean;
   invalid?: boolean;
@@ -27,7 +30,7 @@ function requestLocalDownload(filename: string, text: string) {
   }
 }
 
-export function SessionCsvExport({ rows, filtered, invalid = false }: Props) {
+export function SessionCsvExport({ rows, filtered, invalid = false, guard }: Props) {
   const noteId = useId();
   const [result, setResult] = useState<{ kind: 'requested'; filename: string } | { kind: 'failed' }>();
   const noun = rows.length === 1 ? 'session' : 'sessions';
@@ -36,7 +39,7 @@ export function SessionCsvExport({ rows, filtered, invalid = false }: Props) {
     : `Export all ${rows.length} ${noun} as CSV`;
 
   const download = () => {
-    if (invalid || rows.length === 0) return;
+    if (invalid || rows.length === 0 || (guard && !guard.check())) return;
     try {
       const csv = createSessionsCsv(rows, filtered ? 'filtered' : 'all', new Date());
       if (!csv) return;
@@ -52,7 +55,7 @@ export function SessionCsvExport({ rows, filtered, invalid = false }: Props) {
       <button
         type="button"
         className="text-button"
-        disabled={invalid || rows.length === 0}
+        disabled={invalid || rows.length === 0 || guard?.reloadNeeded}
         aria-describedby={noteId}
         onClick={download}
       >
@@ -65,9 +68,11 @@ export function SessionCsvExport({ rows, filtered, invalid = false }: Props) {
         Formula-like text gets a leading apostrophe for safety.
       </p>
       <div className="session-csv-status" aria-live="polite" aria-atomic="true">
-        {result?.kind === 'requested' && `CSV download requested: ${result.filename}`}
+        {guard?.reloadNeeded
+          ? "Saved sessions changed or can't be verified. Reload this tab before exporting."
+          : result?.kind === 'requested' && `CSV download requested: ${result.filename}`}
       </div>
-      {result?.kind === 'failed' && (
+      {!guard?.reloadNeeded && result?.kind === 'failed' && (
         <p role="alert" className="form-error">The CSV download could not start. Try again.</p>
       )}
     </div>

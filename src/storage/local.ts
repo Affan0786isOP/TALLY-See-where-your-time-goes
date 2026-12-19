@@ -44,6 +44,36 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
   let data = fresh();
   let snapshot: Snapshot | undefined;
   let pendingBackup: string | null = null;
+  // Sticky only in this adapter/tab. Observing a CSV conflict never changes stores.
+  let exportStale = false;
+
+  // Best-effort comparison: it does not serialize the download with a different
+  // tab's write, and a missing event plus a byte-identical change is undetectable.
+  function verifyCsvSnapshot(event?: StorageEvent): boolean {
+    if (event && event.key !== null && event.key !== primary) return true;
+    if (exportStale) return false;
+    try {
+      const io = access();
+      if (event && event.storageArea !== io) return true;
+      const matches = (saved: string | null) => {
+        if (saved === raw) return true;
+        if (saved === null) return false;
+        const current: unknown = JSON.parse(saved);
+        if (!current || typeof current !== 'object') return false;
+        const next = current as Partial<Envelope>;
+        return next.schemaVersion === 1 && Array.isArray(next.sessions) && next.sessions.every(isSession)
+          && JSON.stringify(next.sessions) === JSON.stringify(data.sessions);
+      };
+      // Compare the event payload too: an observed clear or edit must not
+      // disappear from this check if a later write has already arrived.
+      exportStale = (event?.key === null && raw !== null)
+        || (event?.key === primary && !matches(event.newValue))
+        || !matches(io.getItem(primary));
+    } catch {
+      exportStale = true;
+    }
+    return !exportStale;
+  }
 
   function publish(writable: boolean, notice: string | null, loadFailed = false): Snapshot {
     // Unsupported exams stay in `data` untouched; the UI sees none and writes are refused (5.10).
@@ -213,5 +243,5 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
     }
   }
 
-  return { load, save, savePublicTheme, saveTheme: (theme: Theme) => save({ ...load(), theme }), saveExams, resetConfirmed, retryBackupRemoval };
+  return { load, save, verifyCsvSnapshot, savePublicTheme, saveTheme: (theme: Theme) => save({ ...load(), theme }), saveExams, resetConfirmed, retryBackupRemoval };
 }

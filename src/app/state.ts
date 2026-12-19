@@ -13,6 +13,7 @@ export type ShellStorage = {
     loadFailed?: boolean; writable?: boolean; hasStudyToolsData?: boolean; backupPending?: boolean;
     exams?: Exam[]; examsReadable?: boolean;
   };
+  verifyCsvSnapshot?(event?: StorageEvent): boolean;
   resetConfirmed?(): 'success' | 'incomplete' | 'failed';
   retryBackupRemoval?(): boolean;
   savePublicTheme?(theme: ThemePref): boolean;
@@ -99,6 +100,19 @@ export function useShell(storage: ShellStorage) {
   const [goalMinutes, setGoalMinutes] = useState(initial.goalMinutes);
   const [exams, setExams] = useState(initial.exams ?? []);
   const [writeNotice, setWriteNotice] = useState<string | null>(null);
+  const [csvReloadNeeded, setCsvReloadNeeded] = useState(() => storage.verifyCsvSnapshot?.() === false);
+  const checkCsv = useCallback((event?: StorageEvent) => {
+    const current = storage.verifyCsvSnapshot?.(event) ?? true;
+    if (!current) setCsvReloadNeeded(true);
+    return current;
+  }, [storage]);
+
+  useEffect(() => {
+    if (!storage.verifyCsvSnapshot) return;
+    const onStorage = (event: StorageEvent) => { checkCsv(event); };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [storage, checkCsv]);
 
   // Device changes apply only in System (3.5.2).
   useEffect(() => {
@@ -209,6 +223,7 @@ export function useShell(storage: ShellStorage) {
     sampleBlock, loadSample, clearData, retryBackup, backupPending: snapshot.backupPending ?? false,
     loadFailed: initial.loadFailed ?? false,
     // A partially recovered view can show rows without proving that the export is complete.
+    csvGuard: { reloadNeeded: csvReloadNeeded, check: () => !csvReloadNeeded && checkCsv() },
     csvReadable: !initial.loadFailed && !snapshot.loadFailed && snapshot.writable !== false,
     notices: [initial.notice, themeNotice, writeNotice].filter((n): n is string => !!n),
   };

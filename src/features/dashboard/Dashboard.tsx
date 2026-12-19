@@ -6,7 +6,7 @@ import { analytics } from '../../domain/analytics';
 import { dueSentence, dueSubjects, goalFeedback } from '../../domain/reminders';
 import { formatDuration, goalProgress, weekDates, weekMinutes } from '../../domain/week';
 import type { Session } from '../../domain/session';
-import { CSV_UNAVAILABLE, SessionCsvExport } from '../dataProtection/SessionCsvExport';
+import { CSV_UNAVAILABLE, SessionCsvExport, type CsvGuard } from '../dataProtection/SessionCsvExport';
 import { groupByDay } from '../history/group';
 import './data-controls.css';
 
@@ -18,6 +18,7 @@ type Props = {
   // Saved sessions could not be loaded: say so instead of showing an empty week.
   unavailable: boolean;
   csvReadable?: boolean;
+  csvGuard?: CsvGuard;
   paused?: boolean;
   onEditGoal: () => void;
   data: DataProps;
@@ -88,8 +89,8 @@ function useFeedbackAnnouncement(ready: boolean, paused: boolean, goalText: stri
 }
 
 function DataControls({
-  sampleBlock, sampleFailed, backupPending, backupRetryFailed, onLoadSample, onClear, onRetryBackup, exportSessions,
-}: DataProps & { exportSessions: readonly Session[] | null }) {
+  sampleBlock, sampleFailed, backupPending, backupRetryFailed, onLoadSample, onClear, onRetryBackup, exportSessions, csvGuard,
+}: DataProps & { exportSessions: readonly Session[] | null; csvGuard?: CsvGuard }) {
   const rows = useMemo(
     () => exportSessions && groupByDay(exportSessions).flatMap((day) => day.sessions),
     [exportSessions],
@@ -107,7 +108,7 @@ function DataControls({
       )}
       {rows === null
         ? <p>{CSV_UNAVAILABLE}</p>
-        : <SessionCsvExport rows={rows} filtered={false} />}
+        : <SessionCsvExport rows={rows} filtered={false} guard={csvGuard} />}
       <p>Load three fictional sessions for Maths, English and Science. Their dates are set when you load them.</p>
       {sampleBlock && <p id="sample-note" className="muted">{sampleBlock}</p>}
       {sampleFailed && <p role="alert" className="form-error">The sample could not be saved. Nothing was added.</p>}
@@ -123,7 +124,7 @@ function DataControls({
   );
 }
 
-export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailable, csvReadable = !unavailable, paused = false, onEditGoal, data }: Props) {
+export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailable, csvReadable = !unavailable, csvGuard, paused = false, onEditGoal, data }: Props) {
   const studied = weekMinutes(sessions, today);
   const feedback = goalFeedback(studied, goalMinutes);
   const due = dueSubjects(sessions, today);
@@ -291,7 +292,7 @@ export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailabl
         )}
       </section>
 
-      <DataControls {...data} exportSessions={csvReadable ? sessions : null} />
+      <DataControls {...data} exportSessions={csvReadable ? sessions : null} csvGuard={csvGuard} />
     </div>
   );
 }
