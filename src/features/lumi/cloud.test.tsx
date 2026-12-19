@@ -1,49 +1,37 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import worker from '../../../workers/lumi';
+import { generateTable, selectTip } from '../../../scripts/lumi-api';
 import { CloudTip } from './CloudTip';
 
-const endpoint = 'https://example.workers.dev/coach';
+const endpoint = '/__lumi/coach';
 const request = { intent: 'revision', subject: 'A', minutes: 10, reason: 'gap' } as const;
-const origin = 'https://example.org';
-function setup() {
-  const run = vi.fn(async () => ({ response: 'recall' }));
-  const limit = vi.fn(async () => ({ success: true }));
-  const env = { AI: { run }, LIMIT: { limit }, ORIGIN: origin, ENABLED: 'true' };
-  const post = (data: object = request, source = origin) => {
-    const body = JSON.stringify(data);
-    return worker.fetch(new Request(endpoint, { method: 'POST', body, headers: {
-      Origin: source, 'Content-Length': String(body.length), 'Content-Type': 'application/json',
-      'CF-Connecting-IP': '192.0.2.1',
-    } }), env);
-  };
-  return { run, limit, post, env };
-}
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.useRealTimers(); });
 
-it('rejects disabled, cross-origin, excessive and private requests before inference', async () => {
-  const { post, run, env } = setup();
-  expect((await post(request, 'https://other.example')).status).toBe(403);
-  expect((await post({ ...request, notes: 'fictional' })).status).toBe(400);
-  expect((await post({ ...request, minutes: 26 })).status).toBe(400);
-  expect((await post({ extra: 'x'.repeat(300) })).status).toBe(413);
-  env.ENABLED = 'false';
-  expect((await post()).status).toBe(404);
-  expect(run).not.toHaveBeenCalled();
+it('sends only valid coaching data and rejects missing credentials', async () => {
+  const send = vi.fn();
+  await expect(selectTip(request, '', send)).rejects.toThrow();
+  await expect(selectTip({ ...request, notes: 'private' }, 'fixture', send)).rejects.toThrow();
+  await expect(selectTip({ ...request, minutes: 26 }, 'fixture', send)).rejects.toThrow();
+  expect(send).not.toHaveBeenCalled();
 });
 
-it('enforces limits and returns only known techniques', async () => {
-  const { post, limit, run } = setup();
-  limit.mockResolvedValueOnce({ success: false });
-  expect((await post()).status).toBe(429);
-  expect(run).not.toHaveBeenCalled();
-  run.mockResolvedValueOnce({ response: 'reasoning: recall' });
-  expect((await post()).status).toBe(502);
-  run.mockRejectedValueOnce(new Error());
-  expect((await post()).status).toBe(503);
-  const response = await post();
-  expect(response.headers.get('Cache-Control')).toBe('no-store');
-  expect(await response.json()).toBe('recall');
+it('generates eight fictional choices and never exports the key', async () => {
+  const send = vi.fn(async () => Response.json({ choices: [{ finish_reason: 'stop', message: { content: 'practice' } }] }));
+  const table = await generateTable('fixture', send);
+  expect(Object.keys(table)).toHaveLength(8);
+  expect(table['gap:10']).toBe('practice');
+  expect(JSON.stringify(table)).not.toContain('fixture');
+  expect(send).toHaveBeenCalledTimes(8);
+  expect(send).toHaveBeenCalledWith('https://ai.hackclub.com/proxy/v1/chat/completions',
+    expect.objectContaining({ headers: expect.objectContaining({ Authorization: 'Bearer fixture' }) }));
+});
+
+it('fails closed on quota exhaustion, truncated output and model prose', async () => {
+  const send = vi.fn().mockResolvedValueOnce(new Response(null, { status: 402 }))
+    .mockResolvedValueOnce(Response.json({ choices: [{ finish_reason: 'length', message: { content: 'practice' } }] }))
+    .mockResolvedValueOnce(Response.json({ choices: [{ finish_reason: 'stop', message: { content: 'invented score' } }] }));
+  for (let i = 0; i < 3; i++) await expect(selectTip(request, 'fixture', send)).rejects.toThrow();
+  expect(send).toHaveBeenCalledTimes(3);
 });
 
 function preview() {
@@ -51,7 +39,7 @@ function preview() {
   fireEvent.click(screen.getByText('Optional AI study tip'));
   return view;
 }
-const send = () => fireEvent.click(screen.getByText('Send once to Cloudflare'));
+const send = () => fireEvent.click(screen.getByText('Send once to Hack Club AI'));
 
 it('previews the exact payload and makes one opt-in request', async () => {
   const fetcher = vi.fn(async () => Response.json('practice'));

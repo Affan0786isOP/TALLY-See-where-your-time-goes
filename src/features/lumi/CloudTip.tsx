@@ -52,10 +52,10 @@ export function CloudTip({ endpoint, request }: { endpoint: string; request: Coa
       }
     }}>
       <summary>Optional AI study tip</summary>
-      <p>Cloudflare will receive this request and your network address. A stands for the suggested subject. Your subject name and notes stay here.</p>
+      <p>For eligible teens aged 18 or younger using their own account. Hack Club AI and its model provider will receive this request and your network address. A stands for the suggested subject. Your subject name and notes stay here.</p>
       <code>{JSON.stringify(request)}</code>
       <p><button type="button" className="text-button" disabled={busy} onClick={send}>
-        {busy ? 'Choosing a technique…' : 'Send once to Cloudflare'}
+        {busy ? 'Choosing a technique…' : 'Send once to Hack Club AI'}
       </button></p>
       <p role="status">{result}</p>
     </details>

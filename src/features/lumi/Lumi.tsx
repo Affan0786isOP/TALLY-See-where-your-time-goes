@@ -1,3 +1,5 @@
+import table from './techniques.json';
+import { isTip, tips } from './contract';
 import { useState } from 'react';
 import { formatDateLong } from '../../domain/calendar';
 import type { Exam } from '../../domain/exam';
@@ -12,9 +14,11 @@ type Props = Omit<Parameters<typeof localPlan>[0], 'available'> & {
 
 export function Lumi({ exam, onLog, ...facts }: Props) {
   const [expanded, setExpanded] = useState(false);
-  const endpoint = import.meta.env.VITE_LUMI_ENDPOINT;
+  const endpoint = '/__lumi/coach';
   const [available, setAvailable] = useState(15);
   const { remaining, suggestion } = localPlan({ ...facts, available });
+  const category = (facts.due ? 'gap:' : 'historical-low:') + suggestion?.minutes;
+  const technique = (table as Record<string, unknown>)[category];
   return (
     <details onToggle={event => {
       if (event.target === event.currentTarget) setExpanded(event.currentTarget.open);
@@ -39,8 +43,8 @@ export function Lumi({ exam, onLog, ...facts }: Props) {
             {remaining ? `${formatDuration(remaining)} left to reach your weekly goal.` : 'Weekly goal reached. Extra practice is optional.'}
           </p>
         </div>
-        {expanded && import.meta.env.VITE_LUMI_ENABLED === 'true'
-          && /^https:\/\/[a-z0-9.-]+\.workers\.dev\/coach$/.test(endpoint) && (
+        {isTip(technique) && <p>AI-selected technique · {tips[technique]}</p>}
+        {expanded && import.meta.env.DEV && import.meta.env.MODE === 'lumi' && (
           <CloudTip key={JSON.stringify([facts, available, exam])} endpoint={endpoint}
             request={{ intent: 'revision', subject: 'A', minutes: suggestion.minutes,
               reason: facts.due ? 'gap' : 'historical-low' }} />
