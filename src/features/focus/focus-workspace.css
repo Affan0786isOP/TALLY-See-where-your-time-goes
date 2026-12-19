@@ -408,3 +408,36 @@
 .focus-candidate-panel input {
   max-inline-size: 100%;
 }
+
+.profile-mini {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  border-radius: var(--radius-surface);
+  font-variant-numeric: tabular-nums;
+}
+.profile-mini a { color: var(--color-ink); padding-block: 12px; }
+.focus-candidate-panel > *,
+.focus-review-editor :where(form, fieldset, section, div, label),
+.focus-timing-form { min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
+.focus-review-editor fieldset { margin: 0; padding: var(--space-2); }
+.focus-review-editor fieldset > div:has(input[type="radio"]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.focus-review-editor label:has(input:is([type="radio"], [type="checkbox"])) {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+}
+.focus-review-editor input:not([type="radio"], [type="checkbox"]),
+.focus-timing-form input { min-inline-size: 0; inline-size: 100%; }

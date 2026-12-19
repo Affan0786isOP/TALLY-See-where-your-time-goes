@@ -52,7 +52,7 @@ Scroll past 40 pixels to shrink the header into a floating bar. Scroll back to 4
 
 ## What changed in v1.3.0
 
-This branch builds on the [v1.2.1 source baseline](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/tree/24e5a4f3eef8b551018aec0ab643b629047e5dfb). Dashboard now shows two seven-day periods and daily totals. The update also adds CSV export and a manual **Log study** shortcut for the first due revision subject. The shortcut only prefills the subject; nothing is saved until you submit. Persistent Focus, Restore and Undo are not enabled. See the [branch checkpoint](docs/planning/roadmap-sprint-checkpoint.md) and [local evidence](docs/planning/roadmap-sprint-review.md) for the exact checks and open gates. This is not evidence of a hosted release or an IAIB submission.
+This branch builds on the [v1.2.1 source baseline](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/tree/24e5a4f3eef8b551018aec0ab643b629047e5dfb). Dashboard now shows two seven-day periods and daily totals. The update also adds CSV export and a manual **Log study** shortcut for the first due revision subject. The shortcut only prefills the subject; nothing is saved until you submit. The separate profile now includes Focus. Restore and Undo remain in development. See the [branch checkpoint](docs/planning/roadmap-sprint-checkpoint.md) and [local evidence](docs/planning/roadmap-sprint-review.md) for the exact checks and open gates. This is not evidence of a hosted release or an IAIB submission.
 
 ### Export study sessions
 
@@ -109,7 +109,13 @@ If TALLY cannot open a selected profile, use **Try again** or **Check for rescue
 
 **Clear all data** applies to the profile you have open. It resets the weekly goal to 10 hours and the theme to System. Check any recovery warning before assuming a reset finished. A separate profile survives clearing the original, and vice versa.
 
-A focus timer is a possible future addition. See the [dependency inventory](docs/submission/dependencies.tsv) for lockfile versions, including optional packages.
+### Focus in the separate profile
+
+Open **Focus** to choose Countdown, Pomodoro or Stopwatch. You can pause a timer and move between study pages. On return, check the elapsed time and the local date. Finished timers stay pending and do not affect totals. Choose **Review** to edit the subject, topic, date and minutes and select confidence. **Review changes** prepares the entries for confirmation. Only **Save to History** records the study time.
+
+The prepared review survives reload. Edits made before preparation can be lost when leaving the editor. Custom presets, temporary mode, browser fullscreen and the complete timer acceptance suite remain open.
+
+See the [dependency inventory](docs/submission/dependencies.tsv) for lockfile versions, including optional packages.
 
 The production build includes the [MIT licence and copyright notice for React, React DOM and Scheduler](public/THIRD-PARTY-NOTICES.txt). When updating runtime dependencies, compare the package versions and licence texts against the notice before rebuilding.
 

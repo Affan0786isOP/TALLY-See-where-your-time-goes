@@ -8,6 +8,7 @@ import { type ThemePref, type ResolvedTheme, resolveTheme, systemPrefersDark } f
 
 // Keep the shell independent of the browser storage adapter.
 export type ShellStorage = {
+  Focus?: import('react').ComponentType<{ active: boolean; publish: (sessions: Session[]) => void }>;
   readProfileTheme?(): ThemePref;
   saveProfileTheme?(theme: ThemePref): Promise<boolean>;
   loadProfileSample?(now: Date): Promise<boolean>;

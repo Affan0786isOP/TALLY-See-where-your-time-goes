@@ -1,6 +1,6 @@
 # Development handoff
 
-Branch `v1.4.0-roadmap-completion` starts at 2eddf9d1226b8f2977ae164646bff69058dd2312. The crash suite was pushed at 9ac58c5f5a2f50f170b34787414ede24dee35c8f. Resolve the latest tip with `git ls-remote origin refs/heads/v1.4.0-roadmap-completion` and compare with `git rev-parse HEAD`. Leave unrelated debug.log and docs/stage-notes alone.
+Branch `v1.4.0-roadmap-completion` starts at 2eddf9d1226b8f2977ae164646bff69058dd2312. The review transaction was pushed at 92f43d3906ad1be3f0c38e72112bc908fd6cb692. Resolve the latest tip with `git ls-remote origin refs/heads/v1.4.0-roadmap-completion` and compare with `git rev-parse HEAD`. Leave unrelated debug.log and docs/stage-notes alone.
 
 ## Current work
 
@@ -8,7 +8,7 @@ Dashboard offers Local profiles. Keep adoption explicit. The active pointer sele
 
 1. Run node scripts/check-roadmap.mjs and inspect ROADMAP-VERIFY for failing or pending checks. Use VITEST_MAX_WORKERS=3 on this host. Run Playwright configurations sequentially with one worker. The legacy archive is in the Windows temp directory under tally-legacy-24e5a4f-isolation/dist.
 2. Complete the remaining storage gates, including non-Chromium interruption, repair and rollback. Retain both themes and the WebKit crash regression. Use only fictional data.
-3. Bind Focus to the selected profile through the transaction API. Never mount the separate Focus store as a second authority. Complete the review ledger, frozen confirmation, designs and acceptance cases before enabling navigation.
+3. Focus runs in selected profiles. Keep the separate candidate store out of normal boot. Complete unprepared draft persistence, custom presets, restart and fullscreen interactions, mobile layout and the remaining B2, FT, V3 and S0-S9 gates. Retest the real route across all three engines.
 4. Continue the backup, feature, quality and exploration tables in order. No release, merge, deployment, site-wide clear or competition action is authorized.
 
 The source SHA for each increment is recorded in the next ledger update to avoid self-reference. Package and lockfile stay at 1.3.0 until release preparation.

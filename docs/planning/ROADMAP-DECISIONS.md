@@ -20,3 +20,5 @@ Creating a copy and choosing it are separate actions. Keep the original workspac
 Load the profile tools on demand to preserve the entry budget. Keep Dashboard, History and Study tools in the initial application so an already loaded app can navigate them offline. Cold offline boot and remote device suspension still require separate evidence.
 
 WebKit uses immediate theme changes because both cancel and skipTransition failed to prevent a reproducible renderer crash on a route change during the reveal. Retest before removing this fallback. Chromium retains the pointer animation where motion preferences permit.
+
+The selected profile and test candidate share the Focus surface. Normal boot supplies only the profile-backed controller. Review preparation reserves UUIDs within the current epoch. Confirmation checks the daily cap again and commits the entries and removal of the pending review together.

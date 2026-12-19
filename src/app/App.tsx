@@ -57,7 +57,7 @@ function guardedSnapshot(value: unknown, required: readonly Session[]): Session[
 export function App({ storage = shellStorage, now = realNow, guardedAddSession, guardedChangeSession, guardedGoal, guardedAddExam, guardedChangeExam, focusFixture }: {
   storage?: ShellStorage;
   now?: () => Date;
-  // Experimental injection used by isolated tests only. The real boot path supplies no writer.
+  // The selected local profile supplies guarded writers. Original storage stays separate.
   // An adapter must settle by a bounded deadline and fence uncertain outcomes before retry.
   guardedAddSession?: GuardedAddSession;
   guardedChangeSession?: GuardedChangeSession;
@@ -69,7 +69,7 @@ export function App({ storage = shellStorage, now = realNow, guardedAddSession, 
   focusFixture?: ComponentType;
 }) {
   const [FocusFixture] = useState(() => focusFixture);
-  const availableRoutes = FocusFixture ? focusFixtureRoutes : AVAILABLE_ROUTES;
+  const availableRoutes = FocusFixture || storage.Focus ? focusFixtureRoutes : AVAILABLE_ROUTES;
   const [observedConflictStorage, setObservedConflictStorage] = useState<ShellStorage>();
   useEffect(() => {
     const observe = storage.observePrimaryChange;
@@ -603,7 +603,9 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
         )}
       </div>
       <main className="page" inert={locked}>
-        {route === 'focus' && FocusFixture ? <FocusFixture /> : <h1 tabIndex={-1}>{ROUTE_LABEL[route]}</h1>}
+        {route === 'focus' && FocusFixture ? <FocusFixture /> : route !== 'focus' || !storage.Focus
+          ? <h1 tabIndex={-1}>{ROUTE_LABEL[route]}</h1> : null}
+        {storage.Focus && <storage.Focus active={route === 'focus'} publish={publishGuardedSessions} />}
         {partialSessionRecovery && (route === 'dashboard' || route === 'history') && (
           <p className="muted">
             {route === 'dashboard'

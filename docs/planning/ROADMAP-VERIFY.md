@@ -1,5 +1,12 @@
 # Verification ledger
 
+## Selected Focus workspace on parent 92f43d3906ad1be3f0c38e72112bc908fd6cb692
+
+Windows, Node 24.18.0. The first integration check found a nullable review type and three React render purity errors. Moved the clock sample into the profile adapter and reran typecheck and targeted ESLint successfully. npm run build and node scripts/check-budgets.mjs passed at 98.70 KiB initial JS, 12.50 KiB CSS and 91.97 KiB fonts gzip.
+
+- node node_modules/@playwright/test/cli.js test profile-focus.spec.ts --workers=1 --reporter=list passed 2/2, zero skips. Both Chromium desktop and emulated mobile exercised the normal selected profile route, pause and reload, resume, navigation to History, simulated deadline recovery after reload, review preparation, reload, editing the prepared batch and explicit confirmation. History contained one added session. Original storage stayed unchanged. This supersedes the earlier two-case run before the edit-again assertion.
+- This does not cover every timer interaction or prove a full browser restart with a live run.
+
 ## F-006 and F-007 on parent 9ac58c5f5a2f50f170b34787414ede24dee35c8f
 
 Windows, Node 24.18.0. TypeScript and targeted ESLint passed. npm test -- profileReview profileModel focusBatch ReviewEditor FocusTimingForm --maxWorkers=2 passed 32/32 including in-progress UI components. node node_modules/@playwright/test/cli.js test -c tests/qa/profile-database.config.ts --reporter=list passed 24/24 with zero skips. Chromium, Firefox and WebKit each raced confirmations after reopening the frozen review. Each produced one session, one receipt and no remaining draft. Normal navigation is a separate gate.

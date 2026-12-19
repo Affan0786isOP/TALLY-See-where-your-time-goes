@@ -1,4 +1,5 @@
-import type { ComponentProps } from 'react';
+import { createElement, type ComponentProps } from 'react';
+import { ProfileTimer } from '../features/focus/ProfileTimer';
 import type { App } from './App';
 import type { ShellStorage } from './state';
 import { toDateKey } from '../domain/calendar';
@@ -19,6 +20,18 @@ export async function openProfile(id: string): Promise<ComponentProps<typeof App
     throw new Error('The selected profile could not be verified.');
   }
   let current = first.value;
+  const listeners = new Set<() => void>();
+  const sample = () => ({ epochMs: Date.now(), monotonicMs: performance.now() });
+  let observed = sample();
+  const timer = {
+    observed: () => observed,
+    read: () => current,
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => { listeners.delete(listener); };
+    },
+    submit: write,
+  };
   let stale = false;
   let pending = false;
   let themeSave: Promise<boolean> | undefined;
@@ -50,6 +63,8 @@ export async function openProfile(id: string): Promise<ComponentProps<typeof App
       const result = await db.mutate({ token: crypto.randomUUID(), expected: current.stamp, command });
       if (result.status === 'committed') {
         current = result.value;
+        observed = sample();
+        listeners.forEach(listener => listener());
         // Best effort only. Every write is fenced inside IndexedDB, even when
         // another tab is suspended or this signal cannot be delivered.
         try { localStorage.setItem(changeKey, JSON.stringify(current.stamp)); } catch { /* quota */ }
@@ -63,6 +78,7 @@ export async function openProfile(id: string): Promise<ComponentProps<typeof App
   }
 
   const storage: ShellStorage = {
+    Focus: props => createElement(ProfileTimer, { ...props, timer }),
     load: () => ({
       ...current.data, sessions: [...current.data.sessions], exams: [...current.data.exams],
       writable: !stale, notice: stale ? conflict : null,

@@ -2,6 +2,7 @@
 
 ## Unreleased · roadmap completion
 
+- The separate local profile now offers Focus from the study navigation. Review a finished timer, edit the proposed entries and explicitly save to History.
 - Focus review transactions now reserve the reviewed records and require a separate confirmation to add them to History. The workspace is still under development.
 - Separate profile writes now request strict durability from IndexedDB before Tally checks the saved records.
 - If a separate profile cannot open, check for a private rescue text copy before switching back. Tally only offers a download for an identifiable record it can encode without losing fields.
