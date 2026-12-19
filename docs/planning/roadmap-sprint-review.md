@@ -128,3 +128,7 @@ Contributor-pinned Node 24.18.0/npm 11.16.0: 834 local tests passed and the comp
 On exact runtime `1a71d5ae78a4c25f11ca86ddd349fc9141c69592`, the complete local default Chromium run passed **547** with five expected skips (3.9 minutes). The separate Chromium/Firefox/WebKit run passed all **318** with no skips (8.5 minutes). Both exited 0 using contributor-pinned Node 24.18.0. Suites overlap; this is not hosted, Actions, native-zoom or physical-device verification.
 
 - [Weekly comparison read-source proof](roadmap-sprint-period-comparison-card.md#read-source-eligibility-is-fixture-only): repaired and missing primaries cannot masquerade as complete history in the model. 29 targeted and 863 full local cases passed; application output unchanged and no Dashboard integration.
+
+### Dark theme and short-viewport reflow follow-up
+
+The unchanged `1a71d5a` build passed three local runs (Chromium, Firefox, WebKit) at 320 × 355 CSS px in confirmed dark theme and simulated doubled text. The focused Home review and About heading remained in the viewport after keyboard navigation; both sets of seven weekday labels were visible. Main and footer had no horizontal overflow, Axe reported no violations on Home/About in those states, and keyboard entry to Dashboard wrote nothing in a disposable profile. No new defect or runtime change. This was a scratch replay on Node 24.18.0, not a native text-zoom or manual screen-reader/physical-device test.
