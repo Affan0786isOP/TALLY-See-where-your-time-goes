@@ -115,6 +115,9 @@ export function ProfileTimer({ active, pageLabel, timer, publish }: {
         setOffer({ before: profile, command });
         return false;
       }
+      // A retry can itself become uncertain. Only a definite abort above
+      // authorizes resubmitting the original action.
+      if (command === unsynced) setUnsynced(undefined);
       setBlocked(key);
       setMessage('Change unconfirmed. Check your entries and reload to verify the saved profile before retrying.');
       return false;

@@ -103,3 +103,23 @@ test('a failed pause retries the original action without counting the wait', asy
   await expect(button(page, 'Resume')).toBeVisible();
   await expect(page).toHaveTitle(/^Paused Focus (25:00|24:\d{2})/);
 });
+
+test('a failed pause cannot be retried again after a peer commits', async ({ page, context }) => {
+  await selectSample(page);
+  await followTab(page, 'Focus');
+  await button(page, 'Start').click();
+  await expect(button(page, 'Pause')).toBeEnabled();
+  await abortProfilePutWithQuota(page);
+  await button(page, 'Pause').click();
+  await expect(button(page, 'Retry')).toBeVisible();
+  const peer = await context.newPage();
+  await peer.goto('/#/focus');
+  await button(peer, 'Finish').click();
+  await expect(button(peer, 'Review')).toBeVisible();
+  await button(page, 'Retry').click();
+  await expect(page.getByRole('status').filter({ hasText: 'Change unconfirmed' })).toBeVisible();
+  await expect(button(page, 'Retry')).toHaveCount(0);
+  await page.reload();
+  await expect(button(page, 'Review')).toBeVisible();
+  await expect(button(page, 'Resume')).toHaveCount(0);
+});
