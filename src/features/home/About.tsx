@@ -1,7 +1,7 @@
 import { DUE_AFTER_DAYS } from '../../domain/reminders';
 import { formatDuration } from '../../domain/week';
 import { Confidence, Lock, OpenTally } from './PublicParts';
-import { added, dayLabels, due, github, goal, lowest, portfolio, revised, science, updatedProgress, updatedTotal } from './example';
+import { added, dayLabels, due, github, goal, lowest, portfolio, progress, revised, science, total, updatedProgress, updatedTotal } from './example';
 import './about.css';
 
 export function About() {
@@ -71,10 +71,8 @@ export function About() {
       </section>
 
       <section className="about-maths" aria-labelledby="maths-title">
-        <div className="figure-label">Method 02</div>
-        <h2 id="maths-title">
-          How the <span>numbers</span> work.
-        </h2>
+        <div className="figure-label">Weekly progress</div>
+        <h2 id="maths-title">Where does <span>{updatedProgress.percent}</span> come from?</h2>
         <div className="about-sheet maths-sheet">
           <div className="maths-window">
             <h3>Rolling seven days</h3>
@@ -88,35 +86,23 @@ export function About() {
                 );
               })}
             </ol>
-            <p>Today and the six local calendar dates before it. Tomorrow, Monday drops out.</p>
+            <p>Today is Sunday in this example. Tally counts today and the previous six days on your local calendar. Tomorrow, the new Monday replaces last Monday.</p>
           </div>
           <div className="maths-formula">
-            <h3>Weekly progress</h3>
+            <h3>Adding {formatDuration(added.minutes)} of Science</h3>
+            <p>Before Motion, you had {total} of {goal} minutes ({progress.percent}). The session brings you to {updatedTotal} minutes.</p>
             <p className="maths-equation">
               {updatedTotal} ÷ {goal} × 100 = {updatedProgress.percent}
             </p>
-            <p>Minutes studied ÷ goal minutes × 100</p>
             <div className="week-track" aria-hidden="true">
               <i style={{ width: `${updatedProgress.fill}%` }} />
             </div>
           </div>
         </div>
-        <div className="maths-notes">
-          <div>
-            <h3>Rounding</h3>
-            <p>
-              Percentages round down to a whole number. When you pass your goal — say 120% — the number keeps
-              climbing while the bar stops at 100%.
-            </p>
-          </div>
-          <div>
-            <h3>Confidence</h3>
-            <p>
-              Your lowest rating stays in your history as the subject’s minimum, even after a higher session. When a
-              subject becomes due depends only on its last study date, not its confidence.
-            </p>
-          </div>
-        </div>
+        <p className="maths-note">
+          Tally rounds down to a whole percent. For example, 723 minutes against a {goal}-minute goal
+          works out to 120.5%. You see 120%, and the bar stops at 100%.
+        </p>
       </section>
 
       <section className="about-closing" aria-labelledby="privacy-title">
