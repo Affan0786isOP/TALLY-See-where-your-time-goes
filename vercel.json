@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/lumi.py": {
+      "excludeFiles": "{docs/**,tests/**,src/**,public/**,scripts/**,dist/**,node_modules/**,.github/**,**/site-packages/numpy/**/tests/**,**/site-packages/onnxruntime/tools/**,**/site-packages/onnxruntime/transformers/**,**/site-packages/onnxruntime/quantization/**}"
+    }
+  }
+}
