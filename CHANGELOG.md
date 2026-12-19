@@ -7,6 +7,8 @@
 - Follow the three-day Science reminder into the example session on Motion. The phone review keeps the weekly goal on one line when space allows and separates weekday labels at larger text sizes.
 - See the Science session, weekly progress and revision result together. Compare Thursday’s confidence with today’s and see why the reminder cleared.
 - Explore History, the study streak and exam countdowns in the new “Beyond this week” section on Home.
+- Find Open TALLY and About together above the footer, with a reminder that clearing site data can erase study records.
+- Keep Open TALLY text readable when hovering over or pressing the button on Home and About.
 - Follow a fictional Science session from a seven-day chart to its updated weekly goal and revision reminder. Read About for the calculation rules and where records live.
 - Share the responsive navigation and Indigo Ink and Berry colours across public pages, study screens and dialogs.
 

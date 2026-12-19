@@ -115,14 +115,12 @@ export function Story() {
     </section>
 
     <section className="story story-close" aria-labelledby="story-close-title">
-      <span className="story-lock"><Lock /></span>
-      <p>Your records stay in this browser.</p>
       <h2 id="story-close-title">Make <span>time</span> count.</h2>
-      <p>No account needed. No cloud sync.</p>
       <div className="story-cta">
         <OpenTally />
         <a href={hrefFor('about')}>About Tally</a>
       </div>
+      <p><Lock />&nbsp;Clearing site data can erase your study records.</p>
     </section>
   </>;
 }

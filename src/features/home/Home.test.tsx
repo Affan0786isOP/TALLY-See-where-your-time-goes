@@ -58,6 +58,17 @@ it('introduces the study tools after the example without adding controls or save
   expect(localStorage.getItem('tally.data')).toBeNull();
 });
 
+it('keeps the site-data warning with the closing links and the account note in the opening', () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+  history.replaceState(null, '', '/#/home');
+  render(<App />);
+  const closing = within(screen.getByRole('region', { name: 'Make time count.' }));
+  expect(closing.getByText('Clearing site data can erase your study records.')).toBeVisible();
+  expect(screen.getAllByText(/No account needed/)).toHaveLength(1);
+  expect(closing.getByRole('link', { name: 'Open TALLY' })).toHaveAttribute('href', '#/dashboard');
+  expect(closing.getByRole('link', { name: 'About Tally' })).toHaveAttribute('href', '#/about');
+});
+
 it('distinguishes theme and goal preferences from actual study records', () => {
   const preferences = { schemaVersion: 1, theme: 'dark', goalMinutes: 240, sessions: [] };
   localStorage.setItem('tally.data', JSON.stringify(preferences));

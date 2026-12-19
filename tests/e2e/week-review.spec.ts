@@ -1,5 +1,22 @@
 import { expect, test } from '@playwright/test';
 
+test('enlarged closing and footer links fit a 320px phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/#/home');
+  await page.addStyleTag({ content: 'html { font-size: 24px }' });
+  await page.locator('.story-close').waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  for (const selector of ['.story-close', '.public-footer']) {
+    const block = page.locator(selector);
+    expect(await block.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    for (const link of await block.getByRole('link').all()) {
+      const box = await link.boundingBox();
+      expect(box?.width).toBeGreaterThanOrEqual(44);
+      expect(box?.height).toBeGreaterThanOrEqual(44);
+    }
+  }
+});
+
 test('the session and its result fit with enlarged text and reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#/home');
@@ -86,5 +103,27 @@ for (const width of [320, 1280]) {
     await expect(page).toHaveURL(/#\/home$/);
     await page.getByRole('link', { name: 'Tally home' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
+  });
+}
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`Open TALLY keeps contrasting text on hover and press in ${colorScheme} mode`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    for (const route of ['home', 'about']) {
+      await page.goto('/#/' + route);
+      await page.locator(route === 'home' ? '.story-close' : '.about-hero').waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      const links = page.locator('main .open-tally');
+      await expect(links).toHaveCount(route === 'home' ? 2 : 1);
+      for (const link of await links.all()) {
+        const normal = await link.evaluate(el => getComputedStyle(el).color);
+        await link.hover();
+        await expect(link).toHaveCSS('color', normal);
+        await page.mouse.down();
+        await expect(link).toHaveCSS('color', normal);
+        await page.mouse.move(0, 0);
+        await page.mouse.up();
+      }
+    }
   });
 }

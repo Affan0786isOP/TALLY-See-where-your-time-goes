@@ -51,7 +51,11 @@
   border-radius: .33em;
   padding: .62em 1em;
 }
-.home a.open-tally:hover { background: color-mix(in srgb, var(--accent), var(--ink) 22%); }
+.home a.open-tally:hover {
+  color: var(--contrast);
+  background: color-mix(in srgb, var(--accent), var(--ink) 22%);
+}
+.home a.open-tally:active { background: color-mix(in srgb, var(--accent), var(--ink) 35%); }
 .home-actions, .sample-metric, .week-note, .figure-label {
   display: flex;
   align-items: center;
@@ -342,6 +346,7 @@
 .public-footer a:hover, .study-footer a:hover { color: var(--color-primary); }
 @media (max-width: 42rem) {
   .public-footer { grid-template-columns: 1fr auto; width: var(--width); padding-inline: 0; }
+  .public-footer div { gap: min(1.25rem, 20px); }
   .public-footer div:last-child { grid-column: 1 / -1; justify-content: space-between; justify-self: stretch; }
 }
 

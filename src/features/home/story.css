@@ -167,20 +167,25 @@
 .story-tools p { margin: .6em 0 0; color: var(--muted); text-wrap: pretty; }
 
 /* Closing */
-.story-close { min-height: calc(100svh - 170px); justify-items: center; text-align: center; gap: 1.1rem; }
-.story-lock svg { display: block; width: 2.4rem; height: 2.4rem; }
-.story-close h2 { font-size: min(5.2vw, 4.25rem); line-height: 1.05; margin-block: .35em .15em; }
-.story-close p { color: var(--ink); }
-.story-cta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5rem 2.2rem; margin-top: 1.2rem; }
+.story-close { justify-items: center; text-align: center; gap: 1.25rem; }
+.story-close h2 { font-size: min(5.2vw, 4.25rem); line-height: 1.05; }
+.story-close p {
+  font-size: .9375rem;
+  color: var(--muted);
+  text-wrap: balance;
+}
+.story-close svg { width: 1.25em; height: 1.25em; vertical-align: -.25em; }
+.story-cta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5rem 2rem; }
 .home main .story-cta a { font-size: 1.125rem; }
 .home main .story-cta a.open-tally { min-height: 3.4rem; padding: .6em 1.6em; border-radius: .5em; }
 
 @media (max-width: 58rem) {
-  .story { min-height: 0; padding-block: 2.25rem; gap: 1.4rem; }
-  .story-close p { font-size: 1rem; }
-  .story-close h2 { font-size: min(10.4vw, 2.9rem); }
-  .story-lock svg { width: 2rem; height: 2rem; }
+  .story { padding-block: 2.25rem; gap: 1.4rem; }
+  .story-close { gap: .875rem; padding-block: 1rem 1.5rem; }
+  .story-close h2 { font-size: clamp(1.875rem, 10.4vw, 2.9rem); text-wrap: balance; }
+  .story-cta { column-gap: 1.25rem; }
   .home main .story-cta a, .home main .story-cta a.open-tally { font-size: 1rem; }
+  .home main .story-cta a.open-tally { padding-inline: 1.25em; min-height: 3rem; }
 }
 
 /* Stack the log and results when larger text leaves too little room for two columns. */

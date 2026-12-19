@@ -17,6 +17,36 @@ test('Home study tools stack on phones and share a row on desktop', async ({ pag
   expect(await tools.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
 
+test('Home closing keeps the actions, privacy note and footer together', async ({ page, browserName }) => {
+  await page.goto('/#/home');
+  const closing = page.getByRole('region', { name: 'Make time count.' });
+  const open = closing.getByRole('link', { name: 'Open TALLY' });
+  const about = closing.getByRole('link', { name: 'About Tally' });
+  const footer = page.getByRole('contentinfo');
+  await closing.waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(closing).toBeInViewport({ ratio: 1 });
+  // WebKit can round the document scroll limit down by a fraction of a pixel.
+  await expect(footer).toBeInViewport({ ratio: .99 });
+  const gap = await closing.evaluate(section => {
+    const note = section.querySelector('p')!.getBoundingClientRect();
+    return document.querySelector('footer')!.getBoundingClientRect().top - note.bottom;
+  });
+  expect(gap).toBeGreaterThanOrEqual(16);
+  expect(gap).toBeLessThanOrEqual(48);
+  // Playwright WebKit skips links in its default Tab cycle.
+  if (browserName !== 'webkit') {
+    await open.focus();
+    await page.keyboard.press('Tab');
+    await expect(about).toBeFocused();
+  }
+  await about.press('Enter');
+  await expect(page).toHaveURL(/#\/about$/);
+  await expect(page.locator('h1')).toBeFocused();
+  expect(await page.evaluate(() => localStorage.length)).toBe(0);
+});
+
 test('empty entry, fictional week, About and Dashboard share navigation without writing records', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveURL(/#\/home$/);
