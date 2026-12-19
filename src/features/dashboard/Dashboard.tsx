@@ -5,6 +5,7 @@ import { formatDateLong } from '../../domain/calendar';
 import { analytics } from '../../domain/analytics';
 import { compareStudyPeriods, type PeriodComparisonSource } from '../../domain/periodComparison';
 import { PeriodComparisonCard } from '../analytics/PeriodComparisonCard';
+import { DailyStudyActivity } from './DailyStudyActivity';
 import { dueSentence, dueSubjects, goalFeedback } from '../../domain/reminders';
 import { formatDuration, goalProgress, weekDates, weekMinutes } from '../../domain/week';
 import type { Session } from '../../domain/session';
@@ -305,7 +306,12 @@ export function Dashboard({ sessions, exams = [], goalMinutes, today, unavailabl
         )}
       </section>
 
-      {comparison && <PeriodComparisonCard comparison={compareStudyPeriods(comparison, today)} />}
+      {comparison && (
+        <>
+          <PeriodComparisonCard comparison={compareStudyPeriods(comparison, today)} />
+          <DailyStudyActivity source={comparison} today={today} />
+        </>
+      )}
       <DataControls {...data} exportSessions={csvReadable ? sessions : null} csvGuard={csvGuard} />
     </div>
   );

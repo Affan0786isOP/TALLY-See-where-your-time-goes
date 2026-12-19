@@ -153,3 +153,71 @@ test('a failed same-tab save rechecks access instead of leaving verified totals 
   expect(await raw(page)).toEqual(stored);
   await expect(totals(page)).toHaveText([/^3\s*h$/i, /no saved sessions/i]);
 });
+
+const daily = (p: Page) => p.getByRole('region', { name: 'Daily study activity' });
+const dailyCells = (p: Page) => daily(p).getByRole('listitem');
+const dailyDate = (p: Page, date: string) => daily(p).locator('li').filter({ has: p.locator(`time[datetime="${date}"]`) });
+
+test('daily activity opens by keyboard, maps verified dates, and redraws only after a successful save', async ({ page }) => {
+  await page.clock.setFixedTime(noon);
+  await page.goto('/#/dashboard');
+  const trigger = daily(page).locator('summary');
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  await expect(trigger).toBeFocused();
+  await expect(daily(page)).toContainText('No saved sessions in these 14 days');
+  await expect(dailyCells(page)).toHaveCount(0);
+  expect(await raw(page)).toEqual([null, null]);
+  await page.getByRole('button', { name: 'Load sample data' }).click();
+  await expect(dailyCells(page)).toHaveCount(14);
+  await expect(dailyDate(page, '2026-12-19')).toContainText('1 h');
+  await expect(dailyDate(page, '2026-12-06')).toContainText('No logs');
+  await add(page, { minutes: '70' });
+  await expect(dailyDate(page, '2026-12-19')).toContainText('2 h 10 min');
+  await expect(dailyDate(page, '2026-12-19')).toHaveAttribute('data-level', '4');
+  for (const name of ['Previous 7 days', 'Last 7 days']) {
+    await expect(daily(page).getByRole('region', { name, exact: true }).getByRole('listitem')).toHaveCount(7);
+  }
+  const before = await raw(page);
+  await trigger.focus();
+  await page.keyboard.press('Space');
+  await expect(dailyCells(page)).toHaveCount(0);
+  expect(await raw(page)).toEqual(before);
+});
+
+test('visible activity clears when an ordinary peer save invalidates the snapshot', async ({ page, context }) => {
+  await page.clock.setFixedTime(noon);
+  await page.goto('/#/dashboard');
+  await page.getByRole('button', { name: 'Load sample data' }).click();
+  await daily(page).locator('summary').click();
+  await expect(dailyCells(page)).toHaveCount(14);
+  const peer = await context.newPage();
+  await peer.clock.setFixedTime(noon);
+  await peer.goto('/#/dashboard');
+  await add(peer, { date: '2026-12-12', minutes: '30', subject: 'Science' });
+  await expect(daily(page)).toContainText('Daily study activity unavailable');
+  await expect(dailyCells(page)).toHaveCount(0);
+  expect(await raw(page)).toEqual(await raw(peer));
+  await page.reload();
+  await daily(page).locator('summary').click();
+  await expect(dailyDate(page, '2026-12-12')).toContainText('30 min');
+  await peer.close();
+});
+
+test('visible activity is readable at enlarged text and follows the local midnight without writing', async ({ page }) => {
+  const encoded = data([row(1, '2026-12-19', 60), row(2, '2026-12-06', 30)]);
+  await seed(page, encoded);
+  await page.clock.install({ time: new Date('2026-12-19T23:55:00+05:30') });
+  await page.goto('/#/dashboard');
+  await daily(page).locator('summary').click();
+  await expect(dailyDate(page, '2026-12-06')).toContainText('30 min');
+  await page.addStyleTag({ content: 'html { font-size: 200%; } .daily-study-activity { font-size: 1rem; }' });
+  expect(await daily(page).evaluate(el => getComputedStyle(el).fontSize)).toBe('32px');
+  expect(await daily(page).evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.clock.fastForward(6 * 60_000);
+  await expect(dailyDate(page, '2026-12-06')).toHaveCount(0);
+  await expect(dailyDate(page, '2026-12-20')).toContainText('No logs');
+  await expect(dailyCells(page)).toHaveCount(14);
+  expect(await raw(page)).toEqual([encoded, null]);
+});
