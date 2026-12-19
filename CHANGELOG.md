@@ -2,6 +2,7 @@
 
 ## Unreleased · roadmap completion
 
+- Follow a five-step walkthrough or search the FAQ from the study workspace. Load Help and About on demand.
 - Preview and explicitly replace a separate profile from a local backup. Undo remains available for up to seven days or until the next edit.
 - See when the last JSON backup started. Snooze or turn off local backup reminders on Dashboard.
 - Back up a separate profile as local JSON after reviewing the contents. Active timers stay on the device.

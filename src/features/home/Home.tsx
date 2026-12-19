@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { ShellStorage } from '../../app/state';
 import { resolveTheme, systemPrefersDark, type ResolvedTheme } from '../../app/theme';
 import type { PublicRoute } from '../../app/route';
@@ -7,10 +7,19 @@ import { DUE_AFTER_DAYS } from '../../domain/reminders';
 import { readEntry } from '../../storage/local';
 import { Navbar } from '../../ui/Navbar';
 import './home.css';
-import { About } from './About';
 import { Story } from './Story';
 import { OpenTally, PublicFooter } from './PublicParts';
 import { added, dayLabels, due, goal, progress, subjects, total } from './example';
+
+const About = lazy(() => import('./About')
+  .then(module => ({ default: module.About }))
+  .catch(() => ({ default: () => (
+    <section>
+      <h1 tabIndex={-1}>About Tally</h1>
+      <p role="alert">This page could not load. Check your connection and reload to try again.</p>
+      <button className="text-button" type="button" onClick={() => location.reload()}>Reload</button>
+    </section>
+  ) })));
 
 const longest = Math.max(...subjects.map(row => row.minutes));
 const days = dayLabels.map((label, index) => ({
@@ -164,7 +173,7 @@ export function Home({ storage, route }: { storage: ShellStorage; route: PublicR
         ? 'Tally could not verify your theme change. Reload to check the saved theme.'
         : 'Your theme choice could not be saved.'}</p>}
       <main>
-        {route === 'about' ? <About /> : <>
+        {route === 'about' ? <Suspense fallback={<p role="status">Loading About…</p>}><About /></Suspense> : <>
           <div className="home-hero">
             <div className="home-intro">
               <h1 tabIndex={-1}>See where your<br /> <span>time</span> goes.</h1>

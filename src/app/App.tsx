@@ -5,6 +5,7 @@ import { isExam, parseExams, type Exam } from '../domain/exam';
 import { hasConflict, isSession, type Session } from '../domain/session';
 import { formatDuration, weekMinutes } from '../domain/week';
 import type { PeriodComparisonSource } from '../domain/periodComparison';
+import { HelpPanel } from '../features/help/HelpPanel';
 import { Dashboard } from '../features/dashboard/Dashboard';
 import { GoalEditor } from '../features/dashboard/GoalEditor';
 import { dayText, sessionLabel } from '../features/history/group';
@@ -645,6 +646,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
           onAdd={startAdd}
           onEdit={startEdit} onMore={setActions}
         />
+        <HelpPanel key={route} separateProfile={!!storage.profileSummary} />
         <footer className="study-footer"><a href={hrefFor('about')}>About TALLY</a></footer>
       </main>
       {entryOpen && (

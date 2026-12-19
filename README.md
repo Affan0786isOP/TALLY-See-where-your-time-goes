@@ -113,6 +113,8 @@ If TALLY cannot open a selected profile, use **Try again** or **Check for rescue
 
 On Dashboard, open **Your data** and choose **Back up**. Review the counts before choosing **Download**. The JSON file contains private study details, including saved review drafts. Keep it somewhere private. Running and paused timers, unsaved edits, recovery copies and device history stay out of the file. If the profile changes, cancel and reopen the summary. Use **Restore a Tally backup** to check a file, preview what changes and confirm replacement. Finish any running or paused timer first. Keep a backup of the current profile. A second successful restore replaces the prior Undo copy. **Undo last restore** is available until the next edit or seven days. Imported pending reviews stay unconfirmed. If verification fails, reload and inspect History before retrying.
 
+Open **Help and walkthrough** below the study workspace to follow five steps or search the FAQ. Walkthrough checkmarks last until you leave that page. Help and About load on demand and may require a connection.
+
 Only starting a JSON backup updates its date. This date cannot tell you whether the file reached your downloads folder. The browser may decline a request to keep device storage persistent. Keep a separate copy of the file.
 
 Reminders appear after both 30 elapsed days and 10 newly confirmed sessions. Without a recorded backup or prior baseline, counting starts with the first new session or reminder preference. Older sessions and sample records do not count. Snooze for 1, 7 or 30 days, or turn reminders off under **Backup settings**.
