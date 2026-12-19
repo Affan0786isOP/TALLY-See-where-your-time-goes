@@ -234,6 +234,29 @@ test.describe('B1 exams', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Study tools' })).toBeVisible();
   });
 
+  test('keyboard Manage exams moves focus to the destination without saving', async ({ page }) => {
+    await open(page, 'dashboard', { exams: [exam(1, 'Maths exam', '2026-12-20')] });
+    const saved = await page.evaluate(() => localStorage.getItem('tally.data'));
+    await page.getByRole('link', { name: 'Manage exams' }).press('Enter');
+    const heading = page.getByRole('heading', { level: 1, name: 'Study tools' });
+    await expect(heading).toBeFocused({ timeout: 1000 });
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Add exam' })).toBeFocused();
+    expect(await page.evaluate(() => localStorage.getItem('tally.data'))).toBe(saved);
+  });
+
+  test('primary navigation keeps its keyboard focus when opening Study tools', async ({ page }) => {
+    await open(page, 'dashboard');
+    await page.getByRole('banner').waitFor();
+    const menu = page.getByRole('button', { name: 'Open navigation' });
+    const mobile = await menu.isVisible();
+    if (mobile) await menu.press('Enter');
+    const tools = page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Study tools' });
+    await tools.press('Enter');
+    await expect(page.getByRole('heading', { level: 1, name: 'Study tools' })).toBeVisible();
+    await expect(mobile ? menu : tools).toBeFocused();
+  });
+
   test('no horizontal overflow on Study tools and the Dashboard', async ({ page }) => {
     const data = { sessions: [14, 15, 16].map(d => session(d, `2026-12-${d}`)), exams: [exam(1, 'A very long exam name that keeps going and going for wrapping checks', '2026-12-20')] };
     for (const route of ['study-tools', 'dashboard']) {

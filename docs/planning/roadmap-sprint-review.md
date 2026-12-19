@@ -106,3 +106,9 @@ Two fresh fictional desktop Chromium contexts (1280×720, Node 24.18.0) ran the 
 Local candidate: `b05ee0c912c87359884bac071ad369eec92eef30`, Node 24.18.0 and npm 11.16.0. The complete `npm run check` succeeded (834 tests across 55 files). Then the separate `playwright.qa.config.ts` regression matrix finished in 8.0 minutes: **300 passed, zero failed or skipped**, with 50 cases each at 320 and 1280 px in Chromium (reduced motion), Firefox and WebKit. This is separate from the earlier default Chromium suite (541 passed, five expected skips on the same normal runtime); counts are not additive coverage because suites overlap.
 
 The matrix covers selected core, public, exam and navigation workflows; it is not the entire default suite on every engine or a physical-phone or screen-reader check. The application output is unchanged by the backup inspection fixture. Focus and backup remain disabled, and hosted release and submission are not verified.
+
+## Keyboard focus from Dashboard to Study tools
+
+Pressing Enter on the Dashboard’s Manage exams link used to remove the focused element and leave focus on the document body. The regression failed at the destination-heading focus check in all six browser/width combinations on the baseline. The fix moves focus to the existing Study tools heading only on a Dashboard-to-Study-tools transition when focus would otherwise be lost and the app is not modal-locked. The next Tab reaches Add exam. Desktop primary navigation and mobile drawer focus follow their existing paths. A fictional-profile test checks that the exact study storage is unchanged.
+
+Contributor-pinned Node 24.18.0/npm 11.16.0: `npm run check` passed (834 tests in 55 files), and 48 focused browser cases passed across 320/1280 px in Chromium, Firefox and WebKit, including two new checks per combination. The wider 300-case run above preceded this runtime change. These are browser focus checks, not spoken screen-reader or physical-device results.

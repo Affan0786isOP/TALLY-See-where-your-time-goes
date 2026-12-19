@@ -185,7 +185,11 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, observedPe
     const previous = previousStudyRoute.current;
     previousStudyRoute.current = route;
     if (previous !== route && (route === 'focus' || previous === 'focus')) focusDestination.current = true;
-    if (focusDestination.current && !locked) {
+    // The Dashboard’s Manage exams link unmounts on entry to Study tools.
+    // Recover lost focus without taking it from a still-focused tab or drawer opener.
+    const lostExamLinkFocus = previous === 'dashboard' && route === 'study-tools'
+      && document.activeElement === document.body;
+    if ((focusDestination.current || lostExamLinkFocus) && !locked) {
       focusDestination.current = false;
       document.querySelector<HTMLElement>('main h1')?.focus();
     }
