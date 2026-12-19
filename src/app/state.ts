@@ -12,8 +12,7 @@ export type ShellStorage = {
   readProfileTheme?(): ThemePref;
   saveProfileTheme?(theme: ThemePref): Promise<boolean>;
   loadProfileSample?(now: Date): Promise<boolean>;
-  clearProfile?(): Promise<boolean>;
-  profileSummary?(): string;
+  profileSummary?(): { description: string; confirm(): Promise<boolean> };
   load(): {
     theme: ThemePref; notice: string | null; sessions: Session[]; goalMinutes: number;
     loadFailed?: boolean; writable?: boolean; hasStudyToolsData?: boolean; backupPending?: boolean;
@@ -247,9 +246,10 @@ export function useShell(storage: ShellStorage) {
     return saveSessions(records);
   }
 
-  function clearData() {
-    if (storage.clearProfile) {
-      return storage.clearProfile().catch(() => false).then(ok => publishReset(ok ? 'success' : 'failed'));
+  function clearData(review?: ReturnType<NonNullable<ShellStorage['profileSummary']>>) {
+    if (storage.profileSummary) {
+      if (!review) return publishReset('failed');
+      return review.confirm().catch(() => false).then(ok => publishReset(ok ? 'success' : 'failed'));
     }
     return publishReset(storage.resetConfirmed?.() ?? 'failed');
   }

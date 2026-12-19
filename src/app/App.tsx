@@ -169,6 +169,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
   const [deleteFailed, setDeleteFailed] = useState<boolean | 'unconfirmed'>(false);
   const [deletePending, setDeletePending] = useState(false);
   const [clearOpen, setClearOpen] = useState(false);
+  const [clearReview, setClearReview] = useState<ReturnType<NonNullable<ShellStorage['profileSummary']>>>();
   // Which Study tools exam dialog is open; add and edit forms are guarded like the session form (2.5).
   const [examMode, setExamMode] = useState<ExamMode | null>(null);
   const [clearFailed, setClearFailed] = useState(false);
@@ -544,7 +545,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
   };
   const clearEntry = async () => {
     if (dataPending) return;
-    const action = clearData();
+    const action = clearData(clearReview);
     if (action instanceof Promise) setDataPending(true);
     const result = action instanceof Promise ? await action : action;
     setDataPending(false);
@@ -625,7 +626,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
               separateProfile: !!storage.profileSummary,
               sampleBlock: dataPending ? 'Saving changes…' : sampleBlock, sampleFailed, backupPending, backupRetryFailed,
               onLoadSample: loadSampleEntry,
-              onClear: () => { setSaved(null); setClearOpen(true); },
+              onClear: () => { setSaved(null); setClearReview(storage.profileSummary?.()); setClearOpen(true); },
               onRetryBackup: retryBackupEntry,
             }}
           />
@@ -691,17 +692,18 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
       {clearOpen && (
         <Modal labelledBy="clear-title" className="confirm" onEscape={cancelClear}>
           <h2 id="clear-title">Clear all data?</h2>
-          {storage.profileSummary
-            ? <p>This permanently clears the selected profile ({storage.profileSummary()}). Your original profile stays separate. The weekly goal returns to 10 hours and the theme to System. You cannot undo this.</p>
+          {clearReview
+            ? <p>This permanently clears the selected profile ({clearReview.description}). Your original profile stays separate. The weekly goal returns to 10 hours and the theme to System. You cannot undo this.</p>
             : <p>This permanently deletes the original profile’s sessions, saved study tools and any recovery backup. A separate local copy stays in place. Your weekly goal returns to 10 hours and your theme to System. You cannot undo this.</p>}
           {clearFailed && <p role="alert" className="form-error">
-            {storage.load().writable === false
+            {clearReview ? 'The reset could not be confirmed. Cancel and check the profile before trying again.'
+              : storage.load().writable === false
               ? storage.load().notice ?? 'Storage is read-only. Reload to check your data.'
               : 'Your data could not be cleared. It is still saved.'}
           </p>}
           <div className="confirm-actions">
             <button type="button" className="text-button" disabled={dataPending} onClick={cancelClear}>Cancel</button>
-            <button type="button" className="primary-button danger-button" disabled={dataPending} onClick={clearEntry}>{dataPending ? 'Clearing…' : 'Clear all data'}</button>
+            <button type="button" className="primary-button danger-button" disabled={dataPending || (!!clearReview && clearFailed)} onClick={clearEntry}>{dataPending ? 'Clearing…' : 'Clear all data'}</button>
           </div>
         </Modal>
       )}

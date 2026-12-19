@@ -121,3 +121,7 @@ Windows, Node 24.18.0. npm test -- focus profile --maxWorkers=2 passed 198. Afte
 ### Temporary session on 8929aa8c45058a2772f8405cf529e6a9c368c9a5
 
 Windows Node 24.18.0. npm run typecheck, targeted ESLint, npm run build and node scripts/check-budgets.mjs passed (98.72 KiB JS). Playwright test profile-temporary.spec.ts --workers=1 --reporter=list passed 8/8 Chromium desktop and mobile, no skips. Injected quota errors before put. Verified explicit consent, warning during navigation, no credit, loss on reload, Retry with persistence, a competing start before consent and resubmission of the original pause after a 31-minute wall clock jump. No physical device or power-loss claim.
+
+### Reset scope on 29cee2e3e0b300d5c60ca706f8d4af5fc2db4fe2
+
+Windows Node 24.18.0. npm run typecheck, targeted ESLint, npm run build and node scripts/check-budgets.mjs passed at 98.79 KiB JS. Playwright test profile-focus.spec.ts profile-sample.spec.ts -g "during reset|after reset|pinned custom" --workers=1 passed 6/6 Chromium. After final count wording, Playwright test -c playwright.qa.config.ts profile-focus.spec.ts profile-temporary.spec.ts -g "during reset|saved timer appearing|Dashboard starts|subject suggestions" --reporter=list passed 24/24, zero skips, Chromium, Firefox and WebKit each at 320 and 1280. The suite includes same-tab timer completion while confirming reset, competing starts, double-click and preference reload, and manual subject selection. No physical hardware claim.

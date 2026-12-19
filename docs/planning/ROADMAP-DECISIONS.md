@@ -26,3 +26,7 @@ The selected profile and test candidate share the Focus surface. Normal boot sup
 ### Temporary session boundary
 
 Use the same changeProfileFocus transitions and FocusWorkspace as the saved timer, with an isolated in-memory run and no History command. This supersedes useTemporaryFocus for the selected profile so the failed start keeps its actual duration, Pomodoro settings and subject. Retain the isolated hook as comparison evidence. A failed read, stale identity or uncertain commit cannot authorize temporary mode. Require a definite transaction failure and verify the same idle revision again at consent. Only a separate Retry may issue a new durable start.
+
+### Reset confirmation
+
+Capture the selected profile stamp and inventory together when the user opens Clear all data. The confirmation callback checks the stamp after any pending theme write and the IndexedDB transaction checks it again. This covers same-tab timer completion as well as changes from other tabs. The original profile keeps its own recovery path.

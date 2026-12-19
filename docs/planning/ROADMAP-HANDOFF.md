@@ -1,6 +1,6 @@
 # Development handoff
 
-Branch `v1.4.0-roadmap-completion` starts at 2eddf9d1226b8f2977ae164646bff69058dd2312. Dashboard start and settings were pushed at 8929aa8c45058a2772f8405cf529e6a9c368c9a5. Resolve the latest tip with `git ls-remote origin refs/heads/v1.4.0-roadmap-completion` and compare with `git rev-parse HEAD`. Leave unrelated debug.log and docs/stage-notes alone.
+Branch `v1.4.0-roadmap-completion` starts at 2eddf9d1226b8f2977ae164646bff69058dd2312. Temporary Focus was pushed at 29cee2e3e0b300d5c60ca706f8d4af5fc2db4fe2. Resolve the latest tip with `git ls-remote origin refs/heads/v1.4.0-roadmap-completion` and compare with `git rev-parse HEAD`. Leave unrelated debug.log and docs/stage-notes alone.
 
 ## Current work
 

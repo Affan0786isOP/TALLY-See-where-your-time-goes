@@ -172,3 +172,29 @@ test('Focus subject suggestions require explicit selection', async ({ page }) =>
   await followTab(page, 'History');
   await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(3);
 });
+
+test('a timer completing during reset requires a fresh review of what gets deleted', async ({ page }) => {
+  await page.clock.install();
+  const raw = await selectSample(page);
+  await button(page, 'Start focus').click();
+  await expect(button(page, 'Pause')).toBeVisible();
+  await followTab(page, 'Dashboard');
+  await button(page, 'Clear all data').click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('one timer');
+  await page.clock.fastForward(31 * 60_000);
+  await expect(page).toHaveTitle(/^Focus complete/);
+  await dialog.getByRole('button', { name: 'Clear all data' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('reset could not be confirmed');
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await page.reload();
+  await button(page, 'Clear all data').click();
+  await expect(dialog).toContainText('1 pending review');
+  await expect(dialog).toContainText('3 sessions');
+  await dialog.getByRole('button', { name: 'Clear all data' }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('link', { name: /Review Focus/ })).toHaveCount(0);
+  await expect(button(page, 'Load sample data')).toBeEnabled();
+  expect(await page.evaluate(() => localStorage.getItem('tally.data'))).toBe(raw);
+});

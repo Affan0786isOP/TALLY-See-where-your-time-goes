@@ -56,11 +56,11 @@ export async function openProfile(id: string): Promise<ComponentProps<typeof App
     return !stale;
   }
 
-  async function write(command: ProfileCommand): Promise<ProfileState | null> {
+  async function write(command: ProfileCommand, reviewed?: ProfileState['stamp']): Promise<ProfileState | null> {
     // A local theme change cannot change the records under an open editor.
     // Wait only for that operation. Never queue edits behind other edits.
     if (themeSave) await themeSave;
-    if (stale || pending) return null;
+    if (stale || pending || (reviewed && !sameAuthorityStamp(reviewed, current.stamp))) return null;
     pending = true;
     try {
       if (localStorage.getItem(selectionKey) !== id) { stale = true; return null; }
@@ -96,11 +96,20 @@ export async function openProfile(id: string): Promise<ComponentProps<typeof App
       writable: !stale, notice: stale ? conflict : null,
       hasStudyToolsData: !!(current.data.exams.length || current.presets?.items.length || current.focus.run || current.focus.pending.length),
     }),
-    profileSummary: () => [
-      (current.presets?.items.length ?? 0) + (current.presets?.items.length === 1 ? ' preset' : ' presets'),
-      `${current.data.sessions.length} sessions`, `${current.data.exams.length} exams`,
-      `${current.focus.pending.length} pending reviews`, current.focus.run ? 'one timer' : 'no timer',
-    ].join(', '),
+    profileSummary() {
+      const reviewed = current.stamp;
+      const count = (n: number, label: string) => n + ' ' + label + (n === 1 ? '' : 's');
+      const description = [
+        count(current.presets?.items.length ?? 0, 'preset'),
+        count(current.data.sessions.length, 'session'), count(current.data.exams.length, 'exam'),
+        count(current.focus.pending.length, 'pending review'), current.focus.run ? 'one timer' : 'no timer',
+        ...(current.settings ? ['Focus preferences'] : []),
+      ].join(', ');
+      return {
+        description,
+        confirm: async () => !!await write({ kind: 'reset', confirmation: 'clear-entire-profile' }, reviewed),
+      };
+    },
     readProfileTheme: () => current.data.theme,
     saveProfileTheme: theme => {
       const result = write({ kind: 'set-theme', theme }).then(Boolean, () => false);
@@ -111,7 +120,6 @@ export async function openProfile(id: string): Promise<ComponentProps<typeof App
     loadProfileSample: async now => !!await write({
       kind: 'load-sample', today: toDateKey(now), createdAt: now.getTime(), ids: sampleData.map(() => crypto.randomUUID()),
     }),
-    clearProfile: async () => !!await write({ kind: 'reset', confirmation: 'clear-entire-profile' }),
     observePrimaryChange: invalidate, observeComparisonChange: invalidate,
     verifyCsvSnapshot: event => !invalidate(event),
     verifyProfileExport: verify,

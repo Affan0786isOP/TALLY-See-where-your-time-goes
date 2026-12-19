@@ -26,7 +26,7 @@ Each row counts once. Only COMPLETE earns credit. Partial integration, candidate
 | S-08 | COMPLETE | Exams | S-03 | Guard add, edit and delete against stale snapshots | exam-editor-authority and exam-change-authority and profile-switch in the running app |
 | S-09 | PARTIAL | Dirty drafts | S-04 through S-08 | Preserve typed fields and focus on refusal or cross-tab change | concurrent editor journeys |
 | S-10 | PARTIAL | Recovery and repair | S-02 | Retain rescue copies and block unsupported states | profile-recovery and profileRescue verify identity-bound text preservation. Repair remains open. |
-| S-11 | PARTIAL | Reset | S-02 | Count all affected records, recheck and invalidate prior epoch atomically | profile-crash covers both commit boundaries. profile-database verifies older epochs are rejected. |
+| S-11 | PARTIAL | Reset | S-02 | Count all affected records, recheck and invalidate prior epoch atomically | profile-crash covers both commit boundaries. profile-database rejects older epochs. profile-focus exercises timer completion during confirmation. Revisit scope with Restore Undo and rescue. |
 | S-12 | PARTIAL | Sealed migration | S-02 | Preview exact source and empty target, opt in, revalidate, verify durable copy, retain original | authority-copy plus interrupted adoption |
 | S-13 | PARTIAL | Legacy isolation | S-12 | Old Add, repair and Clear cannot modify adopted profile | Fixed v1.2.1 tab and reopened app passed in three engines. Chromium also passed with a debugger-suspended writer. OS suspension remains open. |
 | S-14 | PARTIAL | Rollback | S-12 | Explicit transfer preserves both profiles and discloses divergence | revert after later legacy edits |
