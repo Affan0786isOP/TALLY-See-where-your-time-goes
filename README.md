@@ -115,6 +115,8 @@ Choose **Start focus** on Dashboard for a 25-minute countdown with a blank subje
 
 Open **Focus** to choose Countdown, Pomodoro or Stopwatch. You can pause a timer and move between study pages. On return, check the elapsed time and the local date. Finished timers stay pending and do not affect totals. Choose **Review** to edit the subject, topic, date and minutes and select confidence. **Review changes** prepares the entries for confirmation. Only **Save to History** records the study time.
 
+If a timer start fails and Tally verifies there is no saved run, choose **Retry** or **Continue without saving**. A temporary timer lasts only in this tab. Other tabs cannot coordinate it. Refreshing or closing loses it, and it cannot add time to History. If a saved timer change fails during a run, use **Retry** to apply the original action at its original time.
+
 The prepared review survives reload. Choose **Keep draft** before leaving to preserve incomplete edits, including a missing confidence rating. This leaves History unchanged. In **Presets**, save your current setup with a name and optional subject. Pin up to three routines. Selecting a saved routine loads the settings without starting a timer. Clearing the separate profile also removes its presets.
 
 **Fullscreen** requests browser fullscreen. If the browser refuses, the expanded view keeps the timer running. Press Escape to return. Temporary mode and parts of the timer acceptance suite remain open.

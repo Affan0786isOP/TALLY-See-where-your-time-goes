@@ -117,3 +117,7 @@ Windows, Node 24.18.0. npm run typecheck, targeted ESLint, npm test -- profileRe
 ### Dashboard countdown and settings on 5c8deee300d8dca68c7c9471e342f59747ce11b1
 
 Windows, Node 24.18.0. npm test -- focus profile --maxWorkers=2 passed 198. After subject cleanup npm run typecheck, targeted ESLint and npm test -- profileModel FocusSubjectPicker FocusSurface focusSound --maxWorkers=2 passed (21 tests in three matched files, overlapping). npm run build and node scripts/check-budgets.mjs passed at 98.72 KiB JS, 12.50 KiB CSS and 91.97 KiB fonts. Playwright's synchronous check action reported two failures during asynchronous checkbox persistence. Clicking then expecting checked and rechecking the saved setting after reload passed both layouts. Final Playwright test profile-focus.spec.ts --workers=1 --reporter=list passed 14/14 Chromium, no skips. Actual speaker output and the new features on Firefox and WebKit remain unverified.
+
+### Temporary session on 8929aa8c45058a2772f8405cf529e6a9c368c9a5
+
+Windows Node 24.18.0. npm run typecheck, targeted ESLint, npm run build and node scripts/check-budgets.mjs passed (98.72 KiB JS). Playwright test profile-temporary.spec.ts --workers=1 --reporter=list passed 8/8 Chromium desktop and mobile, no skips. Injected quota errors before put. Verified explicit consent, warning during navigation, no credit, loss on reload, Retry with persistence, a competing start before consent and resubmission of the original pause after a 31-minute wall clock jump. No physical device or power-loss claim.

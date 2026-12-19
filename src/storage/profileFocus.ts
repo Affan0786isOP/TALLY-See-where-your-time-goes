@@ -7,6 +7,8 @@ import { isFocusRun } from '../domain/focusRunValidation';
 import { isFocusSnapshot } from './focusTimerStore';
 import { validReviewBatch, type ReviewBatch } from './profileReview';
 
+export class FocusWriteAborted extends Error {}
+
 export type PendingReview = { mode: FocusConfig['mode']; review: FocusReview; batch?: ReviewBatch; draft?: ReviewDraft };
 export type ProfileFocus = { run: FocusRun | null; pending: readonly PendingReview[] };
 export type ProfileFocusCommand =

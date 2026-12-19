@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { FocusWriteAborted, changeProfileFocus, type ProfileFocus, type ProfileFocusCommand } from '../../storage/profileFocus';
 import { createFocusSound, type FocusSound } from './focusSound';
 import { DEFAULT_COUNTDOWN_MINUTES, anchorFocusClock, readFocusTimer, type FocusAction, type FocusConfig } from '../../domain/focusTimer';
 import type { Session } from '../../domain/session';
@@ -6,7 +7,9 @@ import type { ProfileCommand, ProfileState } from '../../storage/profileModel';
 import { FocusSurface } from './FocusSurface';
 import { ReviewEditor } from './ReviewEditor';
 
+type Start = Extract<ProfileFocusCommand, { kind: 'start-focus' }>;
 interface TimerPort {
+  confirmIdle(before: ProfileState): Promise<boolean>;
   read(): ProfileState;
   observed(): { epochMs: number; monotonicMs: number; recovered: boolean };
   subscribe(listener: () => void): () => void;
@@ -18,7 +21,10 @@ export function ProfileTimer({ active, pageLabel, timer, publish }: {
 }) {
   const profile = useSyncExternalStore(timer.subscribe, timer.read);
   const subjects = useMemo(() => profile.data.sessions.map(s => s.subject), [profile.data.sessions]);
-  const { run, pending } = profile.focus;
+  const [unsynced, setUnsynced] = useState<Extract<ProfileFocusCommand, { kind: 'advance-focus' }>>();
+  const [offer, setOffer] = useState<{ before: ProfileState; command: Start }>();
+  const [temporary, setTemporary] = useState<{ focus: ProfileFocus; epochMs: number; monotonicMs: number }>();
+  const { run, pending } = temporary?.focus ?? profile.focus;
   const [busy, setBusy] = useState(false);
   const settings = profile.settings ?? { sound: false, destination: 'focus' };
   const sound = useRef<FocusSound | null>(null);
@@ -40,12 +46,12 @@ export function ProfileTimer({ active, pageLabel, timer, publish }: {
   const key = run ? run.id + '/' + run.revision : '';
   const clock = useMemo(() => {
     if (!run) return null;
-    const { epochMs: epoch, monotonicMs, recovered } = timer.observed();
+    const { epochMs: epoch, monotonicMs, recovered } = temporary ? { ...temporary, recovered: false } : timer.observed();
     const elapsed = run.phase.accumulatedMs + (run.phase.resumedAt === null ? 0 : Math.max(0, epoch - run.phase.resumedAt));
     return { anchor: anchorFocusClock(run, epoch, monotonicMs, elapsed),
       overdue: recovered && run.phase.durationMs !== null && elapsed >= run.phase.durationMs,
       checkElapsed: recovered && readFocusTimer(run, { kind: 'recovery', epochMs: epoch }).checkElapsed };
-  }, [run, timer]);
+  }, [run, timer, temporary]);
   useEffect(() => {
     if (!running) return;
     const update = () => { if (!document.hidden) setNow({ epochMs: Date.now(), monotonicMs: performance.now() }); };
@@ -58,13 +64,22 @@ export function ProfileTimer({ active, pageLabel, timer, publish }: {
   }) : null;
 
   async function submit(command: ProfileCommand) {
-    if (flight.current || timer.read() !== profile) return false;
+    if (flight.current || timer.read() !== profile || (unsynced && command !== unsynced)) return false;
     flight.current = true;
     setBusy(true);
     setMessage(undefined);
     try {
+      if (temporary) {
+        if (command.kind !== 'advance-focus' && command.kind !== 'cancel-focus' && command.kind !== 'discard-review') return false;
+        const focus = changeProfileFocus(temporary.focus, command);
+        if (!focus) return false;
+        setTemporary(focus.run || focus.pending.length ? { focus, epochMs: Date.now(), monotonicMs: performance.now() } : undefined);
+        if (!focus.run) setSetup(false);
+        return true;
+      }
       const saved = await timer.submit(command);
       if (!saved) throw Error();
+      setUnsynced(undefined);
       if (command.kind === 'advance-focus' && command.action.type === 'tick' && settings.sound && !clock?.overdue) {
         const player = sound.current ??= createFocusSound();
         void player.play().then(ok => { if (player === sound.current) setAudioBlocked(!ok); });
@@ -80,7 +95,17 @@ export function ProfileTimer({ active, pageLabel, timer, publish }: {
       }
       setBlocked(undefined);
       return true;
-    } catch {
+    } catch (error) {
+      if (error instanceof FocusWriteAborted && command.kind === 'advance-focus') {
+        setUnsynced(command);
+        setBlocked(key);
+        return false;
+      }
+      if (error instanceof FocusWriteAborted && command.kind === 'start-focus'
+        && await timer.confirmIdle(profile).catch(() => false)) {
+        setOffer({ before: profile, command });
+        return false;
+      }
       setBlocked(key);
       setMessage('Change unconfirmed. Check your entries and reload to verify the saved profile before retrying.');
       return false;
@@ -114,10 +139,39 @@ export function ProfileTimer({ active, pageLabel, timer, publish }: {
       return () => clearTimeout(clear);
     }
   }, [active, expandRun]);
+  const retry = unsynced && <div role="alert">
+    <p>Timer change not saved. Retry to apply it at the original time. Reloading loses this change.</p>
+    <button type="button" className="text-button" disabled={busy} onClick={() => void submit(unsynced)}>Retry</button>
+  </div>;
+  if (offer) return <section className="focus-candidate-panel" aria-label="Temporary session">
+    <h2>Temporary session</h2>
+    <p role="alert">Your progress cannot be saved on this device. Closing or refreshing this tab will lose your session.</p>
+    <p>Other tabs cannot coordinate this timer. It cannot add time to History.</p>
+    <button type="button" className="primary-button" disabled={busy} onClick={async () => {
+      setBusy(true);
+      try {
+        if (!await timer.confirmIdle(offer.before)) throw Error();
+        const epochMs = Date.now();
+        const focus = changeProfileFocus({ run: null, pending: [] }, { ...offer.command, epochMs });
+        if (!focus?.run) throw Error();
+        setTemporary({ focus, epochMs, monotonicMs: performance.now() });
+      } catch {
+        setMessage('Unable to verify the saved timer. Reload to check the profile.');
+      } finally { setBusy(false); setOffer(undefined); }
+    }}>Continue without saving</button>
+    <button type="button" className="text-button" disabled={busy} onClick={() => {
+      setOffer(undefined);
+      if (profile === offer.before) void submit({ ...offer.command, epochMs: Date.now() });
+      else setMessage('The profile changed. Check the saved timer before starting.');
+    }}>Retry</button>
+    <button type="button" className="text-button" disabled={busy} onClick={() => setOffer(undefined)}>Cancel</button>
+  </section>;
   if (!active) {
-    const shortcut = pageLabel === 'Dashboard' && !run;
-    if (!shortcut && !run && !pending.length) return null;
+    const shortcut = pageLabel === 'Dashboard' && !run && !temporary;
+    if (!shortcut && !run && !pending.length && !message) return null;
     return <aside className="profile-mini" aria-label="Focus timer">
+      {retry}
+      {temporary && <p>Temporary session. Closing or refreshing this tab loses the timer. Other tabs cannot coordinate it.</p>}
       {shortcut && <button type="button" className="text-button" disabled={busy} onClick={async () => {
         const id = crypto.randomUUID();
         if (settings.sound) enableAudio();
@@ -128,19 +182,19 @@ export function ProfileTimer({ active, pageLabel, timer, publish }: {
       }}>Start focus</button>}
       {(run || pending.length > 0) && <a href="#/focus">{run ? status
         : 'Review Focus (' + pending.length + ')'}</a>}
-      {run && projection?.state !== 'waiting' && <button disabled={busy} className="text-button"
+      {run && projection?.state !== 'waiting' && <button disabled={busy || !!unsynced} className="text-button"
         onClick={() => act({ type: running ? 'pause' : 'resume' })}>{running ? 'Pause' : 'Resume'}</button>}
       {message && <p role="status">{message}</p>}
     </aside>;
   }
   const finished = !run && !setup ? draft : undefined;
-  return <FocusSurface expandOnMount={!!run && run.id === expandRun} settings={settings}
+  return <FocusSurface retry={retry} temporary={!!temporary} expandOnMount={!!run && run.id === expandRun} settings={temporary ? undefined : settings}
     soundBlocked={audioBlocked} onSettings={next => {
       if (next.sound && !settings.sound) enableAudio();
       void submit({ kind: 'focus-settings', settings: next });
-    }} subjects={subjects} presets={profile.presets ?? { items: [], pins: [] }} manage={submit} controller={{
-    run, projection, busy, message, pending: finished?.review ?? null, pendingMode: finished?.mode,
-    generation: profile.stamp.revision, act, manualCompletion: due && blocked === key,
+    }} subjects={subjects} presets={temporary ? undefined : profile.presets ?? { items: [], pins: [] }} manage={submit} controller={{
+    run, projection, busy: busy || !!unsynced, message, pending: finished?.review ?? null, pendingMode: finished?.mode,
+    generation: profile.stamp.revision, act, manualCompletion: !unsynced && due && blocked === key,
     confirmCompletion: () => act({ type: 'tick' }),
     start(config: FocusConfig, topic) {
       if (settings.sound && config.mode !== 'stopwatch') enableAudio();
@@ -151,8 +205,8 @@ export function ProfileTimer({ active, pageLabel, timer, publish }: {
       if (run) void submit({ kind: 'cancel-focus', id: run.id, revision: run.revision, confirm: true });
       else if (draft) void submit({ kind: 'discard-review', id: draft.review.runId, confirm: true });
     },
-  }} count={pending.length} newTimer={() => setSetup(true)}
-    review={draft && <>
+  }} count={pending.length} newTimer={temporary ? undefined : () => setSetup(true)}
+    review={!temporary && draft && <>
       {pending.length > 1 && <label>Pending review <select value={draft.review.runId}
         disabled={busy} onChange={event => setSelected(event.target.value)}>
         {pending.map((item, i) => <option key={item.review.runId} value={item.review.runId}>

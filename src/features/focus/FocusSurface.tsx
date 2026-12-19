@@ -14,7 +14,9 @@ type Panel = 'topic' | 'presets' | 'settings' | 'transitions' | 'review' | 'disc
 const presetLabels = { classic: 'Classic', deepWork: 'Deep work', quickRevision: 'Quick revision' };
 
 type Controller = Omit<ReturnType<typeof useFocusCandidate>, 'status' | 'refresh'>;
-export function FocusSurface({ controller, review, count, newTimer, presets, manage, subjects = [], settings, soundBlocked, onSettings, expandOnMount }: {
+export function FocusSurface({ controller, review, count, newTimer, presets, manage, subjects = [], settings, soundBlocked, onSettings, expandOnMount, temporary, retry }: {
+  retry?: React.ReactNode;
+  temporary?: boolean;
   settings?: FocusSettings; soundBlocked?: boolean; onSettings?: (next: FocusSettings) => void;
   expandOnMount?: boolean;
   subjects?: readonly string[];
@@ -269,7 +271,7 @@ export function FocusSurface({ controller, review, count, newTimer, presets, man
             closePanel();
           }} /> : <p>Timer and review stay in this browser. No notifications are needed.</p>}
       </>;
-      case 'review': return review ?? <>
+      case 'review': return review || <>
         <h2>Review timer</h2>
         {!pending ? <p>There is no pending timer review.</p> : <>
           {pending.checkElapsed && <p>Check elapsed time after returning to the timer.</p>}
@@ -296,7 +298,8 @@ export function FocusSurface({ controller, review, count, newTimer, presets, man
 
   return <>
     <div ref={workspaceRef} className="timer-surface">
-      <FocusWorkspace mode={liveMode} state={state} clock={{ seconds, totalSeconds }}
+      {retry}
+      <FocusWorkspace temporary={temporary} mode={liveMode} state={state} clock={{ seconds, totalSeconds }}
         subject={run?.topic.subject ?? topic.subject} topic={run?.topic.topic ?? topic.topic} pomodoro={pomodoro}
         countdownSetup={liveMode === 'countdown' ? { minutes: duration } : undefined} pendingCount={count ?? (pending ? 1 : 0)}
         fullscreen={expanded} disabled={controller.busy}
@@ -310,7 +313,7 @@ export function FocusSurface({ controller, review, count, newTimer, presets, man
           onClick={() => choosePreset(preset)}>{preset.name}</button>;
       })}
       {fullscreenNotice && <p role="status">{fullscreenNotice}</p>}
-      {newTimer ? <p>Only confirmed reviews count towards study time.</p>
+      {temporary ? <p>Temporary timer. No records will be saved.</p> : newTimer ? <p>Only confirmed reviews count towards study time.</p>
         : <p>Timer and review stay in this browser. Focus does not add study records.</p>}
       {pending && newTimer && <button type="button" className="text-button" disabled={controller.busy}
         onClick={() => { closePanel(); newTimer(); }}>New timer</button>}

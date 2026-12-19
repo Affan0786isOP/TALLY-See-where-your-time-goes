@@ -22,3 +22,7 @@ Load the profile tools on demand to preserve the entry budget. Keep Dashboard, H
 WebKit uses immediate theme changes because both cancel and skipTransition failed to prevent a reproducible renderer crash on a route change during the reveal. Retest before removing this fallback. Chromium retains the pointer animation where motion preferences permit.
 
 The selected profile and test candidate share the Focus surface. Normal boot supplies only the profile-backed controller. Review preparation reserves UUIDs within the current epoch. Confirmation checks the daily cap again and commits the entries and removal of the pending review together.
+
+### Temporary session boundary
+
+Use the same changeProfileFocus transitions and FocusWorkspace as the saved timer, with an isolated in-memory run and no History command. This supersedes useTemporaryFocus for the selected profile so the failed start keeps its actual duration, Pomodoro settings and subject. Retain the isolated hook as comparison evidence. A failed read, stale identity or uncertain commit cannot authorize temporary mode. Require a definite transaction failure and verify the same idle revision again at consent. Only a separate Retry may issue a new durable start.

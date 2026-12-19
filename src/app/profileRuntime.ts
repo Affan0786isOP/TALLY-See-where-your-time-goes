@@ -1,4 +1,5 @@
 import { createElement, type ComponentProps } from 'react';
+import { FocusWriteAborted } from '../storage/profileFocus';
 import { ProfileTimer } from '../features/focus/ProfileTimer';
 import type { App } from './App';
 import type { ShellStorage } from './state';
@@ -31,6 +32,9 @@ export async function openProfile(id: string): Promise<ComponentProps<typeof App
       return () => { listeners.delete(listener); };
     },
     submit: write,
+    async confirmIdle(before: ProfileState) {
+      return await verify() && current === before && !current.focus.run;
+    },
   };
   let stale = false;
   let pending = false;
@@ -72,6 +76,11 @@ export async function openProfile(id: string): Promise<ComponentProps<typeof App
         // another tab is suspended or this signal cannot be delivered.
         try { localStorage.setItem(changeKey, JSON.stringify(current.stamp)); } catch { /* quota */ }
         return current;
+      }
+      // Only a definite abort can lead to temporary consent. An uncertain
+      // acknowledgement may belong to an already running saved timer.
+      if ((command.kind === 'start-focus' || command.kind === 'advance-focus') && result.status === 'transaction-failed') {
+        throw new FocusWriteAborted();
       }
       if (result.status === 'blocked' && result.reason === 'invalid-command') return null;
       stale = true;
