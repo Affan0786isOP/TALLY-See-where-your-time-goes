@@ -6,6 +6,8 @@ Exploration only. None of these proposals authorizes provisioning, linking ident
 
 Keep account identity separate from the local profile ID and any study content. Evaluate delegated login against passkeys with recovery codes. The first adds an identity provider and its availability constraints. The second needs device enrolment, recovery support and a defensible loss policy. Prefer a disposable passkey prototype using fictional identities before choosing either.
 
+The proposed account service sees an opaque user ID, credential public keys, device references, login times and connection metadata. Use recovery codes without contact details. A delegated alternative would expose the provider identity and require a separate review of requested claims.
+
 Registration would create an opaque account reference and a device list. Require a separate choice of which profile to link, with an inventory and a cancel option. A shared device must present a profile picker after sign-out. Sign-out revokes credentials and clears cached remote data. Keep the original local copy unless explicitly erased. Account deletion must revoke sessions, stop queued uploads and show deletion progress through the published backup-retention period. Simulate account switching while a writer is offline and reject a queue for the wrong account.
 
 ## X-02 Encrypted synchronization
@@ -48,12 +50,12 @@ Show recipients and fields before sharing. Include leave, block and report contr
 
 File export, installed web and local planning can be evaluated independently. Identity precedes remote sync. Sync plus a separate authorization and moderation service precedes shared editing. Calendar and inference each need independent opt-in and a vendor review. Withdrawing any consent stops its queue immediately and leaves other local workflows usable.
 
-Use a monthly model with fictional inputs. Let N be active accounts, D devices per account, W writes per account per day, S average encrypted bytes per write and R retained days. Steady log storage is N × W × S × R bytes before replication and snapshots. Monthly downstream transfer is approximately 30 × N × W × S × (D − 1) bytes plus initial sync and retries.
+Use a monthly model with fictional inputs. Let N be active accounts, D devices per account, W writes per account per day, S average encrypted bytes per write and R retained days. Steady log storage is N × W × S × R bytes before replication and snapshots. Monthly downstream transfer is approximately 30 × N × W × S × (D − 1) bytes plus initial sync and retries. These are lower bounds. Budget uploads, snapshots and initial downloads separately.
 
 | Scenario | N | D | W | S | R | Log bytes | Monthly downstream bytes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Local only | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Small pilot | 100 | 2 | 10 | 2,000 | 30 | 60,000,000 | 60,000,000 |
-| Stress model | 10,000 | 3 | 20 | 4,000 | 90 | 72,000,000,000 | 48,000,000,000 |
+| Local only | 0 | n/a | 0 | 0 | 0 | 0 | 0 |
+| Small pilot | 100 | 2 | 10 | 2,000 | 30 | 60,000,000 (60 MB) | 60,000,000 (60 MB) |
+| Stress model | 10,000 | 3 | 20 | 4,000 | 90 | 72,000,000,000 (72 GB) | 48,000,000,000 (48 GB) |
 
 Price storage including replicas and backup retention, egress, read and write requests, login challenges, key management, monitoring, incident response, moderation hours, accessibility QA, signing and support separately. Add calendar retries and inference input/output charges only for consenting users. Obtain actual rates and test a retry spike before any commitment. If costs exceed the approved ceiling, stop enrolment and retain a path to export and delete. No advertising or sale of study data.

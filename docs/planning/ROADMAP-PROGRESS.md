@@ -1,10 +1,10 @@
 # Roadmap completion ledger
 
-Baseline credit was 12/118 (10.2%). Selected profile integration and backup persistence bring this to 19/118 (16.1%). Guarded writer credit applies to the explicitly selected profile. The original workspace remains separate and lacks transaction protection. IA-02 includes Chromium desktop restart F2-05, F2-07 and F3-11. Recheck all completed rows after integration.
+Baseline credit was 12/118 (10.2%). Selected profile integration, backup persistence and reviewed exploration proposals bring this to 26/118 (22.0%). Guarded writer credit applies to the explicitly selected profile. The original workspace remains separate and lacks transaction protection. IA-02 includes Chromium desktop restart F2-05, F2-07 and F3-11. Recheck all completed rows after integration.
 
 Run `node scripts/check-roadmap.mjs` to count the five requirement tables and detect duplicate IDs, missing fields and unknown statuses.
 
-[Parallel work queue](ROADMAP-QUEUE.md) and [v2 feasibility proposals](ROADMAP-EXPLORATION.md) track implementation dependencies and exploration separately. X-01 through X-07 await independent review.
+[Parallel work queue](ROADMAP-QUEUE.md) and [v2 feasibility proposals](ROADMAP-EXPLORATION.md) track implementation dependencies and exploration separately. X-01 through X-07 passed independent review as exploration deliverables only. No implementation or service was authorized.
 
 Each row counts once. Only COMPLETE earns credit. Partial integration, candidate-only evidence and open exploration earn zero. Keep acceptance case IDs in the linked plans as mandatory subchecks. Recalculate after each verified increment. Original scope lives in [ROADMAP](ROADMAP.md).
 
@@ -35,10 +35,10 @@ Each row counts once. Only COMPLETE earns credit. Partial integration, candidate
 | S-15 | PARTIAL | Concurrent writers | S-03 | No acknowledged write disappears across supported engines | Chromium, Firefox and WebKit simultaneous actions |
 | S-16 | PARTIAL | Crash and quota safety | S-03 | Never replay on ambiguous storage failure | profile-database, profile-crash and restart. Full Chromium termination during reset passed at both commit boundaries. Other engines have transaction fault evidence only. |
 | S-17 | COMPLETE | Sample data | S-02 | Insert all sample records once into an eligible profile | race sample and manual Add and profile-sample in the running app |
-| X-01 | EXPLORATORY | Optional accounts | local profile | Document identity separation, consent and deletion | review data flows and costs |
-| X-02 | EXPLORATORY | Encrypted sync | X-01 | Specify key recovery, conflicts and device revocation | review offline and loss scenarios |
-| X-03 | EXPLORATORY | Calendar | consent | Compare file and scoped integrations | review timezone and duplicate handling |
-| X-04 | EXPLORATORY | Native clients | profile format | Compare packaging, device storage and platform costs | review capability matrix |
-| X-05 | EXPLORATORY | AI planning | consent | Assess offline alternatives and data minimization | review errors and operating costs |
-| X-06 | EXPLORATORY | Collaboration | X-01 | Document permission boundaries and revocation | review abuse and privacy cases |
-| X-07 | EXPLORATORY | Architecture and cost | X-01 through X-06 | Map dependencies, consent and variable cost drivers | decision review without provisioning |
+| X-01 | COMPLETE | Optional accounts | local profile | Document identity separation, consent and deletion | review data flows and costs |
+| X-02 | COMPLETE | Encrypted sync | X-01 | Specify key recovery, conflicts and device revocation | review offline and loss scenarios |
+| X-03 | COMPLETE | Calendar | consent | Compare file and scoped integrations | review timezone and duplicate handling |
+| X-04 | COMPLETE | Native clients | profile format | Compare packaging, device storage and platform costs | review capability matrix |
+| X-05 | COMPLETE | AI planning | consent | Assess offline alternatives and data minimization | review errors and operating costs |
+| X-06 | COMPLETE | Collaboration | X-01, X-02, moderation | Document permission boundaries and revocation | review abuse and privacy cases |
+| X-07 | COMPLETE | Architecture and cost | X-01 through X-06 | Map dependencies, consent and variable cost drivers | decision review without provisioning |
