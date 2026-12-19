@@ -38,7 +38,7 @@ export type ProfileState = {
   stamp: AuthorityStamp;
   data: AuthorityData;
   focus: ProfileFocus;
-  undo?: { id: string; epoch: number; createdAt: number; expiresAt: number; previous: ProfileState; applied: string };
+  undo?: { id: string; epoch: number; createdAt: number; expiresAt: number; previous: ProfileState; previousBackupEnabled?: boolean; applied: string };
   credits?: readonly FocusCredit[];
   workspace?: Workspace;
   activity?: BackupActivity;
@@ -80,7 +80,9 @@ function validContents(value: unknown): value is ProfileState {
   const fields = ['version', 'stamp', 'data', 'focus', 'receipts'];
   if (value && typeof value === 'object' && 'undo' in value) {
     const undo = value.undo;
-    if (!exact(undo, ['id', 'epoch', 'createdAt', 'expiresAt', 'previous', 'applied'])
+    const hasToggle = undo && typeof undo === 'object' && 'previousBackupEnabled' in undo;
+    if ((hasToggle && typeof undo.previousBackupEnabled !== 'boolean')
+      || !exact(undo, ['id', 'epoch', 'createdAt', 'expiresAt', 'previous', 'applied', ...(hasToggle ? ['previousBackupEnabled'] : [])])
       || !isOperationId(undo.id) || typeof undo.createdAt !== 'number' || undo.createdAt < 0
       || !Number.isSafeInteger(undo.createdAt) || !Number.isSafeInteger(undo.expiresAt)
       || undo.expiresAt !== undo.createdAt + undoWindow
@@ -139,6 +141,8 @@ export function isPortableProjection(value: unknown): value is ProfileState {
 
 export function isProfileState(value: unknown): value is ProfileState {
   if (!validContents(value)) return false;
+  if (value.workspace?.preferences
+    && value.workspace.preferences.reminders.backupEnabled !== (value.activity?.enabled ?? true)) return false;
   if (value.undo && (value.undo.epoch !== value.stamp.epoch || value.stamp.epoch === 0
     || value.focus.run || value.undo.applied !== appliedValues(value))) return false;
   const tokens = new Set<string>();
@@ -208,7 +212,8 @@ export function planProfileMutation(current: ProfileState, request: ProfileReque
       ({ data, focus, settings, presets, workspace, credits } = projected);
       if (command.kind === 'restore') {
         undo = { id: request.token, epoch: stamp.epoch, createdAt: now, expiresAt: now + undoWindow,
-          previous: snapshotOf(current), applied: appliedValues(projected) };
+          previous: snapshotOf(current), applied: appliedValues(projected),
+          ...(!current.workspace?.preferences ? { previousBackupEnabled: current.activity?.enabled ?? true } : {}) };
       }
       break;
     }
@@ -323,6 +328,17 @@ export function planProfileMutation(current: ProfileState, request: ProfileReque
       if (!changed) return invalid;
       data = changed;
       if (credits && command.kind === 'delete-session') credits = pruneFocusCredits(credits, data.sessions);
+    }
+  }
+  // Activity counters and snoozes belong to this device. Restore only the
+  // pre-replacement toggle when the old profile had no preference record.
+  if (command.kind === 'undo-restore' && !workspace?.preferences) {
+    const enabled = current.undo?.previousBackupEnabled;
+    if (enabled !== undefined && enabled !== (activity?.enabled ?? true)) {
+      if (time === undefined) return invalid;
+      const changed = updateBackupActivity(activity, time, { kind: 'backup-reminders', enabled });
+      if (!changed) return invalid;
+      activity = changed;
     }
   }
   if (workspace?.preferences) {

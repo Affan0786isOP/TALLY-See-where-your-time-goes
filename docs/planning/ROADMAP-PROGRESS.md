@@ -1,6 +1,6 @@
 # Roadmap completion ledger
 
-Baseline credit was 12/118 (10.2%). Selected profile integration, backup persistence, reviewed exploration proposals and in-app guidance bring this to 28/118 (23.7%). Guarded writer credit applies to the explicitly selected profile. The original workspace remains separate and lacks transaction protection. IA-02 includes Chromium desktop restart F2-05, F2-07 and F3-11. Recheck all completed rows after integration.
+Baseline credit was 12/118 (10.2%). Selected profile integration, backup persistence, reviewed exploration proposals and in-app guidance bring this to 29/118 (24.6%). Guarded writer credit applies to the explicitly selected profile. The original workspace remains separate and lacks transaction protection. IA-02 includes Chromium desktop restart F2-05, F2-07 and F3-11. Recheck all completed rows after integration.
 
 Run `node scripts/check-roadmap.mjs` to count the five requirement tables and detect duplicate IDs, missing fields and unknown statuses.
 
@@ -20,7 +20,7 @@ Each row counts once. Only COMPLETE earns credit. Partial integration, candidate
 | IA-06 | COMPLETE | Alerts | IA-05 | Recompute inactivity and remaining time after changes | reminder-integration and core-gate |
 | S-01 | PARTIAL | Profile discovery | baseline | Absent reads and refused writes leave no database, reject unknown layouts | Study authority and explicit copy inventory checks passed in three engines. Normal routing now uses explicit selection. |
 | S-02 | PARTIAL | Shared authority | S-01 | Study, Focus and recovery use one validated transaction, identity, revision and epoch | profile-database runs a real two-tab Add and timer race across three engines. Study routing active. Focus UI and repair remain open. |
-| S-03 | PARTIAL | Receipts | S-02 | Require completion, original token and exact postcondition before acknowledging uncertain writes | Study candidate compares the full expected projection and receipt chain. profile-receipts covers dropped acknowledgement and mismatched token or timer. profile-temporary covers peer changes during retry. Verify long receipt chains and eviction separately. |
+| S-03 | COMPLETE | Receipts | S-02 | Require completion, original token and exact postcondition before acknowledging uncertain writes | Study candidate compares the full expected projection and receipt chain. profile-receipts covers dropped acknowledgement and mismatched token or timer. profile-temporary covers peer changes during retry. profileReceiptWindow.test.ts verifies eviction, JSON reload and stale replay after reset. |
 | S-04 | COMPLETE | Guarded Add | S-03 | Check day capacity and collisions inside transaction | real-editor-authority and profile-switch in the running app |
 | S-05 | COMPLETE | Edit and delete | S-03 | Compare original row and reject stale commands | change-editor-authority and profile-switch in the running app |
 | S-06 | COMPLETE | Goal | S-03 | Compare previous value before changing target | goal-editor-authority and profile-switch in the running app |

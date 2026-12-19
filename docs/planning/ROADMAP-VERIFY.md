@@ -183,3 +183,7 @@ Windows, playwright.qa.config.ts, chromium-1280 with one worker. The first focus
 ### Selected-profile receipts and retries, based on 81f9ead3674ea9ab71e2a1a7c8f8b19416c8caf2
 
 Playwright QA, Windows, one worker. FT-15 persistent two-tab race and FT-16 mini timer passed 4/4 on firefox-320 and webkit-320. The first receipt run passed 2/9 with duplicate visible/live-region text selectors and a Firefox timeout. Targeting the visible and spoken messages separately, profile-receipts and profile-temporary filtered by "Focus readback|failed pause" passed 15/15 across chromium-1280, firefox-320 and webkit-320. Verified a lost completion event by exact readback, rejected wrong token and wrong timer, and withdrew Retry after a peer write. The original profile was left untouched.
+
+### Receipt window and preference consistency after 3e9c64e24a10452d26e66ad6cf7b5f7c8775365a
+
+Windows. npm run check passed ESLint, TypeScript, Vitest 1,221/1,221 across 103 files, production build, budgets (99.37 KiB initial JS), 229 original and 20 Focus mappings and fonts at the integration checkpoint. jsdom warned that it could not reload. The subsequent ProfileRestore test now spies on reload and verifies both outcomes. That test file and profileReceiptWindow passed 14/14. WorkspaceRestore, restoreTransaction, profileBackup and profileModel passed 32/32 after correcting the Undo reminder toggle for profiles without workspace preferences. Subsequent typecheck and targeted lint passed. The real profile-workspace-restore flow passed chromium-1280. These are overlapping runs.

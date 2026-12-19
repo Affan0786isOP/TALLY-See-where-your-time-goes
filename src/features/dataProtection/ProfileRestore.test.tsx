@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { inspectProfileBackup } from '../../storage/profileBackup';
 import { initialProfile, type ProfileState } from '../../storage/profileModel';
 import { projectRestore } from '../../storage/restoreProjection';
@@ -38,6 +38,12 @@ function setup(commit = vi.fn().mockResolvedValue(true), read = vi.fn().mockReso
 }
 
 describe('ProfileRestore', () => {
+  const reload = vi.fn();
+  beforeEach(() => {
+    reload.mockClear();
+    vi.stubGlobal('location', { ...window.location, reload });
+  });
+  afterEach(() => vi.unstubAllGlobals());
   beforeEach(() => {
     vi.clearAllMocks();
     inspect.mockReturnValue({ kind: 'validated', profile: incoming } as never);
@@ -78,6 +84,7 @@ describe('ProfileRestore', () => {
     await user.click(screen.getByRole('checkbox', { name: /I understand this replaces the data/ }));
     await user.click(screen.getByRole('button', { name: 'Replace with this backup' }));
     expect(commit).toHaveBeenCalledWith(device, incoming);
+    expect(reload).toHaveBeenCalledOnce();
   });
 
   it('offers Back up first from the preview', async () => {
@@ -130,5 +137,6 @@ describe('ProfileRestore', () => {
     await user.click(screen.getByRole('button', { name: 'Replace with this backup' }));
     expect(commit).toHaveBeenNthCalledWith(1, device, incoming);
     expect(commit).toHaveBeenNthCalledWith(2, fresh, incoming);
+    expect(reload).not.toHaveBeenCalled();
   });
 });
