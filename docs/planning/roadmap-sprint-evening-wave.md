@@ -23,3 +23,12 @@ Node 24.18.0: lint and types pass; 899 unit/component checks pass. Build, assets
 ## Next gates
 
 Extend the tested Add editor seam to edit, delete, goal, theme, exam and reset. Verify old/new profile isolation and explicit copy before activation. Finish Focus deadlines, durable whole-product reset and explicit History transfer. Verify complete JSON scope and preview placement, Undo and interrupted-restore recovery. Remaining analytics/revision/customization/recap are partial or proposals; v2.0 is exploration only.
+
+## Follow-on candidate checks
+
+- [Real Edit and Delete](roadmap-sprint-atomic-real-change.md): stale editing preserves the draft, stale deletion preserves the peer's same-ID replacement, and a fresh explicit delete verifies a durable receipt. Three browser engines passed. Thirty default Chromium History checks passed.
+- [Focus timeouts](roadmap-sprint-focus-durable-candidate.md): six new unit cases, 20 browser checks, and two legacy smoke cases passed. Deadlines do not claim cancellation; a potentially committed write needs explicit readback and is never replayed automatically.
+- Profile reset marker: 11 simulated checks passed. The model needs reviewed preimages for all four stores, blocks unknown or changed records, and finalizes only after four verified empty receipts. It is not a durable runtime writer fence or proof of recovery after a real process crash.
+- Restore file review: six Chromium desktop/mobile fixture cases and scoped lint/types passed. Validates a whole file, rejects oversized or unsupported inputs, invalidates stale preview on another tab's revision and never writes. It uses a fictional verified destination; no real backup provider, usable full Focus wire, Restore, Undo or migration.
+- Private recap: 17 focused tests and six Chromium fixture cases passed. Reuses verified saved-date input, appears only after explicit request and removes values when verification is lost. Build assets were byte-identical before and after the fixture-only change. No persistence, sharing or default mount.
+- [Revision exam context](roadmap-sprint-revision-exam-context.md): five domain and two component checks passed. Matching verified upcoming exams are context only; the existing top-due ordering is unchanged. Not enabled; no automatic scheduling or inferred readiness.
