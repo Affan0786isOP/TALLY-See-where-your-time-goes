@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { parseGoal } from '../../domain/goal';
+import { flushSync } from 'react-dom';
+import { parseGoal, type GoalField } from '../../domain/goal';
 import { formatDuration, percentText } from '../../domain/week';
 import { Modal } from '../../ui/Modal';
 
@@ -30,11 +31,10 @@ export function GoalEditor({ goalMinutes, studied, onSave, onCancel, onDirtyChan
   useEffect(() => { onDirtyChange(dirty); }, [dirty, onDirtyChange]);
 
   const result = parseGoal(hours, minutes);
-  const message = submitted && !result.ok ? result.message : undefined;
-  const minutesField = message?.startsWith('Enter a whole number of minutes') ?? false;
-  const describe = (own: boolean, id: string) => ({
-    'aria-invalid': message && own ? true : undefined,
-    'aria-describedby': message && own ? `${id}-error` : undefined,
+  const error = submitted && !result.ok ? result : null;
+  const describe = (field: GoalField) => ({
+    'aria-invalid': error?.field === field ? true : undefined,
+    'aria-describedby': error?.field === field ? `goal-${field}-error` : undefined,
   });
 
   // Decimal hours settle into hours and minutes once the minutes field cannot conflict (5.2).
@@ -46,11 +46,13 @@ export function GoalEditor({ goalMinutes, studied, onSave, onCancel, onDirtyChan
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    setSubmitted(true);
     if (!result.ok) {
-      (result.message.startsWith('Enter a whole number of minutes') ? minutesRef : hoursRef).current?.focus();
+      // Attach the error description before focus moves to the input.
+      flushSync(() => setSubmitted(true));
+      (result.field === 'minutes' ? minutesRef : hoursRef).current?.focus();
       return;
     }
+    setSubmitted(true);
     if (!onSave(result.goalMinutes)) setFailed(true);
   };
 
@@ -79,18 +81,18 @@ export function GoalEditor({ goalMinutes, studied, onSave, onCancel, onDirtyChan
             <label htmlFor="goal-hours">Hours</label>
             <input
               id="goal-hours" ref={hoursRef} value={hours} inputMode="decimal" autoComplete="off"
-              onChange={(e) => set({ hours: e.target.value })} onBlur={settle} {...describe(!minutesField, 'goal-hours')}
+              onChange={(e) => set({ hours: e.target.value })} onBlur={settle} {...describe('hours')}
             />
           </div>
           <div className="field">
             <label htmlFor="goal-minutes">Minutes</label>
             <input
               id="goal-minutes" ref={minutesRef} value={minutes} inputMode="numeric" autoComplete="off"
-              onChange={(e) => set({ minutes: e.target.value })} {...describe(minutesField, 'goal-minutes')}
+              onChange={(e) => set({ minutes: e.target.value })} {...describe('minutes')}
             />
           </div>
         </div>
-        {message && <p id={minutesField ? 'goal-minutes-error' : 'goal-hours-error'} className="field-error">{message}</p>}
+        {error && <p className="field-error"><span id={`goal-${error.field}-error`}>{error.message}</span></p>}
         {projection && <p className="projection">{projection}</p>}
         <button type="submit" className="primary-button">Save goal</button>
       </form>
