@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Fictional sealed snapshot copy QA</title></head>
+<body>
+<main>
+  <h1>Copy a staged snapshot</h1>
+  <p>This fixture only copies the snapshot you preview. The old profile is not read and may differ.</p>
+  <button type="button" id="preview" disabled>Preview snapshot</button>
+  <section aria-labelledby="preview-title" id="review" hidden>
+    <h2 id="preview-title">Snapshot preview</h2>
+    <p id="summary"></p>
+    <p>Only sessions, weekly goal and theme are copied. No merge or migration.</p>
+    <form id="confirmation">
+      <label for="consent">Type COPY to confirm</label>
+      <input id="consent" autocomplete="off">
+      <button type="submit" id="confirm">Confirm copy</button>
+      <button type="button" id="cancel">Cancel</button>
+    </form>
+  </section>
+  <p role="status" id="copy-status"></p>
+</main>
+<script type="module" src="./sealed-profile-copy-fixture.ts"></script>
+</body>
+</html>
