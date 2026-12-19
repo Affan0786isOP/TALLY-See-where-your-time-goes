@@ -53,6 +53,28 @@ it.each([undefined, JSON.stringify(data)])('protects a changed primary after ope
   expect(keys.get(backup)).toBe(mixed);
 });
 
+it.each([undefined, JSON.stringify(data)])('refuses a delivered primary conflict before reset reads (%s)', original => {
+  const { store, keys, io } = fixture(original);
+  keys.set(backup, mixed);
+  store.load();
+  const latest = JSON.stringify({ ...data, sessions: [maths, science] });
+  keys.set(primary, latest);
+  io.getItem.mockImplementation((key) => key === primary ? original ?? null : keys.get(key) ?? null);
+  store.observePrimaryChange({
+    isTrusted: true, storageArea: io, key: primary, oldValue: original ?? null, newValue: latest,
+  } as unknown as StorageEvent);
+  io.getItem.mockClear();
+
+  expect(store.resetConfirmed()).toBe('failed');
+  expect(store.resetConfirmed()).toBe('failed');
+  expect(store.load()).toMatchObject({ writable: false, notice: 'Stored data changed. Reload before clearing data.' });
+  expect(io.getItem).not.toHaveBeenCalled();
+  expect(io.setItem).not.toHaveBeenCalled();
+  expect(io.removeItem).not.toHaveBeenCalled();
+  expect(keys.get(primary)).toBe(latest);
+  expect(keys.get(backup)).toBe(mixed);
+});
+
 it('preserves the opened backup-only snapshot if primary removal fails', () => {
   const { store, io, keys } = fixture();
   keys.set(backup, mixed);

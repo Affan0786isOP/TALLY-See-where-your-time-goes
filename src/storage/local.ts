@@ -17,6 +17,7 @@ type Snapshot = Data & {
 const primary = 'tally.data';
 const backup = 'tally.recovery';
 const savedDataChanged = 'Saved data changed. Reload to review it before trying again.';
+const resetDataChanged = 'Stored data changed. Reload before clearing data.';
 const fresh = (): Envelope => ({
   schemaVersion: 1, sessions: [], goalMinutes: 600, theme: 'system', exams: [], timer: null,
 });
@@ -65,8 +66,7 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
 
   function refusesObservedConflict(current: Snapshot): boolean {
     if (!observedPrimaryChange) return false;
-    // Keep recovery, Clear all, public preferences, and other storage paths
-    // on their existing checks. Do not repair, rebase, or write on detection.
+    // This ordinary-save check must not repair, rebase, or write on detection.
     snapshot = { ...current, notice: savedDataChanged };
     return true;
   }
@@ -234,13 +234,19 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
 
   function resetConfirmed(): 'success' | 'incomplete' | 'failed' {
     if (!load().writable) return 'failed';
+    // A delivered external change invalidates this tab's confirmation even
+    // when the legacy byte comparison would still see its old snapshot.
+    if (observedPrimaryChange) {
+      publish(false, resetDataChanged);
+      return 'failed';
+    }
     let originalBackup: string | null;
     try {
       const io = access();
       originalBackup = io.getItem(backup);
       if (io.getItem(primary) !== raw || (raw === null && originalBackup !== pendingBackup)) {
         pendingBackup = null;
-        publish(false, 'Stored data changed. Reload before clearing data.');
+        publish(false, resetDataChanged);
         return 'failed';
       }
       io.removeItem(primary);
@@ -261,7 +267,7 @@ export function createLocalStorage(access: () => Port = () => window.localStorag
   function savePublicTheme(theme: Theme): boolean {
     try {
       const current = snapshot ?? recover(false);
-      return current.writable && commit({ theme });
+      return current.writable && !observedPrimaryChange && commit({ theme });
     } catch {
       data = fresh();
       return false;
