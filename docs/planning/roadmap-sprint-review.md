@@ -98,3 +98,5 @@ Two fresh fictional desktop Chromium contexts (1280×720, Node 24.18.0) ran the 
 - [Pending Focus review fixture](roadmap-sprint-focus-pending-review.md): an isolated completed countdown became one durable review after an explicit fixture transaction, retained it across clean restart, and did not add to study History. An aborted request left the active run intact until explicit retry. Six integrated opt-in Chromium cases passed, with the normal build unchanged. This is not a production pending-review schema, timer activation, or History-write approval.
 
 - [Portable backup review contract](roadmap-sprint-portable-backup-contract.md) records the required fields, exclusions, complete-source evidence, and remaining design/release gates. Docs only; no production wire format, additional tests, writer or UI is implied.
+
+- [Pure portable inspection evidence](roadmap-sprint-portable-backup-contract.md#schema-neutral-inspection-fixture): 25 fixture cases, 834 full local tests, byte-identical normal app. An inspection match grants no write or export authority.
