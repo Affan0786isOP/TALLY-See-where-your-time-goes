@@ -1,5 +1,9 @@
 # Tally tool disclosures
 
+## v1.2.1 About candidate
+
+OpenAI Codex implemented the four About sections and regression tests in T3 Code. Codebase Memory supported repository navigation. UIForge and its pixel-perfect guidance informed the layout and screenshot review. Verification used npm, Vitest, Playwright and axe with fictional study records.
+
 ## v1.2.0 integration candidate
 
 OpenAI Codex prepared the package metadata and release documentation and used GitHub, Composio, npm and Playwright for repository inspection and local verification. PR #18 records the verification results.

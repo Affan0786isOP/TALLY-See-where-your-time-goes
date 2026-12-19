@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### 1.2.1 — About
+
+- Compare two equally long sessions and follow the Science example to see why the study date sets the reminder and the earlier confidence rating stays in history.
+- Check how 30 more minutes take the rolling week from 30% to 35%. See how Tally rounds the percentage and caps the bar.
+- Find the browser storage warning, creator links and Open TALLY together at the end of a continuous page.
+
 ### 1.2.0 — Home and About
 
 - Open Home on a first visit and Dashboard when sessions or exams are saved. Existing direct study links still work.

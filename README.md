@@ -10,13 +10,13 @@ Version 1.1.1 adds a single light and dark mode toggle with a circular reveal fr
 
 Scroll past 40 pixels to shrink the header into a floating bar. Scroll back to 40 pixels or less to expand it. With reduced motion enabled, the bar stays expanded. On short screens or with enlarged text, it scrolls away to leave room for the page. The theme icon stays still when the circular reveal finishes.
 
-## Home and About in v1.2.0 (unreleased)
+## Home and About in v1.2 (unreleased)
 
-A first visit opens Home. **How it works** follows a fictional week through one more Science session. About explains the calculations, confidence history and browser storage. **Open TALLY** takes you to Dashboard. Neither public page loads samples into your records.
+A first visit opens Home. **How it works** follows a fictional week through one more Science session. About shows why Sunday’s session clears the reminder, how it takes the weekly total from 30% to 35% and where your records stay. **Open TALLY** takes you to Dashboard. Neither public page loads samples into your records.
 
 A visit to the bare address opens Dashboard when this browser has saved sessions or exams. Use `/#/home` or `/#/about` to visit the public pages directly. The study routes remain `/#/dashboard`, `/#/history` and `/#/study-tools`. The header switches to a menu on narrow screens.
 
-See the [v1.2.0 handoff](docs/planning/v1.2.0-handoff.md) for review status and verification.
+See the [v1.2.0 handoff](docs/planning/v1.2.0-handoff.md) and [v1.2.1 About review](docs/planning/v1.2.1-about-page.md) for verification.
 
 ## Try it in 60 seconds
 
