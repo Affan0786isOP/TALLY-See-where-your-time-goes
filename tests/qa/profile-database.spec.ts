@@ -36,6 +36,40 @@ async function open(page: Page) {
 const read = (page: Page) => page.evaluate(() => window.profileTest.read());
 const submit = (page: Page, request: ProfileRequest) => page.evaluate(p => window.profileTest.mutate(p), request);
 
+test('a frozen review survives reload and two confirmations create exactly one History entry', async ({ page, context }) => {
+  await open(page);
+  expect(await page.evaluate(() => window.profileTest.initialize('fictional'))).toMatchObject({ status: 'committed' });
+  await submit(page, start);
+  const done = await submit(page, finish);
+  if (done.status !== 'committed' || add.command.kind !== 'add-session') throw Error('Expected completed timer');
+  const corrected = { ...add.command.session, subject: 'Reviewed maths', minutes: 24 };
+  const prepared = await submit(page, {
+    expected: done.value.stamp, token: 'prepare',
+    command: { kind: 'prepare-review', id: 'run-1', view: 'grouped', excluded: [], entries: [corrected] },
+  });
+  if (prepared.status !== 'committed') throw Error('Review was not frozen');
+  expect(prepared.value.data.sessions).toEqual([]);
+  const other = await context.newPage();
+  await open(other);
+  await open(page);
+  expect(await read(page)).toEqual(prepared);
+  const confirmation: ProfileRequest = {
+    expected: prepared.value.stamp, token: 'first',
+    command: { kind: 'confirm-review', id: 'run-1', confirm: true },
+  };
+  const outcomes = await Promise.all([submit(page, confirmation), submit(other, { ...confirmation, token: 'second' })]);
+  expect(outcomes.map(result => result.status).sort()).toEqual(['blocked', 'committed']);
+  await open(other);
+  const saved = await read(other);
+  if (saved.status !== 'committed') throw Error('Cannot read confirmed profile');
+  expect(saved.value.data.sessions).toEqual([corrected]);
+  expect(saved.value.focus.pending).toEqual([]);
+  expect(saved.value.receipts.filter(item => item.effect === 'confirm-review')).toHaveLength(1);
+  expect(await submit(other, { ...confirmation, token: 'third', expected: saved.value.stamp }))
+    .toEqual({ status: 'blocked', reason: 'invalid-command' });
+  expect(await read(other)).toEqual(saved);
+});
+
 for (const fault of ['quota', 'abort'] as const) {
   test(`${fault} during a write preserves the previous timer and its receipt`, async ({ page }) => {
     await open(page);

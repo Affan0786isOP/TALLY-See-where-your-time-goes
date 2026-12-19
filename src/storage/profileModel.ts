@@ -1,5 +1,6 @@
 import { addDays, isStudyDate } from '../domain/calendar';
 import { sampleData } from '../domain/sampleData';
+import { generationFor, reviewProposal, validReviewBatch, type ReviewCommand } from './profileReview';
 import { changeProfileFocus, isProfileFocus, type ProfileFocus, type ProfileFocusCommand } from './profileFocus';
 import {
   applyStudyCommand, createAuthorityState, isAuthorityData, isAuthorityStamp,
@@ -8,6 +9,7 @@ import {
 } from './studyAuthorityModel';
 
 export type ProfileCommand = Exclude<AuthorityCommand, { kind: 'reset' }> | ProfileFocusCommand
+  | ReviewCommand
   | { kind: 'reset'; confirmation: 'clear-entire-profile' }
   | { kind: 'load-sample'; today: string; createdAt: number; ids: readonly string[] };
 export type ProfileRequest = { token: string; expected: AuthorityStamp; command: ProfileCommand };
@@ -25,13 +27,25 @@ function exact(value: unknown, keys: string[]): value is Record<string, unknown>
     && Reflect.ownKeys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
 }
 
-const profileKinds = new Set<string>(['start-focus', 'advance-focus', 'cancel-focus', 'discard-review', 'load-sample']);
+const profileKinds = new Set<string>(['start-focus', 'advance-focus', 'cancel-focus', 'discard-review', 'load-sample',
+  'prepare-review', 'confirm-review', 'reopen-review']);
 
 export function isProfileState(value: unknown): value is ProfileState {
   if (!exact(value, ['version', 'stamp', 'data', 'focus', 'receipts']) || value.version !== 2
     || !isAuthorityStamp(value.stamp) || !isAuthorityData(value.data) || !isProfileFocus(value.focus)
     || !Array.isArray(value.receipts) || value.receipts.length > maxProofs
     || Reflect.ownKeys(value.receipts).length !== value.receipts.length + 1) return false;
+  // A frozen ID belongs solely to one pending review until the atomic save.
+  const reserved = new Set(value.data.sessions.map(row => row.id.toLowerCase()));
+  for (const { batch } of value.focus.pending) {
+    if (!batch) continue;
+    if (batch.generation !== generationFor(value.stamp)) return false;
+    for (const row of batch.entries) {
+      const id = row.id.toLowerCase();
+      if (reserved.has(id)) return false;
+      reserved.add(id);
+    }
+  }
   const tokens = new Set<string>();
   let cursor = value.stamp;
   if (value.receipts.length === 0 && (value.focus.run !== null || value.focus.pending.length !== 0)) return false;
@@ -103,6 +117,28 @@ export function planProfileMutation(current: ProfileState, request: ProfileReque
         studyDate: addDays(command.today, -daysAgo),
       }));
       data = { ...data, sessions };
+      break;
+    }
+    case 'prepare-review': case 'confirm-review': case 'reopen-review': {
+      const draft = focus.pending.find(item => item.review.runId === command.id);
+      if (!draft) return invalid;
+      if (command.kind === 'prepare-review') {
+        const batch = { view: command.view, excluded: command.excluded, entries: command.entries,
+          generation: generationFor(current.stamp) };
+        if (draft.batch || !validReviewBatch(batch, draft.review)
+          || !reviewProposal(data.sessions, current.stamp, batch)) return invalid;
+        focus = { ...focus, pending: focus.pending.map(item => item === draft ? { ...draft, batch } : item) };
+      } else if (command.kind === 'reopen-review') {
+        if (!draft.batch) return invalid;
+        focus = { ...focus, pending: focus.pending.map(item => item === draft
+          ? { mode: draft.mode, review: draft.review } : item) };
+      } else {
+        if (command.confirm !== true || !draft.batch) return invalid;
+        const sessions = reviewProposal(data.sessions, current.stamp, draft.batch);
+        if (!sessions) return invalid;
+        data = { ...data, sessions };
+        focus = { ...focus, pending: focus.pending.filter(item => item !== draft) };
+      }
       break;
     }
     case 'start-focus': case 'advance-focus': case 'cancel-focus': case 'discard-review': {

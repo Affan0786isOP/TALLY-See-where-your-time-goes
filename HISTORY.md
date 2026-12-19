@@ -12,7 +12,8 @@ Development continues from the v1.3.0 tag on one owner-authorized branch. [The r
 - `2003e95` verified interrupted writes and lost acknowledgements on three browser engines.
 - `ddb8964` added a profile chooser and guarded Study actions.
 - `2eaf363` added a read-only rescue option for damaged profiles and tested recovery around reset.
-- Added strict durability requests and full Chromium process crash coverage.
+- `9ac58c5` added strict durability requests and full Chromium process crash coverage.
+- Added transaction support for pending Focus review confirmation.
 
 The first twelve versions were reconstructed from earlier development work. The PR dates record the migration. The original development and integration branches were removed after the migration. Each version identifies its source revision in the [changelog](CHANGELOG.md). Follow the [Git workflow](CONTRIBUTING.md) for new versions.
 

@@ -2,6 +2,7 @@
 
 ## Unreleased · roadmap completion
 
+- Focus review transactions now reserve the reviewed records and require a separate confirmation to add them to History. The workspace is still under development.
 - Separate profile writes now request strict durability from IndexedDB before Tally checks the saved records.
 - If a separate profile cannot open, check for a private rescue text copy before switching back. Tally only offers a download for an identifiable record it can encode without losing fields.
 - Added regression coverage for interrupted profile writes. A failed save must preserve the last committed timer and cannot duplicate a completed operation.

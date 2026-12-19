@@ -1,5 +1,9 @@
 # Verification ledger
 
+## F-006 and F-007 on parent 9ac58c5f5a2f50f170b34787414ede24dee35c8f
+
+Windows, Node 24.18.0. TypeScript and targeted ESLint passed. npm test -- profileReview profileModel focusBatch ReviewEditor FocusTimingForm --maxWorkers=2 passed 32/32 including in-progress UI components. node node_modules/@playwright/test/cli.js test -c tests/qa/profile-database.config.ts --reporter=list passed 24/24 with zero skips. Chromium, Firefox and WebKit each raced confirmations after reopening the frozen review. Each produced one session, one receipt and no remaining draft. Normal navigation is a separate gate.
+
 ## S-11 and S-16 on parent 2eaf363faa79eb416e016bdaa4a59d38ac2bfb25
 
 Windows, Node 24.18.0. npm run typecheck, targeted ESLint, npm run build and node scripts/check-budgets.mjs passed. Initial JS 98.62 KiB, CSS 12.50 KiB and fonts 91.97 KiB gzip.

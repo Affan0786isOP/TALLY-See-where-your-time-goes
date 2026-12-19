@@ -1,6 +1,6 @@
 # Development handoff
 
-Branch `v1.4.0-roadmap-completion` starts at 2eddf9d1226b8f2977ae164646bff69058dd2312. The recovery UI was pushed at 2eaf363faa79eb416e016bdaa4a59d38ac2bfb25. Resolve the latest tip with `git ls-remote origin refs/heads/v1.4.0-roadmap-completion` and compare with `git rev-parse HEAD`. Leave unrelated debug.log and docs/stage-notes alone.
+Branch `v1.4.0-roadmap-completion` starts at 2eddf9d1226b8f2977ae164646bff69058dd2312. The crash suite was pushed at 9ac58c5f5a2f50f170b34787414ede24dee35c8f. Resolve the latest tip with `git ls-remote origin refs/heads/v1.4.0-roadmap-completion` and compare with `git rev-parse HEAD`. Leave unrelated debug.log and docs/stage-notes alone.
 
 ## Current work
 
