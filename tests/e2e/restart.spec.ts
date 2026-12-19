@@ -38,6 +38,34 @@ const test = base.extend<{ openProfile: () => Promise<Page> }>({
   },
 });
 
+test('selected profile survives a full browser restart without overwriting its original', async ({ openProfile }) => {
+  const first = await openProfile();
+  await first.goto('/#/dashboard');
+  await first.getByRole('button', { name: 'Load sample data' }).click();
+  const raw = await first.evaluate(() => localStorage.getItem('tally.data'));
+  expect(raw).toBeTruthy();
+  await first.getByRole('button', { name: 'Local profiles', exact: true }).click();
+  await first.getByRole('button', { name: 'Review local copy' }).click();
+  await first.getByRole('button', { name: 'Create separate copy' }).click();
+  await first.getByRole('button', { name: 'Use separate profile' }).click();
+  await expect(first.getByRole('button', { name: /Local profiles .* Separate copy/ })).toBeVisible();
+  const profile = await first.evaluate(() => localStorage.getItem('tally.profile.selected'));
+  expect(profile).toBeTruthy();
+  await first.getByRole('button', { name: 'Edit goal' }).click();
+  const dialog = first.getByRole('dialog');
+  await dialog.getByLabel('Hours').fill('5');
+  await dialog.getByRole('button', { name: 'Save goal' }).click();
+  await expect(dialog).toBeHidden();
+
+  const returned = await openProfile();
+  await expect(returned.getByRole('listitem').filter({ hasText: 'Science' })).toContainText('Motion');
+  await expect(returned.getByRole('main').getByRole('listitem')).toHaveCount(3);
+  await returned.goto('/#/dashboard');
+  await expect(returned.getByRole('region', { name: 'Your week' })).toContainText('60%');
+  expect(await returned.evaluate(() => localStorage.getItem('tally.profile.selected'))).toBe(profile);
+  expect(await returned.evaluate(() => localStorage.getItem('tally.data'))).toBe(raw);
+});
+
 test('F2-05: a full browser restart preserves saved sessions and goal', async ({ openProfile }) => {
   const page = await openProfile();
   // Only the goal is seeded. Both records must come through the actual save path.

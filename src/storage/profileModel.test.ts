@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { addDays } from '../domain/calendar';
+import { sampleData } from '../domain/sampleData';
 import { initialProfile, isProfileState, planProfileMutation, type ProfileCommand, type ProfileState } from './profileModel';
 
 const begin = Date.UTC(2026, 11, 19, 10);
@@ -10,6 +12,18 @@ const finish: ProfileCommand = {
   kind: 'advance-focus', id: start.id, revision: 0, action: { type: 'tick' },
   reading: { kind: 'recovery', epochMs: begin + 33 * 60_000 },
 };
+const sampleIds = [
+  '11111111-1111-4111-8111-111111111111',
+  '22222222-2222-4222-8222-222222222222',
+  '33333333-3333-4333-8333-333333333333',
+] as const;
+const loadSample: ProfileCommand = {
+  kind: 'load-sample',
+  today: '2026-12-19',
+  createdAt: begin,
+  ids: sampleIds,
+};
+
 const add: ProfileCommand = {
   kind: 'add-session',
   session: { id: 'e145ee37-881d-4263-93f9-2af31ce54c87', createdAt: begin, studyDate: '2026-12-19',
@@ -59,5 +73,73 @@ describe('unified profile', () => {
     expect(isProfileState({ ...first, focus: { run: null, pending: [...first.focus.pending, ...first.focus.pending] } })).toBe(false);
     expect(isProfileState({ ...first, stamp: { ...first.stamp, profile: 'other' } })).toBe(false);
     expect(isProfileState({ ...first, receipts: first.receipts.slice(1) })).toBe(false);
+  });
+
+  it('loads sample data atomically while preserving theme and blocking races and replays', () => {
+    const themed = change(initialProfile('fictional')!, 'theme', { kind: 'set-theme', theme: 'dark' });
+    const loaded = change(themed, 'sample', loadSample);
+    expect(loaded.data.theme).toBe('dark');
+    expect(loaded.data.goalMinutes).toBe(600);
+    expect(loaded.data.exams).toEqual([]);
+    expect(loaded.focus).toEqual({ run: null, pending: [] });
+    expect(loaded.data.sessions).toEqual(sampleData.map(({ daysAgo, ...entry }, i) => ({
+      ...entry,
+      id: sampleIds[i],
+      createdAt: begin,
+      studyDate: addDays('2026-12-19', -daysAgo),
+    })));
+    expect(loaded.receipts.map(item => item.effect)).toEqual(['set-theme', 'load-sample']);
+    expect(isProfileState(JSON.parse(JSON.stringify(loaded)))).toBe(true);
+
+    // Replay: duplicate token and stale stamp are both blocked.
+    expect(planProfileMutation(loaded, { token: 'sample', expected: loaded.stamp, command: loadSample }))
+      .toEqual({ kind: 'blocked', reason: 'duplicate-token' });
+    expect(planProfileMutation(loaded, { token: 'sample-2', expected: themed.stamp, command: loadSample }))
+      .toEqual({ kind: 'blocked', reason: 'stale' });
+
+    // Stale manual Add race against load-sample, and stale load-sample race against manual Add.
+    expect(planProfileMutation(loaded, { token: 'manual-race', expected: themed.stamp, command: add }))
+      .toEqual({ kind: 'blocked', reason: 'stale' });
+    const manualFirst = change(themed, 'manual', add);
+    expect(planProfileMutation(manualFirst, { token: 'sample-race', expected: themed.stamp, command: loadSample }))
+      .toEqual({ kind: 'blocked', reason: 'stale' });
+    expect(planProfileMutation(manualFirst, { token: 'sample-after', expected: manualFirst.stamp, command: loadSample }))
+      .toEqual({ kind: 'blocked', reason: 'invalid-command' });
+  });
+
+  it('rejects load-sample on non-default goal, non-empty state, or invalid inputs', () => {
+    const base = initialProfile('fictional')!;
+
+    const customGoal = change(base, 'goal', { kind: 'set-goal', minutes: 480 });
+    expect(planProfileMutation(customGoal, { token: 'sample', expected: customGoal.stamp, command: loadSample }))
+      .toEqual({ kind: 'blocked', reason: 'invalid-command' });
+
+    const withExam = change(base, 'exam', {
+      kind: 'add-exam',
+      exam: { id: '44444444-4444-4444-8444-444444444444', name: 'Finals', subject: 'Maths', examDate: '2026-12-25' },
+    });
+    expect(planProfileMutation(withExam, { token: 'sample', expected: withExam.stamp, command: loadSample }))
+      .toEqual({ kind: 'blocked', reason: 'invalid-command' });
+
+    const activeRun = change(base, 'start', start);
+    expect(planProfileMutation(activeRun, { token: 'sample', expected: activeRun.stamp, command: loadSample }))
+      .toEqual({ kind: 'blocked', reason: 'invalid-command' });
+
+    const pendingReview = change(activeRun, 'finish', finish);
+    expect(planProfileMutation(pendingReview, { token: 'sample', expected: pendingReview.stamp, command: loadSample }))
+      .toEqual({ kind: 'blocked', reason: 'invalid-command' });
+
+    expect(planProfileMutation(base, { token: 'bad-date', expected: base.stamp, command: { ...loadSample, today: 'not-a-date' } }))
+      .toEqual({ kind: 'blocked', reason: 'invalid-command' });
+    expect(planProfileMutation(base, { token: 'too-early', expected: base.stamp, command: { ...loadSample, today: '2000-01-01' } }))
+      .toEqual({ kind: 'blocked', reason: 'invalid-command' });
+    expect(planProfileMutation(base, { token: 'bad-time', expected: base.stamp, command: { ...loadSample, createdAt: -1 } }))
+      .toEqual({ kind: 'blocked', reason: 'invalid-command' });
+    expect(planProfileMutation(base, { token: 'short-ids', expected: base.stamp, command: { ...loadSample, ids: sampleIds.slice(0, 2) } }))
+      .toEqual({ kind: 'blocked', reason: 'invalid-command' });
+    expect(planProfileMutation(base, { token: 'bad-uuid', expected: base.stamp, command: { ...loadSample, ids: ['bad-id', sampleIds[1], sampleIds[2]] } }))
+      .toEqual({ kind: 'blocked', reason: 'invalid-command' });
+    expect(planProfileMutation(base, { token: 'dup-uuid', expected: base.stamp, command: { ...loadSample, ids: [sampleIds[0], sampleIds[0].toUpperCase(), sampleIds[2]] } }))
+      .toEqual({ kind: 'blocked', reason: 'invalid-command' });
   });
 });

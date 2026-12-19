@@ -1,3 +1,5 @@
+import { addDays, isStudyDate } from '../domain/calendar';
+import { sampleData } from '../domain/sampleData';
 import { changeProfileFocus, isProfileFocus, type ProfileFocus, type ProfileFocusCommand } from './profileFocus';
 import {
   applyStudyCommand, createAuthorityState, isAuthorityData, isAuthorityStamp,
@@ -6,7 +8,8 @@ import {
 } from './studyAuthorityModel';
 
 export type ProfileCommand = Exclude<AuthorityCommand, { kind: 'reset' }> | ProfileFocusCommand
-  | { kind: 'reset'; confirmation: 'clear-entire-profile' };
+  | { kind: 'reset'; confirmation: 'clear-entire-profile' }
+  | { kind: 'load-sample'; today: string; createdAt: number; ids: readonly string[] };
 export type ProfileRequest = { token: string; expected: AuthorityStamp; command: ProfileCommand };
 export type ProfileReceipt = { token: string; effect: ProfileCommand['kind']; before: AuthorityStamp; after: AuthorityStamp };
 export type ProfileState = {
@@ -22,7 +25,7 @@ function exact(value: unknown, keys: string[]): value is Record<string, unknown>
     && Reflect.ownKeys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
 }
 
-const focusKinds = new Set<string>(['start-focus', 'advance-focus', 'cancel-focus', 'discard-review']);
+const profileKinds = new Set<string>(['start-focus', 'advance-focus', 'cancel-focus', 'discard-review', 'load-sample']);
 
 export function isProfileState(value: unknown): value is ProfileState {
   if (!exact(value, ['version', 'stamp', 'data', 'focus', 'receipts']) || value.version !== 2
@@ -37,7 +40,7 @@ export function isProfileState(value: unknown): value is ProfileState {
     if (!exact(receipt, ['token', 'effect', 'before', 'after']) || !isOperationId(receipt.token)
       || tokens.has(receipt.token) || !isAuthorityStamp(receipt.before) || !isAuthorityStamp(receipt.after)
       || !sameAuthorityStamp(receipt.after, cursor) || typeof receipt.effect !== 'string'
-      || (!isStudyEffect(receipt.effect) && !focusKinds.has(receipt.effect))) return false;
+      || (!isStudyEffect(receipt.effect) && !profileKinds.has(receipt.effect))) return false;
     const next = nextStamp(receipt.before, receipt.effect);
     if (!next || !sameAuthorityStamp(next, cursor)) return false;
     // Reset removes all pre-reset operation identifiers, including session IDs.
@@ -78,6 +81,28 @@ export function planProfileMutation(current: ProfileState, request: ProfileReque
       if (!empty) return invalid;
       data = empty.data;
       focus = empty.focus;
+      break;
+    }
+    case 'load-sample': {
+      if (data.sessions.length !== 0 || data.goalMinutes !== 600 || data.exams.length !== 0
+        || focus.run !== null || focus.pending.length !== 0) return invalid;
+      if (!isStudyDate(command.today) || typeof command.createdAt !== 'number'
+        || !Number.isSafeInteger(command.createdAt) || command.createdAt < 0
+        || !Array.isArray(command.ids) || command.ids.length !== sampleData.length) return invalid;
+      const seenIds = new Set<string>();
+      for (const id of command.ids) {
+        if (typeof id !== 'string') return invalid;
+        const normalized = id.toLowerCase();
+        if (seenIds.has(normalized)) return invalid;
+        seenIds.add(normalized);
+      }
+      const sessions = sampleData.map(({ daysAgo, ...entry }, index) => ({
+        ...entry,
+        id: command.ids[index]!,
+        createdAt: command.createdAt,
+        studyDate: addDays(command.today, -daysAgo),
+      }));
+      data = { ...data, sessions };
       break;
     }
     case 'start-focus': case 'advance-focus': case 'cancel-focus': case 'discard-review': {

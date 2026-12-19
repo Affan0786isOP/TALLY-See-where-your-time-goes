@@ -29,5 +29,4 @@ Statuses used: `COMPLETE`, `PARTIAL`, `TEST-ONLY`, `NOT STARTED`, `BLOCKED`, `EX
 | Q-019 | PARTIAL | Screen readers and enlarged text | Q-008 | Complete core journeys at 200% text and 400% zoom with clear announcements | Manual spoken AT and reflow matrix |
 | Q-020 | PARTIAL | Screenshot gallery coverage: v1.1.0, v1.2.0 (1280px/390px), v1.2.1 About, and two v1.3.0 mobile Science crops exist; lacks updated v1.3.0/v1.9.0 full-app screenshots (period comparison, 14-day daily activity, CSV/rescue) and 320px captures | Q-012 | Up-to-date desktop (1280×720) and mobile (320px) light/dark screenshots matching current shipping UI | `docs/assets/screenshots/README.md`, `docs/assets/screenshots/sprint-science/README.md`, `README.md` |
 | Q-021 | BLOCKED | Integrated release evidence | All product rows | Verify final revision, document limitations and prepare merge recommendation | Full regression, device coverage, docs and privacy review. SEO and submission excluded. |
-
 | Q-022 | PARTIAL | Interaction performance | Q-015 | Profile 16.6 ms frame target and long tasks | Trace desktop and emulated phone with large History |

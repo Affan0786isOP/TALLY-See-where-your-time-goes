@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import { type Exam, countdownLabel, daysUntil, nextExam } from '../../domain/exam';
 import { computeStreak, weekStrip } from '../../domain/streak';
 import { formatDateLong } from '../../domain/calendar';
@@ -33,6 +33,7 @@ type Props = {
 
 // First-open sample and full reset controls (SD2). `sampleBlock` is the reason loading is unavailable.
 export type DataProps = {
+  separateProfile?: boolean;
   sampleBlock: string | null;
   sampleFailed: boolean;
   backupPending: boolean;
@@ -96,8 +97,12 @@ function useFeedbackAnnouncement(ready: boolean, paused: boolean, goalText: stri
 }
 
 function DataControls({
+  separateProfile = false,
   sampleBlock, sampleFailed, backupPending, backupRetryFailed, onLoadSample, onClear, onRetryBackup, exportSessions, csvGuard, showRescue = false,
 }: DataProps & { exportSessions: readonly Session[] | null; csvGuard?: CsvGuard; showRescue?: boolean }) {
+  const [Chooser, setChooser] = useState<ComponentType<{ selected: boolean }>>();
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [profilesOpen, setProfilesOpen] = useState(false);
   const rows = useMemo(
     () => exportSessions && groupByDay(exportSessions).flatMap((day) => day.sessions),
     [exportSessions],
@@ -106,7 +111,19 @@ function DataControls({
   return (
     <section className="data-controls" aria-labelledby="data-title">
       <h2 id="data-title" tabIndex={-1}>Your data</h2>
-      {(showRescue || backupPending) && <RescueCopies />}
+      {!separateProfile && (showRescue || backupPending) && <RescueCopies />}
+      <button type="button" className="text-button" aria-expanded={profilesOpen} aria-controls="local-profiles" onClick={() => {
+        setProfilesOpen(!profilesOpen);
+        if (!profilesOpen && !Chooser) {
+          setLoadFailed(false);
+          void import('../dataProtection/ProfileChooser')
+            .then(module => setChooser(() => module.ProfileChooser)).catch(() => setLoadFailed(true));
+        }
+      }}>{separateProfile ? 'Local profiles · Separate copy' : 'Local profiles'}</button>
+      <div id="local-profiles" hidden={!profilesOpen}>
+        {Chooser ? <Chooser selected={separateProfile} /> :
+          <p>{loadFailed ? 'Profile controls unavailable. Reconnect and try again.' : 'Loading profile controls…'}</p>}
+      </div>
       {backupPending && (
         <div className="backup-pending">
           <p>A recovery backup remains in this browser. Removing it permanently deletes that copy.</p>
@@ -119,7 +136,9 @@ function DataControls({
         : <SessionCsvExport rows={rows} filtered={false} guard={csvGuard} />}
       <p>Load three fictional sessions for Maths, English and Science. Their dates are set when you load them.</p>
       {sampleBlock && <p id="sample-note" className="muted">{sampleBlock}</p>}
-      {sampleFailed && <p role="alert" className="form-error">The sample could not be saved. Nothing was added.</p>}
+      {sampleFailed && <p role="alert" className="form-error">{separateProfile
+        ? 'The sample could not be verified. Reload and check History before trying again.'
+        : 'The sample could not be saved. Nothing was added.'}</p>}
       <div className="data-actions">
         <button type="button" className="primary-button" disabled={sampleBlock !== null} aria-describedby={sampleBlock ? 'sample-note' : undefined} onClick={onLoadSample}>
           Load sample data

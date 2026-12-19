@@ -2,15 +2,15 @@
 
 ## v1.4.0-roadmap-completion (unreleased)
 
-Verified the shared profile against interrupted writes and lost acknowledgements on three browser engines.
-
 Development continues from the v1.3.0 tag on one owner-authorized branch. [The roadmap ledger](docs/planning/ROADMAP-PROGRESS.md) tracks the outstanding work through v1.9 and separate v2 exploration. The first storage change protects discovery and explicit copy in the IndexedDB candidate.
 
 - `8802e61` established the roadmap audit and verification ledger.
 - `fee1c29` prevented profile discovery from creating a database or overwriting unknown rows.
 - `4f717fa` verifies the full snapshot before an experimental editor reports a successful write.
 - `a50359a` derives Study changes and Focus transitions inside one transaction.
-- Explicit copy checks the old source and verifies the new profile before any switch. Normal routing remains on the existing store.
+- `73afdc2` checks the original source and verifies the new profile before any switch.
+- `2003e95` verified interrupted writes and lost acknowledgements on three browser engines.
+- Dashboard now offers an explicit copy and profile selection flow. The original remains the default until the student chooses the verified copy.
 
 The first twelve versions were reconstructed from earlier development work. The PR dates record the migration. The original development and integration branches were removed after the migration. Each version identifies its source revision in the [changelog](CHANGELOG.md). Follow the [Git workflow](CONTRIBUTING.md) for new versions.
 

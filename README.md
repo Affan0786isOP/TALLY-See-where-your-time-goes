@@ -46,7 +46,7 @@ Version 1.1.1 adds a single light and dark mode toggle with a circular reveal fr
 
 ### Navigation in v1.1.2
 
-Scroll past 40 pixels to shrink the header into a floating bar. Scroll back to 40 pixels or less to expand it. With reduced motion enabled, the bar stays expanded. On short screens or with enlarged text, it scrolls away to leave room for the page. The theme icon stays still when the circular reveal finishes.
+Scroll past 40 pixels to shrink the header into a floating bar. Scroll back to 40 pixels or less to expand it. With reduced motion enabled, the bar stays expanded. On short screens or with enlarged text, it scrolls away to leave room for the page. WebKit switches themes immediately to avoid a crash during navigation. In browsers that show the circular reveal, the theme icon stays still when it finishes.
 
 </details>
 
@@ -84,7 +84,7 @@ Open the local URL printed by Vite. Stop the server with Ctrl+C. For a productio
 
 ## Verify
 
-The [development checklist](docs/planning/ROADMAP-PROGRESS.md) distinguishes enabled behavior from isolated browser tests. The experimental profile store and its copy flow are available only in QA fixtures.
+The [development checklist](docs/planning/ROADMAP-PROGRESS.md) distinguishes enabled behavior from isolated browser tests.
 
 ```sh
 npm run check
@@ -97,7 +97,15 @@ npx playwright test --config playwright.qa.config.ts
 
 ## Privacy and limitations
 
-Study records stay in this browser profile on this site. There is no account, cloud backup or cross-device sync. Private browsing, clearing site storage or changing the origin can make records unavailable. Reload after another tab makes changes. Confirming **Clear all data** removes Tally records and the recovery copy, restores the 10-hour goal and resets the theme. Check any backup removal warning before assuming the reset finished.
+Study records stay in this browser on this site. There is no account, cloud backup or cross-device sync. Private browsing, clearing site storage or changing the origin can make records unavailable. Reload after another tab makes changes.
+
+### Local profiles · unreleased
+
+Open **Dashboard → Your data → Local profiles** and choose **Review local copy**. Check the sessions, exams, goal and theme, then choose **Create separate copy**. TALLY keeps your original records. The copy lives in IndexedDB on this site and shares the same risk of loss if you clear site storage.
+
+Choose **Use separate profile** to switch after verification. The two profiles change independently. Close or reload other tabs before continuing. To return, open **Local profiles** and choose **Return to original profile**. Changes in the separate profile stay there. A recovery copy, unreadable record or unverified timer can block copying.
+
+**Clear all data** applies to the profile you have open. It resets the weekly goal to 10 hours and the theme to System. Check any recovery warning before assuming a reset finished. A separate profile survives clearing the original, and vice versa.
 
 A focus timer is a possible future addition. See the [dependency inventory](docs/submission/dependencies.tsv) for lockfile versions, including optional packages.
 

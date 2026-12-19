@@ -8,12 +8,18 @@ import { type ThemePref, type ResolvedTheme, resolveTheme, systemPrefersDark } f
 
 // Keep the shell independent of the browser storage adapter.
 export type ShellStorage = {
+  readProfileTheme?(): ThemePref;
+  saveProfileTheme?(theme: ThemePref): Promise<boolean>;
+  loadProfileSample?(now: Date): Promise<boolean>;
+  clearProfile?(): Promise<boolean>;
+  profileSummary?(): string;
   load(): {
     theme: ThemePref; notice: string | null; sessions: Session[]; goalMinutes: number;
     loadFailed?: boolean; writable?: boolean; hasStudyToolsData?: boolean; backupPending?: boolean;
     exams?: Exam[]; examsReadable?: boolean;
   };
   verifyCsvSnapshot?(event?: StorageEvent): boolean;
+  verifyProfileExport?(): Promise<boolean>;
   observePrimaryChange?(event: StorageEvent): boolean;
   verifyComparisonSnapshot?(shown: readonly Session[]): boolean;
   observeComparisonChange?(event: StorageEvent): boolean;
@@ -99,6 +105,7 @@ export function useShell(storage: ShellStorage) {
   const [pref, setPref] = useState<ThemePref>(initial.theme);
   const [systemDark, setSystemDark] = useState(systemPrefersDark);
   const [themeNotice, setThemeNotice] = useState<string | null>(null);
+  const themeAttempt = useRef(0);
   const [sessions, setSessions] = useState(initial.sessions);
   const [goalMinutes, setGoalMinutes] = useState(initial.goalMinutes);
   const [exams, setExams] = useState(initial.exams ?? []);
@@ -132,6 +139,16 @@ export function useShell(storage: ShellStorage) {
   const choose = useCallback(
     (next: ResolvedTheme) => {
       setPref(next);
+      if (storage.saveProfileTheme) {
+        const attempt = ++themeAttempt.current;
+        setThemeNotice('Saving theme…');
+        void storage.saveProfileTheme(next).catch(() => false).then(saved => {
+          if (themeAttempt.current === attempt) {
+            setThemeNotice(saved ? null : 'Tally could not verify your theme change. Reload to check the saved theme.');
+          }
+        });
+        return;
+      }
       // Keep the choice in memory when the write fails and say so.
       if (storage.saveTheme(next)) {
         setThemeNotice(null);
@@ -162,8 +179,7 @@ export function useShell(storage: ShellStorage) {
     [initial.notice, storage],
   );
 
-  // Optional App test seam: publish a separately verified committed snapshot,
-  // never issue a second write through the default storage adapter.
+  // Publish a verified snapshot without a second write through the legacy adapter.
   function publishGuardedSessions(next: Session[]) {
     setWriteNotice(null);
     setSessions(next);
@@ -217,6 +233,12 @@ export function useShell(storage: ShellStorage) {
 
   function loadSample(now: Date) {
     if (sampleBlock || sampleRestriction(storage.load())) return false;
+    if (storage.loadProfileSample) {
+      return storage.loadProfileSample(now).then(ok => {
+        if (ok) publishGuardedSessions(storage.load().sessions);
+        return ok;
+      }).catch(() => false);
+    }
     const today = toDateKey(now);
     const records = sampleData.map(({ daysAgo, ...entry }) => ({
       ...entry, id: crypto.randomUUID(), createdAt: now.getTime(), studyDate: addDays(today, -daysAgo),
@@ -224,8 +246,14 @@ export function useShell(storage: ShellStorage) {
     return saveSessions(records);
   }
 
-  function clearData(): 'success' | 'incomplete' | 'failed' {
-    const result = storage.resetConfirmed?.() ?? 'failed';
+  function clearData() {
+    if (storage.clearProfile) {
+      return storage.clearProfile().catch(() => false).then(ok => publishReset(ok ? 'success' : 'failed'));
+    }
+    return publishReset(storage.resetConfirmed?.() ?? 'failed');
+  }
+
+  function publishReset(result: 'success' | 'incomplete' | 'failed') {
     setComparisonReadEpoch(n => n + 1);
     const next = storage.load();
     setInitial(next);
@@ -234,6 +262,7 @@ export function useShell(storage: ShellStorage) {
     setGoalMinutes(next.goalMinutes);
     setExams(next.exams ?? []);
     setPref(next.theme);
+    themeAttempt.current++;
     setThemeNotice(null);
     setWriteNotice(null);
     return result;
@@ -253,8 +282,8 @@ export function useShell(storage: ShellStorage) {
     loadFailed: initial.loadFailed ?? false,
     studyWritable: !initial.loadFailed && !snapshot.loadFailed && snapshot.writable !== false,
     // A partially recovered view can show rows without proving that the export is complete.
-    csvGuard: { reloadNeeded: csvReloadNeeded, check: () => !csvReloadNeeded && checkCsv() },
+    csvGuard: { reloadNeeded: csvReloadNeeded, check: () => !csvReloadNeeded && checkCsv(), verify: storage.verifyProfileExport },
     csvReadable: !initial.loadFailed && !snapshot.loadFailed && snapshot.writable !== false,
-    notices: [initial.notice, themeNotice, writeNotice].filter((n): n is string => !!n),
+    notices: [storage.profileSummary ? snapshot.notice : initial.notice, themeNotice, writeNotice].filter((n): n is string => !!n),
   };
 }

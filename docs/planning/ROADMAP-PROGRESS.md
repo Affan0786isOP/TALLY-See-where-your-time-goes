@@ -1,12 +1,12 @@
 # Roadmap completion ledger
 
-Baseline credit is 12/118 (10.2%). IA-02 includes Chromium desktop restart F2-05, F2-07 and F3-11. Recheck all completed rows after integration.
+Baseline credit was 12/118 (10.2%). Selected profile integration brings this to 18/118 (15.3%). Guarded writer credit applies to the explicitly selected profile. The original workspace remains separate and lacks transaction protection. IA-02 includes Chromium desktop restart F2-05, F2-07 and F3-11. Recheck all completed rows after integration.
 
 Run `node scripts/check-roadmap.mjs` to count the five requirement tables and detect duplicate IDs, missing fields and unknown statuses.
 
 Each row counts once. Only COMPLETE earns credit. Partial integration, candidate-only evidence and open exploration earn zero. Keep acceptance case IDs in the linked plans as mandatory subchecks. Recalculate after each verified increment. Original scope lives in [ROADMAP](ROADMAP.md).
 
-[Data protection](ROADMAP-BACKUP.md) ? [v1.5 through v1.8](ROADMAP-FEATURES.md) ? [Quality](ROADMAP-QUALITY.md) ? [Focus](ROADMAP-FOCUS.md) · [Verification](ROADMAP-VERIFY.md) · [Decisions](ROADMAP-DECISIONS.md) · [Handoff](ROADMAP-HANDOFF.md)
+[Data protection](ROADMAP-BACKUP.md) · [v1.5 through v1.8](ROADMAP-FEATURES.md) · [Quality](ROADMAP-QUALITY.md) · [Focus](ROADMAP-FOCUS.md) · [Verification](ROADMAP-VERIFY.md) · [Decisions](ROADMAP-DECISIONS.md) · [Handoff](ROADMAP-HANDOFF.md)
 
 | ID | Status | Requirement | Dependencies | Acceptance | Verification |
 |---|---|---|---|---|---|
@@ -16,23 +16,23 @@ Each row counts once. Only COMPLETE earns credit. Partial integration, candidate
 | IA-04 | COMPLETE | Filters | IA-02 | Combine date and subject without changing totals | history and core-gate |
 | IA-05 | COMPLETE | Goal and charts | IA-01 | Show rolling seven-day hours, subjects, weakest rating and weekly progress | dashboard and core-gate |
 | IA-06 | COMPLETE | Alerts | IA-05 | Recompute inactivity and remaining time after changes | reminder-integration and core-gate |
-| S-01 | TEST-ONLY | Profile discovery | baseline | Absent reads and refused writes leave no database, reject unknown layouts | Study authority and explicit copy inventory checks passed in three engines. Normal routing still pending. |
-| S-02 | TEST-ONLY | Shared authority | S-01 | Study, Focus and recovery use one validated transaction, identity, revision and epoch | profile-database runs a real two-tab Add and timer race across three engines. Recovery and normal boot pending. |
-| S-03 | TEST-ONLY | Receipts | S-02 | Require completion, original token and exact postcondition before acknowledging uncertain writes | Study candidate compares the full expected projection and receipt chain. Test dropped acknowledgements, mismatched intents, later revisions and expiry in the integrated profile. |
-| S-04 | TEST-ONLY | Guarded Add | S-03 | Check day capacity and collisions inside transaction | real-editor-authority |
-| S-05 | TEST-ONLY | Edit and delete | S-03 | Compare original row and reject stale commands | change-editor-authority |
-| S-06 | TEST-ONLY | Goal | S-03 | Compare previous value before changing target | goal-editor-authority |
-| S-07 | TEST-ONLY | Theme | S-03 | Public and app changes preserve concurrent records | theme-authority |
-| S-08 | TEST-ONLY | Exams | S-03 | Guard add, edit and delete against stale snapshots | exam-editor-authority and exam-change-authority |
+| S-01 | PARTIAL | Profile discovery | baseline | Absent reads and refused writes leave no database, reject unknown layouts | Study authority and explicit copy inventory checks passed in three engines. Normal routing now uses explicit selection. |
+| S-02 | PARTIAL | Shared authority | S-01 | Study, Focus and recovery use one validated transaction, identity, revision and epoch | profile-database runs a real two-tab Add and timer race across three engines. Study routing active. Focus UI and repair remain open. |
+| S-03 | PARTIAL | Receipts | S-02 | Require completion, original token and exact postcondition before acknowledging uncertain writes | Study candidate compares the full expected projection and receipt chain. Test dropped acknowledgements, mismatched intents, later revisions and expiry in the integrated profile. |
+| S-04 | COMPLETE | Guarded Add | S-03 | Check day capacity and collisions inside transaction | real-editor-authority and profile-switch in the running app |
+| S-05 | COMPLETE | Edit and delete | S-03 | Compare original row and reject stale commands | change-editor-authority and profile-switch in the running app |
+| S-06 | COMPLETE | Goal | S-03 | Compare previous value before changing target | goal-editor-authority and profile-switch in the running app |
+| S-07 | COMPLETE | Theme | S-03 | Public and app changes preserve concurrent records | theme-authority and profile-switch in the running app |
+| S-08 | COMPLETE | Exams | S-03 | Guard add, edit and delete against stale snapshots | exam-editor-authority and exam-change-authority and profile-switch in the running app |
 | S-09 | PARTIAL | Dirty drafts | S-04 through S-08 | Preserve typed fields and focus on refusal or cross-tab change | concurrent editor journeys |
 | S-10 | PARTIAL | Recovery and repair | S-02 | Retain rescue copies and block unsupported states | malformed, quota and retry fixtures |
-| S-11 | TEST-ONLY | Reset | S-02 | Count all affected records, recheck and invalidate prior epoch atomically | race suspended tabs and interrupted clear |
-| S-12 | TEST-ONLY | Sealed migration | S-02 | Preview exact source and empty target, opt in, revalidate, verify durable copy, retain original | authority-copy plus interrupted adoption |
-| S-13 | TEST-ONLY | Legacy isolation | S-12 | Old Add, repair and Clear cannot modify adopted profile | Fixed v1.2.1 tab and reopened app passed in three engines. OS suspension and normal adoption pending. |
-| S-14 | NOT STARTED | Rollback | S-12 | Explicit transfer preserves both profiles and discloses divergence | revert after later legacy edits |
-| S-15 | TEST-ONLY | Concurrent writers | S-03 | No acknowledged write disappears across supported engines | Chromium, Firefox and WebKit simultaneous actions |
+| S-11 | PARTIAL | Reset | S-02 | Count all affected records, recheck and invalidate prior epoch atomically | race suspended tabs and interrupted clear |
+| S-12 | PARTIAL | Sealed migration | S-02 | Preview exact source and empty target, opt in, revalidate, verify durable copy, retain original | authority-copy plus interrupted adoption |
+| S-13 | PARTIAL | Legacy isolation | S-12 | Old Add, repair and Clear cannot modify adopted profile | Fixed v1.2.1 tab and reopened app passed in three engines. OS suspension remains open. |
+| S-14 | PARTIAL | Rollback | S-12 | Explicit transfer preserves both profiles and discloses divergence | revert after later legacy edits |
+| S-15 | PARTIAL | Concurrent writers | S-03 | No acknowledged write disappears across supported engines | Chromium, Firefox and WebKit simultaneous actions |
 | S-16 | PARTIAL | Crash and quota safety | S-03 | Never replay on ambiguous storage failure | interrupt before and after commit, restart browser |
-| S-17 | NOT STARTED | Sample data | S-02 | Insert all sample records once into an eligible profile | race sample and manual Add |
+| S-17 | COMPLETE | Sample data | S-02 | Insert all sample records once into an eligible profile | race sample and manual Add and profile-sample in the running app |
 | X-01 | EXPLORATORY | Optional accounts | local profile | Document identity separation, consent and deletion | review data flows and costs |
 | X-02 | EXPLORATORY | Encrypted sync | X-01 | Specify key recovery, conflicts and device revocation | review offline and loss scenarios |
 | X-03 | EXPLORATORY | Calendar | consent | Compare file and scoped integrations | review timezone and duplicate handling |

@@ -2,7 +2,7 @@
 
 ## v1.4.0-roadmap-completion (unreleased)
 
-T3 Code ran OpenAI Codex (GPT-6.3 Astra) for implementation and review. Gemini Hydrogen via Antigravity audited backup, later features, quality and storage entry points. GPT-6 Luna audited Focus after a Hydrogen request failed. The audit used Codebase Memory, direct source checks and local DevForge guidance. Verification uses PowerShell, Git, Node 24.18.0, npm, TypeScript, ESLint, Vitest, Vite and Playwright. No new runtime dependency was added.
+T3 Code ran OpenAI Codex (GPT-6.3 Astra) for implementation and review. Gemini Hydrogen via Antigravity audited backup, later features, quality and storage entry points. Hydrogen also drafted editor fixture updates, sample insertion, the Home theme adapter, the profile preview and related tests, and checked bundle constraints, reviewed failure paths and drafted sample and recovery browser cases. GPT-6 Luna audited Focus after a Hydrogen request failed. The audit used Codebase Memory, direct source checks and local DevForge guidance. Verification uses PowerShell, Git, Node 24.18.0, npm, TypeScript, ESLint, Vitest, Vite and Playwright. No new runtime dependency was added.
 
 ## v1.3.0-roadmap-sprint (v1.3.0 integration)
 

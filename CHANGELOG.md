@@ -4,13 +4,16 @@
 
 - Added regression coverage for interrupted profile writes. A failed save must preserve the last committed timer and cannot duplicate a completed operation.
 
+- Switch themes immediately in WebKit to avoid a crash when navigating during the transition.
+- Review a local copy in **Dashboard → Your data → Local profiles**. Choose when to switch and return to the original without merging changes. In the separate profile, session, goal, theme, exam, sample and reset actions use the same IndexedDB transaction checks.
+
 - The experimental profile copy now checks existing Focus storage before and after copying. A changed source or an unknown timer blocks confirmation. Original records stay in place.
 
 - Added a shared profile store under test. A completed Focus timer waits for review and contributes no study time automatically. Reset clears the run and waiting reviews along with study records and rejects commands from older tabs.
 
 - Experimental session, exam, goal and theme editors check the saved records against the submitted change before reporting success. A different edit with the same token cannot confirm a save.
 
-- The experimental Study store leaves an absent database untouched during discovery, receipt lookup and premature writes. It rejects unexpected rows before copying a profile. The normal app still uses its existing local storage.
+- The experimental Study store leaves an absent database untouched during discovery, receipt lookup and premature writes. It rejects unexpected rows before copying a profile. The original profile still uses its existing local storage.
 
 ## 1.3.0 — Roadmap sprint · 19 December 2026
 

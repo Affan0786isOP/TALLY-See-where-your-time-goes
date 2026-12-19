@@ -12,3 +12,11 @@ An operation token, its kind and a matching revision cannot distinguish two diff
 - Reuse the validated Study planner and IndexedDB completion semantics. A versioned profile must bind every operation to identity, epoch, revision and token. Read-only discovery must leave an absent database absent. Route changes require explicit, verified adoption. Never silently fall back to a legacy writer after an uncertain result. Preserve the legacy source and show later changes separately.
 - Keep the existing visual system and approved references. Use disposable profiles and fictional records. Keep v2 exploration offline and proposal-only.
 - Codex Astra coordinated the audit. Antigravity listed Gemini Hydrogen, but its Focus request failed tool-schema validation before execution. Luna completed the Focus audit. Hydrogen completed the backup, later features and quality audits. No quota or cost figures were supplied. Codebase-memory had unresolved calls after the branch change, so source and tests take precedence. No Context Mode or Ponytail tool was listed.
+
+## Separate profile adoption
+
+Creating a copy and choosing it are separate actions. Keep the original workspace unchanged and explain that switching between divergent copies does not sync them. A selected profile that cannot be verified shows a retry and an explicit return to the original. Never retry an uncertain command automatically. Compare the full stored projection after transaction completion. A peer notification may invalidate a view, but only the transaction can authorize a write.
+
+Load the profile tools on demand to preserve the entry budget. Keep Dashboard, History and Study tools in the initial application so an already loaded app can navigate them offline. Cold offline boot and remote device suspension still require separate evidence.
+
+WebKit uses immediate theme changes because both cancel and skipTransition failed to prevent a reproducible renderer crash on a route change during the reveal. Retest before removing this fallback. Chromium retains the pointer animation where motion preferences permit.

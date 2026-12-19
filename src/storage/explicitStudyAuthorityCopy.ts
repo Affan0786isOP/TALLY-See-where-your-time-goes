@@ -52,10 +52,9 @@ function readbackIsExact(state: AuthorityState | ProfileState, profile: string, 
     && state.receipts.length === 0 && JSON.stringify(project(JSON.stringify(state.data))) === JSON.stringify(data);
 }
 
-/** QA candidate only for an explicitly selected, separate versioned profile.
- * No cross-store lock, legacy writer fence, automatic recovery, or real
- * migration. Source reader never receives a write callback, and no caller
- * should treat a copied result as permission to switch the running App. */
+/** Copy a sealed Study snapshot to a separate versioned profile. Source
+ * readers receive no write callback. The live caller also checks Focus
+ * storage and requires an explicit switch after verifying the destination. */
 export function createExplicitStudyAuthorityCopy(
   observeSource: () => CopySource,
   destination: Destination,

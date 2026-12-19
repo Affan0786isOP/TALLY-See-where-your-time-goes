@@ -1,0 +1,117 @@
+import type { ComponentProps } from 'react';
+import type { App } from './App';
+import type { ShellStorage } from './state';
+import { toDateKey } from '../domain/calendar';
+import { sampleData } from '../domain/sampleData';
+import { createProfileDatabase } from '../storage/profileDatabase';
+import type { ProfileCommand, ProfileState } from '../storage/profileModel';
+import { sameAuthorityStamp } from '../storage/studyAuthorityModel';
+import { selectionKey } from '../storage/profileSelection';
+
+const changeKey = 'tally.profile.changed';
+const conflict = 'This profile changed or could not be verified. Keep a copy of your draft and reload before saving.';
+const refused = { status: 'refused' } as const;
+
+export async function openProfile(id: string): Promise<ComponentProps<typeof App>> {
+  const db = createProfileDatabase(indexedDB);
+  const first = await db.read();
+  if (first.status !== 'committed' || first.value.stamp.profile !== id || localStorage.getItem(selectionKey) !== id) {
+    throw new Error('The selected profile could not be verified.');
+  }
+  let current = first.value;
+  let stale = false;
+  let pending = false;
+  let themeSave: Promise<boolean> | undefined;
+
+  function invalidate(event?: StorageEvent) {
+    if (event && (event.key === changeKey || event.key === selectionKey || event.key === null)) stale = true;
+    return stale;
+  }
+
+  async function verify() {
+    if (themeSave) await themeSave;
+    if (stale || pending) return false;
+    const before = current;
+    const fresh = await db.read();
+    if (pending || before !== current) return false;
+    if (fresh.status !== 'committed' || !sameAuthorityStamp(fresh.value.stamp, before.stamp)
+      || localStorage.getItem(selectionKey) !== id) stale = true;
+    return !stale;
+  }
+
+  async function write(command: ProfileCommand): Promise<ProfileState | null> {
+    // A local theme change cannot change the records under an open editor.
+    // Wait only for that operation. Never queue edits behind other edits.
+    if (themeSave) await themeSave;
+    if (stale || pending) return null;
+    pending = true;
+    try {
+      if (localStorage.getItem(selectionKey) !== id) { stale = true; return null; }
+      const result = await db.mutate({ token: crypto.randomUUID(), expected: current.stamp, command });
+      if (result.status === 'committed') {
+        current = result.value;
+        // Best effort only. Every write is fenced inside IndexedDB, even when
+        // another tab is suspended or this signal cannot be delivered.
+        try { localStorage.setItem(changeKey, JSON.stringify(current.stamp)); } catch { /* quota */ }
+        return current;
+      }
+      if (result.status === 'blocked' && result.reason === 'invalid-command') return null;
+      stale = true;
+      if (result.status === 'uncertain') throw new Error(conflict);
+      return null;
+    } finally { pending = false; }
+  }
+
+  const storage: ShellStorage = {
+    load: () => ({
+      ...current.data, sessions: [...current.data.sessions], exams: [...current.data.exams],
+      writable: !stale, notice: stale ? conflict : null,
+      hasStudyToolsData: !!(current.data.exams.length || current.focus.run || current.focus.pending.length),
+    }),
+    profileSummary: () => [
+      `${current.data.sessions.length} sessions`, `${current.data.exams.length} exams`,
+      `${current.focus.pending.length} pending reviews`, current.focus.run ? 'one timer' : 'no timer',
+    ].join(', '),
+    readProfileTheme: () => current.data.theme,
+    saveProfileTheme: theme => {
+      const result = write({ kind: 'set-theme', theme }).then(Boolean, () => false);
+      themeSave = result;
+      void result.then(() => { if (themeSave === result) themeSave = undefined; });
+      return result;
+    },
+    loadProfileSample: async now => !!await write({
+      kind: 'load-sample', today: toDateKey(now), createdAt: now.getTime(), ids: sampleData.map(() => crypto.randomUUID()),
+    }),
+    clearProfile: async () => !!await write({ kind: 'reset', confirmation: 'clear-entire-profile' }),
+    observePrimaryChange: invalidate, observeComparisonChange: invalidate,
+    verifyCsvSnapshot: event => !invalidate(event),
+    verifyProfileExport: verify,
+    verifyComparisonSnapshot: rows => !stale && rows.length === current.data.sessions.length
+      && rows.every((row, i) => JSON.stringify(row) === JSON.stringify(current.data.sessions[i])),
+    // Never fall back to a synchronous whole-list replacement.
+    saveSessions: () => false, saveGoal: () => false, saveExams: () => false, saveTheme: () => false,
+  };
+
+  async function sessionChange(command: ProfileCommand) {
+    const saved = await write(command);
+    return saved ? { status: 'committed' as const, sessions: saved.data.sessions } : refused;
+  }
+  async function examChange(command: ProfileCommand) {
+    const saved = await write(command);
+    return saved ? { status: 'committed' as const, exams: saved.data.exams } : refused;
+  }
+  return {
+    storage,
+    guardedAddSession: session => sessionChange({ kind: 'add-session', session }),
+    guardedChangeSession: intent => sessionChange(intent.kind === 'edit'
+      ? { kind: 'edit-session', session: intent.next } : { kind: 'delete-session', id: intent.previous.id }),
+    guardedAddExam: exam => examChange({ kind: 'add-exam', exam }),
+    guardedChangeExam: intent => examChange(intent.kind === 'edit'
+      ? { kind: 'edit-exam', exam: intent.next } : { kind: 'delete-exam', id: intent.previous.id }),
+    guardedGoal: async ({ previous, next }) => {
+      if (previous !== current.data.goalMinutes) return refused;
+      const saved = await write({ kind: 'set-goal', minutes: next });
+      return saved ? { status: 'committed', goalMinutes: saved.data.goalMinutes } : refused;
+    },
+  };
+}

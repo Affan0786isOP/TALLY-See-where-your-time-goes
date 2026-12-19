@@ -121,9 +121,17 @@ export function Home({ storage, route }: { storage: ShellStorage; route: PublicR
       behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
     });
   }
-  const [pref, setPref] = useState(() => readEntry().theme);
+  const [pref, setPref] = useState(() =>
+    storage.readProfileTheme ? storage.readProfileTheme() : readEntry().theme
+  );
   const [dark, setDark] = useState(systemPrefersDark);
   const [failed, setFailed] = useState(false);
+  const mounted = useRef(true);
+  const saveSeq = useRef(0);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
   useEffect(() => {
     document.title = route === 'about' ? 'About · Tally' : 'Tally · See where your time goes';
     const media = matchMedia('(prefers-color-scheme: dark)');
@@ -133,13 +141,28 @@ export function Home({ storage, route }: { storage: ShellStorage; route: PublicR
   }, [route]);
   function choose(theme: ResolvedTheme) {
     setPref(theme);
+    const seq = ++saveSeq.current;
+    if (storage.saveProfileTheme) {
+      setFailed(false);
+      void storage.saveProfileTheme(theme).then(
+        saved => {
+          if (mounted.current && seq === saveSeq.current) setFailed(!saved);
+        },
+        () => {
+          if (mounted.current && seq === saveSeq.current) setFailed(true);
+        },
+      );
+      return;
+    }
     setFailed(!(storage.savePublicTheme ?? storage.saveTheme)(theme));
   }
 
   return (
     <div className="home" id={`/${route}`}>
       <Navbar route={route} resolved={resolveTheme(pref, dark)} onChoose={choose} />
-      {failed && <p role="status">Your theme choice could not be saved.</p>}
+      {failed && <p role="status">{storage.saveProfileTheme
+        ? 'Tally could not verify your theme change. Reload to check the saved theme.'
+        : 'Your theme choice could not be saved.'}</p>}
       <main>
         {route === 'about' ? <About /> : <>
           <div className="home-hero">

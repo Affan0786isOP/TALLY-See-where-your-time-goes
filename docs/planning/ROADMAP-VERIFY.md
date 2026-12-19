@@ -6,6 +6,23 @@ Windows, Node 24.18.0, npm 11.16.0. TypeScript and targeted ESLint passed. Zero 
 
 - node node_modules/@playwright/test/cli.js test -c tests/qa/profile-database.config.ts --reporter=list passed 21/21 on all three engines combined, zero skips. This reruns the earlier 12 and adds simulated QuotaExceededError, abort after put success, and dropped completion in each engine. No physical disk exhaustion or forced OS shutdown was simulated.
 
+## S-04 through S-12 and S-17 on parent 2003e9596e62a371af02f1f4502c8a099a56b0fa
+
+Windows, Node 24.18.0, npm 11.16.0. Browser tests use fictional records. The original workspace continues to use its existing localStorage path.
+
+- With VITEST_MAX_WORKERS=3, npm run check passed lint, types, 944/944 tests in 70 files, build, budgets (98.44 KiB initial JS, 12.50 KiB CSS and 91.97 KiB fonts gzip), 229 QA IDs and DM Sans. Zero skipped. This precedes the extra restart and transaction fault tests.
+- Initial lint found 1,286 errors in the archived legacy build. Move the archived project outside the repository after building it and use the absolute dist path. No lint exclusions changed. A later test run exposed an extra group in the Dashboard accessibility tree. The profile disclosure now uses a button with aria-expanded. The focused rerun passed two tests with 65 filtered out before the full run.
+- First browser pass had 15 successes and three narrow-screen overflow failures. The summary now stacks at 320px. The subsequent five-case Chromium narrow run passed. These attempts overlap later browser runs.
+
+- The six-project profile-switch run initially passed 34/36. WebKit crashed twice navigating during the native theme reveal. A paired public route test passed while the profile test reproduced the crash. Two cancellation approaches still crashed. Using the immediate palette switch in WebKit passed the same theme journey at both widths (2/2).
+
+- After updating comparison rechecks, theme sequencing and sample warnings, npm run check with VITEST_MAX_WORKERS=3 passed again. 944/944 tests, zero skips. Initial JS 98.54 KiB, CSS 12.50 KiB, fonts 91.97 KiB gzip.
+- Playwright profile-recovery.spec.ts profile-sample.spec.ts restart.spec.ts --workers=1 initially passed 16/18. Chromium desktop and emulated mobile both disabled the stale sample control before the test could submit. An attempt to suppress events at the reader still hit the guard. Simulating quota on the writer's notification instead left the old control active. Both stale-tab cases passed and preserved only the manual Add. Both selected profile restart cases also passed after checking visible History rows on reopen.
+
+- node node_modules/@playwright/test/cli.js test -c playwright.qa.config.ts profile-switch.spec.ts profile-sample.spec.ts profile-recovery.spec.ts --workers=2 --reporter=list passed 59/66 with seven Firefox failures, zero skips. The single-worker rerun of the combined 320px review journey reached its final assertions but Playwright timed out during the run. The trace showed multiple seconds each for browser page creation, navigation, audit evaluations and teardown. Split the axe and width checks into an independent journey while preserving all checks and the 30-second timeout. Use one worker here.
+
+- The single-worker --last-failed run passed 5/7 with timeouts in the combined narrow journey and stale sample at desktop. After splitting the audit, playwright.qa.config.ts profile-switch.spec.ts profile-sample.spec.ts --project=firefox-320 --project=firefox-1280 -g "expanded profile|review, select|stale tab" passed 6/6. All previously failing scenarios have passing reruns. These overlapping attempts are not a clean full run.
+
 ## S-12 and S-13 · copy on parent a50359a4290a6b8b4afec1c60da4606788d7ae7d
 
 Windows, Node 24.18.0, npm 11.16.0. TypeScript and targeted ESLint passed. Run node node_modules/@playwright/test/cli.js test -c tests/qa/NAME.config.ts --reporter=list with each name below. Zero skips.
