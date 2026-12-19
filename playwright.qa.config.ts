@@ -8,7 +8,7 @@ const storageSpike = process.env.TALLY_S0_SPIKE === '1';
 const engines = ['chromium', 'firefox', 'webkit'] as const;
 export default defineConfig({
   ...base,
-  testMatch: storageSpike ? /focus-(?:lock|idb)-spike\.qa\.ts$/ : browserRegressionSpecs,
+  testMatch: storageSpike ? /focus-(?:lock|idb|peek)-spike\.qa\.ts$/ : browserRegressionSpecs,
   retries: 0,
   workers: 1,
   projects: engines.flatMap(browserName => [320, 1280].map(width => ({
