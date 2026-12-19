@@ -169,6 +169,12 @@ export function useShell(storage: ShellStorage) {
     setSessions(next);
   }
 
+  // Present a goal proved by the isolated authority without writing through the default port.
+  function publishGuardedGoal(next: number) {
+    setWriteNotice(null);
+    setGoalMinutes(next);
+  }
+
   const saveGoal = useCallback(
     (next: number) => {
       if (!storage.saveGoal(next)) {
@@ -235,7 +241,7 @@ export function useShell(storage: ShellStorage) {
   }
 
   return {
-    pref, resolved, choose, sessions, goalMinutes, saveSessions, publishGuardedSessions, saveGoal, exams, saveExams,
+    pref, resolved, choose, sessions, goalMinutes, saveSessions, publishGuardedSessions, saveGoal, publishGuardedGoal, exams, saveExams,
     examsReadable: snapshot.examsReadable ?? true,
     sampleBlock, loadSample, clearData, retryBackup, comparisonReadEpoch, backupPending: snapshot.backupPending ?? false,
     loadFailed: initial.loadFailed ?? false,

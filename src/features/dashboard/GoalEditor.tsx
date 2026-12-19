@@ -9,7 +9,7 @@ type Props = {
   // Minutes studied in the current window, for the live projection.
   studied: number;
   // Persists and reports honestly; the caller closes the editor only when this returns true.
-  onSave: (goalMinutes: number) => boolean;
+  onSave: (goalMinutes: number) => boolean | Promise<boolean>;
   onCancel: () => void;
   onDirtyChange: (dirty: boolean) => void;
   paused?: boolean;
@@ -21,12 +21,23 @@ export function GoalEditor({ goalMinutes, studied, onSave, onCancel, onDirtyChan
   const [initial] = useState(() => split(goalMinutes));
   const [{ hours, minutes }, setFields] = useState(initial);
   const [submitted, setSubmitted] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<false | 'refused' | 'unconfirmed'>(false);
+  const [saving, setSaving] = useState(false);
+  const pendingSave = useRef(false);
+  const mounted = useRef(false);
   const hoursRef = useRef<HTMLInputElement>(null);
   const minutesRef = useRef<HTMLInputElement>(null);
-  const set = (patch: Partial<typeof initial>) => { setFields((f) => ({ ...f, ...patch })); setFailed(false); };
+  const set = (patch: Partial<typeof initial>) => {
+    if (pendingSave.current) return;
+    setFields((f) => ({ ...f, ...patch }));
+    setFailed(false);
+  };
 
-  useEffect(() => { hoursRef.current?.focus(); }, []);
+  useEffect(() => {
+    mounted.current = true;
+    hoursRef.current?.focus();
+    return () => { mounted.current = false; };
+  }, []);
   const dirty = hours !== initial.hours || minutes !== initial.minutes;
   useEffect(() => { onDirtyChange(dirty); }, [dirty, onDirtyChange]);
 
@@ -39,13 +50,14 @@ export function GoalEditor({ goalMinutes, studied, onSave, onCancel, onDirtyChan
 
   // Decimal hours settle into hours and minutes once the minutes field cannot conflict (5.2).
   const settle = () => {
-    if (!hours.includes('.') || !['', '0'].includes(minutes.trim())) return;
+    if (pendingSave.current || !hours.includes('.') || !['', '0'].includes(minutes.trim())) return;
     const parsed = parseGoal(hours, minutes);
     if (parsed.ok) setFields(split(parsed.goalMinutes));
   };
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
+    if (pendingSave.current) return;
     if (!result.ok) {
       // Attach the error description before focus moves to the input.
       flushSync(() => setSubmitted(true));
@@ -53,8 +65,24 @@ export function GoalEditor({ goalMinutes, studied, onSave, onCancel, onDirtyChan
       return;
     }
     setSubmitted(true);
-    if (!onSave(result.goalMinutes)) setFailed(true);
+    setFailed(false);
+    pendingSave.current = true;
+    const finish = (failure: typeof failed) => {
+      pendingSave.current = false;
+      if (!mounted.current) return;
+      setSaving(false);
+      setFailed(failure);
+    };
+    try {
+      const outcome = onSave(result.goalMinutes);
+      if (typeof outcome === 'boolean') { finish(outcome ? false : 'refused'); return; }
+      setSaving(true);
+      void outcome.then((saved) => finish(saved ? false : 'refused'), () => finish('unconfirmed'));
+    } catch {
+      finish('unconfirmed');
+    }
   };
+  const cancel = () => { if (!pendingSave.current) onCancel(); };
 
   let projection: string | null = null;
   if (result.ok) {
@@ -64,37 +92,38 @@ export function GoalEditor({ goalMinutes, studied, onSave, onCancel, onDirtyChan
   }
 
   return (
-    <Modal labelledBy="goal-title" className="confirm goal" onEscape={onCancel} paused={paused}>
-      <form noValidate onSubmit={submit}>
+    <Modal labelledBy="goal-title" className="confirm goal" onEscape={cancel} paused={paused}>
+      <form noValidate onSubmit={submit} aria-busy={saving || undefined}>
         <div className="sheet-head">
           <h2 id="goal-title">Edit weekly goal</h2>
-          <button type="button" className="text-button" onClick={onCancel}>Cancel</button>
+          <button type="button" className="text-button" aria-disabled={saving || undefined} onClick={cancel}>Cancel</button>
         </div>
         <p>Today and the previous 6 days</p>
         {failed && (
           <p role="alert" className="form-error">
-            Your goal could not be saved. Your entry is still here, so you can try again.
+            {failed === 'unconfirmed' ? 'The goal save could not be verified. Your entry is still here.'
+              : 'Your goal could not be saved. Your entry is still here, so you can try again.'}
           </p>
         )}
         <div className="goal-fields">
           <div className="field">
             <label htmlFor="goal-hours">Hours</label>
             <input
-              id="goal-hours" ref={hoursRef} value={hours} inputMode="decimal" autoComplete="off"
+              id="goal-hours" readOnly={saving} ref={hoursRef} value={hours} inputMode="decimal" autoComplete="off"
               onChange={(e) => set({ hours: e.target.value })} onBlur={settle} {...describe('hours')}
             />
           </div>
           <div className="field">
             <label htmlFor="goal-minutes">Minutes</label>
             <input
-              id="goal-minutes" ref={minutesRef} value={minutes} inputMode="numeric" autoComplete="off"
+              id="goal-minutes" readOnly={saving} ref={minutesRef} value={minutes} inputMode="numeric" autoComplete="off"
               onChange={(e) => set({ minutes: e.target.value })} {...describe('minutes')}
             />
           </div>
         </div>
         {error && <p className="field-error"><span id={`goal-${error.field}-error`}>{error.message}</span></p>}
         {projection && <p className="projection">{projection}</p>}
-        <button type="submit" className="primary-button">Save goal</button>
+        <button type="submit" className="primary-button" aria-disabled={saving || undefined}>Save goal</button>
       </form>
     </Modal>
   );

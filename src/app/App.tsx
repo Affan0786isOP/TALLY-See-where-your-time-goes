@@ -25,6 +25,9 @@ type GuardedAddSession = (intent: Readonly<Session>) => Promise<GuardedResult>;
 type GuardedChange = { kind: 'edit'; previous: Readonly<Session>; next: Readonly<Session> }
   | { kind: 'delete'; previous: Readonly<Session> };
 type GuardedChangeSession = (intent: Readonly<GuardedChange>) => Promise<GuardedResult>;
+type GuardedGoal = (intent: Readonly<{ previous: number; next: number }>) => Promise<
+  { status: 'committed'; goalMinutes: number } | { status: 'refused' }
+>;
 
 function exactSession(left: Session, right: Session) {
   return left.id === right.id && left.createdAt === right.createdAt && left.studyDate === right.studyDate
@@ -44,13 +47,14 @@ function guardedSnapshot(value: unknown, required: readonly Session[]): Session[
   return rows.map(row => ({ ...row }));
 }
 
-export function App({ storage = shellStorage, now = realNow, guardedAddSession, guardedChangeSession, focusFixture }: {
+export function App({ storage = shellStorage, now = realNow, guardedAddSession, guardedChangeSession, guardedGoal, focusFixture }: {
   storage?: ShellStorage;
   now?: () => Date;
   // Experimental injection used by isolated tests only. The real boot path supplies no writer.
   // An adapter must settle by a bounded deadline and fence uncertain outcomes before retry.
   guardedAddSession?: GuardedAddSession;
   guardedChangeSession?: GuardedChangeSession;
+  guardedGoal?: GuardedGoal;
   // Mount-time injection for an isolated fixture only; default boot never supplies it.
   // The surface owns its H1. No route flag or saved preference enables it.
   focusFixture?: ComponentType;
@@ -90,7 +94,7 @@ export function App({ storage = shellStorage, now = realNow, guardedAddSession, 
   }, [home, route]);
 
   return home ? <Home route={route} storage={storage} /> :
-    <StudyApp storage={storage} now={now} route={route} guardRef={guardRef} guardedAddSession={guardedAddSession} guardedChangeSession={guardedChangeSession}
+    <StudyApp storage={storage} now={now} route={route} guardRef={guardRef} guardedAddSession={guardedAddSession} guardedChangeSession={guardedChangeSession} guardedGoal={guardedGoal}
       observedPeerChange={observedConflictStorage === storage} comparisonPeerChange={comparisonInvalidStorage === storage} FocusFixture={FocusFixture} availableRoutes={availableRoutes} />;
 }
 
@@ -118,7 +122,7 @@ function useComparisonRead(storage: ShellStorage, sessions: readonly Session[], 
     : { kind: 'unavailable' };
 }
 
-function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedChangeSession, observedPeerChange, comparisonPeerChange, FocusFixture, availableRoutes }: {
+function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedChangeSession, guardedGoal, observedPeerChange, comparisonPeerChange, FocusFixture, availableRoutes }: {
   storage: ShellStorage;
   now: () => Date;
   route: Route;
@@ -127,6 +131,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
   comparisonPeerChange: boolean;
   guardedAddSession?: GuardedAddSession;
   guardedChangeSession?: GuardedChangeSession;
+  guardedGoal?: GuardedGoal;
   FocusFixture?: ComponentType;
   availableRoutes: readonly Route[];
 }) {
@@ -158,9 +163,9 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
   const guardedEditor = useRef<symbol | null>(null);
   const guardedPending = useRef<symbol | null>(null);
   const guardedUnconfirmed = useRef<symbol | null>(null);
-  const authority = useRef({ storage, route, guardedAddSession, guardedChangeSession });
+  const authority = useRef({ storage, route, guardedAddSession, guardedChangeSession, guardedGoal });
   const editorAuthority = useRef<typeof authority.current | null>(null);
-  useLayoutEffect(() => { authority.current = { storage, route, guardedAddSession, guardedChangeSession }; }, [storage, route, guardedAddSession, guardedChangeSession]);
+  useLayoutEffect(() => { authority.current = { storage, route, guardedAddSession, guardedChangeSession, guardedGoal }; }, [storage, route, guardedAddSession, guardedChangeSession, guardedGoal]);
   useLayoutEffect(() => () => {
     guardedEditor.current = null;
     editorAuthority.current = null;
@@ -209,12 +214,12 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
     return () => { guardRef.current = null; };
   });
   const {
-    resolved, choose, sessions, goalMinutes, saveSessions, publishGuardedSessions, saveGoal, exams, saveExams, examsReadable, loadFailed, studyWritable, csvReadable, csvGuard, notices,
+    resolved, choose, sessions, goalMinutes, saveSessions, publishGuardedSessions, saveGoal, publishGuardedGoal, exams, saveExams, examsReadable, loadFailed, studyWritable, csvReadable, csvGuard, notices,
     sampleBlock, loadSample, clearData, backupPending, retryBackup, comparisonReadEpoch,
   } = useShell(storage);
   const partialSessionRecovery = loadFailed && sessions.length > 0;
   const comparison = useComparisonRead(storage, sessions,
-    route === 'dashboard' && !guardedAddSession && !guardedChangeSession && !comparisonPeerChange && studyWritable && !loadFailed && !backupPending, comparisonReadEpoch);
+    route === 'dashboard' && !guardedAddSession && !guardedChangeSession && !guardedGoal && !comparisonPeerChange && studyWritable && !loadFailed && !backupPending, comparisonReadEpoch);
   // Export availability does not authorize a write.
   const canLogRevision = studyWritable && !observedPeerChange
     && window.isSecureContext && typeof crypto.randomUUID === 'function';
@@ -260,13 +265,47 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
   };
   const closeGoal = () => flushSync(closeEditor);
   const cancelGoal = () => {
+    if (guardedPending.current !== null) return;
     if (!dirty.current) closeGoal();
     else setExit(() => closeGoal);
   };
-  const saveGoalEntry = (goal: number) => {
-    if (!saveGoal(goal)) return false;
+  const openGoal = () => {
+    guardedEditor.current = guardedGoal ? Symbol('guarded goal editor') : null;
+    editorAuthority.current = guardedGoal ? authority.current : null;
+    guardedUnconfirmed.current = null;
+    setSaved(null);
+    setGoalOpen(true);
+  };
+  const showGoal = (goal: number) => {
     setSaved(`Weekly goal saved · ${formatDuration(goal)}`);
     closeGoal();
+  };
+  const saveGuardedGoal = async (editor: symbol, goal: number) => {
+    if (guardedPending.current !== null) return false;
+    if (guardedUnconfirmed.current === editor) throw new Error('The prior goal save still needs verification.');
+    const context = authority.current;
+    guardedPending.current = editor;
+    try {
+      if (editorAuthority.current !== context || !context.guardedGoal) throw new Error('Guarded goal is unavailable.');
+      const result = await context.guardedGoal(Object.freeze({ previous: goalMinutes, next: goal }));
+      if (guardedEditor.current !== editor) return false;
+      if (authority.current !== context) throw new Error('This editor is no longer current.');
+      if (result.status === 'refused') return false;
+      if (result.status !== 'committed' || result.goalMinutes !== goal) throw new Error('The committed goal was not verified.');
+      publishGuardedGoal(goal);
+      showGoal(goal);
+      return true;
+    } catch (error) {
+      if (guardedEditor.current === editor) guardedUnconfirmed.current = editor;
+      throw error;
+    } finally {
+      if (guardedPending.current === editor) guardedPending.current = null;
+    }
+  };
+  const saveGoalEntry = (goal: number) => {
+    if (guardedEditor.current !== null) return saveGuardedGoal(guardedEditor.current, goal);
+    if (!saveGoal(goal)) return false;
+    showGoal(goal);
     return true;
   };
   const openAdd = (subject?: string) => {
@@ -491,7 +530,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
             partialSessionRecovery={partialSessionRecovery}
             comparison={comparison}
             sessions={sessions} exams={exams} goalMinutes={goalMinutes} today={today} unavailable={loadFailed && sessions.length === 0} csvReadable={csvReadable} csvGuard={csvGuard}
-            onEditGoal={() => { setSaved(null); setGoalOpen(true); }}
+            onEditGoal={openGoal}
             onLogRevision={canLogRevision ? openAdd : undefined}
             data={{
               sampleBlock, sampleFailed, backupPending, backupRetryFailed,

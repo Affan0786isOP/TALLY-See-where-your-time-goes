@@ -1,0 +1,26 @@
+.appearance-preview {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+.appearance-preview h2,
+.appearance-preview p { margin: 0; overflow-wrap: anywhere; }
+.appearance-preview > .text-button {
+  justify-self: start;
+  max-inline-size: 100%;
+  text-align: start;
+  white-space: normal;
+}
+.appearance-preview .density-fixture-picker label:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-control);
+}
+@media (forced-colors: active) {
+  .appearance-preview .density-fixture-picker { border-color: CanvasText; }
+  .appearance-preview .density-fixture-picker label:has(input:focus-visible) {
+    outline-color: Highlight;
+    color: CanvasText;
+    background-color: Canvas;
+  }
+}
