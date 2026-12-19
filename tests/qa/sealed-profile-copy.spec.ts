@@ -6,6 +6,12 @@ import type { AddressInfo } from 'node:net';
 import { expect, test, type Page } from '@playwright/test';
 import { createServer, type ViteDevServer } from 'vite';
 
+declare global {
+  interface Window {
+    qaSealedWriteTransactions: number;
+  }
+}
+
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const BASE = '/tests/qa/sealed-profile-copy-fixture.html';
 const profile = {
@@ -152,15 +158,51 @@ test('an unknown destination replaces the previewed empty marker and refuses wit
   expect(await end(page)).toEqual({ completed: 0, abortedRequest: 0, legacyCalls: [] });
 });
 
-test('an aborted transaction discards its queued destination write and never acknowledges', async ({ page, context }) => {
+test('a confirmed abort leaves no copy; explicit preview and retry succeeds exactly once', async ({ page, context }) => {
   await open(page, '?seed&fault=abort');
   const initial = await inspect(page);
   await preview(page);
   await confirm(page);
   await expect(status(page)).toHaveText('The copy could not be confirmed.');
   expect(await end(page)).toEqual({ completed: 0, abortedRequest: 1, legacyCalls: [] });
+
   const observer = await context.newPage();
+  await observer.addInitScript(() => {
+    // Count write-capable transactions in the disposable fixture, not reads.
+    window.qaSealedWriteTransactions = 0;
+    const transaction = IDBDatabase.prototype.transaction;
+    IDBDatabase.prototype.transaction = function (...params) {
+      if (this.name === 'qa:sealed-profile-copy' && params[1] === 'readwrite') window.qaSealedWriteTransactions++;
+      return transaction.apply(this, params);
+    };
+  });
+  const writes = () => observer.evaluate(() => window.qaSealedWriteTransactions);
   await open(observer);
   expect(await inspect(observer)).toEqual(initial);
-  expect((await end(observer)).legacyCalls).toEqual([]);
+  expect(initial.target).toMatchObject({ kind: 'verified-empty', revision: 0 });
+  expect(await end(observer)).toEqual({ completed: 0, abortedRequest: 0, legacyCalls: [] });
+  expect(await writes()).toBe(0);
+
+  // A fresh UI without the injected fault must do nothing until new consent.
+  await preview(observer);
+  expect(await inspect(observer)).toEqual(initial);
+  expect(await writes()).toBe(0);
+  await confirm(observer);
+  await expect(status(observer)).toHaveText('Copy confirmed in the fictional destination.');
+  expect(await writes()).toBe(1);
+  expect(await end(observer)).toEqual({ completed: 1, abortedRequest: 0, legacyCalls: [] });
+  const copied = {
+    source: initial.source,
+    target: {
+      version: 1, kind: 'copied', profileId: 'fixture-target', generation: 'fixture-target-gen', revision: 1,
+      source: { id: 'fixture-snapshot', generation: 'fixture-source-gen', revision: 1 },
+      profile,
+    },
+  };
+  expect(await inspect(observer)).toEqual(copied);
+
+  await observer.reload();
+  expect(await inspect(observer)).toEqual(copied);
+  expect(await writes()).toBe(0);
+  expect(await end(observer)).toEqual({ completed: 0, abortedRequest: 0, legacyCalls: [] });
 });
