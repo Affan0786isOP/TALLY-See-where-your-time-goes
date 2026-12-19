@@ -351,14 +351,6 @@
 
 /* Keep labels with values when text is enlarged on a phone. */
 @container (max-width: 17rem) {
-  .story-time li { grid-template-columns: var(--dot) 1fr; }
-  .story-time li > span { grid-column: 2; }
-  .story-time .confidence-score { flex-direction: column-reverse; align-items: start; gap: .25rem; }
-  .story-head, .story-sheet dl div, .story-sum { flex-wrap: wrap; }
-  .story-sheet dl div { padding-block: .5rem; gap: .25rem; }
-  .story-facts > div { display: block; }
-  .story-facts h3 { overflow-wrap: anywhere; }
-  .story-now, .story-percent { white-space: nowrap; }
   .home .compare-list li { grid-template-columns: 1fr; }
   .home .compare-list li > :last-child { grid-column: 1; }
   .home .about-step { grid-template-columns: minmax(0, 1fr); }

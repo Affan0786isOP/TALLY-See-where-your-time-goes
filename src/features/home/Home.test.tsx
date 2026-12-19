@@ -1,4 +1,4 @@
-import { render, screen, cleanup } from '@testing-library/react';
+import { render, screen, cleanup, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { App } from '../../app/App';
 import { added, lowest, progress, revised, total, updatedProgress, updatedTotal } from './example';
@@ -28,6 +28,20 @@ it('preserves unreadable records and shows only the fictional week on explicit H
   expect(screen.getAllByRole('link', { name: 'Open TALLY' })).toHaveLength(3);
   expect(localStorage.getItem('tally.data')).toBe('broken');
   expect(localStorage.getItem('tally.recovery')).toBeNull();
+});
+
+it('keeps the logged session and its revision result in reading order', () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+  history.replaceState(null, '', '/#/home');
+  render(<App />);
+  const session = within(screen.getByRole('region', { name: 'One more Science session.' }));
+  expect(session.getAllByRole('heading', { level: 3 }).map(h => h.textContent?.trim()))
+    .toEqual(['Session logged', 'What changed?']);
+  const [previous, current] = session.getAllByRole('listitem');
+  expect(previous).toHaveTextContent('ThursdayScience1/5');
+  expect(current).toHaveTextContent('TodayScience4/5');
+  expect(session.getByText('The three-day reminder has cleared.')).toBeVisible();
+  expect(localStorage.getItem('tally.data')).toBeNull();
 });
 
 it('distinguishes theme and goal preferences from actual study records', () => {

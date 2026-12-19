@@ -23,6 +23,15 @@ test('empty entry, fictional week, About and Dashboard share navigation without 
     return [rect.left, rect.right].map(x => Math.round(1000 * (x - track.left) / track.width));
   });
   expect(bracket).toEqual([300, 350]);
+  const session = page.getByRole('region', { name: 'One more Science session.' });
+  const result = session.getByRole('heading', { level: 3, name: 'What changed?' });
+  await expect(result).toBeVisible();
+  const gap = await session.evaluate(section => {
+    const content = section.querySelector('.story-grid')!.getBoundingClientRect();
+    return section.querySelector('.story-insights h3')!.getBoundingClientRect().top - content.bottom;
+  });
+  expect(gap).toBeGreaterThan(0);
+  expect(gap).toBeLessThanOrEqual(64);
   await followTab(page, 'About');
   await expect(page.locator('h1')).toBeFocused();
   await expect(page).toHaveTitle(/About/);

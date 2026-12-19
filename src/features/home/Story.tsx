@@ -21,25 +21,9 @@ export function Story() {
     <section className="story story-session" aria-labelledby="story-session-title">
       <div className="figure-label">Fig. 03 <span>Logging a session</span></div>
       <div className="story-grid">
-        <div>
+        <div className="story-intro">
           <h2 id="story-session-title">One more <span>{added.subject}</span> session.</h2>
-          <p>A {formatDuration(added.minutes)} revision session brings the weekly total to {formatDuration(updatedTotal)}.</p>
-          <div className="story-meter" style={meter}>
-            <div className="story-sum">
-              <p><b className="story-now" data-h={Math.floor(updatedTotal / 60)}>{formatDuration(updatedTotal)}</b> of {formatDuration(goal)}</p>
-              <strong className="story-percent">{updatedProgress.percent}</strong>
-            </div>
-            <div className="story-bar">
-              <div className="story-track" aria-hidden="true"><i /></div>
-              <div className="story-add">
-                <svg aria-hidden="true" viewBox="0 0 100 10" preserveAspectRatio="none">
-                  <path d="M0 0V10H100V0" fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-                </svg>
-                <span>+{formatDuration(added.minutes)}</span>
-              </div>
-            </div>
-            <p className="story-left">{formatDuration(updatedProgress.remaining)} left</p>
-          </div>
+          <p>Logging {formatDuration(added.minutes)} on {added.topic} brings the weekly total from {formatDuration(total)} to {formatDuration(updatedTotal)}.</p>
         </div>
         <div className="story-sheet">
           <div className="story-head">
@@ -53,38 +37,52 @@ export function Story() {
             <div><dt>Confidence</dt><dd><Confidence value={added.confidence} /></dd></div>
           </dl>
         </div>
-      </div>
-    </section>
-
-    <section className="story story-insights" aria-labelledby="story-insights-title">
-      <div className="figure-label">Fig. 04 <span>Revision insights</span></div>
-      <h2 id="story-insights-title">What <span>changed</span>?</h2>
-      <p>{revised && `${science.subject} is back on track. `}The earlier rating stays in your history. <a href={hrefFor('about')}>How TALLY works</a></p>
-      <div className="story-sheet story-change">
-        <ol className="story-time">
-          {[{ day: weekday(science.studyDate), row: science }, { day: 'Today', row: added }].map(({ day, row }) => (
-            <li key={day}>
-              <i aria-hidden="true" />
-              <b>{day}</b>
-              <span>{row.subject}</span>
-              <Confidence value={row.confidence} />
-            </li>
-          ))}
-        </ol>
-        <div className="story-facts">
-          {revised && (
-            <div>
-              <svg {...icon} className="story-ok"><circle cx="12" cy="12" r="10" /><path d="m7.5 12.5 3 3 6-6.5" /></svg>
-              <h3>{science.subject} revised today</h3>
-              <p>The three-day reminder has cleared.</p>
+        <div className="story-meter" style={meter}>
+          <div className="story-sum">
+            <p><b className="story-now" data-h={Math.floor(updatedTotal / 60)}>{formatDuration(updatedTotal)}</b> of {formatDuration(goal)}</p>
+            <strong className="story-percent">{updatedProgress.percent}</strong>
+          </div>
+          <div className="story-bar">
+            <div className="story-track" aria-hidden="true"><i /></div>
+            <div className="story-add">
+              <svg aria-hidden="true" viewBox="0 0 100 10" preserveAspectRatio="none">
+                <path d="M0 0V10H100V0" fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+              </svg>
+              <span>+{formatDuration(added.minutes)}</span>
             </div>
-          )}
-          <div>
-            <svg {...icon}><circle cx="12" cy="12" r="10" /><path d="M12 6v6.5h5" /></svg>
-            <h3>Lowest recorded confidence</h3>
-            <p>{lowest.subject} · {lowest.rating}/5 on {weekday(lowest.date)}</p>
+          </div>
+          <p className="story-left">{formatDuration(updatedProgress.remaining)} left</p>
+        </div>
+      </div>
+      <div className="story-insights">
+        <h3>What <span>changed</span>?</h3>
+        <div className="story-sheet story-change">
+          <ol className="story-time">
+            {[{ day: weekday(science.studyDate), row: science }, { day: 'Today', row: added }].map(({ day, row }) => (
+              <li key={day}>
+                <i aria-hidden="true" />
+                <b>{day}</b>
+                <span>{row.subject}</span>
+                <Confidence value={row.confidence} />
+              </li>
+            ))}
+          </ol>
+          <div className="story-facts">
+            {revised && (
+              <div>
+                <svg {...icon} className="story-ok"><circle cx="12" cy="12" r="10" /><path d="m7.5 12.5 3 3 6-6.5" /></svg>
+                <h4>{science.subject} revised today</h4>
+                <p>The three-day reminder has cleared.</p>
+              </div>
+            )}
+            <div>
+              <svg {...icon}><circle cx="12" cy="12" r="10" /><path d="M12 6v6.5h5" /></svg>
+              <h4>Lowest recorded confidence</h4>
+              <p>{lowest.subject} · {lowest.rating}/5 on {weekday(lowest.date)}</p>
+            </div>
           </div>
         </div>
+        <a href={hrefFor('about')}>How TALLY works</a>
       </div>
     </section>
 

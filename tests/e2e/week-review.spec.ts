@@ -1,5 +1,26 @@
 import { expect, test } from '@playwright/test';
 
+test('the session and its result fit with enlarged text and reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#/home');
+  await page.addStyleTag({ content: 'html { font-size: 24px }' });
+  const session = page.locator('.story-session');
+  await session.waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 720 });
+    const layout = await session.evaluate(section => {
+      const track = section.querySelector('.story-track')!;
+      return {
+        overflow: [...section.querySelectorAll('.story-grid, .story-sheet, .story-time, li')]
+          .some(el => el.scrollWidth > el.clientWidth + 1),
+        fill: Math.round(100 * track.firstElementChild!.getBoundingClientRect().width / track.getBoundingClientRect().width),
+      };
+    });
+    expect(layout).toEqual({ overflow: false, fill: 35 });
+  }
+});
+
 test('enlarged weekday labels stay separate on a narrow phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/#/home');
