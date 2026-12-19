@@ -156,6 +156,13 @@ export function useShell(storage: ShellStorage) {
     [initial.notice, storage],
   );
 
+  // Optional App test seam: publish a separately verified committed snapshot,
+  // never issue a second write through the default storage adapter.
+  function publishGuardedSessions(next: Session[]) {
+    setWriteNotice(null);
+    setSessions(next);
+  }
+
   const saveGoal = useCallback(
     (next: number) => {
       if (!storage.saveGoal(next)) {
@@ -218,7 +225,7 @@ export function useShell(storage: ShellStorage) {
   }
 
   return {
-    pref, resolved, choose, sessions, goalMinutes, saveSessions, saveGoal, exams, saveExams,
+    pref, resolved, choose, sessions, goalMinutes, saveSessions, publishGuardedSessions, saveGoal, exams, saveExams,
     examsReadable: snapshot.examsReadable ?? true,
     sampleBlock, loadSample, clearData, retryBackup, backupPending: snapshot.backupPending ?? false,
     loadFailed: initial.loadFailed ?? false,

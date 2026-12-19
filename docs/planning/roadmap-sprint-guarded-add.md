@@ -1,0 +1,5 @@
+# Optional guarded Add trial
+
+The default boot does not supply an injected guarded Add writer. An opt-in App can submit one proposed session and accept an exact valid authoritative result, or retain the unchanged draft. Block duplicate requests and do not report success from an ambiguous result. The default synchronous adapter and paths outside Add are unchanged. Open-time generation/revision, durable retries across editors/reloads, interop with existing tabs and a real receipt adapter remain required before live wiring. Do not turn on the test injection partway through a real draft.
+
+54 targeted form/App tests passed. Three opt-in real App browser checks (one each Chromium, Firefox, WebKit) used native forms in two same-origin tabs and **fake** coordinated decisions: at 1,439+1+1 minutes, only one got confirmed; the losing draft kept its values; no default study writes; duplicate requests suppressed. No durable app commit or real storage-race resolution. Run with `npx playwright test --config tests/qa/guarded-add.config.ts` from the branch.

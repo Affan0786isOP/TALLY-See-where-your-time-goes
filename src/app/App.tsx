@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { type Entry } from '../domain/entry';
-import type { Session } from '../domain/session';
+import { hasConflict, isSession, type Session } from '../domain/session';
 import { formatDuration, weekMinutes } from '../domain/week';
 import { Dashboard } from '../features/dashboard/Dashboard';
 import { GoalEditor } from '../features/dashboard/GoalEditor';
@@ -19,7 +19,35 @@ import { shellStorage } from './shellStorage';
 
 const realNow = () => new Date();
 
-export function App({ storage = shellStorage, now = realNow }: { storage?: ShellStorage; now?: () => Date }) {
+type GuardedAddSession = (intent: Readonly<Session>) => Promise<
+  { status: 'committed'; sessions: readonly Session[] } | { status: 'refused' }
+>;
+
+function exactSession(left: Session, right: Session) {
+  return left.id === right.id && left.createdAt === right.createdAt && left.studyDate === right.studyDate
+    && left.subject === right.subject && left.topic === right.topic && left.minutes === right.minutes
+    && left.confidence === right.confidence;
+}
+
+function guardedSnapshot(value: unknown, required: readonly Session[]): Session[] | null {
+  if (!Array.isArray(value)) return null;
+  const rows: unknown[] = [...value];
+  if (!rows.every(isSession) || hasConflict(rows)) return null;
+  const indexed = new Map(rows.map(row => [row.id.toLowerCase(), row]));
+  if (indexed.size !== rows.length || !required.every(expected => {
+    const row = indexed.get(expected.id.toLowerCase());
+    return row && exactSession(row, expected);
+  })) return null;
+  return rows.map(row => ({ ...row }));
+}
+
+export function App({ storage = shellStorage, now = realNow, guardedAddSession }: {
+  storage?: ShellStorage;
+  now?: () => Date;
+  // Experimental injection used by isolated tests only. The real boot path supplies no writer.
+  // An adapter must settle by a bounded deadline and fence uncertain outcomes before retry.
+  guardedAddSession?: GuardedAddSession;
+}) {
   const guardRef = useRef<ExitGuard | null>(null);
   const route = useHashRoute(resume => guardRef.current?.(resume) ?? true);
   const home = route === 'home' || route === 'about';
@@ -33,16 +61,17 @@ export function App({ storage = shellStorage, now = realNow }: { storage?: Shell
   }, [home, route]);
 
   return home ? <Home route={route} storage={storage} /> :
-    <StudyApp storage={storage} now={now} route={route} guardRef={guardRef} />;
+    <StudyApp storage={storage} now={now} route={route} guardRef={guardRef} guardedAddSession={guardedAddSession} />;
 }
 
 type ExitGuard = (resume: () => void) => boolean;
 
-function StudyApp({ storage, now, route, guardRef }: {
+function StudyApp({ storage, now, route, guardRef, guardedAddSession }: {
   storage: ShellStorage;
   now: () => Date;
   route: Route;
   guardRef: React.RefObject<ExitGuard | null>;
+  guardedAddSession?: GuardedAddSession;
 }) {
   const [entryOpen, setEntryOpen] = useState(false);
   const [goalOpen, setGoalOpen] = useState(false);
@@ -67,12 +96,27 @@ function StudyApp({ storage, now, route, guardRef }: {
   const [toolsKey, setToolsKey] = useState(0);
   const dirty = useRef(false);
   const open = useRef(false);
+  const guardedEditor = useRef<symbol | null>(null);
+  const guardedPending = useRef<symbol | null>(null);
+  const guardedUnconfirmed = useRef<symbol | null>(null);
+  const authority = useRef({ storage, route, guardedAddSession });
+  const editorAuthority = useRef<typeof authority.current | null>(null);
+  useLayoutEffect(() => { authority.current = { storage, route, guardedAddSession }; }, [storage, route, guardedAddSession]);
+  useLayoutEffect(() => () => {
+    guardedEditor.current = null;
+    editorAuthority.current = null;
+    guardedPending.current = null;
+    guardedUnconfirmed.current = null;
+  }, []);
   const examForm = examMode === 'add' || examMode === 'edit';
   useEffect(() => { open.current = entryOpen || goalOpen || examForm; }, [entryOpen, goalOpen, examForm]);
 
   const closeEditor = () => {
     dirty.current = false;
     open.current = false;
+    guardedEditor.current = null;
+    editorAuthority.current = null;
+    guardedUnconfirmed.current = null;
     setEditing(null);
     setEntryOpen(false);
     setGoalOpen(false);
@@ -82,6 +126,7 @@ function StudyApp({ storage, now, route, guardRef }: {
   const focusDestination = useRef(false);
   useEffect(() => {
     guardRef.current = (resume) => {
+      if (guardedPending.current !== null) return false;
       if (!open.current) {
         if (document.querySelector('[role="dialog"]')) {
           focusDestination.current = true;
@@ -103,7 +148,7 @@ function StudyApp({ storage, now, route, guardRef }: {
     return () => { guardRef.current = null; };
   });
   const {
-    resolved, choose, sessions, goalMinutes, saveSessions, saveGoal, exams, saveExams, examsReadable, loadFailed, csvReadable, csvGuard, notices,
+    resolved, choose, sessions, goalMinutes, saveSessions, publishGuardedSessions, saveGoal, exams, saveExams, examsReadable, loadFailed, csvReadable, csvGuard, notices,
     sampleBlock, loadSample, clearData, backupPending, retryBackup,
   } = useShell(storage);
   const { today, refreshToday } = useToday(now);
@@ -142,11 +187,59 @@ function StudyApp({ storage, now, route, guardRef }: {
     closeGoal();
     return true;
   };
+  const startAdd = () => {
+    if (guardedPending.current !== null) return;
+    // Keep the original mode for this editor; rebinding the prop must never fall back to a default write.
+    guardedEditor.current = guardedAddSession ? Symbol('guarded add editor') : null;
+    editorAuthority.current = guardedAddSession ? authority.current : null;
+    guardedUnconfirmed.current = null;
+    setSaved(null);
+    setEntryOpen(true);
+  };
   const startEdit = (session: Session) => {
+    if (guardedPending.current !== null) return;
+    guardedEditor.current = null;
+    editorAuthority.current = null;
     setSaved(null);
     setActions(null);
     setEditing(session);
     setEntryOpen(true);
+  };
+  const showAdded = (session: Session) => {
+    setSaved(`Session saved · ${session.subject} · ${formatDuration(session.minutes)}`);
+    closeEntry();
+    if (route === 'history' && document.activeElement === document.body) {
+      document.getElementById('history-search')?.focus();
+    }
+  };
+  const saveGuarded = async (session: Session, editor: symbol) => {
+    if (guardedPending.current !== null) return false;
+    if (guardedUnconfirmed.current === editor) throw new Error('The prior add still needs verification.');
+    const context = authority.current;
+    const submit = context.guardedAddSession;
+    guardedPending.current = editor;
+    try {
+      if (editorAuthority.current !== context || !submit || !isSession(session)) {
+        throw new Error('Guarded add is unavailable for this editor.');
+      }
+      const result = await submit(Object.freeze({ ...session }));
+      if (guardedEditor.current !== editor) return false;
+      if (authority.current !== context) throw new Error('This editor is no longer current.');
+      if (result.status === 'refused') return false;
+      if (result.status !== 'committed') throw new Error('Save confirmation is unavailable.');
+      // Add-only test contract: don't publish an acknowledgement that omits a known
+      // row, changed this intent, or returns invalid/colliding data.
+      const next = guardedSnapshot(result.sessions, [...sessions, session]);
+      if (!next) throw new Error('The authoritative session snapshot could not be verified.');
+      publishGuardedSessions(next);
+      showAdded(session);
+      return true;
+    } catch (error) {
+      if (guardedEditor.current === editor) guardedUnconfirmed.current = editor;
+      throw error;
+    } finally {
+      if (guardedPending.current === editor) guardedPending.current = null;
+    }
   };
   const save = (entry: Entry) => {
     if (editing) {
@@ -159,12 +252,9 @@ function StudyApp({ storage, now, route, guardRef }: {
     }
     if (!window.isSecureContext || typeof crypto.randomUUID !== 'function') return false;
     const session: Session = { id: crypto.randomUUID(), createdAt: now().getTime(), ...entry };
+    if (guardedEditor.current !== null) return saveGuarded(session, guardedEditor.current);
     if (!saveSessions([...sessions, session])) return false;
-    setSaved(`Session saved · ${session.subject} · ${formatDuration(session.minutes)}`);
-    closeEntry();
-    if (route === 'history' && document.activeElement === document.body) {
-      document.getElementById('history-search')?.focus();
-    }
+    showAdded(session);
     return true;
   };
   const remove = (session: Session) => {
@@ -242,7 +332,7 @@ function StudyApp({ storage, now, route, guardRef }: {
   return (
     <>
       <Navbar route={route} resolved={resolved} onChoose={choose} locked={locked}
-        onAdd={() => { setSaved(null); setEntryOpen(true); }} />
+        onAdd={startAdd} />
       <div className="notices" role="status">
         {notices.map((text) => (
           <p key={text} className="notice">
@@ -280,7 +370,7 @@ function StudyApp({ storage, now, route, guardRef }: {
           key={epoch}
           active={route === 'history'}
           sessions={sessions} today={today} unavailable={loadFailed && sessions.length === 0} csvReadable={csvReadable} csvGuard={csvGuard}
-          onAdd={() => { setSaved(null); setEntryOpen(true); }}
+          onAdd={startAdd}
           onEdit={startEdit} onMore={setActions}
         />
         <footer className="study-footer"><a href={hrefFor('about')}>About TALLY</a></footer>
