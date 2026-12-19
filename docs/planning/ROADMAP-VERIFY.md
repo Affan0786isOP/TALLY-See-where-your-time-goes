@@ -167,3 +167,7 @@ Windows, npm run typecheck and targeted ESLint passed before the WebKit opener f
 ### Focus credit and Undo expiry
 
 Windows on ecb168f50cbf693e8fa07c2f621738130145c5f4 plus pending changes. The targeted Vitest run of focusCredits, reviewRestoreCredit, profileModel, profileBackup, restore*, ProfileRestore and PresetManager passed 79/79. After adding subset and disjoint ownership cases, reviewRestoreCredit alone passed 11/11. These totals overlap. jsdom reported unsupported navigation on successful restore. Playwright QA chromium-1280 profile-undo-expiry and profile-mini passed 6/6 serially, including a 320px phone viewport. The five Undo cases include deadline, quota and boot to History. Build and budgets passed at 99.05 KiB initial JS.
+
+### Reports and confidence, based on 09ecebfa1e40efb93400a1dd2f6476de65f68d38
+
+Targeted Vitest studyReports and Reports passed 25/25. Typecheck and targeted ESLint passed. Playwright QA profile-reports chromium-1280 initially failed the History minutes label (75 min was expected in hours). Corrected the History assertion and used keyboard activation on ratings. Both cases passed on rerun. They move a record across a local year boundary and recalculate confidence after an add, edit and delete. This does not cover all engines.

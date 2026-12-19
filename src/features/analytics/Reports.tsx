@@ -48,6 +48,7 @@ function PeriodReports({ sessions, today, weekStart = 'rolling' }: Pick<Props, '
       )}
       <h4>Study time by subject</h4>
       {report.subjectRows.length === 0 ? <p>No sessions in these periods.</p> : (
+        <div className="study-reports__table-scroll" role="region" aria-label="Study time by subject table" tabIndex={0}>
         <table className="study-reports__table" aria-label="Study time by subject">
           <thead><tr><th scope="col">Subject</th><th scope="col">{currentLabel}</th><th scope="col">{previousLabel}</th></tr></thead>
           <tbody>
@@ -58,6 +59,7 @@ function PeriodReports({ sessions, today, weekStart = 'rolling' }: Pick<Props, '
             ))}
           </tbody>
         </table>
+        </div>
       )}
     </div>
   );
@@ -170,6 +172,7 @@ function StudyHeatmap({ sessions, today }: Pick<Props, 'sessions' | 'today'>) {
       </ul>
       <details>
         <summary>View daily study times</summary>
+        <div className="study-reports__table-scroll" role="region" aria-label="Daily study times table" tabIndex={0}>
         <table className="study-reports__table" aria-label="Daily study times for the last 12 weeks">
           <thead><tr><th scope="col">Date</th><th scope="col">Time logged</th></tr></thead>
           <tbody>
@@ -180,6 +183,7 @@ function StudyHeatmap({ sessions, today }: Pick<Props, 'sessions' | 'today'>) {
             ))}
           </tbody>
         </table>
+        </div>
       </details>
     </div>
   );

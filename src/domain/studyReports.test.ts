@@ -36,6 +36,34 @@ describe('studyReport', () => {
     expect(report.current).toMatchObject({ minutes: 0, count: 0, confidence: null });
     expect(report.subjectRows).toEqual([]);
   });
+
+  it('compares elapsed weekdays across New Year and excludes later dates in either week', () => {
+    const report = studyReport([
+      session('2026-12-21', 'Maths', 20), session('2026-12-25', 'Maths', 15),
+      session('2026-12-26', 'Art', 90), session('2026-12-28', 'Physics', 25),
+      session('2027-01-01', 'Maths', 30), session('2027-01-02', 'Physics', 60),
+    ], '2027-01-01', 'weekly', 'monday');
+    expect(report.current).toMatchObject({ from: '2026-12-28', through: '2027-01-01', minutes: 55, count: 2 });
+    expect(report.previous).toMatchObject({ from: '2026-12-21', through: '2026-12-25', minutes: 35, count: 2 });
+    expect(report.subjectRows).toEqual([
+      { key: 'maths', subject: 'Maths', current: 30, previous: 35 },
+      { key: 'physics', subject: 'Physics', current: 25, previous: null },
+    ]);
+  });
+
+  it('uses the edited session date and subject across leap-day monthly boundaries', () => {
+    const original = session('2024-02-29', 'Maths', 30, 4);
+    const deleted = session('2024-03-01', 'Art', 60, 2);
+    const before = studyReport([original, deleted], '2024-03-01', 'monthly');
+    expect(before.previous).toMatchObject({ through: '2024-02-01', minutes: 0 });
+    expect(before.fullMonth).toMatchObject({ through: '2024-02-29', minutes: 30 });
+
+    const edited = { ...original, studyDate: '2024-03-01', subject: 'Physics', minutes: 45, confidence: 5 };
+    const after = studyReport([edited], '2024-03-01', 'monthly');
+    expect(after.current).toMatchObject({ minutes: 45, count: 1, confidence: 5 });
+    expect(after.fullMonth).toMatchObject({ minutes: 0, count: 0 });
+    expect(after.subjectRows).toEqual([{ key: 'physics', subject: 'Physics', current: 45, previous: null }]);
+  });
 });
 
 describe('confidenceHistory', () => {
@@ -51,6 +79,24 @@ describe('confidenceHistory', () => {
     expect(weeks[0]!.mean).toBe(2);
     expect(weeks[1]!.mean).toBeNull();
     expect(subjects.map(item => item.label)).toEqual(['Maths', 'Physics']);
+  });
+
+  it('recomputes per-session ratings after edits and deletions and preserves empty weeks', () => {
+    const moved = session('2026-12-26', 'Maths', 10, 1);
+    const retained = session('2027-01-01', 'Physics', 120, 3);
+    const deleted = session('2027-01-01', 'Art', 30, 1);
+    const future = session('2027-01-02', 'Music', 60, 1);
+    const before = confidenceHistory([moved, retained, deleted, future], '2027-01-01');
+    expect(before.weeks[5]).toMatchObject({ mean: 5 / 3, count: 3 });
+
+    const edited = { ...moved, studyDate: '2026-12-25', subject: 'maths', confidence: 5 };
+    const after = confidenceHistory([edited, retained, future], '2027-01-01');
+    expect(after.weeks[4]).toMatchObject({ through: '2026-12-25', mean: 5, count: 1 });
+    expect(after.weeks[4]!.subjects.get('maths')).toMatchObject({ confidence: 5, count: 1 });
+    expect(after.weeks[5]).toMatchObject({ from: '2026-12-26', mean: 3, count: 1 });
+    expect(after.weeks[5]!.subjects.has('maths')).toBe(false);
+    expect(after.weeks[3]).toMatchObject({ mean: null, count: 0 });
+    expect(after.subjects.map(({ key }) => key)).toEqual(['maths', 'physics']);
   });
 });
 
@@ -82,5 +128,32 @@ describe('forecastStudyGoal', () => {
 
   it('handles an empty week', () => {
     expect(forecastStudyGoal([], '2026-12-19', 300)).toMatchObject({ currentMinutes: 0, loggedDays: 0, pace: 0 });
+  });
+
+  it('uses the latest History to project across New Year and rounds only the projected total', () => {
+    const moved = session('2026-12-25', 'Maths', 5);
+    const retained = session('2026-12-31', 'Maths', 8);
+    const future = session('2027-01-01', 'Physics', 90);
+    const before = forecastStudyGoal([moved, retained, future], '2026-12-31', 15);
+    expect(before).toMatchObject({ currentMinutes: 13, loggedDays: 2, pace: 13 / 7 });
+    expect(before.days[0]).toMatchObject({ date: '2027-01-01', minutes: 9 });
+
+    const edited = { ...moved, studyDate: '2026-12-26', minutes: 7 };
+    const after = forecastStudyGoal([edited, retained, future], '2026-12-31', 15);
+    expect(after.days[0]).toMatchObject({ date: '2027-01-01', minutes: 17, reached: true });
+    expect(after.days[1]).toMatchObject({ date: '2027-01-02', minutes: 12, reached: false });
+    expect(after.days[6]).toMatchObject({ date: '2027-01-07', minutes: 15, percent: '100%', reached: true });
+  });
+
+  it.each([-1, 0.5, 1441, NaN, Infinity])('uses the baseline when planned daily minutes are invalid (%s)', planned => {
+    const sessions = [session('2026-12-19', 'Maths', 70)];
+    expect(forecastStudyGoal(sessions, '2026-12-19', 300, planned))
+      .toEqual(forecastStudyGoal(sessions, '2026-12-19', 300));
+  });
+
+  it('accepts zero planned minutes and lets all saved time age out', () => {
+    const plan = forecastStudyGoal([session('2026-12-19', 'Maths', 70)], '2026-12-19', 300, 0);
+    expect(plan).toMatchObject({ currentMinutes: 70, pace: 0 });
+    expect(plan.days[6]).toMatchObject({ minutes: 0, percent: '0%', reached: false });
   });
 });

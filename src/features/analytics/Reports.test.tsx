@@ -65,3 +65,21 @@ it('withholds reports when the local date is unverified', () => {
   render(<Reports {...props} today="not-a-date" />);
   expect(screen.getByText(/unavailable until the local date/)).toBeVisible();
 });
+
+
+it('keeps report tables available in named keyboard-focusable scroll regions', async () => {
+  const user = userEvent.setup();
+  render(<Reports {...props} />);
+  const subjects = screen.getByRole('region', { name: 'Study time by subject table' });
+  expect(within(subjects).getByRole('table', { name: 'Study time by subject' })).toBeVisible();
+  subjects.focus();
+  expect(subjects).toHaveFocus();
+  await user.selectOptions(screen.getByLabelText('Report period'), 'monthly');
+  expect(within(subjects).getByRole('columnheader', { name: 'Month to date' })).toBeVisible();
+
+  await user.click(screen.getByText('View daily study times'));
+  const daily = screen.getByRole('region', { name: 'Daily study times table' });
+  expect(within(daily).getByRole('row', { name: /19 December 2026 1 h 10 min/ })).toBeVisible();
+  daily.focus();
+  expect(daily).toHaveFocus();
+});

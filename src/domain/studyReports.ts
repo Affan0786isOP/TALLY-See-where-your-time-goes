@@ -2,7 +2,7 @@ import { addDays } from './calendar';
 import type { WeekStart } from './preferences';
 import { weekDatesFor } from './preferencesFormat';
 import { compareSubjectKeys, subjectKey, subjectLabels } from './entry';
-import type { Session } from './session';
+import { whole, type Session } from './session';
 import { goalProgress, weekDates, weekMinutes } from './week';
 
 type Range = { from: string; through: string };
@@ -108,12 +108,13 @@ export function forecastStudyGoal(sessions: readonly Session[], today: string, g
   const eligible = sessions.filter(session => session.studyDate >= from && session.studyDate <= today);
   const currentMinutes = weekMinutes(eligible, today);
   const loggedDays = new Set(eligible.map(session => session.studyDate)).size;
-  const pace = plannedMinutes ?? currentMinutes / 7;
+  const plan = plannedMinutes === 0 || whole(plannedMinutes, 1440) ? plannedMinutes : undefined;
+  const pace = plan ?? currentMinutes / 7;
   const days = Array.from({ length: 7 }, (_, index) => {
     const daysAhead = index + 1;
     const date = addDays(today, daysAhead);
     // Saved days age out of the rolling window as future days accrue planned time.
-    const projected = plannedMinutes === undefined ? currentMinutes * daysAhead / 7 : plannedMinutes * daysAhead;
+    const projected = plan === undefined ? currentMinutes * daysAhead / 7 : plan * daysAhead;
     const minutes = weekMinutes(eligible, date) + Math.floor(projected);
     return { date, minutes, ...goalProgress(minutes, goal) };
   });

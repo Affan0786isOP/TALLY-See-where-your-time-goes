@@ -90,6 +90,17 @@
   background: var(--color-primary);
 }
 
+.study-reports__table-scroll {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+.study-reports__table-scroll:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: -3px;
+}
+
 .study-reports__table {
   inline-size: 100%;
   border-collapse: collapse;
