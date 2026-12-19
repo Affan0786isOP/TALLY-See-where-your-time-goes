@@ -5,10 +5,12 @@ on:
     branches:
       - main
       - 'stage/**'
+      - v1.2-integration
   pull_request:
     branches:
       - main
       - integration/tally-versions
+      - v1.2-integration
 
 permissions:
   contents: read

@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+### 1.2.1 — About
+
+- Compare two equally long sessions and follow the Science example to see why the study date sets the reminder and the earlier confidence rating stays in history.
+- Check how 30 more minutes take the rolling week from 30% to 35%. See how Tally rounds the percentage and caps the bar.
+- Find the browser storage warning, creator links and Open TALLY together at the end of a continuous page.
+
+### 1.2.0 — Home and About
+
+- Open Home on a first visit and Dashboard when sessions or exams are saved. Existing direct study links still work.
+- See the start of the weekly review alongside the opening on laptops. Home now explains that records stay in the browser and no account is needed.
+- Follow the three-day Science reminder into the example session on Motion. The phone review keeps the weekly goal on one line when space allows and separates weekday labels at larger text sizes.
+- See the Science session, weekly progress and revision result together. Compare Thursday’s confidence with today’s and see why the reminder cleared.
+- Explore History, the study streak and exam countdowns in the new “Beyond this week” section on Home.
+- Find Open TALLY and About together above the footer, with a reminder that clearing site data can erase study records.
+- Keep Open TALLY text readable when hovering over or pressing the button on Home and About.
+- Follow a fictional Science session from a seven-day chart to its updated weekly goal and revision reminder. Read About for the calculation rules and where records live.
+- Share the responsive navigation and Indigo Ink and Berry colours across public pages, study screens and dialogs.
+
 ## 1.1.2 - Floating navigation and theme polish
 
 - Scroll past 40 pixels to bring the header and tabs together in a narrower floating bar. Scroll back to the top to expand it. The bar stays expanded with reduced motion enabled.

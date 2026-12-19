@@ -1,5 +1,19 @@
 # Tally · Candidate gallery
 
+## About in v1.2.1 and the other pages in v1.2.0
+
+Local Chromium production captures with reduced motion, including the updated public footer. The public pages show the fictional week. The study screens use Load sample data. The phone captures expand vertically to keep the dock clear of the records.
+
+| Page | Desktop light | Desktop dark | Phone light | Phone dark |
+| --- | --- | --- | --- | --- |
+| Home | [1280px light](v1.2.0/home-1280-light.png) | [1280px dark](v1.2.0/home-1280-dark.png) | [390px light](v1.2.0/home-390-light.png) | [390px dark](v1.2.0/home-390-dark.png) |
+| About | [1280px light](v1.2.1/about-1280-light.png) | [1280px dark](v1.2.1/about-1280-dark.png) | [390px light](v1.2.1/about-390-light.png) | [390px dark](v1.2.1/about-390-dark.png) |
+| Dashboard | [1280px light](v1.2.0/dashboard-1280-light.png) | [1280px dark](v1.2.0/dashboard-1280-dark.png) | [390px light](v1.2.0/dashboard-390-light.png) | [390px dark](v1.2.0/dashboard-390-dark.png) |
+| History | [1280px light](v1.2.0/history-1280-light.png) | [1280px dark](v1.2.0/history-1280-dark.png) | [390px light](v1.2.0/history-390-light.png) | [390px dark](v1.2.0/history-390-dark.png) |
+| Study tools | [1280px light](v1.2.0/study-tools-1280-light.png) | [1280px dark](v1.2.0/study-tools-1280-dark.png) | [390px light](v1.2.0/study-tools-390-light.png) | [390px dark](v1.2.0/study-tools-390-dark.png) |
+
+## Archived v1.1.0 gallery
+
 > These images show v1.1.0. The [v1.1.2 changes](../../../CHANGELOG.md) include a floating navbar and a stationary icon at the end of the theme reveal. The gallery predates both changes.
 
 Local redesign build 04e7d3a. These Chromium captures use fictional records dated 16 December 2026, reduced motion and double pixel density. Desktop views are 1280 CSS pixels wide and mobile views are 390. The viewport expands vertically for long pages so the fixed controls do not cover the content.

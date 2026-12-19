@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import type { Session } from '../../src/domain/session';
 import { historyH, sampleS } from '../fixtures/history';
-import { SEED, expect, test } from './fixtures';
+import { SEED, expect, test, primaryNavigation } from './fixtures';
 
 const NOW = new Date('2026-12-16T12:00:00+05:30');
 let n = 0;
@@ -71,7 +71,8 @@ test('NAV-06: refreshing History keeps the tab active and all four records, week
   await start(page, historyH);
   const before = await stored(page);
   await page.reload();
-  await expect(page.getByRole('link', { name: 'History' })).toHaveAttribute('aria-current', 'page');
+  await expect((await primaryNavigation(page)).getByRole('link', { name: 'History' })).toHaveAttribute('aria-current', 'page');
+  await page.keyboard.press('Escape');
   await expect(page.getByRole('heading', { level: 1, name: 'History' })).toBeVisible();
   await expect(rows(page)).toHaveCount(4);
   await expect(page.getByText('4 sessions')).toBeVisible();

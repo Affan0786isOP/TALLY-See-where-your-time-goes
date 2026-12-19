@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { historyH, sampleS } from '../fixtures/history';
 import { overnight } from '../fixtures/reminders';
-import { expect, SEED, test } from './fixtures';
+import { expect, SEED, test, followTab } from './fixtures';
 
 async function start(page: Page, sessions: typeof sampleS) {
   await page.clock.setFixedTime(new Date('2026-12-16T12:00:00+05:30'));
@@ -17,26 +17,24 @@ const raw = (page: Page) => page.evaluate(() => localStorage.getItem('tally.data
 test('F6-06/07/08: changing study dates recomputes the latest practice and deleting all records clears it', async ({ page }) => {
   const recent = { ...sampleS[0]!, subject: 'Science', topic: 'Light' };
   await start(page, [recent, sampleS[2]!]);
-  const dashboard = page.getByRole('navigation').getByRole('link', { name: 'Dashboard' });
-  const history = page.getByRole('navigation').getByRole('link', { name: 'History' });
   const reminders = page.getByRole('region', { name: 'Time to revise' });
   await expect(reminders).not.toContainText(scienceDue);
   for (const date of ['2026-12-12', '2026-12-16']) {
-    await history.click();
+    await followTab(page, 'History');
     await page.getByRole('button', { name: /^Edit Science.*Light/ }).click();
     const form = page.getByRole('dialog', { name: 'Edit session' });
     await form.getByLabel('Study date').fill(date);
     await form.getByRole('button', { name: 'Save changes' }).click();
-    await dashboard.click();
+    await followTab(page, 'Dashboard');
     if (date === '2026-12-12') await expect(reminders).toContainText(scienceDue);
     else await expect(reminders).toContainText('No revision due');
   }
   for (const topic of ['Light', 'Motion']) {
-    await history.click();
+    await followTab(page, 'History');
     await page.getByRole('button', { name: new RegExp(`^More actions for Science.*${topic}`) }).click();
     await page.getByRole('button', { name: 'Delete session' }).click();
     await page.getByRole('dialog', { name: 'Delete this session?' }).getByRole('button', { name: 'Delete session' }).click();
-    await dashboard.click();
+    await followTab(page, 'Dashboard');
     if (topic === 'Light') await expect(reminders).toContainText(scienceDue);
   }
   await expect(reminders).not.toContainText('Science');
@@ -167,25 +165,22 @@ test('F6-10 / ST-05: an invalid date and a failed retry both preserve the saved 
 test('F4-13/14: a hidden Science reminder clears only after a matching edit is saved', async ({ page, isMobile }) => {
   await start(page, historyH);
   const main = page.getByRole('main');
-  const nav = page.getByRole('navigation');
-  const history = nav.getByRole('link', { name: 'History' });
-  const dashboard = nav.getByRole('link', { name: 'Dashboard' });
   await expect(main).toContainText(scienceDue);
-  await history.click();
+  await followTab(page, 'History');
   if (isMobile) await page.getByRole('button', { name: /^Filters/ }).click();
   await page.getByRole('combobox', { name: 'Subject' }).selectOption({ label: 'Maths' });
   if (isMobile) await page.getByRole('button', { name: 'Show results' }).click();
   await expect(main.getByRole('listitem')).toHaveCount(3);
-  await dashboard.click();
+  await followTab(page, 'Dashboard');
   await expect(main).toContainText(scienceDue);
-  await history.click();
+  await followTab(page, 'History');
   await main.getByRole('button', { name: /^Edit Maths/ }).first().click();
   const form = page.getByRole('dialog', { name: 'Edit session' });
   await form.getByLabel('Subject').fill('Science');
   await form.getByLabel('Minutes studied').fill('90');
   await form.getByRole('button', { name: 'Save changes' }).click();
   await expect(main.getByRole('listitem')).toHaveCount(2);
-  await dashboard.click();
+  await followTab(page, 'Dashboard');
   await expect(main.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '165');
   await expect(main).not.toContainText(scienceDue);
   await page.reload();

@@ -1,6 +1,24 @@
 # Contributing to Tally
 
-For each release, use **one version branch, one pull request into `main`, and one tag on the merge commit**. Copy the branch name exactly into both the PR title and the merge commit title. Keep the branch after merging.
+For standalone releases outside the v1.2 series, use **one version branch, one pull request into `main`, and one tag on the merge commit**. Copy the branch name exactly into both the PR title and the merge commit title. Keep the branch after merging.
+
+## v1.2 release train
+
+The following rules override the standalone base and tag steps below for v1.2.x. Keep the branch, PR title and merge subject identical at both levels. Use merge commits and retain the branches so reviewers can follow each change.
+
+| Source | Target | When |
+| --- | --- | --- |
+| `v1.2.0-home-and-about` | `v1.2-integration` | After visual review, version preparation and checks |
+| `v1.2.1-short-description` and later patches | `v1.2-integration` | Replace the example suffix with actual scope. Start each from the previous verified integration tip. |
+| `v1.2-integration` | `main` | Once, after the full series passes review |
+
+1. Keep existing v1.2.0 history. For subsequent patches fetch origin and create the named branch from `origin/v1.2-integration`. Prefix work commits with the exact branch name and a colon. Reserve integration commits for coordination and conflict resolution.
+2. Open one PR at a time. Link the change, screenshots, tests and unresolved findings. Update HISTORY.md, CHANGELOG.md, tool disclosures and package versions on the version branch. Keep each candidate marked unreleased until publication.
+3. Run the checks below against the proposed merge. Resolve conflicts on the source branch without rewriting history. After each merge verify both parents, the exact subject and local test results for the integrated SHA before branching again. Record the PR, SHA, environment, commands and outcomes in the series PR. GitHub Actions is optional for v1.2.
+4. Before the final PR is ready, reconcile any new main commits and repeat all checks, including cross-browser and upgrade checks. Verify the final package, lockfile and changelog agree. List each included version and its evidence. Merge only after review.
+5. After verifying main, tag each earlier milestone on its corresponding two-parent integration merge now reachable from main. Tag the last version only on the final main merge. Never move an existing tag or create a floating v1.2 tag. Publish only the final build. If a regression appears, use a reviewed revert PR and rerun checks.
+
+Inspect the series with `git log --first-parent --merges --oneline origin/v1.2-integration` and the complete history with `git log --graph --decorate --oneline --all`.
 
 ## Choose the version
 

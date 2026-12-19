@@ -76,123 +76,25 @@ h1 {
 }
 
 :root {
-  --surface: #fffefa;
-  --line: #dbe2d9;
-  --tint: #e3f0e7;
-  --forest: #104b40;
+  --surface: var(--color-surface);
+  --line: color-mix(in srgb, var(--color-ink) 24%, transparent);
+  --tint: color-mix(in srgb, var(--color-primary) 9%, var(--surface));
+  --panel: #25265F;
+  --panel-ink: #F4F3FF;
+  --panel-accent: #B6B5FF;
   --page-width: 1120px;
-}
-:root[data-theme='dark'], :root.dark {
-  --surface: #19332c;
-  --line: #355148;
-  --tint: #23483c;
 }
 .page, .notices {
   max-width: calc(var(--page-width) + 2 * var(--gutter));
   margin-inline: auto;
 }
 
-/* Blend the two surfaces on scroll without delaying a theme change. */
-@property --nav-blend {
-  syntax: '<percentage>';
-  inherits: false;
-  initial-value: 0%;
-}
-
-/* Keep the phone dock viewport-fixed. A transform or filter on its parent
-   would anchor it to the header instead. */
-.navbar {
-  position: relative;
-  isolation: isolate;
-  width: calc(100% - 12px);
-  max-width: 1280px;
-  margin: 8px auto 0;
-  border-radius: 12px;
-  --nav-expanded: color-mix(in srgb, var(--surface) 95%, transparent);
-  --nav-compact: var(--color-canvas);
-  background-color: var(--surface);
-  background-color: color-mix(in srgb, var(--nav-compact) var(--nav-blend, 0%), var(--nav-expanded));
-  padding-inline: 12px;
-  --nav-shadow: 0 14px 34px -10px rgb(0 0 0 / 14%), 0 4px 10px -4px rgb(0 0 0 / 6%);
-  --nav-rim: inset 0 1px rgb(255 255 255 / 75%), inset 0 0 0 1px rgb(37 37 37 / 12%), inset 0 -1px rgb(255 255 255 / 22%);
-}
-:root[data-theme='dark'] .navbar {
-  --nav-shadow: 0 14px 34px -10px rgb(0 0 0 / 28%), 0 4px 10px -4px rgb(0 0 0 / 14%);
-  --nav-rim: inset 0 1px rgb(255 255 255 / 7%), inset 0 0 0 1px rgb(255 255 255 / 3%), inset 0 -1px rgb(255 255 255 / 2%);
-}
-.tabs-sticky {
-  position: sticky;
-  top: 8px;
-  z-index: 20;
-}
-@media (min-width: 60rem) {
-  /* Resolve each endpoint before interpolation so the width never hits a
-     moving max-width halfway through the transition. */
-  .navbar { width: min(98%, 1280px); padding-inline: 24px; }
-  .tabs-sticky { top: 0; backdrop-filter: blur(8px); }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .tabs-sticky {
-    transition-property: width, top, border-radius, box-shadow, --nav-blend;
-    transition-duration: 850ms;
-    transition-timing-function: cubic-bezier(.22, 0, .15, 1);
-  }
-  .navbar[data-navbar-compact='true'] {
-    width: min(94%, 1120px);
-    border-radius: 16px;
-    box-shadow: var(--nav-shadow), var(--nav-rim);
-    --nav-blend: 100%;
-  }
-  @media (max-width: 59.999rem) {
-    .navbar[data-navbar-compact='true'] { top: 10px; }
-  }
-  @media (min-width: 60rem) {
-    .tabs-sticky {
-      transition-property: width, transform, border-radius, box-shadow, --nav-blend, backdrop-filter;
-    }
-    .navbar[data-navbar-compact='true'] { transform: translateY(10px); }
-  }
-}
-@media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
-  .navbar {
-    --nav-compact: color-mix(in srgb, var(--color-canvas) 94%, transparent);
-  }
-  @media (min-width: 60rem) {
-    .navbar { --nav-compact: color-mix(in srgb, var(--color-canvas) 72%, transparent); }
-    .navbar[data-navbar-compact='true'] {
-      backdrop-filter: blur(5px) saturate(115%);
-    }
-  }
-}
-.app-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-block: 8px;
-}
-.brand .logo { color: var(--color-primary); }
-.icon-button.theme-toggle { border: 1px solid var(--line); border-radius: 50%; }
-.dock .primary-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border-radius: 14px;
-}
 .primary-button:enabled:hover { filter: brightness(1.08); }
 .page h1 { letter-spacing: -0.04em; }
 .history-day, .exam, .tools .empty, .history-filters, .history-none, .history-empty, .crash {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-surface);
-}
-.brand {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  color: var(--color-ink);
-  border-radius: 10px;
-  margin-right: auto;
 }
 .logo {
   height: 28px;
@@ -202,75 +104,9 @@ h1 {
 :root[data-theme='dark'] .theme-moon,
 :root:not([data-theme='dark']) .theme-sun { display: none; }
 
-/* Add session: phone bottom dock (never stacked with sticky tabs), header action from 768px. */
-.dock {
-  position: fixed;
-  inset: auto 0 0 0;
-  z-index: 20;
-  display: flex;
-  padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom));
-  background: var(--color-canvas);
-  border-top: 1px solid var(--color-track);
-}
-.dock .primary-button {
-  flex: 1;
-}
-@media (min-width: 768px) {
-  .dock {
-    position: static;
-    padding: 0;
-    background: none;
-    border: 0;
-  }
-  .dock .primary-button {
-    flex: none;
-  }
-}
-
-/* Keep focused controls clear of the sticky navigation and phone dock. */
-html:has(.tabs-sticky) { scroll-padding-top: 122px; }
+html:has(.tabs-sticky) { scroll-padding-top: 90px; }
 @media (max-width: 767.98px) {
-  html { scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
-}
-.tabs {
-  display: flex;
-  gap: 4px;
-  flex-wrap: wrap;
-}
-.tabs a {
-  gap: 8px;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 12px;
-  color: var(--color-secondary);
-  font-weight: 600;
-  white-space: nowrap;
-  text-decoration: none;
-  border-bottom: 2px solid transparent;
-}
-.tabs a[aria-current='page'] {
-  color: var(--color-primary);
-  border-bottom-color: currentColor;
-}
-.tabs a:hover { color: var(--color-primary); }
-@media (max-width: 480px) {
-  .tabs { justify-content: space-between; gap: 0; }
-  .tabs a { padding: 0 4px; font-size: 14px; }
-  .tabs svg { display: none; }
-}
-/* Share the header row when all three labels and the theme controls fit. */
-@media (min-width: 1040px) {
-  html:has(.tabs-sticky) { scroll-padding-top: 90px; }
-  .navbar { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .app-header, .tabs { grid-area: 1 / 1; }
-  .app-header { padding-block: 14px; }
-  .tabs {
-    margin-left: 148px;
-    width: fit-content;
-    position: relative;
-  }
-  .tabs a { min-height: 72px; }
+  html:has(.dock) { scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 }
 
 .notices {
@@ -401,7 +237,7 @@ html:has(.tabs-sticky) { scroll-padding-top: 122px; }
 .journal-art {
   width: 148px;
   margin-bottom: 16px;
-  background: var(--forest);
+  background: var(--panel);
   border-radius: 24px;
   padding: 12px;
 }
@@ -476,7 +312,7 @@ html:has(.modal-backdrop) {
   border: 1px solid var(--line);
   border-radius: 22px;
   padding: clamp(16px, 4vw, 28px);
-  box-shadow: 0 18px 64px #001f1933;
+  box-shadow: 0 18px 64px #14142333;
 }
 .modal-backdrop:has(#discard-title) {
   z-index: 41;
@@ -523,8 +359,8 @@ html:has(.modal-backdrop) {
 .week-line {
   display: none;
   margin: 0;
-  color: #fffefa;
-  background: var(--forest);
+  color: var(--panel-ink);
+  background: var(--panel);
   padding: 12px 16px;
   border-radius: 12px;
   font-weight: 600;
@@ -868,12 +704,12 @@ html:has(.modal-backdrop) {
   position: relative;
   padding: 14px 16px 18px;
   border-radius: 20px;
-  background: var(--forest);
-  color: #fffefa;
-  --color-secondary: #d4ebe0;
-  --color-track: #427469;
-  --color-primary: #b9efb2;
-  --color-success: #b9efb2;
+  background: var(--panel);
+  color: var(--panel-ink);
+  --color-secondary: #BDBED7;
+  --color-track: #51527B;
+  --color-primary: var(--panel-accent);
+  --color-success: #76DFEA;
 }
 .goal-card .text-button {
   font-size: 14px;
@@ -1126,10 +962,6 @@ html:has(.modal-backdrop) {
 .subject-row:last-child { border: 0; }
 .subject-row summary { gap: 8px 12px; }
 .subject-row summary .bar { border-radius: 6px; overflow: hidden; }
-.subject-row:nth-of-type(3n + 2) .bar-fill { fill: #b47023; }
-.subject-row:nth-of-type(3n) .bar-fill { fill: #7069b4; }
-:root[data-theme='dark'] .subject-row:nth-of-type(3n + 2) .bar-fill { fill: #f5ba62; }
-:root[data-theme='dark'] .subject-row:nth-of-type(3n) .bar-fill { fill: #b9b2fa; }
 .streak-day { display: grid; gap: 2px; }
 .streak-days .studied .streak-dot { box-shadow: 0 0 0 4px var(--color-track); }
 
@@ -1191,15 +1023,15 @@ html:has(.modal-backdrop) {
   justify-content: flex-start;
   margin-top: 20px;
   padding: clamp(14px, 3vw, 28px);
-  background: var(--forest);
-  color: #fffefa;
+  background: var(--panel);
+  color: var(--panel-ink);
   border-radius: 20px;
 }
 .exam-art { width: clamp(48px, 8vw, 96px); }
 .tools [data-exam-add] {
   margin-left: auto;
-  background: #b9efb2;
-  color: #103e35;
+  background: var(--panel-accent);
+  color: var(--panel);
   padding-inline: 16px;
 }
 .tools h2 {

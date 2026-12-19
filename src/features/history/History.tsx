@@ -99,13 +99,13 @@ export function History({ active, sessions, today, unavailable, onAdd, onEdit, o
     return (
       <section className="history-empty">
         <svg className="journal-art" viewBox="0 0 160 110" fill="none" aria-hidden="true">
-          <ellipse cx="79" cy="97" rx="61" ry="7" fill="#367566" />
-          <g stroke="#103e35" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
-            <path fill="#82d5b3" d="M9 29h142v65H9z" />
-            <path fill="#fff4d7" d="M80 25Q50 9 15 19v68q35-9 65 6 30-15 65-6V19q-35-10-65 6Z" />
+          <ellipse cx="79" cy="97" rx="61" ry="7" fill="#51527B" />
+          <g stroke="#191931" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
+            <path fill="#B6B5FF" d="M9 29h142v65H9z" />
+            <path fill="#F4F3FF" d="M80 25Q50 9 15 19v68q35-9 65 6 30-15 65-6V19q-35-10-65 6Z" />
             <path d="M80 25v68M28 36q19-4 37 2m-37 12q19-4 37 2m-37 12q11-2 22 0" />
-            <path fill="#efaf57" d="m92 61 36-53q4-6 10-2l5 4q4 3 1 8L107 71l-20 8Z" />
-            <path fill="#fff4d7" d="m92 61 15 10-20 8Z" />
+            <path fill="#FFACC1" d="m92 61 36-53q4-6 10-2l5 4q4 3 1 8L107 71l-20 8Z" />
+            <path fill="#F4F3FF" d="m92 61 15 10-20 8Z" />
             <path d="m124 14 15 10" />
           </g>
         </svg>
