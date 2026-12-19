@@ -163,3 +163,7 @@ Recheck with VITEST_MAX_WORKERS=2 and npm run check passed lint, tsc, 1,145/1,14
 ### Pomodoro policy and estimate, based on a7ecb10cbb917dc55a52f1967f4a035d56cb8303
 
 Windows, npm run typecheck and targeted ESLint passed before the WebKit opener fix. Production build and check-budgets passed after it (99.04 KiB JS). Playwright QA profile-focus -g Pomodoro with one worker passed 2/2 chromium-1280 and 2/2 firefox-320. WebKit-320 passed manual waiting but failed focus return after Escape. Explicitly focusing the activated workspace button fixed the failing case on rerun (1/1). No physical device or screen-reader claim.
+
+### Focus credit and Undo expiry
+
+Windows on ecb168f50cbf693e8fa07c2f621738130145c5f4 plus pending changes. The targeted Vitest run of focusCredits, reviewRestoreCredit, profileModel, profileBackup, restore*, ProfileRestore and PresetManager passed 79/79. After adding subset and disjoint ownership cases, reviewRestoreCredit alone passed 11/11. These totals overlap. jsdom reported unsupported navigation on successful restore. Playwright QA chromium-1280 profile-undo-expiry and profile-mini passed 6/6 serially, including a 320px phone viewport. The five Undo cases include deadline, quota and boot to History. Build and budgets passed at 99.05 KiB initial JS.

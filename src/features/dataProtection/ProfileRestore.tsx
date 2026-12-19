@@ -5,6 +5,7 @@ import { inspectProfileBackup } from '../../storage/profileBackup';
 import type { ProfileState } from '../../storage/profileModel';
 import { projectRestore, type RestoreProjection } from '../../storage/restoreProjection';
 import { nextStamp } from '../../storage/studyAuthorityModel';
+import { transitions } from '../focus/transitionChoices';
 import './restore-preview.css';
 
 type Props = {
@@ -23,7 +24,20 @@ function settingsText(settings: ProfileState['settings']) {
   return settings ? `Sound ${settings.sound ? 'on' : 'off'}, opens ${destinationLabel[settings.destination]}` : 'None saved';
 }
 
+const invalidFile = 'This file is not a complete, valid Tally backup. Nothing was changed. Choose another file.';
+// Refusals that need a different next step. Anything else is a damaged or incomplete file.
+const refusals: Record<string, string> = {
+  empty: 'This file is empty. Nothing was changed. Choose another file.',
+  'not-tally': 'This file is not a Tally backup. Nothing was changed. Choose a backup downloaded from Tally.',
+  'newer-version': 'This backup was made by a newer version of Tally. Nothing was changed. Open it in the newer version.',
+  'unsupported-version': 'This backup uses a format version Tally cannot restore. Nothing was changed. Choose another file.',
+  'too-large': 'This file is larger than 5 MB. Choose a smaller Tally backup.',
+};
+
 type Shown = Pick<ProfileState, 'data' | 'focus' | 'settings' | 'presets' | 'workspace'>;
+
+const transitionsText = (settings: ProfileState['settings']) =>
+  transitions.find(choice => choice.key === settings?.transitions)?.label ?? 'Not set';
 
 function rows(before: Shown, after: Shown): [string, ReactNode, ReactNode][] {
   return [
@@ -35,6 +49,7 @@ function rows(before: Shown, after: Shown): [string, ReactNode, ReactNode][] {
     ['Personal preferences', before.workspace?.preferences ? 'Saved' : 'Default', after.workspace?.preferences ? 'Saved' : 'Default'],
     ['Progress choices', before.workspace?.progress ? 'Saved' : 'Default', after.workspace?.progress ? 'Saved' : 'Default'],
     ['Focus settings', settingsText(before.settings), settingsText(after.settings)],
+    ['Pomodoro transitions', transitionsText(before.settings), transitionsText(after.settings)],
     ['Focus presets', before.presets?.items.length ?? 0, after.presets?.items.length ?? 0],
     ['Pending reviews', before.focus.pending.length, after.focus.pending.length],
   ];
@@ -64,6 +79,7 @@ export function ProfileRestore({ read, commit, onBackup }: Props) {
   const restoreButton = useRef<HTMLButtonElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const ticket = useRef(0);
+  const refocus = useRef(false);
   const [file, setFile] = useState<{ name: string; incoming: ProfileState } | null>(null);
   const [step, setStep] = useState<Step>('idle');
   const [preview, setPreview] = useState<Preview | null>(null);
@@ -73,6 +89,12 @@ export function ProfileRestore({ read, commit, onBackup }: Props) {
   // Late results from an unmounted or cancelled request are ignored.
   useEffect(() => () => { ticket.current += 1; }, []);
   useEffect(() => { if (step === 'preview') heading.current?.focus(); }, [step]);
+  // Focus the control that started the step only once the preview has unmounted it.
+  useEffect(() => {
+    if (step !== 'idle' || preview || !refocus.current) return;
+    refocus.current = false;
+    (file ? restoreButton : input).current?.focus();
+  }, [step, preview, file]);
 
   function reset(next: string | null = null) {
     setStep('idle');
@@ -83,18 +105,16 @@ export function ProfileRestore({ read, commit, onBackup }: Props) {
 
   function cancel() {
     if (step === 'committing') return;
-    const hadFile = file !== null;
     ticket.current += 1;
+    refocus.current = true;
     reset();
-    // Return to the control that started this step.
-    (hadFile ? restoreButton.current : input.current)?.focus();
   }
 
   async function choose(chosen: File) {
     const mine = ++ticket.current;
     setFile(null);
     reset();
-    if (chosen.size > MAX_TALLY_BACKUP_BYTES) { setNotice('This file is larger than 5 MB. Choose a smaller Tally backup.'); return; }
+    if (chosen.size > MAX_TALLY_BACKUP_BYTES) { setNotice(refusals['too-large'] ?? invalidFile); return; }
     setStep('busy');
     let bytes: Uint8Array;
     try { bytes = new Uint8Array(await chosen.arrayBuffer()); }
@@ -102,7 +122,7 @@ export function ProfileRestore({ read, commit, onBackup }: Props) {
     if (mine !== ticket.current) return;
     const inspected = inspectProfileBackup(bytes);
     if (inspected.kind !== 'validated') {
-      reset('This file is not a complete, valid Tally backup. Nothing was changed. Choose another file.');
+      reset(refusals[inspected.kind] ?? invalidFile);
       return;
     }
     setFile({ name: chosen.name, incoming: inspected.profile });
@@ -138,8 +158,8 @@ export function ProfileRestore({ read, commit, onBackup }: Props) {
     try { done = await commit(preview.before, preview.incoming); } catch { done = false; }
     if (mine !== ticket.current) return;
     if (done) { window.location.reload(); return; }
+    refocus.current = true;
     reset('Restore could not be confirmed. Reload and check your records before trying again.');
-    restoreButton.current?.focus();
   }
 
   const counts = preview && reviewCounts(preview);
@@ -196,6 +216,8 @@ export function ProfileRestore({ read, commit, onBackup }: Props) {
             </dl>
           </div>
           <p>Running or paused timers are not included in backups and cannot be restored. No timer is running or paused on this device now.</p>
+          <p>Replacing your data removes any previous Undo copy. You can undo this restore for seven days or until your next edit.</p>
+          {preview.projection.focus.pending.length > 0 && <p>Older backups may lack links between Focus reviews and History. Check History before confirming retained reviews.</p>}
           <button className="text-button restore-preview__backup-first" type="button" disabled={busy} onClick={onBackup}>Back up this device first</button>
           <div className="restore-preview__replace">
             <label>

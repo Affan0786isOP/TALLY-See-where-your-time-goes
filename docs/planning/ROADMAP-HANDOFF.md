@@ -20,3 +20,7 @@ Dashboard offers Local profiles. Keep adoption explicit. The active pointer sele
 4. Continue the backup, feature, quality and exploration tables in order. No release, merge, deployment, site-wide clear or competition action is authorized.
 
 The source SHA for each increment is recorded in the next ledger update to avoid self-reference. Package and lockfile stay at 1.3.0 until release preparation.
+
+### Focus credit and Undo expiry
+
+Last verified Pomodoro push ecb168f50cbf693e8fa07c2f621738130145c5f4. See VERIFY for review linkage and expiry evidence. Continue Focus acceptance reruns, cross-engine restore checks and current S0 verification. Unlinked historic sessions cannot be attributed to runs without matching evidence.

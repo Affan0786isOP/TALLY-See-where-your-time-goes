@@ -12,6 +12,7 @@ import { BackupSummary } from './BackupSummary';
 import { startLocalDataDownload } from './startLocalDataDownload';
 
 type Props = {
+  expiredCopy?: () => 'expired' | 'clock' | undefined;
   read: () => Promise<ProfileState | null>;
   source: { subscribe(fn: () => void): () => void; read(): ProfileState };
   submit: (command: ActivityCommand | Extract<ProfileCommand, {kind: 'restore' | 'undo-restore' | 'discard-undo'}>, reviewed: ProfileState['stamp']) => Promise<boolean>;
@@ -50,8 +51,9 @@ function inventoryOf({ profile, draft }: { profile: ProfileState; draft: Draft }
   } as const;
 }
 
-export function ProfileBackup({ read, source, submit }: Props) {
+export function ProfileBackup({ read, source, submit, expiredCopy }: Props) {
   const live = useSyncExternalStore(source.subscribe, source.read);
+  const expired = expiredCopy?.();
   const [unconfirmed, setUnconfirmed] = useState(false);
   const last = live.activity?.started ? new Date(live.activity.baselineMs) : null;
   const formats = live.workspace?.preferences?.formats;
@@ -133,6 +135,10 @@ export function ProfileBackup({ read, source, submit }: Props) {
       >
         Back up
       </button>
+      {expired && !live.undo && <p role="status">
+        {expired === 'clock' ? 'The device clock moved before the restore time.' : 'The undo deadline has passed.'}
+        {' '}The undo copy was discarded. This restore is now permanent.
+      </p>}
       {live.undo && <ProfileUndo key={live.undo.id} undo={live.undo}
         submit={(kind, id) => submit({ kind, id, confirm: true }, live.stamp)} />}
       {panel.kind === 'closed' && <ProfileRestore read={read}

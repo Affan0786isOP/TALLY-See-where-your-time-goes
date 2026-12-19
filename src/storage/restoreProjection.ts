@@ -6,6 +6,7 @@ import { generationFor } from './profileReview';
 import { isAuthorityStamp, sameAuthorityStamp, type AuthorityData, type AuthorityStamp } from './studyAuthorityModel';
 
 export type RestoreProjection = {
+  credits?: ProfileState['credits'];
   workspace?: ProfileState['workspace'];
   data: AuthorityData;
   focus: ProfileFocus;
@@ -48,13 +49,43 @@ export function projectRestore(current: ProfileState, incoming: ProfileState, ne
   // Destination reviews take their IDs first, then backup reviews that are new.
   const candidates = [...current.focus.pending,
     ...incoming.focus.pending.filter(item => !kept.has(item.review.runId))];
+  // New confirmations bind the run to its History entries, even when a
+  // restored draft predates preparation and has no frozen session IDs.
+  // Backups created before run links were introduced may still contain
+  // sessions already identified on this device. Retain that exact evidence.
+  const history = new Set(data.sessions.map(row => row.id));
+  const credits = new Map<string, readonly string[]>();
+  const owners = new Map<string, string>();
+  function remember(runId: string, ids: readonly string[]) {
+    const previous = credits.get(runId);
+    // A local deletion may have shortened the link list for this run.
+    const combined = previous && previous.length >= ids.length ? previous : ids;
+    if (previous && (!previous.every(id => combined.includes(id)) || !ids.every(id => combined.includes(id)))) return false;
+    for (const id of ids) {
+      if (owners.has(id) && owners.get(id) !== runId) return false;
+      owners.set(id, runId);
+    }
+    credits.set(runId, combined);
+    return true;
+  }
+  for (const { runId, sessionIds } of incoming.credits ?? []) {
+    if (!remember(runId, sessionIds)) return null;
+  }
+  for (const { runId, sessionIds } of current.credits ?? []) {
+    const surviving = sessionIds.filter(id => history.has(id));
+    if (surviving.length && !remember(runId, surviving)) return null;
+  }
   const reserved = new Set<string>();
   const pending: PendingReview[] = [];
   for (const item of candidates) {
+    if (credits.has(item.review.runId)) continue;
     if (!item.batch) { pending.push(item); continue; }
     const batch = { ...item.batch, generation };
     const plan = planFrozenFocusBatch(data.sessions, generation, batch);
-    if (plan.status === 'already-saved') continue;
+    if (plan.status === 'already-saved') {
+      if (!remember(item.review.runId, batch.entries.map(row => row.id))) return null;
+      continue;
+    }
     // Undo retains imported drafts. An over-cap draft remains uncredited and
     // can be corrected with Edit again. Confirmation still enforces the cap.
     if (plan.status !== 'ready-to-confirm' && !(undo && plan.reason === 'daily-limit')) return null;
@@ -74,6 +105,7 @@ export function projectRestore(current: ProfileState, incoming: ProfileState, ne
   if (!isProfileFocus(focus)) return null;
   return {
     data, focus,
+    ...(credits.size ? { credits: Array.from(credits, ([runId, sessionIds]) => ({ runId, sessionIds })) } : {}),
     ...(incoming.workspace ? { workspace: incoming.workspace } : {}),
     ...(incoming.presets ? { presets: incoming.presets } : {}),
     ...(incoming.settings ? { settings: incoming.settings } : {}),

@@ -1,4 +1,5 @@
 import { validTransitions, type PomodoroTransitions } from '../domain/focusTimer';
+import { pruneFocusCredits, validFocusCredits, type FocusCredit } from './focusCredits';
 import { changeWorkspace, isWorkspace, type Workspace, type WorkspaceCommand } from './workspace';
 import { projectRestore } from './restoreProjection';
 import { isBackupActivity, updateBackupActivity, type ActivityCommand, type BackupActivity } from '../domain/backupActivity';
@@ -38,6 +39,7 @@ export type ProfileState = {
   data: AuthorityData;
   focus: ProfileFocus;
   undo?: { id: string; epoch: number; createdAt: number; expiresAt: number; previous: ProfileState; applied: string };
+  credits?: readonly FocusCredit[];
   workspace?: Workspace;
   activity?: BackupActivity;
   settings?: FocusSettings;
@@ -56,8 +58,8 @@ const profileKinds = new Set<string>(['study-plan', 'progress-options', 'prefere
 
 const undoWindow = 7 * 24 * 60 * 60 * 1000;
 
-function appliedValues({ data, focus, settings, presets, workspace }: Pick<ProfileState, 'data' | 'focus' | 'settings' | 'presets' | 'workspace'>) {
-  return JSON.stringify([data, focus, settings, presets, ...(workspace ? [workspace] : [])]);
+function appliedValues({ data, focus, settings, presets, workspace, credits }: Pick<ProfileState, 'credits' | 'data' | 'focus' | 'settings' | 'presets' | 'workspace'>) {
+  return JSON.stringify([data, focus, settings, presets, ...(workspace ? [workspace] : []), ...(credits ? [credits] : [])]);
 }
 
 function snapshotOf(current: ProfileState): ProfileState {
@@ -67,6 +69,7 @@ function snapshotOf(current: ProfileState): ProfileState {
     ? { ...item, batch: { ...item.batch, generation } } : item);
   return structuredClone({
     version: 2, stamp, data: current.data, receipts: [], focus: { run: null, pending },
+    ...(current.credits ? { credits: current.credits } : {}),
     ...(current.workspace ? { workspace: current.workspace } : {}),
     ...(current.presets ? { presets: current.presets } : {}),
     ...(current.settings ? { settings: current.settings } : {}),
@@ -84,6 +87,7 @@ function validContents(value: unknown): value is ProfileState {
       || !isPortableProjection(undo.previous)) return false;
     fields.push('undo');
   }
+  if (value && typeof value === 'object' && 'credits' in value) fields.push('credits');
   if (value && typeof value === 'object' && 'workspace' in value) {
     if (!isWorkspace(value.workspace)) return false;
     fields.push('workspace');
@@ -104,6 +108,7 @@ function validContents(value: unknown): value is ProfileState {
     || !isAuthorityStamp(value.stamp) || !isAuthorityData(value.data) || !isProfileFocus(value.focus)
     || !Array.isArray(value.receipts) || value.receipts.length > maxProofs
     || Reflect.ownKeys(value.receipts).length !== value.receipts.length + 1) return false;
+  if ('credits' in value && !validFocusCredits(value.credits, value.data.sessions, value.focus)) return false;
   if (value.workspace && isWorkspace(value.workspace) && value.workspace.preferences
     && value.workspace.preferences.theme !== value.data.theme) return false;
   // A frozen ID belongs solely to one pending review until the atomic save.
@@ -156,7 +161,7 @@ export function isProfileState(value: unknown): value is ProfileState {
     if (receipt.effect === 'reset') {
       if (i !== 0) return false;
       if (value.receipts.length > 1) return true;
-      return !value.workspace && !value.activity && !value.settings && !value.presets && value.data.sessions.length === 0 && value.data.exams.length === 0
+      return !value.credits && !value.workspace && !value.activity && !value.settings && !value.presets && value.data.sessions.length === 0 && value.data.exams.length === 0
         && value.data.theme === 'system' && value.data.goalMinutes === 600
         && value.focus.run === null && value.focus.pending.length === 0;
     }
@@ -182,7 +187,7 @@ export function planProfileMutation(current: ProfileState, request: ProfileReque
   const { command } = request;
   const stamp = nextStamp(current.stamp, command.kind);
   if (!stamp) return { kind: 'blocked', reason: 'stamp-exhausted' };
-  let { data, focus, presets, settings, activity, workspace } = current;
+  let { data, focus, presets, settings, activity, workspace, credits } = current;
   // The snapshot survives bookkeeping only. A committed edit removes the
   // previous snapshot in the very same row, even if values later revert.
   const preserveUndo = command.kind === 'backup-start' || command.kind === 'backup-snooze';
@@ -200,7 +205,7 @@ export function planProfileMutation(current: ProfileState, request: ProfileReque
       if (!incoming) return invalid;
       const projected = projectRestore(current, incoming, stamp, command.kind === 'undo-restore');
       if (!projected) return invalid;
-      ({ data, focus, settings, presets, workspace } = projected);
+      ({ data, focus, settings, presets, workspace, credits } = projected);
       if (command.kind === 'restore') {
         undo = { id: request.token, epoch: stamp.epoch, createdAt: now, expiresAt: now + undoWindow,
           previous: snapshotOf(current), applied: appliedValues(projected) };
@@ -238,6 +243,7 @@ export function planProfileMutation(current: ProfileState, request: ProfileReque
       if (!empty) return invalid;
       data = empty.data;
       focus = empty.focus;
+      credits = undefined;
       presets = undefined;
       break;
     }
@@ -295,6 +301,7 @@ export function planProfileMutation(current: ProfileState, request: ProfileReque
         const sessions = reviewProposal(data.sessions, current.stamp, draft.batch);
         if (!sessions) return invalid;
         data = { ...data, sessions };
+        credits = [...(credits ?? []), { runId: draft.review.runId, sessionIds: draft.batch.entries.map(row => row.id) }];
         focus = { ...focus, pending: focus.pending.filter(item => item !== draft) };
       }
       break;
@@ -315,6 +322,7 @@ export function planProfileMutation(current: ProfileState, request: ProfileReque
       const changed = applyStudyCommand(data, command);
       if (!changed) return invalid;
       data = changed;
+      if (credits && command.kind === 'delete-session') credits = pruneFocusCredits(credits, data.sessions);
     }
   }
   if (workspace?.preferences) {
@@ -344,6 +352,6 @@ export function planProfileMutation(current: ProfileState, request: ProfileReque
   }
   const receipt = { token: request.token, effect: command.kind, before: current.stamp, after: stamp };
   const receipts = command.kind === 'reset' ? [receipt] : [...current.receipts, receipt].slice(-maxProofs);
-  const next: ProfileState = { version: 2, stamp, data, focus, receipts, ...(workspace ? { workspace } : {}), ...(undo ? { undo } : {}), ...(activity ? { activity } : {}), ...(presets ? { presets } : {}), ...(settings ? { settings } : {}) };
+  const next: ProfileState = { version: 2, stamp, data, focus, receipts, ...(credits?.length ? { credits } : {}), ...(workspace ? { workspace } : {}), ...(undo ? { undo } : {}), ...(activity ? { activity } : {}), ...(presets ? { presets } : {}), ...(settings ? { settings } : {}) };
   return isProfileState(next) ? { kind: 'put', next, receipt } : invalid;
 }

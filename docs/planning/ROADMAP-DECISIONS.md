@@ -46,3 +46,7 @@ The isolated IndexedDB store puts previous contents, current contents, revision,
 ### Study tools integration
 
 Read the selected profile for reports, planning, progress and preferences. Keep plans and choices in an optional workspace object, validate all fields, carry it in the portable projection and invalidate Undo on later edits. Device backup activity stays local. Preserve the rolling goal and compare matched weekdays only in the chosen report week. Keep English until translations are reviewed. History memoization preserves native Find. The content-visibility experiment stays disabled.
+
+### Focus credit and Undo expiry
+
+Confirmed Focus runs carry an optional list of linked session IDs. Keep exact device evidence when replacing records and learn links from exact frozen batches. Never infer identity from dates, duration or subject. Pre-link backups without an exact match cannot establish prior credit. A partial deletion retains links to the remaining records. Reject competing ownership. The selected profile uses one atomic replacement, so there is no long-running split-store import that requires an expired slot.

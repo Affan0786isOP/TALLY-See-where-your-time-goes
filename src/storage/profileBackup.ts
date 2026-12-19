@@ -22,7 +22,7 @@ export function inspectProfileBackup(bytes: Uint8Array) {
     || !/^\d+\.\d+\.\d+(?:[-+][a-z0-9.+-]+)?$/i.test(appVersion)
     || typeof exportedAt !== 'string' || !Number.isFinite(Date.parse(exportedAt))
     || new Date(exportedAt).toISOString() !== exportedAt
-    || !exact(focus, ['schemaVersion', 'settings', 'presets', 'pendingReviews'])
+    || !exact(focus, ['schemaVersion', 'settings', 'presets', 'pendingReviews', ...(focus && typeof focus === 'object' && 'credits' in focus ? ['credits'] : [])])
     || focus.schemaVersion !== 1 || !Array.isArray(focus.presets) || !Array.isArray(focus.pendingReviews)) {
     return { kind: 'invalid-envelope' } as const;
   }
@@ -37,6 +37,7 @@ export function inspectProfileBackup(bytes: Uint8Array) {
   }
   const profile: unknown = {
     version: 2, stamp: portable, receipts: [], data, focus: { run: null, pending },
+    ...('credits' in focus ? { credits: focus.credits } : {}),
     ...('workspace' in result.envelope ? { workspace: result.envelope.workspace } : {}),
     presets: { items: focus.presets, pins: settings === null ? [] : settings.pins },
     ...(settings && settings.preferences !== null ? { settings: settings.preferences } : {}),
@@ -57,7 +58,7 @@ export function prepareProfileBackup(profile: ProfileState, when: Date) {
     format: 'tally-backup', formatVersion: 1, appVersion: version, exportedAt: when.toISOString(), data,
     ...(profile.workspace ? { workspace: profile.workspace } : {}),
     focus: {
-      schemaVersion: 1, presets: presets?.items ?? [], pendingReviews,
+      schemaVersion: 1, ...(profile.credits ? { credits: profile.credits } : {}), presets: presets?.items ?? [], pendingReviews,
       settings: settings || presets?.pins.length ? { preferences: settings ?? null, pins: presets?.pins ?? [] } : null,
     },
   });

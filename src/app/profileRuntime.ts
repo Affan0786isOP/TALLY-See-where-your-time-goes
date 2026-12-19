@@ -26,6 +26,7 @@ export async function openProfile(id: string): Promise<ComponentProps<typeof App
     throw new Error('The selected profile could not be verified.');
   }
   let current = first.value;
+  let expiredCopy: 'clock' | 'expired' | undefined;
   applyLayout(current.workspace?.preferences?.layout ?? 'standard');
   const listeners = new Set<() => void>();
   const sample = () => ({ epochMs: Date.now(), monotonicMs: performance.now() });
@@ -76,6 +77,10 @@ export async function openProfile(id: string): Promise<ComponentProps<typeof App
       const result = await db.mutate({ nowMs: Date.now(), token: crypto.randomUUID(), expected: current.stamp, command });
       if (result.status === 'committed') {
         const before = current.focus.run;
+        if (command.kind === 'discard-undo' && current.undo) {
+          const now = Date.now();
+          expiredCopy = now < current.undo.createdAt ? 'clock' : now >= current.undo.expiresAt ? 'expired' : undefined;
+        } else if (command.kind === 'restore' || command.kind === 'reset') expiredCopy = undefined;
         current = result.value;
         applyLayout(current.workspace?.preferences?.layout ?? 'standard');
         // The shell still displays the old records until the verified reload.
@@ -123,6 +128,24 @@ export async function openProfile(id: string): Promise<ComponentProps<typeof App
     return result.value;
   }
 
+  // Run before mounting any route, including direct links to History or Focus.
+  // A selection change, competing writer or uncertain read must never authorize
+  // deleting the snapshot of a different restore.
+  let expiryNotice: string | null = null;
+  const undo = current.undo;
+  const openedAt = Date.now();
+  if (undo && (openedAt < undo.createdAt || openedAt >= undo.expiresAt)) {
+    const reason = openedAt < undo.createdAt
+      ? 'The device clock moved before the restore time.'
+      : 'The seven-day Undo period has ended.';
+    const cleaned = await write({ kind: 'discard-undo', id: undo.id, confirm: true }, current.stamp)
+      .catch(() => null);
+    if (!cleaned) stale = true;
+    expiryNotice = reason + (cleaned
+      ? ' The Undo copy was discarded.'
+      : ' Removal of the Undo copy could not be verified. Reload before editing.');
+  }
+
   const storage: ShellStorage = {
     readFormats: () => current.workspace?.preferences?.formats,
     dashboardOptions(today) {
@@ -143,13 +166,13 @@ export async function openProfile(id: string): Promise<ComponentProps<typeof App
       });
     },
     Backup: () => createElement(ProfileBackup, {
-      read: readForBackup, source: timer,
+      read: readForBackup, source: timer, expiredCopy: () => expiredCopy,
       submit: async (command, reviewed) => !!await write(command, reviewed),
     }),
     Focus: props => createElement(ProfileTimer, { ...props, timer }),
     load: () => ({
       ...current.data, sessions: [...current.data.sessions], exams: [...current.data.exams],
-      writable: !stale, notice: stale ? conflict : null,
+      writable: !stale, notice: stale && !current.undo ? conflict : expiryNotice ?? (stale ? conflict : null),
       hasStudyToolsData: !!(current.data.exams.length || current.presets?.items.length || current.focus.run || current.focus.pending.length),
     }),
     profileSummary() {
