@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { type Draft, type Entry, type Field, FIELDS, subjectSuggestions, validateDraft } from '../../domain/entry';
 import type { Session } from '../../domain/session';
@@ -14,8 +14,10 @@ type Props = {
   goalMinutes: number;
   today: string;
   refreshToday: () => string;
-  // Persists and reports honestly; the form closes only when this returns true.
-  onSave: (entry: Entry) => boolean;
+  // The caller owns close/confirmation and must only do so after a confirmed save.
+  // Async callers must settle within a bounded deadline. Reject an uncertain result
+  // and fence retries in the caller; dismissal is not a storage abort.
+  onSave: (entry: Entry) => boolean | Promise<boolean>;
   onCancel: () => void;
   onDirtyChange: (dirty: boolean) => void;
   paused: boolean;
@@ -35,9 +37,21 @@ export function SessionForm({ sessions, goalMinutes, today, refreshToday, onSave
     : { subject: '', topic: '', minutes: '', date: today, confidence: '' });
   const [draft, setDraft] = useState(initial);
   const [submitted, setSubmitted] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<'refused' | 'unconfirmed' | null>(null);
+  const [saving, setSaving] = useState(false);
+  const inFlight = useRef(false);
+  const mounted = useRef(false);
   const refs = useRef<Partial<Record<Field, HTMLElement | null>>>({});
-  const set = (patch: Partial<Draft>) => { setDraft((d) => ({ ...d, ...patch })); setFailed(false); };
+  const set = (patch: Partial<Draft>) => {
+    if (inFlight.current) return;
+    setDraft((d) => ({ ...d, ...patch }));
+    setFailure(null);
+  };
+
+  useLayoutEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   useEffect(() => { refs.current.subject?.focus(); }, []);
   const dirty = FIELDS.some((f) => draft[f] !== initial[f]);
@@ -53,42 +67,79 @@ export function SessionForm({ sessions, goalMinutes, today, refreshToday, onSave
     'aria-describedby': errors[field] ? `${id}-error` : undefined,
   });
 
+  const cancel = () => {
+    if (!inFlight.current && !paused) onCancel();
+  };
+
+  const settle = (reason: typeof failure) => {
+    inFlight.current = false;
+    if (!mounted.current) return;
+    setSaving(false);
+    setFailure(reason);
+  };
+
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    // Recheck at submission: the day may have rolled over since the form opened (5.3).
-    const current = flushSync(() => {
-      setSubmitted(true);
-      return refreshToday();
-    });
-    const fresh = validateDraft(draft, sessions, current, editing?.id);
-    if (!fresh.ok) {
-      const first = FIELDS.find((f) => fresh.errors[f])!;
-      (refs.current[first] as HTMLElement | null)?.focus();
-      return;
+    if (inFlight.current || paused) return;
+    // Set before flushSync and before the callback so same-turn submissions cannot
+    // race the render, including a callback that synchronously submits again.
+    inFlight.current = true;
+    try {
+      // Recheck at submission: the day may have rolled over since the form opened (5.3).
+      const current = flushSync(() => {
+        setSubmitted(true);
+        return refreshToday();
+      });
+      if (!mounted.current) {
+        inFlight.current = false;
+        return;
+      }
+      const fresh = validateDraft(draft, sessions, current, editing?.id);
+      if (!fresh.ok) {
+        settle(null);
+        const first = FIELDS.find((f) => fresh.errors[f])!;
+        refs.current[first]?.focus();
+        return;
+      }
+
+      setFailure(null);
+      const result = onSave(fresh.value);
+      if (typeof result === 'boolean') {
+        settle(result ? null : 'refused');
+        return;
+      }
+      if (mounted.current) setSaving(true);
+      void Promise.resolve(result).then(
+        (saved) => settle(saved === true ? null : 'refused'),
+        () => settle('unconfirmed'),
+      );
+    } catch {
+      settle('unconfirmed');
     }
-    if (!onSave(fresh.value)) setFailed(true);
   };
 
   return (
-    <Modal labelledBy="entry-title" className="sheet" onEscape={onCancel} paused={paused}>
-      <form noValidate onSubmit={submit}>
+    <Modal labelledBy="entry-title" className="sheet" onEscape={cancel} paused={paused}>
+      <form noValidate onSubmit={submit} aria-busy={saving || undefined}>
         <div className="sheet-head">
           <h2 id="entry-title">{editing ? 'Edit session' : 'Add session'}</h2>
-          <button type="button" className="text-button" onClick={onCancel}>Cancel</button>
+          <button type="button" className="text-button" aria-disabled={saving || undefined} onClick={cancel}>Cancel</button>
         </div>
         <p className="week-line">
           This week · {formatDuration(week)} of {formatDuration(goalMinutes)} · {percentText(week, goalMinutes)}
         </p>
-        {failed && (
+        {failure && (
           <p role="alert" className="form-error">
-            Your session could not be saved. Your entry is still here, so you can try again.
+            {failure === 'refused'
+              ? 'Your session could not be saved. Your entry is still here, so you can try again.'
+              : 'Tally could not confirm the save. Your entry is still here. Check whether it saved before trying again.'}
           </p>
         )}
 
         <Field_ id="entry-subject" label="Subject" error={errors.subject}>
           <input
             id="entry-subject" ref={(el) => { refs.current.subject = el; }} value={draft.subject} list="entry-subjects"
-            autoComplete="off" onChange={(e) => set({ subject: e.target.value })} {...describe('subject', 'entry-subject')}
+            autoComplete="off" readOnly={saving} onChange={(e) => set({ subject: e.target.value })} {...describe('subject', 'entry-subject')}
           />
           <datalist id="entry-subjects">
             {subjectSuggestions(sessions, today).map((name) => <option key={name} value={name} />)}
@@ -98,19 +149,19 @@ export function SessionForm({ sessions, goalMinutes, today, refreshToday, onSave
         <Field_ id="entry-topic" label="Topic (optional)" error={errors.topic}>
           <input
             id="entry-topic" ref={(el) => { refs.current.topic = el; }} value={draft.topic}
-            autoComplete="off" onChange={(e) => set({ topic: e.target.value })} {...describe('topic', 'entry-topic')}
+            autoComplete="off" readOnly={saving} onChange={(e) => set({ topic: e.target.value })} {...describe('topic', 'entry-topic')}
           />
         </Field_>
 
         <Field_ id="entry-minutes" label="Minutes studied" error={errors.minutes}>
           <input
             id="entry-minutes" ref={(el) => { refs.current.minutes = el; }} value={draft.minutes} inputMode="numeric"
-            autoComplete="off" onChange={(e) => set({ minutes: e.target.value })} {...describe('minutes', 'entry-minutes')}
+            autoComplete="off" readOnly={saving} onChange={(e) => set({ minutes: e.target.value })} {...describe('minutes', 'entry-minutes')}
           />
           <div className="presets" role="group" aria-label="Quick durations">
             {PRESETS.map((n) => (
               <button
-                key={n} type="button" className="preset" aria-label={`${n} minutes`}
+                key={n} type="button" className="preset" disabled={saving} aria-label={`${n} minutes`}
                 aria-pressed={draft.minutes === String(n)} onClick={() => set({ minutes: String(n) })}
               >
                 {n}
@@ -121,10 +172,10 @@ export function SessionForm({ sessions, goalMinutes, today, refreshToday, onSave
 
         <Field_ id="entry-date" label="Study date" error={errors.date}>
           <input
-            id="entry-date" ref={(el) => { refs.current.date = el; }} type="date" min="2000-01-01" max={today}
+            id="entry-date" ref={(el) => { refs.current.date = el; }} type="date" readOnly={saving} min="2000-01-01" max={today}
             onClick={(event) => {
               // The native indicator may already have consumed the activation.
-              if (navigator.userActivation?.isActive) event.currentTarget.showPicker?.();
+              if (!inFlight.current && navigator.userActivation?.isActive) event.currentTarget.showPicker?.();
             }}
             value={draft.date === 'invalid' ? '' : draft.date}
             onChange={(e) => set({ date: e.target.value || (e.target.validity.badInput ? 'invalid' : '') })}
@@ -138,7 +189,7 @@ export function SessionForm({ sessions, goalMinutes, today, refreshToday, onSave
             {RATINGS.map((n, i) => (
               <label key={n} className="rating">
                 <input
-                  type="radio" name="confidence" value={n} checked={draft.confidence === n}
+                  type="radio" name="confidence" value={n} checked={draft.confidence === n} disabled={saving}
                   ref={i === 0 ? (el) => { refs.current.confidence = el; } : undefined}
                   onChange={() => set({ confidence: n })}
                 />
@@ -151,8 +202,13 @@ export function SessionForm({ sessions, goalMinutes, today, refreshToday, onSave
         </fieldset>
 
         {projection && <p className="projection">After saving · {formatDuration(projection.minutes)} · {projection.percent}</p>}
-        <button type="submit" className="primary-button">{editing ? 'Save changes' : 'Save session'}</button>
+        <button type="submit" className="primary-button" aria-disabled={saving || undefined}>
+          {editing ? 'Save changes' : 'Save session'}
+        </button>
       </form>
+      <div aria-live="polite" aria-atomic="true">
+        {saving && <p className="week-line">Saving session…</p>}
+      </div>
     </Modal>
   );
 }
