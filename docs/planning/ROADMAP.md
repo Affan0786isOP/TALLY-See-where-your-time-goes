@@ -11,8 +11,8 @@ This is the agreed planning order. Feature lists are candidates until scoped in 
 | Version | Student outcome | Candidate scope | Evidence before release |
 | --- | --- | --- | --- |
 | 1.1.2 · on main at baseline | Review study progress | Sessions, goals, charts, confidence, reminders, history, streaks, exams and themes | [Change history](../../CHANGELOG.md) |
-| 1.2.0 · in progress | Understand Tally and open the app | Home, About, shared navigation, visual consistency and fictional examples | Verify returning users, storage isolation, both themes and app regressions. [Working plan](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/blob/9016d93964f997f042f100676bb8bfd3f413218c/docs/planning/v1.2.0-home-and-about.md) |
-| 1.3.0 · planning | Turn focused time into one accurate study record | [Focus timer](v1.3.0-focus-timer.md), recovery and explicit confirmation | Pass B2-01 through B2-13 plus existing entry and storage checks |
+| 1.2.0 · in progress | Understand Tally and open the app | Home, About, shared navigation, visual consistency and fictional examples | Verify returning users, storage isolation, both themes and app regressions. [Working plan](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/blob/669477c9eca1d487d19a434a315ccabc11b0cd88/docs/planning/v1.2.0-home-and-about.md) |
+| 1.3.0 · product decisions approved | Turn focused time into reviewed study records | [Focus timer](v1.3.0-focus-timer.md), recovery and explicit confirmation | Verify the merged v1.2.0 baseline, S0, B2, FT and V3 cases plus existing entry and storage checks |
 | 1.4.0 · proposed | Protect and move study records | JSON export and restore first, then consider CSV, printable reports, undo and offline installation | Round-trip records, preview conflicts, reject unsafe imports without loss and test offline updates |
 | 1.5.0 · proposed | Understand patterns over time | Period comparisons, heatmap, confidence trends, goal forecast and weekly reports | Reconcile with History across local date boundaries, empty weeks and edited sessions |
 | 1.6.0 · proposed | Choose the next useful task | Subject goals, exam planning, timetables, revision priority and spaced repetition | Explain each suggestion, allow overrides and test missed days |
@@ -31,3 +31,8 @@ This is the agreed planning order. Feature lists are candidates until scoped in 
 ## Maintaining this plan
 
 Record each approved decision in the corresponding release plan. Mark proposals, outstanding questions and test results separately. Reconcile this document with the current remote branch before implementation. Follow [CONTRIBUTING.md](../../CONTRIBUTING.md) for version branches and work commits. Keep ongoing v1.2.0 changes isolated. No release, merge or deployment is authorised by this file.
+
+## Review checkpoint · 19 December 2026
+
+- **v1.2.0** · [Remote handoff at 669477c](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/blob/669477c9eca1d487d19a434a315ccabc11b0cd88/docs/planning/v1.2.0-handoff.md). Home, About, shared navigation, app styling and 20 screenshots are on the version branch. The handoff records local results, not hosted CI. The [continuous Home plan](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/blob/669477c9eca1d487d19a434a315ccabc11b0cd88/docs/planning/v1.2.0-home-and-about.md#home) follows that implementation. Resume with the opening-to-week transition prototype in both themes and compare it with the current build. About needs separate visual review. Check for newer remote and unpushed local work before resuming.
+- **v1.3.0** · [All eight product decisions](v1.3.0-focus-timer.md#affan-decisions) and the [approved mobile dark reference](../assets/references/v1.3.0/pomodoro-mobile-dark.png) are recorded. Other references, the T3 bundle and execution evidence remain outstanding. The [independent audit](v1.3.0-claude-audit.md) preserves earlier recommendations for context.
