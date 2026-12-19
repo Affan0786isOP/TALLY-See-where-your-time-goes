@@ -41,8 +41,15 @@ Both independent browser runs passed every assertion (12 samples per run, includ
 
 Restoring a highly concentrated dense history repeatedly created a roughly two-second browser task under this stress setup. The control shows noticeable host/run variance too. This justifies diagnosing the dense path, not treating these numbers as a phone benchmark or a regression against a prior release.
 
-## Diagnostic follow-up (not run)
+## Diagnostic follow-up: dense restoration is layout-heavy
 
-Use the same static build and fixture in a separate local diagnostic run, one measured 61-row and one dense interaction after warm-up. Start CDP tracing only after filtering and settling; record the renderer main thread with `devtools.timeline,blink.user_timing` and narrow the view using test-only `performance.mark` calls at click capture, observed restoration, and second animation frame. Compare exclusive scripting to style/layout/paint within the marked slice; do not sum nested events or compare trace-on latency to the trace-off baseline. Add a separate CPU profile only if the trace shows scripting dominates but cannot identify whether sorting or rendering is responsible. Neither trace is INP.
+A separate local DevTools trace used the same compiled build, 320×640 Chromium fixture and artificial CPU setting. After warming each case, capture only the click through the second animation frame with native timeline timestamps. Sort renderer main-thread intervals and assign nested time exclusively rather than summing it twice. Do not compare trace-on milliseconds directly to the untraced benchmark.
 
-A DOM-bound candidate would temporarily render a bounded range with explicit accessible access to older rows. Benchmark that separately and require total/search/export correctness, stable newest-first order, exact keyboard focus, and access to every stored row. No such product change was made.
+| Fixture | Style/layout/prepaint/hit testing | Script/events | Paint/layers | Other |
+| --- | ---: | ---: | ---: | ---: |
+| 61 rows | ~60 ms (52%) | ~33 ms | ~8 ms | Remaining interval |
+| 1,499 rows | ~1,499 ms (80%) | ~318 ms (17%) | ~13 ms | ~18 ms garbage collection, ~22 ms untraced |
+
+A separate first trace, restricted to the click dispatch itself, saw about 842 ms of style/layout out of 1,327 ms. The marked trace showed a single ~992 ms full-document layout with roughly 45,000 dirty layout objects. Both traced fixtures satisfied the row, focus, totals and unchanged-data assertions. The trace does not attribute the cost to a source line or prove that SVG drawing, a particular element, or filter math is responsible. It is not real-phone or INP evidence.
+
+Try one semantics-preserving change first: reduce the decorative confidence icon's node count while preserving all visible dots, text labels, ordered rows and record controls. Compare against the trace-off baseline; keep only a repeatable gain without regression. Bounded rendering is a separate product decision because browser Find and assistive technology may not see unrendered rows. No pagination or virtualizer is implied.
