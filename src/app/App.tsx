@@ -1,6 +1,7 @@
 import { type ComponentType, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { type Entry } from '../domain/entry';
+import { isExam, parseExams, type Exam } from '../domain/exam';
 import { hasConflict, isSession, type Session } from '../domain/session';
 import { formatDuration, weekMinutes } from '../domain/week';
 import type { PeriodComparisonSource } from '../domain/periodComparison';
@@ -28,6 +29,9 @@ type GuardedChangeSession = (intent: Readonly<GuardedChange>) => Promise<Guarded
 type GuardedGoal = (intent: Readonly<{ previous: number; next: number }>) => Promise<
   { status: 'committed'; goalMinutes: number } | { status: 'refused' }
 >;
+type GuardedAddExam = (intent: Readonly<Exam>) => Promise<
+  { status: 'committed'; exams: readonly Exam[] } | { status: 'refused' }
+>;
 
 function exactSession(left: Session, right: Session) {
   return left.id === right.id && left.createdAt === right.createdAt && left.studyDate === right.studyDate
@@ -47,7 +51,7 @@ function guardedSnapshot(value: unknown, required: readonly Session[]): Session[
   return rows.map(row => ({ ...row }));
 }
 
-export function App({ storage = shellStorage, now = realNow, guardedAddSession, guardedChangeSession, guardedGoal, focusFixture }: {
+export function App({ storage = shellStorage, now = realNow, guardedAddSession, guardedChangeSession, guardedGoal, guardedAddExam, focusFixture }: {
   storage?: ShellStorage;
   now?: () => Date;
   // Experimental injection used by isolated tests only. The real boot path supplies no writer.
@@ -55,6 +59,7 @@ export function App({ storage = shellStorage, now = realNow, guardedAddSession, 
   guardedAddSession?: GuardedAddSession;
   guardedChangeSession?: GuardedChangeSession;
   guardedGoal?: GuardedGoal;
+  guardedAddExam?: GuardedAddExam;
   // Mount-time injection for an isolated fixture only; default boot never supplies it.
   // The surface owns its H1. No route flag or saved preference enables it.
   focusFixture?: ComponentType;
@@ -94,7 +99,7 @@ export function App({ storage = shellStorage, now = realNow, guardedAddSession, 
   }, [home, route]);
 
   return home ? <Home route={route} storage={storage} /> :
-    <StudyApp storage={storage} now={now} route={route} guardRef={guardRef} guardedAddSession={guardedAddSession} guardedChangeSession={guardedChangeSession} guardedGoal={guardedGoal}
+    <StudyApp storage={storage} now={now} route={route} guardRef={guardRef} guardedAddSession={guardedAddSession} guardedChangeSession={guardedChangeSession} guardedGoal={guardedGoal} guardedAddExam={guardedAddExam}
       observedPeerChange={observedConflictStorage === storage} comparisonPeerChange={comparisonInvalidStorage === storage} FocusFixture={FocusFixture} availableRoutes={availableRoutes} />;
 }
 
@@ -122,7 +127,7 @@ function useComparisonRead(storage: ShellStorage, sessions: readonly Session[], 
     : { kind: 'unavailable' };
 }
 
-function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedChangeSession, guardedGoal, observedPeerChange, comparisonPeerChange, FocusFixture, availableRoutes }: {
+function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedChangeSession, guardedGoal, guardedAddExam, observedPeerChange, comparisonPeerChange, FocusFixture, availableRoutes }: {
   storage: ShellStorage;
   now: () => Date;
   route: Route;
@@ -132,6 +137,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
   guardedAddSession?: GuardedAddSession;
   guardedChangeSession?: GuardedChangeSession;
   guardedGoal?: GuardedGoal;
+  guardedAddExam?: GuardedAddExam;
   FocusFixture?: ComponentType;
   availableRoutes: readonly Route[];
 }) {
@@ -163,14 +169,22 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
   const guardedEditor = useRef<symbol | null>(null);
   const guardedPending = useRef<symbol | null>(null);
   const guardedUnconfirmed = useRef<symbol | null>(null);
-  const authority = useRef({ storage, route, guardedAddSession, guardedChangeSession, guardedGoal });
+  const authority = useRef({ storage, route, guardedAddSession, guardedChangeSession, guardedGoal, guardedAddExam });
   const editorAuthority = useRef<typeof authority.current | null>(null);
-  useLayoutEffect(() => { authority.current = { storage, route, guardedAddSession, guardedChangeSession, guardedGoal }; }, [storage, route, guardedAddSession, guardedChangeSession, guardedGoal]);
+  const examAddScope = useRef<{ context: typeof authority.current; marker: symbol; unconfirmed: boolean } | null>(null);
+  const changeExamEditor = useCallback((mode: ExamMode | null) => {
+    const context = authority.current;
+    examAddScope.current = mode === 'add' && context.guardedAddExam
+      ? { context, marker: Symbol('guarded exam add editor'), unconfirmed: false } : null;
+    setExamMode(mode);
+  }, []);
+  useLayoutEffect(() => { authority.current = { storage, route, guardedAddSession, guardedChangeSession, guardedGoal, guardedAddExam }; }, [storage, route, guardedAddSession, guardedChangeSession, guardedGoal, guardedAddExam]);
   useLayoutEffect(() => () => {
     guardedEditor.current = null;
     editorAuthority.current = null;
     guardedPending.current = null;
     guardedUnconfirmed.current = null;
+    examAddScope.current = null;
   }, []);
   const examForm = examMode === 'add' || examMode === 'edit';
   useEffect(() => { open.current = entryOpen || goalOpen || examForm; }, [entryOpen, goalOpen, examForm]);
@@ -185,7 +199,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
     setInitialSubject(undefined);
     setEntryOpen(false);
     setGoalOpen(false);
-    if (examMode) { setExamMode(null); setToolsKey((k) => k + 1); }
+    if (examMode) { changeExamEditor(null); setToolsKey((k) => k + 1); }
   };
 
   const previousStudyRoute = useRef(route);
@@ -214,12 +228,12 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
     return () => { guardRef.current = null; };
   });
   const {
-    resolved, choose, sessions, goalMinutes, saveSessions, publishGuardedSessions, saveGoal, publishGuardedGoal, exams, saveExams, examsReadable, loadFailed, studyWritable, csvReadable, csvGuard, notices,
+    resolved, choose, sessions, goalMinutes, saveSessions, publishGuardedSessions, saveGoal, publishGuardedGoal, exams, saveExams, publishGuardedExams, examsReadable, loadFailed, studyWritable, csvReadable, csvGuard, notices,
     sampleBlock, loadSample, clearData, backupPending, retryBackup, comparisonReadEpoch,
   } = useShell(storage);
   const partialSessionRecovery = loadFailed && sessions.length > 0;
   const comparison = useComparisonRead(storage, sessions,
-    route === 'dashboard' && !guardedAddSession && !guardedChangeSession && !guardedGoal && !comparisonPeerChange && studyWritable && !loadFailed && !backupPending, comparisonReadEpoch);
+    route === 'dashboard' && !guardedAddSession && !guardedChangeSession && !guardedGoal && !guardedAddExam && !comparisonPeerChange && studyWritable && !loadFailed && !backupPending, comparisonReadEpoch);
   // Export availability does not authorize a write.
   const canLogRevision = studyWritable && !observedPeerChange
     && window.isSecureContext && typeof crypto.randomUUID === 'function';
@@ -307,6 +321,34 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
     if (!saveGoal(goal)) return false;
     showGoal(goal);
     return true;
+  };
+  const saveGuardedExam = async (exam: Exam) => {
+    if (guardedPending.current !== null) return false;
+    const scope = examAddScope.current;
+    if (!scope || scope.unconfirmed || scope.context !== authority.current || !scope.context.guardedAddExam || !isExam(exam)) {
+      throw new Error('Guarded exam addition is unavailable for this editor.');
+    }
+    guardedPending.current = scope.marker;
+    try {
+      const result = await scope.context.guardedAddExam(Object.freeze({ ...exam }));
+      if (examAddScope.current !== scope) return false;
+      if (scope.context !== authority.current) throw new Error('This editor is no longer current.');
+      if (result.status === 'refused') return false;
+      const rows = result.status === 'committed' ? parseExams(result.exams) : null;
+      const required = [...exams, exam];
+      if (!rows || rows.length !== required.length || new Set(rows.map(row => row.id.toLowerCase())).size !== rows.length
+        || !required.every(item => rows.some(row => row.id === item.id && row.name === item.name
+          && row.subject === item.subject && row.examDate === item.examDate))) {
+        throw new Error('The committed exam list could not be verified.');
+      }
+      publishGuardedExams(rows.map(row => ({ ...row })));
+      return true;
+    } catch (error) {
+      if (examAddScope.current === scope) scope.unconfirmed = true;
+      throw error;
+    } finally {
+      if (guardedPending.current === scope.marker) guardedPending.current = null;
+    }
   };
   const openAdd = (subject?: string) => {
     if (guardedPending.current !== null) return;
@@ -541,8 +583,8 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
           />
         )}
         {route === 'study-tools' && (
-          <StudyTools key={`tools-${epoch}-${toolsKey}`} exams={exams} readable={examsReadable} today={today} onSave={saveExams} paused={exit !== null}
-            onEditor={setExamMode} onDirtyChange={onDirtyChange} onHold={onHold}
+          <StudyTools key={`tools-${epoch}-${toolsKey}`} exams={exams} readable={examsReadable} today={today} onSave={saveExams} onGuardedAdd={guardedAddExam ? saveGuardedExam : undefined} paused={exit !== null}
+            onEditor={changeExamEditor} onDirtyChange={onDirtyChange} onHold={onHold}
           />
         )}
         <History

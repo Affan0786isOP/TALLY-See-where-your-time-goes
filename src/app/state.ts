@@ -190,6 +190,12 @@ export function useShell(storage: ShellStorage) {
     [initial.notice, storage],
   );
 
+  // The isolated Add exam path has already verified its persisted list.
+  function publishGuardedExams(next: Exam[]) {
+    setWriteNotice(null);
+    setExams(next);
+  }
+
   const saveExams = useCallback(
     (next: Exam[]) => {
       if (!storage.saveExams?.(next)) {
@@ -241,7 +247,7 @@ export function useShell(storage: ShellStorage) {
   }
 
   return {
-    pref, resolved, choose, sessions, goalMinutes, saveSessions, publishGuardedSessions, saveGoal, publishGuardedGoal, exams, saveExams,
+    pref, resolved, choose, sessions, goalMinutes, saveSessions, publishGuardedSessions, saveGoal, publishGuardedGoal, exams, saveExams, publishGuardedExams,
     examsReadable: snapshot.examsReadable ?? true,
     sampleBlock, loadSample, clearData, retryBackup, comparisonReadEpoch, backupPending: snapshot.backupPending ?? false,
     loadFailed: initial.loadFailed ?? false,

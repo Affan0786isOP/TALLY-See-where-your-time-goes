@@ -1,0 +1,7 @@
+# Atomic study authority through real Add exam (QA only)
+
+Study Tools can accept a separate optional async Add contract for one validated exam, not the normal whole-list callback. The app supplies no callback on its default entry point; ordinary Add/Edit/Delete still use the previous synchronous writer. No persistent database or new library is imported by App. The candidate copies no real records and does not activate a writer for any route by default.
+
+Two real Add exam forms open on a fictional separate IndexedDB profile and the same verified revision. The test barrier holds both saves before mutation, with no early success and no pending Escape dismissal. One durable `add-exam` command commits and is read back by exact token, operation and revision. The UI accepts only an exact valid list that includes the submitted exam and preserves all shown exams. The stale loser retains name, subject and date fields unmodified; retrying its original open stamp cannot overwrite the winner. A fresh tab verifies the winning exam and prior baseline; legacy sentinels, the fictionally seeded session/goal/theme and default-write counters remain unchanged.
+
+Run `npx playwright test --config tests/qa/exam-editor-authority.config.ts --workers 1`. Edit/Delete exam still lack separate real-editor async commands and peer-aware identity proofs. Application rollout and physical/assistive-technology checks are not established by this fixture.
