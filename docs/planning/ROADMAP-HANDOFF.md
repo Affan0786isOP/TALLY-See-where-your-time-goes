@@ -54,3 +54,5 @@ Parent 515cf9606b89b32fcc82bffd9f5f048e029eab7f. V17-001 through V17-003 verifie
 Parent ee8c1f4b7c2401c55d2b41557f2cb5ce094ff476. V15-002 and V16-002 verified on three engines. Undo after importing an older pending review restored History exactly once. Continue V17-004 reminders, F-004 launch destinations and F-009 selection.
 
 V17-004 complete on parent ec641a40f62192f4e188db76e6fecd0c5e79b96c. Continue with reset fault injection, Focus destination and subject keyboard cases. Original profile and release gates remain open.
+
+Parent 0bb76ed3651e0e437b18ca730668f49baa9a24fd. F-004 and F-009 verified on three engines. Next finish F-013 keyboard returns, F-014 and F-015 audio and permission cases and F-006/007 confirmation abort.

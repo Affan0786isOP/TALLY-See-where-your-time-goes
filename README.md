@@ -21,7 +21,7 @@ Log a study session, see where the last seven days went and decide what to revis
 | Running and testing TALLY | [Local setup](#run-locally) · [Verification](#verify) · [Privacy](#privacy-and-limitations) |
 | Following development | [Version history](HISTORY.md) · [Changelog](CHANGELOG.md) · [Branch conventions](CONTRIBUTING.md) · [Roadmap](docs/planning/ROADMAP.md) |
 
-**v1.3.0** · [Changes](CHANGELOG.md) · [Verification and remaining work](docs/planning/roadmap-sprint-evening-wave.md)
+**Unreleased roadmap branch** · [Changes](CHANGELOG.md) · [Verification](docs/planning/ROADMAP-VERIFY.md) · [Remaining work](docs/planning/ROADMAP-PROGRESS.md)
 
 ## Try it in 60 seconds
 
@@ -52,7 +52,15 @@ Scroll past 40 pixels to shrink the header into a floating bar. Scroll back to 4
 
 ## What changed in v1.3.0
 
-This branch builds on the [v1.2.1 source baseline](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/tree/24e5a4f3eef8b551018aec0ab643b629047e5dfb). Dashboard now shows two seven-day periods and daily totals. The update also adds CSV export and a manual **Log study** shortcut for the first due revision subject. The shortcut only prefills the subject; nothing is saved until you submit. The separate profile now includes Focus. Restore and Undo are available for the separate profile on this unreleased branch. See the [branch checkpoint](docs/planning/roadmap-sprint-checkpoint.md) and [local evidence](docs/planning/roadmap-sprint-review.md) for the exact checks and open gates. This is not evidence of a hosted release or an IAIB submission.
+The v1.3.0 Dashboard added two seven-day periods, daily totals, CSV export and a **Log study** shortcut for the first due revision subject. The shortcut prefills the subject. You decide when to save.
+
+## Trying the unreleased branch
+
+Use **Local profiles** on Dashboard to review a separate copy. The original stays in this browser. Changes in the two profiles do not sync. Use fictional data when testing recovery.
+
+- **Start focus** begins a 25-minute countdown. You can change the start view in Focus settings. A finished timer counts only after you review it and choose **Save to History**.
+- Under **Study tools**, open **Preferences** to change layout, theme, reminders or display formats. **Reset appearance** keeps the other choices and study records.
+- Under **Your data**, download a JSON backup before replacing records. Keep the file private. It includes pending reviews and excludes running and paused timers. Check the preview before confirming a restore. Undo ends after seven days or at the next qualifying edit. A storage estimate cannot guarantee that the browser will accept a write.
 
 ### Export study sessions
 

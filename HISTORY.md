@@ -2,6 +2,8 @@
 
 ## v1.4.0-roadmap-completion (unreleased)
 
+The branch carries forward the v1.3.1 navigation fix. The selected profile supports appearance reset, configurable revision reminders and matching exam details for verified study records.
+
 Restore now reports session validation errors before replacement and checks that Undo can preserve pending reviews.
 
 Pomodoro changes can take effect next cycle or at the next eligible focus round. The selected profile keeps timing preferences and pinned routines through JSON backup, restore and Undo.

@@ -2,6 +2,7 @@
 
 ## Unreleased · roadmap completion
 
+- Return keyboard focus to the Fullscreen button after exiting Focus fullscreen, including after a Dashboard start.
 - Announce the closest matching exam on the revision action and hide it when study data cannot be verified. Show numeric activity dates once.
 - Keep the same primary navigation order across public and study pages as in v1.3.1.
 - Protect Undo copies from older selected-profile writers until Undo ends.

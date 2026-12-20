@@ -1,6 +1,6 @@
 # Roadmap completion ledger
 
-Baseline credit was 12/118 (10.2%). Selected profile integration, backup persistence, reviewed exploration proposals in-app guidance and optional private progress bring this to 52/118 (44.1%) including the DP case mapping and capacity projection. Guarded writer credit applies to the explicitly selected profile. The original workspace remains separate and lacks transaction protection. IA-02 includes Chromium desktop restart F2-05, F2-07 and F3-11. Recheck all completed rows after integration.
+Baseline credit was 12/118 (10.2%). Selected profile integration, backup persistence, reviewed exploration proposals in-app guidance and optional private progress bring this to 54/118 (45.8%) including the DP case mapping and capacity projection. Guarded writer credit applies to the explicitly selected profile. The original workspace remains separate and lacks transaction protection. IA-02 includes Chromium desktop restart F2-05, F2-07 and F3-11. Recheck all completed rows after integration.
 
 Run `node scripts/check-roadmap.mjs` to count the five requirement tables and detect duplicate IDs, missing fields and unknown statuses.
 

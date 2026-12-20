@@ -67,7 +67,6 @@ export function FocusSurface({ controller, review, count, newTimer, presets, man
   const button = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);
   const workspaceRef = useRef<HTMLDivElement>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
   const nativeFullscreenRef = useRef(false);
   const wasExpandedRef = useRef(false);
   useEffect(() => {
@@ -123,17 +122,14 @@ export function FocusSurface({ controller, review, count, newTimer, presets, man
   }, [expanded]);
 
   useEffect(() => {
-    if (wasExpandedRef.current && !expanded) {
-      const target = previousFocusRef.current;
-      previousFocusRef.current = null;
-      if (target?.isConnected) {
-        target.focus({ preventScroll: true });
-      } else {
-        workspaceRef.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
-      }
+    if (wasExpandedRef.current && !expanded && !panel) {
+      // Dashboard auto-entry has no local opener. Wait for the toggle to be enabled.
+      if (controller.busy) return;
+      workspaceRef.current?.querySelector<HTMLButtonElement>('.focus-workspace__top-controls button')
+        ?.focus({ preventScroll: true });
     }
     wasExpandedRef.current = expanded;
-  }, [expanded]);
+  }, [expanded, controller.busy, panel]);
 
   const { run, pending, projection } = controller;
   const liveMode = run?.config.mode ?? controller.pendingMode ?? mode;
@@ -214,7 +210,6 @@ export function FocusSurface({ controller, review, count, newTimer, presets, man
       case 'presets': if (!pending) openPanel('presets'); break;
       case 'review': case 'pending-reviews': if (expanded) exitFullscreen(); openPanel('review'); break;
       case 'fullscreen': {
-        previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         setFullscreenNotice(undefined);
         const target = workspaceRef.current;
         if (!target || document.fullscreenEnabled === false || typeof target.requestFullscreen !== 'function') {
