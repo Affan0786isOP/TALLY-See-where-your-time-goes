@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   base: process.env.VITE_BASE ?? '/',
+  optimizeDeps: { include: ['visi-react'] },
   plugins: [react()],
   test: {
     environment: 'jsdom',
@@ -11,8 +12,6 @@ export default defineConfig({
     setupFiles: ['./tests/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.{ts,tsx}'],
     exclude: ['tests/e2e/**', 'node_modules/**', 'dist/**'],
-    env: {
-      TZ: 'Asia/Kolkata',
-    },
+    env: { TZ: 'Asia/Kolkata' },
   },
 });

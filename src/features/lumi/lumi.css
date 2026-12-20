@@ -1,0 +1,16 @@
+.lumi { grid-column: 1/-1; margin-top: var(--space-4); border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+.lumi summary { cursor: pointer; padding: 16px 0; font-weight: 600; }
+.lumi-face { display: inline-block; border: 1px solid; border-radius: 50%; padding: 0 5px; letter-spacing: 2px; }
+.lumi[open] .lumi-face { transform: rotate(-12deg); }
+.lumi-coach { display: grid; gap: 14px; padding-bottom: 16px; min-width: 0; }
+.lumi-topics { display: flex; flex-wrap: wrap; gap: 8px; }
+.lumi-topics button, .lumi select, .lumi input { color: inherit; font: inherit; background: transparent; border: 1px solid var(--line); border-radius: 12px; min-height: 44px; padding: 8px 12px; }
+.lumi-topics button[aria-pressed=true] { border-color: currentColor; font-weight: 700; }
+.lumi input { display: block; width: 100%; box-sizing: border-box; margin-top: 6px; }
+.lumi form { min-width: 0; }
+.lumi-answer { border-inline-start: 3px solid currentColor; padding-inline-start: 14px; }
+.lumi p { margin: 6px 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .lumi-face { transition: transform .2s; }
+}
+.lumi-avatar { width: 100px; height: 100px; justify-self: center; pointer-events: none; }

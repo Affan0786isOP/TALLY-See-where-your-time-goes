@@ -54,7 +54,7 @@
   border-radius: 20px;
   text-align: center;
 }
-.first-study svg { width: 100px; height: auto; margin-bottom: 12px; }
+.first-study img { width: 100px; height: auto; margin-bottom: 12px; }
 .first-study p { color: var(--color-secondary); margin: 6px 0 18px; }
 .first-study .text-button { margin-top: 4px; }
 .first-study button { max-width: 100%; white-space: normal; }

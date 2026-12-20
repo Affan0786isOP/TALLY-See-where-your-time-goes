@@ -207,7 +207,9 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
   const examForm = examMode === 'add' || examMode === 'edit';
   useEffect(() => { open.current = entryOpen || goalOpen || examForm; }, [entryOpen, goalOpen, examForm]);
 
+  const coachOpener = useRef(false);
   const closeEditor = () => {
+    coachOpener.current = false;
     dirty.current = false;
     open.current = false;
     guardedEditor.current = null;
@@ -279,7 +281,12 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
   const onHold = useCallback((proceed: () => void) => setExit(() => proceed), []);
   const closeEntry = () => {
     const id = editing?.id;
+    const fromCoach = coachOpener.current;
     flushSync(closeEditor);
+    if (fromCoach) {
+      (document.getElementById('lumi-entry') ?? document.querySelector<HTMLElement>('main h1'))?.focus();
+      return;
+    }
     if (initialSubject !== undefined) {
       const opener = document.getElementById('log-revision');
       // A save can clear this reminder; a peer change can hide its action.
@@ -629,6 +636,10 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
             sessions={sessions} exams={exams} goalMinutes={goalMinutes} today={today} unavailable={loadFailed && sessions.length === 0} csvReadable={csvReadable} csvGuard={csvGuard}
             onAdd={canLogSession ? startAdd : undefined}
             onEditGoal={openGoal}
+            onCoachLog={canLogSession && examsReadable ? subject => {
+              coachOpener.current = true;
+              openAdd(subject);
+            } : undefined}
             onLogRevision={canLogSession ? openAdd : undefined}
             data={{
               separateProfile: !!storage.profileSummary, Backup: storage.Backup,

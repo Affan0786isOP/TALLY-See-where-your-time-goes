@@ -1,3 +1,6 @@
+import weekArt from './week-art.svg?no-inline';
+import firstStudy from './first-study.svg?no-inline';
+import { Lumi } from '../lumi/Lumi';
 import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import { type Exam, countdownLabel, daysUntil, nextExam } from '../../domain/exam';
 import type { DateFormat, DurationFormat, PreferencesData } from '../../domain/preferences';
@@ -36,6 +39,7 @@ type Props = {
   formats?: PreferencesData['formats'];
   onAdd?: () => void;
   onEditGoal: () => void;
+  onCoachLog?: (subject?: string) => void;
   onLogRevision?: (subject: string) => void;
   data: DataProps;
 };
@@ -193,7 +197,7 @@ function DataControls({
   );
 }
 
-export function Dashboard({ verifiedExams, revisionDays, streak: override, sessions, exams = [], goalMinutes, today, unavailable, partialSessionRecovery = false, comparison, csvReadable = !unavailable, csvGuard, paused = false, formats, onAdd, onEditGoal, onLogRevision, data }: Props) {
+export function Dashboard({ verifiedExams, revisionDays, streak: override, sessions, exams = [], goalMinutes, today, unavailable, partialSessionRecovery = false, comparison, csvReadable = !unavailable, csvGuard, paused = false, formats, onAdd, onEditGoal, onLogRevision, onCoachLog, data }: Props) {
   const fmt = useMemo(() => makeFormatters(formats?.date, formats?.duration), [formats?.date, formats?.duration]);
   const studied = weekMinutes(sessions, today);
   const feedback = goalFeedback(studied, goalMinutes, formats && formats.duration !== 'compact' ? fmt.minutes : undefined);
@@ -235,17 +239,7 @@ export function Dashboard({ verifiedExams, revisionDays, streak: override, sessi
       <div className="sr-only" data-testid="dashboard-feedback-announcement" aria-live="polite" aria-atomic="true">{announcement}</div>
       {fresh && (
         <section className="first-study" aria-labelledby="start-title">
-          <svg viewBox="0 0 116 88" width="116" height="88" fill="none" aria-hidden="true">
-            <circle cx="58" cy="44" r="41" fill="#B6B5FF" opacity=".26" />
-            <g stroke="#191931" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <path fill="#B6B5FF" d="M9 24h98v50H9z"/>
-              <path fill="#F4F3FF" d="M58 71Q40 61 14 67V17Q41 11 58 22Q75 11 102 17V67Q76 61 58 71ZM58 22v49"/>
-              <path d="M24 31q12-2 23 2M24 41q12-2 23 2M24 51q9-2 15 1" stroke="#8385A6"/>
-              <path d="m70 42 7 7 15-19" stroke="#5551B5" strokeWidth="5"/>
-              <path fill="#FFACC1" d="M86 15v24l6-5 6 5V15Z" transform="translate(-21 3) scale(1 .85)"/>
-            </g>
-            <path fill="currentColor" d="m13 1 2 6 6 2-6 2-2 6-2-6-6-2 6-2zm91 6 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/>
-          </svg>
+          <img src={firstStudy} width="116" height="88" alt="" />
           <h2 id="start-title">Let’s get studying.</h2>
           <p>Log your first session to see your progress.</p>
           {onAdd && <button type="button" className="primary-button" onClick={onAdd}>Add your first session</button>}
@@ -254,25 +248,7 @@ export function Dashboard({ verifiedExams, revisionDays, streak: override, sessi
         </section>
       )}
       <section className="goal-card" aria-labelledby="week-title">
-        <svg className="week-art" viewBox="0 0 220 138" fill="none" aria-hidden="true">
-          <circle cx="128" cy="68" r="61" fill="#51527B" />
-          <g stroke="#191931" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
-            <path fill="#B6B5FF" d="M26 100h147v25H26a12.5 12.5 0 0 1 0-25Z" />
-            <path fill="#F4F3FF" d="M173 105H28a7.5 7.5 0 0 0 0 15h145" />
-            <path fill="#FFACC1" d="M45 74h136a13 13 0 0 1 0 26H45Z" />
-            <path fill="#F4F3FF" d="M45 79h133a8 8 0 0 1 0 16H45" />
-            <path fill="#993851" d="M148 85h13v25l-6-6-7 6Z" />
-            <g transform="rotate(-9 30 62)">
-              <path fill="#E0E2F3" d="M40 44h100v30H40a15 15 0 0 1 0-30Z" />
-              <path fill="#F4F3FF" d="M140 50H42a9 9 0 0 0 0 18h98" />
-              <path d="M48 59h80" stroke="#8385A6" strokeWidth="2" />
-            </g>
-            <path fill="#FFACC1" d="m153 66 33-54q4-6 10-2l3 2q5 3 2 9l-34 54-18 11Z" />
-            <path fill="#F4F3FF" d="m153 66 14 9-18 11Z" />
-            <path d="m183 18 15 9m-18-4 15 9m-41 45 4 3" />
-          </g>
-          <path fill="#F4F3FF" d="m49 9 3 10 10 3-10 3-3 10-3-10-10-3 10-3zm151 41 2 7 7 2-7 2-2 7-2-7-7-2 7-2zM87 1l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" />
-        </svg>
+        <img className="week-art" src={weekArt} alt="" />
         <div className="section-head">
           <div>
             <h2 id="week-title" tabIndex={-1}>Your week</h2>
@@ -340,6 +316,10 @@ export function Dashboard({ verifiedExams, revisionDays, streak: override, sessi
         </section>}
       </div>}
 
+      {confirmedSessions && verifiedExams && csvReadable && onCoachLog && (
+        <Lumi due={due[0]} lowest={lowest[0]} studied={studied} goal={goalMinutes}
+          exam={upcoming} longDate={fmt.longDate} minutes={fmt.minutes} onLog={onCoachLog} />
+      )}
       {upcoming && (
         <section className="next-exam" aria-labelledby="next-exam-title">
           <div className="section-head">
