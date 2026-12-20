@@ -64,6 +64,15 @@ test('8B keyboard rehearsal from sample load through refresh', async ({ page }) 
   await type('Minutes studied', '45');
   await button('Save changes');
   await expect(rows.first()).toContainText('45 min');
+  await go('Dashboard');
+  await expect(week).toContainText('3 h 45 min');
+  await expect(week).toContainText('37%');
+  await expect(week).toContainText('6 h 15 min short');
+  await expect(page.locator('details.subject-row > summary').filter({ hasText: 'Science' })).toContainText('1 h 45 min');
+  await expect(page.locator('.weakest')).toContainText(/Science.*1\/5/);
+  await expect(reminder).toHaveCount(0);
+  await go('History');
+  await expect(rows).toHaveCount(2);
   await activate(rows.first().getByRole('button', { name: /^More actions/ }));
   await button('Delete session');
   await expect(page.getByRole('button', { name: 'Keep session' })).toBeFocused();

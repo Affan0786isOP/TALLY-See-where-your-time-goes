@@ -5,7 +5,7 @@ import './session-csv.css';
 
 export const CSV_UNAVAILABLE = "CSV export is unavailable because TALLY can't verify all saved sessions.";
 
-export type CsvGuard = { reloadNeeded: boolean; check: () => boolean };
+export type CsvGuard = { reloadNeeded: boolean; check: () => boolean; verify?: () => Promise<boolean> };
 
 type Props = {
   guard?: CsvGuard;
@@ -38,16 +38,24 @@ export function SessionCsvExport({ rows, filtered, invalid = false, guard }: Pro
     ? `Export ${rows.length} matching ${noun} as CSV`
     : `Export all ${rows.length} ${noun} as CSV`;
 
-  const download = () => {
+  const [checking, setChecking] = useState(false);
+  const download = async () => {
     if (invalid || rows.length === 0 || (guard && !guard.check())) return;
     try {
+      if (guard?.verify) {
+        setChecking(true);
+        if (!await guard.verify() || !guard.check()) {
+          setResult({ kind: 'failed' });
+          return;
+        }
+      }
       const csv = createSessionsCsv(rows, filtered ? 'filtered' : 'all', new Date());
       if (!csv) return;
       requestLocalDownload(csv.filename, csv.text);
       setResult({ kind: 'requested', filename: csv.filename });
     } catch {
       setResult({ kind: 'failed' });
-    }
+    } finally { if (guard?.verify) setChecking(false); }
   };
 
   return (
@@ -55,7 +63,7 @@ export function SessionCsvExport({ rows, filtered, invalid = false, guard }: Pro
       <button
         type="button"
         className="text-button"
-        disabled={invalid || rows.length === 0 || guard?.reloadNeeded}
+        disabled={checking || invalid || rows.length === 0 || guard?.reloadNeeded}
         aria-describedby={noteId}
         onClick={download}
       >

@@ -1,0 +1,53 @@
+.study-plan {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--space-4);
+  overflow-wrap: anywhere;
+  color: var(--color-ink);
+}
+
+.study-plan :where(h2, h3, p, ul, fieldset, legend) { margin: 0; }
+.study-plan h2 { font-size: var(--text-section-size); line-height: var(--text-section-lh); }
+.study-plan h3 { font-size: var(--text-body-size); line-height: var(--text-body-lh); }
+
+.study-plan-feedback p:empty { display: none; }
+
+.study-plan-sections {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--space-4);
+  padding: 0;
+  border: 0;
+}
+
+.study-plan-section {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-surface);
+}
+
+.study-plan-list { display: grid; gap: var(--space-3); padding: 0; list-style: none; }
+
+.study-plan-row {
+  display: grid;
+  gap: var(--space-2);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
+}
+
+/* Overdue state is carried by the text; the border is a secondary cue. */
+.study-plan-due { font-weight: 600; }
+
+.study-plan-form,
+.study-plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-2) var(--space-3);
+}
+
+.study-plan progress { inline-size: 100%; max-inline-size: 320px; accent-color: var(--color-primary); }
+.study-plan summary { min-block-size: var(--target-min); display: flex; align-items: center; cursor: pointer; }

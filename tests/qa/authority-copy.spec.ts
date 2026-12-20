@@ -39,12 +39,17 @@ test('explicit one-time confirmation has an exact fresh source check and fresh a
   await open(page);
   await seed(page);
   const raw = (await state(page)).raw;
+  const destinationExists = () => page.evaluate(async () =>
+    (await indexedDB.databases()).some(db => db.name === 'tally.qa.study-authority.isolated-explicit-copy'));
+  expect(await destinationExists()).toBe(false);
   const intended = await preview(page);
   expect(intended).toMatchObject({ sessions: 1, exams: 1, goalMinutes: 60, theme: 'dark' });
   expect(await target(page)).toEqual({ status: 'uninitialized' });
   expect(await confirm(page, intended.id, 'copy')).toEqual({ status: 'refused', reason: 'invalid-confirmation' });
   expect((await state(page)).attempted).toBe(0);
+  expect(await destinationExists()).toBe(false);
   expect(await confirm(page, intended.id)).toEqual({ status: 'copied', destinationProfile: intended.id });
+  expect(await destinationExists()).toBe(true);
   expect(await confirm(page, intended.id)).toEqual({ status: 'refused', reason: 'preview-required' });
   const observer = await context.newPage();
   await open(observer);

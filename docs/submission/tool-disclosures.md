@@ -1,10 +1,20 @@
 # Tally tool disclosures
 
-## README and demo materials
+## v1.4.0-roadmap-completion (unreleased)
 
-ChatGPT used the GitHub connector to review source documentation and retrieve both Science PNGs. ImageMagick provided local inspection previews. The README embeds the original repository files unchanged. No new app capture, hosted verification or test pass is claimed for this documentation update.
+GPT workers contributed the restore capacity tests, writer compatibility comparison, reminder and appearance regressions, and revision exam accessibility changes. Codex integrated the changes and ran local checks with fictional profiles.
 
-The separate v1.2.1 demo uses fictional records. ChatGPT assisted with the script and review materials. Playwright and Chromium captured the app, FFmpeg assembled the video and Flite supplied synthetic English narration. There is no background music. The demo does not cover the v1.3.0 comparison and export features.
+GPT workers helped review progress calculations, implement delayed About focus and draft browser regressions for recap privacy, offline use and History edits. The integration review corrected the offline simulation and stale-alert locator.
+
+T3 Code ran OpenAI Codex (GPT-6.3 Astra) for implementation and review. Gemini Hydrogen via Antigravity audited backup, later features, quality and storage entry points. Hydrogen also drafted editor fixture updates, sample insertion, the Home theme adapter, the profile preview and related tests, and checked bundle constraints, reviewed failure paths and drafted sample and recovery browser cases and the rescue controls with component tests. Hydrogen drafted review transaction tests, the review editor and the Pomodoro timing form, preset management, fullscreen handling, the searchable subject picker and the local audio helper. Hydrogen also checked the Dashboard start and consent requirements and drafted the temporary timer quota tests. Hydrogen also drafted JSON backup tests, the reminder UI, reminder checks and the DP acceptance map. Claude Sonnet implemented the backup summary connection and Claude Opus reviewed the proposed storage boundaries. GPT-6 Luna audited Focus after a Hydrogen request failed. The audit used Codebase Memory, direct source checks and local DevForge guidance. Verification uses PowerShell, Git, Node 24.18.0, npm, TypeScript, ESLint, Vitest, Vite and Playwright. No new runtime dependency was added.
+
+Sol began reports and planning. Sonnet completed those modules and built progress, preferences, History formatting and related tests. Hydrogen worked on History rendering. Astra integrated the selected-profile transaction, backup, Undo and study pages. Sonnet reviewed workspace correctness and helped document remaining gates.
+
+Hydrogen drafted the optional walkthrough, FAQ and component tests. Astra connected the panel, split About loading and added keyboard, failure and accessibility checks.
+
+Sonnet drafted the restore projection, restore and Undo controls and browser interruption tests. Hydrogen drafted restore transaction and fault tests. Opus reviewed the Undo design. Astra integrated transaction validation, guarded reload and the retained-review regression.
+
+Astra prepared the v2 exploration proposals and checked the illustrative cost arithmetic. Terra drafted the parallel dependency queue.
 
 ## v1.3.0-roadmap-sprint (v1.3.0 integration)
 

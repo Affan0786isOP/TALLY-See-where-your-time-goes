@@ -4,7 +4,7 @@ import { App } from '../../src/app/App';
 import type { ShellStorage } from '../../src/app/state';
 import type { Exam } from '../../src/domain/exam';
 import { createStudyAuthorityDatabase } from '../../src/storage/studyAuthorityDatabase';
-import { sameAuthorityStamp, type AuthorityReceipt, type AuthorityState } from '../../src/storage/studyAuthorityModel';
+import { sameAuthorityStamp, type AuthorityReceipt, type AuthorityRequest, type AuthorityState } from '../../src/storage/studyAuthorityModel';
 import '../../src/styles/tokens.css';
 import '../../src/styles/app.css';
 
@@ -46,32 +46,33 @@ function bindExamEditor(root: HTMLElement): Add {
     opened = undefined;
     void db.read().then(result => {
       if (!button.isConnected || result.status !== 'committed' || result.value.stamp.profile !== profile) return;
-      opened = result.value;
-      window.qaExamEditor.opened = result.value.stamp;
+      opened = structuredClone(result.value);
+      window.qaExamEditor.opened = { ...opened.stamp };
       dispatching = true;
       try { button.click(); } finally { dispatching = false; }
     }).finally(() => { opening = false; });
   }, { capture: true });
 
   return async exam => {
-    const atOpen = opened;
-    if (!atOpen || atOpen.data.exams.some(row => row.id.toLowerCase() === exam.id.toLowerCase())) return { status: 'refused' };
-    const proof: Proof = { token: exam.id, effect: 'add-exam', before: atOpen.stamp };
+    // Do not acquire a fresh stamp at submit or silently rebase a refused draft.
+    const before = opened;
+    if (!before || before.data.exams.some(row => row.id.toLowerCase() === exam.id.toLowerCase())) return { status: 'refused' };
+    const expected = before.stamp;
+    const proof: Proof = { token: exam.id, effect: 'add-exam', before: expected };
     const attempt: Attempt = { proof, exam };
     window.qaExamEditor.attempts.push(attempt);
+    const proposal: AuthorityRequest = { token: proof.token, expected, command: { kind: 'add-exam', exam: { ...exam } } };
     await window.qaWaitForExamWriter(proof.token);
-    const result = await db.mutate({ token: proof.token, expected: atOpen.stamp, command: { kind: 'add-exam', exam } });
+    const result = await db.mutate(proposal);
     attempt.decision = result.status === 'blocked' ? result.reason : result.status;
     if (result.status === 'blocked') return { status: 'refused' };
     if (result.status !== 'committed' && result.status !== 'uncertain') throw new Error('QA exam could not be verified.');
-    const verified = await db.readReceipt(proof);
-    const readback = await db.read();
-    if (verified.status !== 'committed' || !verified.value || readback.status !== 'committed'
-      || !sameAuthorityStamp(verified.value.after, readback.value.stamp)
-      || (result.status === 'committed' && !sameAuthorityStamp(result.value.after, verified.value.after))) {
+    const snapshot = await db.verifyMutation(before, proposal);
+    if (snapshot.status !== 'committed'
+      || (result.status === 'committed' && !sameAuthorityStamp(result.value.after, snapshot.value.stamp))) {
       throw new Error('QA exam readback did not match.');
     }
-    return { status: 'committed', exams: readback.value.data.exams };
+    return { status: 'committed', exams: snapshot.value.data.exams };
   };
 }
 

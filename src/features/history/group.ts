@@ -1,3 +1,5 @@
+import type { DateFormat, DurationFormat } from '../../domain/preferences';
+import { formatDate, formatMinutes } from '../../domain/preferencesFormat';
 import type { Session } from '../../domain/session';
 import { formatDuration } from '../../domain/week';
 
@@ -30,5 +32,26 @@ export const dayText = (key: string) => {
 };
 
 // One-line identity for accessible names and dialogs: subject, topic, date, duration.
-export const sessionLabel = (s: Session) =>
-  [s.subject, s.topic, dayText(s.studyDate), formatDuration(s.minutes)].filter(Boolean).join(' · ');
+export const sessionLabel = (s: Session, format = { date: dayText, minutes: formatDuration }) =>
+  [s.subject, s.topic, format.date(s.studyDate), format.minutes(s.minutes)].filter(Boolean).join(' · ');
+
+export interface Formatters {
+  date: (key: string) => string;
+  minutes: (minutes: number) => string;
+  /** Per-session length; the built-in form is "N min". */
+  row: (minutes: number) => string;
+}
+
+const DEFAULT_FORMATTERS: Formatters = { date: dayText, minutes: formatDuration, row: (m) => `${m} min` };
+
+// The 'long' date and 'compact' duration choices are History's existing output, so default
+// preferences render exactly as before.
+export function historyFormatters(date: DateFormat | undefined, duration: DurationFormat | undefined): Formatters {
+  if (!date || !duration) return DEFAULT_FORMATTERS;
+  const minutes = duration === 'compact' ? formatDuration : (m: number) => formatMinutes(m, duration, 'en');
+  return {
+    date: date === 'long' ? dayText : (key) => formatDate(key, date, 'en'),
+    minutes,
+    row: duration === 'compact' ? DEFAULT_FORMATTERS.row : minutes,
+  };
+}

@@ -56,6 +56,35 @@ it('keeps the running/paused control mounted, locks mode changes, and finishes e
   expect(props.onAction).toHaveBeenLastCalledWith({ type: 'finish' });
 });
 
+it('announces Pomodoro phase and round changes once, without narrating ticks or pauses', () => {
+  const pomodoro = { round: 1, rounds: 4, transition: 'manual' } as const;
+  const props = focusProps({ mode: 'pomodoro', pomodoro, state: { kind: 'running', phase: 'focus' } });
+  const { rerender } = render(<FocusWorkspace {...props} />);
+  const status = screen.getByRole('status');
+  expect(status).toHaveAttribute('aria-live', 'polite');
+  expect(status).toBeEmptyDOMElement();
+  rerender(<FocusWorkspace {...props} clock={{ seconds: 1499, totalSeconds: 1500 }} />);
+  expect(status).toBeEmptyDOMElement();
+
+  rerender(<FocusWorkspace {...props} state={{ kind: 'waiting', completedPhase: 'focus', nextPhase: 'short-break' }} />);
+  expect(status).toHaveTextContent('Short break ready. Round 1 of 4.');
+  rerender(<FocusWorkspace {...props} state={{ kind: 'running', phase: 'short-break' }} />);
+  expect(status).toHaveTextContent('Short break. Round 1 of 4.');
+  const observer = new MutationObserver(() => {});
+  observer.observe(status, { childList: true, characterData: true, subtree: true });
+  rerender(<FocusWorkspace {...props} state={{ kind: 'running', phase: 'short-break' }} clock={{ seconds: 299 }} />);
+  rerender(<FocusWorkspace {...props} state={{ kind: 'paused', phase: 'short-break' }} />);
+  expect(observer.takeRecords()).toHaveLength(0);
+  observer.disconnect();
+
+  rerender(<FocusWorkspace {...props} pomodoro={{ ...pomodoro, round: 2 }} />);
+  expect(status).toHaveTextContent('Focus. Round 2 of 4.');
+  rerender(<FocusWorkspace {...props} pomodoro={{ ...pomodoro, round: 3 }} />);
+  expect(status).toHaveTextContent('Focus. Round 3 of 4.');
+  rerender(<FocusWorkspace {...props} state={{ kind: 'finished' }} announcement="Timer finished." />);
+  expect(status).toHaveTextContent(/^Timer finished\.$/);
+});
+
 it('starts a waiting break explicitly, allows skipping it, then shows Review at completion', async () => {
   const user = userEvent.setup();
   const props = focusProps({ mode: 'pomodoro', state: { kind: 'waiting', completedPhase: 'focus', nextPhase: 'short-break' },

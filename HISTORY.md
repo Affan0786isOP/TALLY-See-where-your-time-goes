@@ -1,5 +1,45 @@
 # Tally version history
 
+## v1.4.0-roadmap-completion (unreleased)
+
+The branch carries forward the v1.3.1 navigation fix. The selected profile supports appearance reset, configurable revision reminders and matching exam details for verified study records.
+
+Restore now reports session validation errors before replacement and checks that Undo can preserve pending reviews.
+
+Pomodoro changes can take effect next cycle or at the next eligible focus round. The selected profile keeps timing preferences and pinned routines through JSON backup, restore and Undo.
+
+New separate copies stay unavailable to ordinary readers until the source and staged records pass verification. An interrupted copy can be reviewed again if the original still matches.
+
+Progress now hides derived summaries when the profile cannot be verified and keeps unsaved choices available for review. Reset lists the affected planning and progress records.
+
+Selected profiles now retain links between confirmed Focus runs and History during backup, restore and Undo. Pomodoro settings persist with the timer.
+
+Development continues from the v1.3.0 tag on one owner-authorized branch. [The roadmap ledger](docs/planning/ROADMAP-PROGRESS.md) tracks the outstanding work through v1.9 and separate v2 exploration. The first storage change protects discovery and explicit copy in the IndexedDB candidate.
+
+- `e1aa2b0` introduced reports, study plans, personal preferences and optional progress modules. Integration uses the selected profile transaction and includes saved choices in backup and Undo.
+- The study workspace adds optional onboarding and searchable local help.
+- The separate profile adds restore and Undo in one IndexedDB transaction per action. The original local profile stays separate.
+- `8802e61` established the roadmap audit and verification ledger.
+- `fee1c29` prevented profile discovery from creating a database or overwriting unknown rows.
+- `4f717fa` verifies the full snapshot before an experimental editor reports a successful write.
+- `a50359a` derives Study changes and Focus transitions inside one transaction.
+- `73afdc2` checks the original source and verifies the new profile before any switch.
+- `2003e95` verified interrupted writes and lost acknowledgements on three browser engines.
+- `ddb8964` added a profile chooser and guarded Study actions.
+- `2eaf363` added a read-only rescue option for damaged profiles and tested recovery around reset.
+- `9ac58c5` added strict durability requests and full Chromium process crash coverage.
+- `92f43d3` added transaction support for pending Focus review confirmation.
+- `e7dd335` connected Focus and the review editor to selected profiles.
+- `e985f62` verified full Chromium timer recovery and preserved the recovered round label.
+- `8c0f312` added stored Focus presets, pin replacement and browser fullscreen with fallback.
+- `5c8deee` added explicit storage for incomplete review edits in the separate profile.
+- `8929aa8` added a Dashboard countdown, browser tab status, completion sound and subject suggestions.
+- `29cee2e` added explicit temporary timer consent after a confirmed storage abort.
+- `ab1ec91` bound the selected profile reset to the revision and counts shown at confirmation.
+- `e9cf5a5` fixed rescue downloads after a profile mutation.
+- `6e5e31d` connected separate-profile JSON download to verified database snapshots.
+- Added device-local backup dates, reminder controls and a best-effort persistent storage request.
+
 The first twelve versions were reconstructed from earlier development work. The PR dates record the migration. The original development and integration branches were removed after the migration. Each version identifies its source revision in the [changelog](CHANGELOG.md). Follow the [Git workflow](CONTRIBUTING.md) for new versions.
 
 The repository is private. Passing a milestone does not authorize deployment or publication.

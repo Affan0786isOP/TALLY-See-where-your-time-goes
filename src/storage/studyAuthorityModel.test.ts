@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  createAuthorityState, findAuthorityReceipt, isAuthorityState, planAuthorityMutation,
+  confirmsAuthorityMutation, createAuthorityState, findAuthorityReceipt, isAuthorityState, planAuthorityMutation,
   type AuthorityRequest, type AuthorityState,
 } from './studyAuthorityModel';
 
@@ -18,6 +18,24 @@ function next(state: AuthorityState, token: string, command: AuthorityRequest['c
 }
 
 describe('study authority candidate model', () => {
+  it('binds a verified result to the complete intended change and all unrelated records', () => {
+    const before = next(initial(), 'seed', { kind: 'add-session', session: source });
+    const request: AuthorityRequest = {
+      token: 'change', expected: before.stamp, command: { kind: 'edit-session', session: { ...source, minutes: 30 } },
+    };
+    const observed = next(before, request.token, request.command);
+    expect(confirmsAuthorityMutation(before, request, structuredClone(observed))).toBe(true);
+    const differentEdit = next(before, request.token, { kind: 'edit-session', session: { ...source, minutes: 31 } });
+    expect(confirmsAuthorityMutation(before, request, differentEdit)).toBe(false);
+    expect(confirmsAuthorityMutation(before, request, { ...observed, data: { ...observed.data, theme: 'dark' } })).toBe(false);
+    const wrongChain = structuredClone(observed);
+    wrongChain.receipts[0]!.token = 'another-seed';
+    expect(confirmsAuthorityMutation(before, request, wrongChain)).toBe(false);
+    const later = next(observed, 'later', { kind: 'set-goal', minutes: 420 });
+    expect(confirmsAuthorityMutation(before, request, later)).toBe(false);
+    expect(confirmsAuthorityMutation(before, request, before)).toBe(false);
+  });
+
   it('tabs reading one revision cannot both claim the same starting state', () => {
     const before = initial();
     const after = next(before, 'winner', { kind: 'add-session', session: source });
