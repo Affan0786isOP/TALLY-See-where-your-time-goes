@@ -1,5 +1,11 @@
 # Tally version history
 
+## v1.5.2-lumi-avatar-launcher (candidate)
+
+Based on main at f012dd7 and tag v1.5.1. The floating launcher uses the existing Visi Visitor in face framing, with a still pose when the panel is open. A visible Lumi label remains available while the avatar loads or if graphics are unavailable. The avatar is lazy-loaded, follows the system's reduced-motion preference and is released when its tab is hidden. No new runtime dependency, study-data change or deployment. [Candidate screenshots](docs/assets/screenshots/v1.5.2/).
+
+Verification on Node 24.24.0, Linux: `npm run check` passed (1,306 tests, lint, typecheck, build, budgets, QA IDs and fonts). The initial JS budget is 99.99 / 100 KiB gzip; Visi remains in a separately loaded approximately 37 KiB gzip chunk. The four launcher browser cases and four Focus mini-timer cases passed using Chromium at 1280 and 320 pixels. The initial system Chromium executable was missing; reran with temporary @sparticuz/chromium 158.0.1. A desktop dock assertion was narrowed to mobile, where the dock is actually at the bottom. Full browser and separate cross-browser release suites are still outstanding.
+
 ## v1.5.1-fix-weekly-alert (candidate)
 
 Based on main at 72875cd. The F5 and F6 tests now expect a visible sentence for the weekly shortfall. The goal card uses the existing reminder calculation, with the polite announcement still reserved for changes. No storage migration or deployment is involved.

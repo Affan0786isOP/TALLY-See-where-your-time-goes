@@ -1,5 +1,9 @@
 # Tally tool disclosures
 
+## v1.5.2 Lumi avatar launcher
+
+Affan requested replacing the small bottom-right icon with the actual Visi avatar. ChatGPT Codex used GitHub, Node.js/npm, TypeScript, Vite, Vitest and Playwright (temporary @sparticuz/chromium for local browser testing and fictional screenshots). The existing MIT-licensed `visi-react` 0.2.0 dependency is reused; no new app dependency, AI provider, user data transmission or deployment.
+
 ## v1.5.1 weekly target alert
 
 Affan requested a visible weekly shortfall for the competition demonstration. ChatGPT Codex used GitHub, Node.js, Python, Vitest and Playwright to update the Dashboard, check the user-facing wording and capture fictional examples. The accompanying V3 video uses a local branch build, Canvas, the original synthesised score and FFmpeg. The app’s AI provider and data handling are unchanged.
