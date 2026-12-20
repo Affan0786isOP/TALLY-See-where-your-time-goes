@@ -7,6 +7,7 @@ import { projectRestore, type RestoreProjection } from '../../storage/restorePro
 import { nextStamp } from '../../storage/studyAuthorityModel';
 import { pomodoroSummary } from './pomodoroSummary';
 import { transitions } from '../focus/transitionChoices';
+import { capacityAdvice, projectRestoreSize } from '../../storage/restoreCapacity';
 import './restore-preview.css';
 
 type Props = {
@@ -16,6 +17,31 @@ type Props = {
 };
 
 type Preview = { before: ProfileState; incoming: ProfileState; projection: RestoreProjection };
+function CapacityNotice({ before, incoming }: Preview) {
+  const [notice, setNotice] = useState('Checking available storage...');
+  useEffect(() => {
+    let active = true;
+    async function check() {
+      const unknown = 'Storage capacity is unknown. Back up this device first in case there is too little space.';
+      try {
+        const estimate = await navigator.storage?.estimate?.();
+        if (!active) return;
+        const advice = capacityAdvice(estimate ? projectRestoreSize(before, incoming, Date.now()) : null, estimate);
+        setNotice(advice === 'warning'
+          ? 'Restore and Undo could use at least 80% of available site storage. Back up this device first or free up space.'
+          : advice === 'below-threshold'
+            ? 'Estimated usage is below the storage warning level. The browser may still refuse the restore.'
+            : unknown);
+      } catch {
+        if (active) setNotice(unknown);
+      }
+    }
+    void check();
+    return () => { active = false; };
+  }, [before, incoming]);
+  return <p role="status">{notice}</p>;
+}
+
 type Step = 'idle' | 'busy' | 'preview' | 'committing';
 
 const themeLabel = { system: 'System', light: 'Light', dark: 'Dark' } as const;
@@ -209,6 +235,7 @@ export function ProfileRestore({ read, commit, onBackup }: Props) {
           <p>Only the separate profile changes. Your original profile stays separate.</p>
           <p>Undo lasts until your next edit or seven days, whichever comes first. Restoring again replaces any existing Undo copy.</p>
           <p>Restore replaces saved sessions, exams, your weekly goal, theme, Focus settings, presets, study plan, progress choices and preferences on this device. It does not merge study records.</p>
+          <CapacityNotice {...preview} />
           <table className="restore-preview__counts">
             <caption>What would change</caption>
             <thead><tr><th scope="col">Item</th><th scope="col">This device</th><th scope="col">After restore</th></tr></thead>
