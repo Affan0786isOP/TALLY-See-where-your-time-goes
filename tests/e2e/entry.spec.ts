@@ -264,9 +264,10 @@ test('SEC-01 / SEC-02: markup stays literal text after a reload', async ({ page 
   await page.getByLabel('Topic (optional)').fill('<img src=x onerror=alert(1)>');
   await form(page).getByRole('button', { name: 'Save session' }).click();
   await expect(page.getByRole('status')).toContainText('<b>Maths</b>');
-  await expect(page.locator('b, img')).toHaveCount(0);
+  await expect(page.locator('b, img[src="x"], [onerror]')).toHaveCount(0);
   await page.reload();
   expect(await stored(page)).toMatchObject([{ subject: '<b>Maths</b>', topic: '<img src=x onerror=alert(1)>' }]);
+  await expect(page.locator('b, img[src="x"], [onerror]')).toHaveCount(0);
 });
 
 test('missing secure UUID support preserves the draft without a write', async ({ page }) => {

@@ -52,12 +52,12 @@ test('shows the week, goal progress and subjects from the stored sessions', asyn
   await expect(bar(page)).toHaveAttribute('aria-valuenow', '180');
   await expect(bar(page)).toHaveAttribute('aria-valuetext', '30% · 3 h of 10 h');
   await expect(main(page).getByText("7 h remaining")).toBeVisible();
-  await expect(main(page).locator('summary').first()).toBeVisible();
+  await expect(main(page).locator('details.subject-row > summary').first()).toBeVisible();
 });
 
 test('subject rows open natively and list seven days as text', async ({ page }) => {
   await start(page);
-  const first = main(page).locator('details').first();
+  const first = main(page).locator('details.subject-row').first();
   await expect(main(page).locator('.daily li')).toHaveCount(0);
   await first.locator('summary').focus();
   await page.keyboard.press('Enter');
@@ -158,7 +158,7 @@ test('phone: no horizontal scroll, 44px targets, Add session reachable and goal 
   await start(page, maxWeek, { goal: 1 });
   expect(await noOverflow(page)).toBe(true);
   await expect(page.getByRole('button', { name: 'Add session' })).toBeInViewport();
-  for (const target of [page.getByRole('button', { name: 'Edit goal' }), main(page).locator('summary').first()]) {
+  for (const target of [page.getByRole('button', { name: 'Edit goal' }), main(page).locator('details.subject-row > summary').first()]) {
     const box = (await target.boundingBox())!;
     expect(box.height).toBeGreaterThanOrEqual(44);
   }
@@ -171,7 +171,7 @@ test('phone: no horizontal scroll, 44px targets, Add session reachable and goal 
 for (const theme of ['light', 'dark']) {
   test(`axe: Dashboard and goal dialog have no violations in ${theme}`, async ({ page }) => {
     await start(page, dashboardExample, { theme });
-    await main(page).locator('summary').first().click();
+    await main(page).locator('details.subject-row > summary').first().click();
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await page.getByRole('button', { name: 'Edit goal' }).click();
     await expect(page.getByRole('dialog', { name: 'Edit weekly goal' })).toBeVisible();

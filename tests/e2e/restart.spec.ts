@@ -42,7 +42,7 @@ const test = base.extend<{ openProfile: () => Promise<Page> }>({
 test('selected profile survives a full browser restart without overwriting its original', async ({ openProfile }) => {
   const first = await openProfile();
   await first.goto('/#/dashboard');
-  await first.getByRole('button', { name: 'Load sample data' }).click();
+  await first.getByRole('button', { name: 'Try sample data' }).click();
   const raw = await first.evaluate(() => localStorage.getItem('tally.data'));
   expect(raw).toBeTruthy();
   await first.getByRole('button', { name: 'Local profiles', exact: true }).click();
