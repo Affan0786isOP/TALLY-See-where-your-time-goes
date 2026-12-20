@@ -56,3 +56,5 @@ Parent ee8c1f4b7c2401c55d2b41557f2cb5ce094ff476. V15-002 and V16-002 verified on
 V17-004 complete on parent ec641a40f62192f4e188db76e6fecd0c5e79b96c. Continue with reset fault injection, Focus destination and subject keyboard cases. Original profile and release gates remain open.
 
 Parent 0bb76ed3651e0e437b18ca730668f49baa9a24fd. F-004 and F-009 verified on three engines. Next finish F-013 keyboard returns, F-014 and F-015 audio and permission cases and F-006/007 confirmation abort.
+
+Parent cb6a94ad254428cd6408104a1a60335ab074d7f5. Verified fullscreen, mini permission boundaries and sound fallback. Cross-browser rounding and temporary mode checks in progress. Dirty reviews and explicit draft persistence remain under test.

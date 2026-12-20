@@ -42,6 +42,10 @@ async function observeBrowserAPIs(page: Page, sound: Sound) {
         throw new DOMException('Audio blocked', 'NotAllowedError');
       }
     }
+    if (typeof AudioContext === 'undefined') {
+      if (mode === 'denied') Object.defineProperty(window, 'AudioContext', { configurable: true, value: DeniedContext });
+      return;
+    }
     const start = OscillatorNode.prototype.start;
     OscillatorNode.prototype.start = function (when) {
       start.call(this, when);
@@ -70,6 +74,10 @@ async function expectNoPromptControls(page: Page) {
 
 for (const sound of ['default', 'enabled', 'denied'] as const) {
   test(`F-014/F-015 mini timer reaches Review without prompts or study credit (sound ${sound})`, async ({ page }) => {
+    const audioAvailable = await page.evaluate(() => typeof AudioContext === 'function');
+    if (!audioAvailable && sound === 'enabled') {
+      test.info().annotations.push({ type: 'audio', description: 'No Web Audio API. Verify unavailable fallback.' });
+    }
     await observeBrowserAPIs(page, sound);
     await page.clock.install();
     const original = await selectSample(page);
@@ -82,9 +90,9 @@ for (const sound of ['default', 'enabled', 'denied'] as const) {
     if (sound !== 'default') {
       await toggle.click();
       await expect(toggle).toBeChecked();
-      if (sound === 'denied') {
+      if (sound === 'denied' || !audioAvailable) {
         await expect(page.getByText('Sound unavailable. Watch the timer for completion.')).toBeVisible();
-        expect((await observed(page)).denied).toBeGreaterThan(0);
+        if (sound === 'denied') expect((await observed(page)).denied).toBeGreaterThan(0);
       }
     }
     await expectNoPromptControls(page);
@@ -105,7 +113,7 @@ for (const sound of ['default', 'enabled', 'denied'] as const) {
     await expect(page).toHaveTitle(/^Focus complete .*History/);
     const review = mini.getByRole('link', { name: /Review Focus/ });
     await expect(review).toBeVisible();
-    if (sound === 'enabled') {
+    if (sound === 'enabled' && audioAvailable) {
       // Observe successful native oscillator scheduling, independent of speaker volume.
       await expect.poll(async () => (await observed(page)).tones).toBeGreaterThan(0);
     }
@@ -121,6 +129,6 @@ for (const sound of ['default', 'enabled', 'denied'] as const) {
     const result = await observed(page);
     expect(result.requests).toEqual([]);
     if (sound === 'default') expect(result.contexts).toBe(0);
-    if (sound !== 'enabled') expect(result.tones).toBe(0);
+    if (sound !== 'enabled' || !audioAvailable) expect(result.tones).toBe(0);
   });
 }
