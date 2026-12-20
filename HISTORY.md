@@ -2,6 +2,8 @@
 
 ## v1.4.0-roadmap-completion (unreleased)
 
+Restore now reports session validation errors before replacement and checks that Undo can preserve pending reviews.
+
 Pomodoro changes can take effect next cycle or at the next eligible focus round. The selected profile keeps timing preferences and pinned routines through JSON backup, restore and Undo.
 
 New separate copies stay unavailable to ordinary readers until the source and staged records pass verification. An interrupted copy can be reviewed again if the original still matches.

@@ -105,11 +105,13 @@ export function ProfileBackup({ read, source, submit, expiredCopy }: Props) {
     }
     setAttempt({ kind: 'started', filename: draft.filename });
     const timeMs = Date.now();
-    if (!fresh.activity?.started) {
+    // Only the writer that recorded the first start may ask for persistence.
+    // A failed receipt or stale tab must not trigger a repeat permission prompt.
+    const recorded = await submit({ kind: 'backup-start', timeMs }, fresh.stamp).catch(() => false);
+    if (recorded && !fresh.activity?.started) {
       try { void navigator.storage?.persist?.().catch(() => false); }
       catch { /* A storage permission decision cannot undo a local download. */ }
     }
-    const recorded = await submit({ kind: 'backup-start', timeMs }, fresh.stamp).catch(() => false);
     if (mine !== run.current) return;
     setUnconfirmed(!recorded);
     if (recorded) {

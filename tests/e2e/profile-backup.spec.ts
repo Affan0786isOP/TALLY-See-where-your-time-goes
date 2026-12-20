@@ -125,3 +125,40 @@ test('a refused persistent storage request leaves backup usable and starts are r
   }
   expect(requests).toBe(1);
 });
+
+test('DP-36 a failed backup receipt cannot trigger repeat storage requests', async ({ page }) => {
+  let requests = 0;
+  await page.exposeFunction('countPersist', () => { requests++; });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'storage', { configurable: true, value: {
+      async persist() {
+        await (window as unknown as { countPersist(): Promise<void> }).countPersist();
+        return false;
+      },
+    } });
+  });
+  const raw = await selectSample(page);
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (value: unknown, key?: IDBValidKey) {
+      if (this.transaction.db.name === 'tally.profile.v2') throw new DOMException('Full', 'QuotaExceededError');
+      return put.call(this, value, key);
+    };
+  });
+  for (const failure of [true, false, false]) {
+    await button(page, 'Back up').click();
+    const started = page.waitForEvent('download');
+    await button(page, 'Download').click();
+    expect(JSON.parse(await readFile(await (await started).path(), 'utf8')).data.sessions).toHaveLength(3);
+    if (failure) {
+      await expect(page.getByText(/The date could not be verified/)).toBeVisible();
+      expect(requests).toBe(0);
+    } else {
+      await expect(summaryRegion(page)).toContainText('Last backup started on this device');
+      await expect.poll(() => requests).toBe(1);
+    }
+    expect(await legacyData(page)).toBe(raw);
+    await page.reload();
+  }
+  expect(requests).toBe(1);
+});

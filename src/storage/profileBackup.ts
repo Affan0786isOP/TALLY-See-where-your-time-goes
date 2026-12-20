@@ -1,5 +1,6 @@
 import { version } from '../../package.json';
 import { preflightBackupEnvelope } from '../domain/backupEnvelope';
+import { validateBackupSessions } from '../domain/backupSessions';
 import { toDateKey } from '../domain/calendar';
 import { generationFor } from './profileReview';
 import { isPortableProjection, isProfileState, type ProfileState } from './profileModel';
@@ -13,7 +14,9 @@ function exact(value: unknown, names: string[]): value is Record<string, unknown
     && Object.keys(value).length === names.length && names.every(name => Object.hasOwn(value, name));
 }
 
-export function inspectProfileBackup(bytes: Uint8Array) {
+type SessionProblems = Extract<ReturnType<typeof validateBackupSessions>, { kind: 'invalid-session-list' }>;
+
+export function inspectProfileBackup(bytes: Uint8Array, report?: (details: SessionProblems) => void) {
   const result = preflightBackupEnvelope(bytes, true);
   if (result.kind !== 'candidate') return result;
   const { appVersion, exportedAt, data, focus } = result.envelope;
@@ -42,7 +45,17 @@ export function inspectProfileBackup(bytes: Uint8Array) {
     presets: { items: focus.presets, pins: settings === null ? [] : settings.pins },
     ...(settings && settings.preferences !== null ? { settings: settings.preferences } : {}),
   };
-  if (!isPortableProjection(profile)) return { kind: 'invalid-profile' } as const;
+  if (!isPortableProjection(profile)) {
+    if (report && data && typeof data === 'object' && 'sessions' in data) {
+      // Only profile UUIDs are case-insensitive. Fold a diagnostic copy, never the file.
+      const sessions = Array.isArray(data.sessions) ? data.sessions.map((row: unknown) =>
+        row && typeof row === 'object' && 'id' in row && typeof row.id === 'string'
+          ? { ...row, id: row.id.toLowerCase() } : row) : data.sessions;
+      const details = validateBackupSessions(sessions);
+      if (details.kind === 'invalid-session-list') report(details);
+    }
+    return { kind: 'invalid-profile' } as const;
+  }
   return { kind: 'validated', profile, appVersion, exportedAt } as const;
 }
 

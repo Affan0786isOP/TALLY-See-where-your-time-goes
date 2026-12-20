@@ -122,9 +122,19 @@ export function ProfileRestore({ read, commit, onBackup }: Props) {
     try { bytes = new Uint8Array(await chosen.arrayBuffer()); }
     catch { if (mine === ticket.current) reset('The file could not be read. Choose the backup again to retry.'); return; }
     if (mine !== ticket.current) return;
-    const inspected = inspectProfileBackup(bytes);
+    let sessionNotice: string | undefined;
+    const inspected = inspectProfileBackup(bytes, ({ problemCount, problems }) => {
+      const details = problems.map(problem => {
+        if (problem.code === 'not-an-array') return 'The session list is invalid.';
+        const row = `Session ${problem.index + 1}`;
+        if (problem.code === 'duplicate-id') return `${row} has a duplicate ID.`;
+        if (problem.code === 'daily-minutes-exceeded') return `${row} takes the daily total above 1,440 minutes.`;
+        return `${row} is invalid.`;
+      });
+      sessionNotice = `${problemCount} session problem${problemCount === 1 ? '' : 's'}. ${details.join(' ')} Nothing was changed. Choose another file.`;
+    });
     if (inspected.kind !== 'validated') {
-      reset(refusals[inspected.kind] ?? invalidFile);
+      reset(sessionNotice ?? refusals[inspected.kind] ?? invalidFile);
       return;
     }
     setFile({ name: chosen.name, incoming: inspected.profile });

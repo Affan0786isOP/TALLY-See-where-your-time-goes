@@ -44,3 +44,5 @@ Verified remote app 799405ceff15e98497185405d947f0698ba757d7. New copies are iso
 ### Focus timing and controls
 
 Last verified push before this increment cee2549d4eab2aa29bcf3ef5c64964ba5570e1cf. See VERIFY for the targeted Focus results and limitations. Recheck AF-08 through paused and waiting phases, measure dense History and repeat the integrated suite. Keep experimental lock paths disabled.
+
+Verified remote 97c782fbdcbef8c51c5e0eaf2d0cfcf06231055e. DP-24/36 browser checks passed on three engines. Next work covers DP-11 capacity and rollback faults, then DP-18 writer compatibility. Keep the original profile separate. Release gates remain open.
