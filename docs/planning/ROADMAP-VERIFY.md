@@ -259,3 +259,12 @@ Parent 0bb76ed3651e0e437b18ca730668f49baa9a24fd. profile-focus-destination, prof
 Additional Chromium checks on parent 0bb76ed3651e0e437b18ca730668f49baa9a24fd. profile-review-fault passed. profile-focus-permissions initially failed to await the asynchronous checkbox setting in two cases, then passed 3/3 after clicking and waiting for the checked state. Native audio scheduling was observed without claiming physical audibility. Typecheck and scoped ESLint passed. Entry JS 99.51 KiB gzip.
 
 On cb6a94ad254428cd6408104a1a60335ab074d7f5, profile-focus-destination and profile-review-fault passed on Firefox and WebKit at 320px. QA selected 10 tests with profile-focus-permissions, 7 passed and 3 WebKit instrumentation failures (missing OscillatorNode). WebKit exposes neither AudioContext constructor. Added explicit unavailable-state verification there and reran profile-focus-permissions on webkit-320, 3/3 passed. Chromium and Firefox scheduled actual oscillator starts. Physical audio output not checked. Playwright QA profile-focus-return, profile-focus-rounding and profile-review-limit chromium-1280 passed 9/9 with one worker.
+
+## Competition build on parent 061f946007ce6557ab197cd6a745af6d15870d37
+
+Windows, Node 24.18.0, fictional profiles and one Playwright worker. Before the draft change the targeted Firefox and WebKit 320px suite passed 36/36 (rounding, review limit, fullscreen return, temporary mode, FT-10 to FT-12 and FT-20). After integration:
+
+- VITEST_MAX_WORKERS=2 npm run check passed. 114 files, 1,296 tests, no failures or skips. ESLint, TypeScript, production build, QA IDs and font verification passed. Gzip JS 99.51/100 KiB, CSS 11.44/20, fonts 91.97/100.
+- playwright.qa.config.ts core-gate and profile-review-draft at chromium-1280 and chromium-320 passed 18/18. Two themes, accessibility checks, recovery and unsaved navigation followed by explicit save and reload.
+- Expanded intermediate chart checks after editing. playwright.config.ts core-gate, rehearsal and restart filtered to F1 F2, keyboard rehearsal, F2-05, F2-07 and F3-11 passed 12/12 across both Chromium projects. Reopen tests use disposable Chromium browser profiles. No physical phone claim.
+- profile-restore-reviews, profile-review-fault and profile-review-limit passed 3/3 on chromium-desktop. Updated test and ledger scripts passed targeted ESLint and npm run typecheck. Runs overlap and are reported separately.

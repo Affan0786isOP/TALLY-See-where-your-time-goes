@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { createContext, useContext, useEffect, useId, useState, type ReactNode } from 'react';
 import { formatDateLong, isStudyDate } from '../../domain/calendar';
 import { normalizeSubject } from '../../domain/entry';
 import {
@@ -8,7 +8,7 @@ import {
 } from '../../domain/focusTimer';
 import { whole, type Session } from '../../domain/session';
 import type { PendingReview } from '../../storage/profileFocus';
-import type { EntryEdit } from '../../storage/reviewDraft';
+import type { EntryEdit, ReviewDraft } from '../../storage/reviewDraft';
 import type { ProfileCommand } from '../../storage/profileModel';
 
 export type ReviewEditorProps = {
@@ -19,6 +19,27 @@ export type ReviewEditorProps = {
 };
 
 type EntryErrors = Partial<Record<keyof EntryEdit, string>>;
+
+// Closing a panel or switching pending runs unmounts its editor. Only Keep draft
+// persists these fields beyond the mounted timer.
+const ReviewEdits = createContext<Map<string, ReviewDraft> | null>(null);
+
+export function ReviewDraftScope({ children, reviewIds, reviewDrafts }: {
+  children: ReactNode;
+  reviewIds?: readonly string[];
+  reviewDrafts?: Map<string, ReviewDraft>;
+}) {
+  const [local] = useState(() => new Map<string, ReviewDraft>());
+  const drafts = reviewDrafts ?? local;
+  useEffect(() => {
+    if (!reviewIds) return;
+    const editable = new Set(reviewIds);
+    for (const id of drafts.keys()) {
+      if (!editable.has(id)) drafts.delete(id);
+    }
+  }, [drafts, reviewIds]);
+  return <ReviewEdits.Provider value={drafts}>{children}</ReviewEdits.Provider>;
+}
 
 const DAY_MINUTES = 1440;
 const CONFIDENCE_LEVELS = ['1', '2', '3', '4', '5'] as const;
@@ -86,21 +107,28 @@ function validateEntry(edit: EntryEdit): { errors: EntryErrors; minutes: number 
 
 export function ReviewEditor({ draft, sessions, busy, onCommand }: ReviewEditorProps) {
   const headingId = useId();
+  const drafts = useContext(ReviewEdits);
+  const initial = drafts?.get(draft.review.runId) ?? draft.draft;
   const [prevRunId, setPrevRunId] = useState(draft.review.runId);
-  const [view, setView] = useState<'grouped' | 'separate'>(draft.draft?.view ?? 'grouped');
-  const [excluded, setExcluded] = useState<readonly number[]>(draft.draft?.excluded ?? []);
-  const [edits, setEdits] = useState<Record<string, EntryEdit>>(draft.draft?.edits ?? {});
+  const [view, setView] = useState<'grouped' | 'separate'>(initial?.view ?? 'grouped');
+  const [excluded, setExcluded] = useState<readonly number[]>(initial?.excluded ?? []);
+  const [edits, setEdits] = useState<Record<string, EntryEdit>>(initial?.edits ?? {});
   const [uuids, setUuids] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   if (draft.review.runId !== prevRunId) {
     setPrevRunId(draft.review.runId);
-    setView(draft.draft?.view ?? 'grouped');
-    setExcluded(draft.draft?.excluded ?? []);
-    setEdits(draft.draft?.edits ?? {});
+    setView(initial?.view ?? 'grouped');
+    setExcluded(initial?.excluded ?? []);
+    setEdits(initial?.edits ?? {});
     setUuids({});
     setSubmitError(null);
   }
+
+  useEffect(() => {
+    if (draft.batch) drafts?.delete(draft.review.runId);
+    else drafts?.set(draft.review.runId, { view, excluded, edits });
+  }, [drafts, draft.review.runId, draft.batch, view, excluded, edits]);
 
   if (draft.batch) {
     const { batch } = draft;
@@ -266,6 +294,7 @@ export function ReviewEditor({ draft, sessions, busy, onCommand }: ReviewEditorP
   return (
     <section className="focus-review-editor" aria-labelledby={headingId}>
       <h2 id={headingId}>Review focus session</h2>
+      {drafts && <p>Closing this panel keeps your edits here. Choose Keep draft to save your edits across reloads.</p>}
       {draft.review.checkElapsed && (
         <p className="focus-workspace__warning" role="status">
           Check elapsed time after returning to the timer.
@@ -470,7 +499,8 @@ export function ReviewEditor({ draft, sessions, busy, onCommand }: ReviewEditorP
           <button type="button" className="text-button" disabled={busy} onClick={async () => {
             setSubmitError(null);
             const ok = await onCommand({ kind: 'keep-review', id: draft.review.runId, draft: { view, excluded, edits } });
-            if (!ok) setSubmitError('Draft unconfirmed. Keep a copy before leaving this review.');
+            if (ok) drafts?.delete(draft.review.runId);
+            else setSubmitError('Draft unconfirmed. Keep a copy before leaving this review.');
           }}>Keep draft</button>
           <button type="submit" className="primary-button" disabled={busy || !eligible}>
             Review changes

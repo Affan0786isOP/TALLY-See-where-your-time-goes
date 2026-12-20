@@ -2,6 +2,7 @@
 
 ## Unreleased · roadmap completion
 
+- Keep unfinished Focus review edits while closing the panel or moving between study pages. Choose **Keep draft** to retain them after reload.
 - Return keyboard focus to the Fullscreen button after exiting Focus fullscreen, including after a Dashboard start.
 - Announce the closest matching exam on the revision action and hide it when study data cannot be verified. Show numeric activity dates once.
 - Keep the same primary navigation order across public and study pages as in v1.3.1.

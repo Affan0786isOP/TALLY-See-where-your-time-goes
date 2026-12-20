@@ -5,6 +5,7 @@ import { DEFAULT_COUNTDOWN_MINUTES, anchorFocusClock, readFocusTimer, type Focus
 import type { Session } from '../../domain/session';
 import type { ProfileCommand, ProfileState } from '../../storage/profileModel';
 import { FocusSurface } from './FocusSurface';
+import type { ReviewDraft } from '../../storage/reviewDraft';
 import { ReviewEditor } from './ReviewEditor';
 import './mini-timer.css';
 
@@ -23,6 +24,13 @@ export function ProfileTimer({ active, pageLabel, timer, publish }: {
   active: boolean; pageLabel: string; timer: TimerPort; publish: (rows: Session[]) => void;
 }) {
   const profile = useSyncExternalStore(timer.subscribe, timer.read);
+  // Survive study navigation, but never reuse edits after replacement or reset.
+  const { generation, drafts } = useMemo(() => ({
+    generation: JSON.stringify([profile.stamp.profile, profile.stamp.epoch]),
+    drafts: new Map<string, ReviewDraft>(),
+  }), [profile.stamp.profile, profile.stamp.epoch]);
+  const reviewIds = useMemo(() => profile.focus.pending.filter(item => !item.batch)
+    .map(item => item.review.runId), [profile.focus.pending]);
   const subjects = useMemo(() => profile.data.sessions.map(s => s.subject), [profile.data.sessions]);
   const [unsynced, setUnsynced] = useState<Extract<ProfileFocusCommand, { kind: 'advance-focus' }>>();
   const [offer, setOffer] = useState<{ before: ProfileState; command: Start }>();
@@ -235,7 +243,7 @@ export function ProfileTimer({ active, pageLabel, timer, publish }: {
     </aside>;
   }
   const finished = !run && !setup ? draft : undefined;
-  return <FocusSurface timeFormat={profile.workspace?.preferences?.formats.time} retry={retry} temporary={!!temporary} expandOnMount={!!run && run.id === expandRun} settings={temporary ? undefined : settings}
+  return <FocusSurface key={generation} reviewDrafts={drafts} reviewIds={reviewIds} timeFormat={profile.workspace?.preferences?.formats.time} retry={retry} temporary={!!temporary} expandOnMount={!!run && run.id === expandRun} settings={temporary ? undefined : settings}
     soundBlocked={audioBlocked} onSettings={next => {
       if (next.sound && !settings.sound) enableAudio();
       void submit({ kind: 'focus-settings', settings: next });

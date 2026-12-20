@@ -1,4 +1,5 @@
 import type { FocusSettings } from '../../storage/profileModel';
+import type { ReviewDraft } from '../../storage/reviewDraft';
 import { FocusEstimate } from './FocusEstimate';
 import { FocusSubjectPicker } from './FocusSubjectPicker';
 import { normalizeSubject } from '../../domain/entry';
@@ -11,12 +12,15 @@ import { PresetManager } from './PresetManager';
 import { BUILTIN_ROUTINES, type FocusPreset, type FocusPresets, type PresetCommand } from '../../domain/focusPresets';
 import type { FocusConfig } from '../../domain/focusTimer';
 import { FocusTimingForm } from './FocusTimingForm';
+import { ReviewDraftScope } from './ReviewEditor';
 
 type Panel = 'topic' | 'presets' | 'settings' | 'all-settings' | 'transitions' | 'review' | 'discard';
 const presetLabels = { classic: 'Classic', deepWork: 'Deep work', quickRevision: 'Quick revision' };
 
 type Controller = Omit<ReturnType<typeof useFocusCandidate>, 'status' | 'refresh'>;
-export function FocusSurface({ controller, review, count, newTimer, presets, manage, subjects = [], settings, soundBlocked, onSettings, expandOnMount, temporary, retry, timeFormat }: {
+export function FocusSurface({ controller, review, reviewIds, reviewDrafts, count, newTimer, presets, manage, subjects = [], settings, soundBlocked, onSettings, expandOnMount, temporary, retry, timeFormat }: {
+  reviewIds?: readonly string[];
+  reviewDrafts?: Map<string, ReviewDraft>;
   retry?: React.ReactNode;
   temporary?: boolean;
   timeFormat?: '12h' | '24h';
@@ -379,18 +383,20 @@ export function FocusSurface({ controller, review, count, newTimer, presets, man
         onClick={controller.confirmCompletion}>Check timer</button>}
       {(run || pending) && <button ref={button} type="button" className="text-button" disabled={controller.busy}
         onClick={() => openPanel('discard')}>Discard timer</button>}
-      {panel && <section ref={panelRef} className="focus-candidate-panel" tabIndex={-1}
-        onKeyDown={event => {
-          if (event.key === 'Escape' && !event.defaultPrevented) {
-            event.preventDefault();
-            event.stopPropagation();
-            closePanel();
-          }
-        }}>
-        {stalePanel && <p role="status">The timer changed. Close this panel and check the current timer.</p>}
-        {dataPanel()}
-        <button type="button" className="text-button" onClick={closePanel}>{panel.kind === 'all-settings' ? 'Back to quick settings' : 'Close panel'}</button>
-      </section>}
+      <ReviewDraftScope reviewIds={reviewIds} reviewDrafts={reviewDrafts}>
+        {panel && <section ref={panelRef} className="focus-candidate-panel" tabIndex={-1}
+          onKeyDown={event => {
+            if (event.key === 'Escape' && !event.defaultPrevented) {
+              event.preventDefault();
+              event.stopPropagation();
+              closePanel();
+            }
+          }}>
+          {stalePanel && <p role="status">The timer changed. Close this panel and check the current timer.</p>}
+          {dataPanel()}
+          <button type="button" className="text-button" onClick={closePanel}>{panel.kind === 'all-settings' ? 'Back to quick settings' : 'Close panel'}</button>
+        </section>}
+      </ReviewDraftScope>
     </section>
   </>;
 }

@@ -1,4 +1,4 @@
-import type { FocusReview } from '../domain/focusTimer';
+import { focusReviewEntries, type FocusReview } from '../domain/focusTimer';
 
 export type EntryEdit = {
   subject: string;
@@ -15,7 +15,8 @@ export type ReviewDraft = {
 };
 
 function object(value: unknown): value is Record<string, unknown> {
-  return !!value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
+  return !!value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype
+    && Reflect.ownKeys(value).length === Object.keys(value).length;
 }
 
 // Drafts can be incomplete. Only preparation converts these strings into
@@ -33,6 +34,13 @@ export function isReviewDraft(value: unknown, review: FocusReview): value is Rev
     const ids = key.slice(key.indexOf(':') + 1).split(',').map(Number);
     if (key.startsWith('separate:') && ids.length !== 1) return false;
     if (ids.some((id, i) => !rounds.has(id) || (i > 0 && id <= ids[i - 1]!))) return false;
+    // The editor keeps edits from earlier views and exclusion choices. Check
+    // each grouped key against its own rounds, independent of the active view.
+    if (key.startsWith('grouped:')) {
+      const selected = review.rounds.filter(round => ids.includes(round.round));
+      const { entries } = focusReviewEntries(selected, 'grouped');
+      if (entries.length !== 1 || entries[0]!.rounds.length !== ids.length) return false;
+    }
     if (!object(edit) || Reflect.ownKeys(edit).length !== 5
       || typeof edit.subject !== 'string' || edit.subject.length > 240
       || typeof edit.topic !== 'string' || edit.topic.length > 480
