@@ -6,7 +6,7 @@ Claude approved the revisions on 16 Dec 2026. Internal plan, no test results. Th
 
 ## 7.1B — Lowest sufficient layer
 
-[1.5](../phase-01/1.5-acceptance-tests.md) supplies each Given, When and Then. Join prefix and suffix with a hyphen. Exactly 229 unique primary assignments, including conditional cases. U = Vitest pure units (87), C = Vitest integration with injected adapters or Testing Library and jsdom (97), E = Playwright browser (45). Use @axe-core/playwright. All are dev-only. Run shared logic once per build. Browser journeys reuse representative inputs without duplicating the full suite. No ID is manual-only.
+[1.5](../phase-01/1.5-acceptance-tests.md) supplies each Given, When and Then. Join prefix and suffix with a hyphen in the first table. Its 229 primary assignments include conditional cases. U = Vitest pure units (87), C = Vitest integration with injected adapters or Testing Library and jsdom (97), E = Playwright browser (45). Use @axe-core/playwright. All are dev-only. Run shared logic once per build. Browser journeys reuse representative inputs without duplicating the full suite. The [data protection table](#data-protection) uses full IDs and includes manual checks.
 
 | Prefix | U | C | E |
 |---|---|---|---|
@@ -29,6 +29,56 @@ Claude approved the revisions on 16 Dec 2026. Internal plan, no test results. Th
 | ERR | — | 01 | 02 |
 
 Reconcile this table with 1.5 in CI. Reject missing, duplicate or unknown IDs. B1–B3 run only for shipped bonuses. UX-14, NAV-03 and NAV-07 require applicable tools. B1-13/15 depend on supported subject operations. NAV-04/05 check absent controls in applicable builds. MOB rows target 320. Conditional exclusions need a reason, never a pass. ERR-01 injects a throwing child inside an isolated boundary, checks Reload and exact unchanged storage with zero writes. Keep synthetic failure outside clean smoke.
+
+### Data protection
+
+The 43 cases below supplement the 229 assignments above. Match each ID to the [acceptance criteria](../phase-01/1.5-acceptance-tests.md#data-protection), the [v1.4 verification plan](../v1.4.0-data-protection.md#4-verification-and-t3-handoff) and the [test paths and outstanding checks](../ROADMAP-DP-CASES.md). Record the build, browser or application version, storage path and evidence for each run. Keep untested boundaries open. A single IndexedDB commit cannot exercise an interruption between separate primary and Focus writes.
+
+| Case | Method | Verification |
+| --- | --- | --- |
+| DP-01 | Browser | Restore the exported file in a fresh browser context. Compare every portable field with the source and independently total Dashboard minutes. |
+| DP-02 | Browser | Capture records and recovery state, preview on a populated device, then cancel by button and Escape in separate runs. Compare both snapshots. |
+| DP-03 | Browser | Choose truncated JSON, invalid records and unsupported formats. Record each explanation and compare all stores before and after refusal. |
+| DP-04 | Browser | Preview in tab A, save a session in B, then confirm in A. Check the stale warning and the exact edited records after reload. |
+| DP-05 | Browser | Fill browser storage and attempt replacement. Compare all records after reopening. Record injected quota errors separately from actual exhaustion. |
+| DP-06 | Browser and manual | Download CSV containing quotes, commas, Unicode and formula prefixes. Parse column boundaries and use the spreadsheet checks in DP-16. |
+| DP-07 | Browser | Restore a different valid profile, immediately undo and reload. Compare all prior records and recompute the Dashboard totals. |
+| DP-08 | Browser | Export a paused timer with a waiting review. Check the exclusion warning, restore elsewhere and confirm exactly one review with zero earlier credit. |
+| DP-09 | Browser and manual | Filter 48 sessions to 12 and compare each downloaded row with History. Check the header separately, zero-match disablement, all 48 after clearing and the backup link. |
+| DP-10 | Browser | After preview edit in another tab. Trace writes from the confirming tab under coordination and require zero changes in every store. |
+| DP-11 | Browser | Use 4,400 sessions. Fail the Undo and primary writes separately, then interrupt after staging with a prior Undo. Reload, compare its ID and deadline, and exercise Undo. Record single-transaction aborts separately. |
+| DP-12 | Browser | Interrupt after the primary commit before Focus. Reopen twice and compare records, review IDs and credit counts. Document which commit boundaries the build exposes. |
+| DP-13 | Browser | Reload before Undo, then repeat after an edit and at seven days. Check prior totals on success, refusal explanations and deletion on expiry or invalidation. |
+| DP-14 | Browser | Clear during import, Undo and completed restore. Interrupt each deletion and reopen. Inspect slots, pointers, operation IDs, invalidation and reset markers after cleanup. |
+| DP-15 | Browser | Use the real file picker for files over 5 MB, future versions, old schemas and unrelated JSON. Check each migration or refusal and unchanged storage on rejection. |
+| DP-16 | Manual | Record versions for Excel, Sheets, LibreOffice and Numbers. Check inert formulas, apostrophes, Unicode, quoted newlines, date and numeric coercion and semicolon locales. |
+| DP-17 | Browser and manual | Read each rescue source independently with malformed text, newer schemas and lone surrogates. Compare device downloads and suppress files for blank or failed reads. |
+| DP-18 | Browser | Keep v1.3 open across a v1.4 restore and retry edits and reset before and after refreshing the older build. Compare Undo, invalidation and applied IDs. Identify same-build controls separately. |
+| DP-19 | Browser | Interrupt on both sides of the Focus write. Reload twice in two tabs. Count one review per ID, check pendingImport cleared and exercise Undo. |
+| DP-20 | Browser | Control first-use and backup dates. Cross nine and ten sessions with days 29 and 30. Verify one card, snooze through reload, opt-out and JSON-only baseline changes. |
+| DP-21 | Browser | Start or pause a timer before preview and again between preview and confirmation. Check refusal, preserved timer and zero restore writes. |
+| DP-22 | Browser | Seed local and imported drafts with overlapping IDs and confirmed sessions. Compare preview counts, generation and credits after reload. Undo and check displaced drafts. |
+| DP-23 | Browser | Choose “Back up this device first” on a populated profile. Exercise download and Cancel, return to preview and cancel replacement. Compare records. |
+| DP-24 | Browser | Upload duplicate IDs and a day over 1,440 minutes. Inspect bounded row diagnostics for private text and verify zero partial imports. Keep equal rows with distinct IDs. |
+| DP-25 | Browser | Inspect downloaded JSON with timer, recovery, reminder and Undo state present. Check for leaked operation IDs, pointers or writer guards. Verify pending work blocks unsafe export. |
+| DP-26 | Browser | Test manual discard, clock rollback and expiry separately. Inspect the explanation, reload and verify deletion. Inject a failed cleanup and check the warning. |
+| DP-27 | Browser | Interrupt committed Undo before and after Focus and cleanup, including across expiry. Trace settings application once and retain the required slot until completion. |
+| DP-28 | Browser | Edit from an older tab, change theme or Focus settings, dismiss a review and revert edits in separate runs. Crash before pointer cleanup and verify continued refusal. |
+| DP-29 | Browser | Fail each write of the second restore separately. Reopen, check orphan cleanup and the first deadline, then use the original Undo. |
+| DP-30 | Browser | Leave import or Undo pending and request a second restore. Require completion or refusal before any snapshot. Exercise guarded rollback after repeated quota failures. |
+| DP-31 | Browser | Race reset against another tab resuming work. Fail each slot deletion separately. Reload and verify reset retries before any replay. |
+| DP-32 | Browser | Restore over a valid primary with a recovery copy. Reload normally, download and compare the retained bytes, then remove only that copy. |
+| DP-33 | Browser | Start without a primary, restore and undo. Interrupt before and after removal. Reopen and verify primary absence and usable retained drafts. |
+| DP-34 | Browser | Disable coordination, including on reload with pending operations. Check disabled actions, visible reasons and zero resumed writes. |
+| DP-35 | Browser and manual | Inspect downloads on physical devices. Compare local filenames, privacy text, UTF-8 BOM, CRLF, headers, row order, omitted IDs and visible signed or prefixed text. |
+| DP-36 | Browser | Record persistence requests across CSV, Cancel, first JSON start, repeat and reload. Deny persistence and check the JSON download still starts. |
+| DP-37 | Browser | Pause after staging and after commit while another tab sweeps. Verify lock waiting. Force early release, corrupt a candidate and crash separately. Reject missing or invalid candidates. |
+| DP-38 | Browser | Inject post-write errors with old, intended, unexpected and unreadable primary states. Inspect both slots after Restore and Undo. Allow cleanup only for proven orphans. |
+| DP-39 | Browser | Crash after invalidation before cleanup, then restore identical values. Attempt Undo and guarded rollback. Check both refuse the ID and internal writes preserve markers. |
+| DP-40 | Browser | Exhaust quota during Focus rollback and reload twice. Inspect reverted data, pendingUndo, reviews and slot. Block saves and discard. Test rescue, recovery removal, retry and reset separately, including empty-device finalization. |
+| DP-41 | Browser | Change a draft before merge and after marking. Check drift refusal. Roll back unchanged cases on either side of merge, including missing primary, conflicting IDs and partial batches. |
+| DP-42 | Browser | Cross expiry during import and committed Undo. Check slot retention, deadline refusal and cleanup. Preview the previous-data download with empty reviews, settings and presets. Reject corrupt slots without side effects. |
+| DP-43 | Browser | Run the v1.3 T3 matrix across import, active and committed Undo and interrupted reset. Verify fences after primary deletion, removal at finalization or invalidation and blocking of unsafe v1.2 paths. |
 
 ## 7.2B — Integration and clock
 

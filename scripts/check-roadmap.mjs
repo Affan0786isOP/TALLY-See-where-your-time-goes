@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 const statuses = ['COMPLETE', 'PARTIAL', 'TEST-ONLY', 'NOT STARTED', 'BLOCKED', 'EXPLORATORY'];
 const ids = new Set();
-let complete = 0;
+const counts = new Map(statuses.map(status => [status, 0]));
 for (const section of ['PROGRESS', 'FOCUS', 'BACKUP', 'FEATURES', 'QUALITY']) {
   const source = new URL(`../docs/planning/ROADMAP-${section}.md`, import.meta.url);
   const rows = readFileSync(source, 'utf8').split(/\r?\n/).filter(line => /^\| [A-Z0-9]+-\d+ /.test(line));
@@ -16,7 +16,9 @@ for (const section of ['PROGRESS', 'FOCUS', 'BACKUP', 'FEATURES', 'QUALITY']) {
     if (ids.has(id)) throw new Error(`Duplicate requirement ${id}`);
     if (!statuses.includes(status)) throw new Error(`Unknown status for ${id}`);
     ids.add(id);
-    if (status === 'COMPLETE') complete++;
+    counts.set(status, counts.get(status) + 1);
   }
 }
+const complete = counts.get('COMPLETE');
+console.log([...counts].map(([status, count]) => status + ' ' + count).join(', '));
 console.log(`${complete}/${ids.size} complete (${(100 * complete / ids.size).toFixed(1)}%)`);

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import './check-dp-cases.mjs';
 
 const specPath = path.resolve('docs/planning/phase-01/1.5-acceptance-tests.md');
 const qaPath = path.resolve('docs/planning/phase-07/7B-qa-plan.md');
@@ -12,6 +13,8 @@ for (const line of specText.split(/\r?\n/)) {
   const match = line.match(/^\|\s*([A-Z0-9]+-[A-Za-z0-9]+)\s*\|/);
   if (!match) continue;
   const id = match[1];
+  // Data protection has its own four-document mapping outside the original 229.
+  if (id.startsWith('DP-')) continue;
   specIds.set(id, (specIds.get(id) ?? 0) + 1);
 }
 
