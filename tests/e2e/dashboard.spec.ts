@@ -51,7 +51,7 @@ test('shows the week, goal progress and subjects from the stored sessions', asyn
   await expect(main(page).getByText('10–16 Dec 2026 · Last 7 days')).toBeVisible();
   await expect(bar(page)).toHaveAttribute('aria-valuenow', '180');
   await expect(bar(page)).toHaveAttribute('aria-valuetext', '30% · 3 h of 10 h');
-  await expect(main(page).getByText("7 h remaining")).toBeVisible();
+  await expect(main(page).getByText("You're 7 hours short of this week's target.", { exact: true })).toBeVisible();
   await expect(main(page).locator('details.subject-row > summary').first()).toBeVisible();
 });
 

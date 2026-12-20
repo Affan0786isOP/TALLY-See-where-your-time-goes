@@ -19,7 +19,7 @@ test('first session unlocks the chart and activity, then a quiet week keeps hist
   await dialog.getByRole('button', { name: 'Save session' }).click();
   await expect(dialog).toBeHidden();
   await expect(page.locator('.subject-row')).toContainText('Physics');
-  await expect(page.getByText('9 h 15 min remaining')).toBeVisible();
+  await expect(page.getByText("You're 9 h 15 min short of this week's target.", { exact: true })).toBeVisible();
   await expect(page.getByText('Daily activity', { exact: true })).toBeVisible();
   await expect(page.locator('.first-study, #revise-title, .period-comparison')).toHaveCount(0);
   await expect(page.locator('#week-title')).toBeFocused();

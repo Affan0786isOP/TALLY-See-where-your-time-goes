@@ -188,11 +188,11 @@ describe('Subject spelling after mutation (F5-33, 5.4)', () => {
 describe('Goal feedback through mutation (F6-13, F6-14, F6-17, F6-19)', () => {
   it('F6-13 then F6-14: adding 120 minutes moves 7 hours short to 5, and deleting it returns to 7', async () => {
     const { user } = setup([row({ subject: 'Maths', studyDate: '2026-12-16', minutes: 180 })]);
-    expect(screen.getByText("7 h remaining")).toBeInTheDocument();
+    expect(screen.getByText("You're 7 hours short of this week's target.")).toBeInTheDocument();
     await add(user, { subject: 'English', minutes: '120', confidence: '3' });
-    expect(screen.getByText("5 h remaining")).toBeInTheDocument();
+    expect(screen.getByText("You're 5 hours short of this week's target.")).toBeInTheDocument();
     await remove(user, /^More actions for English/);
-    expect(screen.getByText("7 h remaining")).toBeInTheDocument();
+    expect(screen.getByText("You're 7 hours short of this week's target.")).toBeInTheDocument();
   });
 
   it('F6-19 and F5-24: a blank goal is rejected and the 7-hour shortfall and saved goal remain', async () => {
@@ -205,7 +205,7 @@ describe('Goal feedback through mutation (F6-13, F6-14, F6-17, F6-19)', () => {
     expect(within(dialog).getByText('Weekly goal is required.')).toBeInTheDocument();
     expect(store.goalWrites).toEqual([]);
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
-    expect(screen.getByText("7 h remaining")).toBeInTheDocument();
+    expect(screen.getByText("You're 7 hours short of this week's target.")).toBeInTheDocument();
     expect(store.goal).toBe(600);
   });
 
@@ -217,7 +217,7 @@ describe('Goal feedback through mutation (F6-13, F6-14, F6-17, F6-19)', () => {
     await user.type(within(dialog).getByLabelText('Hours'), '5');
     await user.clear(within(dialog).getByLabelText('Minutes'));
     await user.click(within(dialog).getByRole('button', { name: 'Save goal' }));
-    expect(screen.getByText("2 h remaining")).toBeInTheDocument();
+    expect(screen.getByText("You're 2 hours short of this week's target.")).toBeInTheDocument();
   });
 });
 

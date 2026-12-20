@@ -61,7 +61,7 @@ test('UX-04: a new day at click time determines the sample dates, even with only
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '180');
   await expect(page.getByRole('region', { name: 'Time to revise' })).toContainText('Science for 3 days');
   await expect(page.locator('.weakest')).toContainText(/Science.*1\/5/);
-  await expect(page.locator('.goal-card')).toContainText(/30%.*7 h remaining/);
+  await expect(page.locator('.goal-card')).toContainText(/30%.*7 hours short of/);
   await expect(page.locator('details.subject-row > summary')).toHaveText([/English.*1 h/, /Maths.*1 h/, /Science.*1 h/]);
   expect(await page.evaluate(() => localStorage.getItem('tally.recovery'))).toBe('untouched');
 });

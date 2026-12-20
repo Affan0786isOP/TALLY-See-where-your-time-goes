@@ -65,7 +65,7 @@ test('DT-05: resume updates both the week and all revision gaps without writing 
   // Jump over midnight without running the pending timer, as in a suspended tab.
   await page.clock.setFixedTime(new Date('2026-12-17T00:01:00+05:30'));
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  await expect(main).toContainText("9 h remaining");
+  await expect(main).toContainText("You're 9 hours short of this week's target.");
   await expect(main).toContainText(/Maths for 7 days[\s\S]*Science[\s\S]*3 days/);
   await expect(main.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '60');
   await expect(main).not.toContainText('Weekly goal reached!');
@@ -168,7 +168,7 @@ test('5.8: a goal draft leaves revision and progress intact, and completion keep
   const editor = page.getByRole('dialog', { name: 'Edit weekly goal' });
   await editor.getByLabel('Hours').fill('2');
   await expect(editor).toContainText('150%');
-  await expect(main).toContainText("7 h remaining");
+  await expect(main).toContainText("You're 7 hours short of this week's target.");
   await expect(main).toContainText(scienceDue);
   expect(await raw(page)).toBe(saved);
   await editor.getByRole('button', { name: 'Save goal' }).click();
@@ -207,7 +207,7 @@ test('F6-10 / ST-05: an invalid date and a failed retry both preserve the saved 
   await expect(form.getByRole('alert')).toBeVisible();
   await expect(form.getByLabel('Subject')).toHaveValue('Science');
   await expect(main).toContainText(scienceDue);
-  await expect(main).toContainText("7 h remaining");
+  await expect(main).toContainText("You're 7 hours short of this week's target.");
   expect(await raw(page)).toBe(saved);
 });
 

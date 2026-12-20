@@ -49,7 +49,7 @@ for (const theme of ['light', 'dark'] as const) {
       }
       await button(page, 'Try sample data').click();
       await expect(week).toContainText('30%');
-      await expect(week).toContainText('7 h remaining');
+      await expect(week).toContainText("You're 7 hours short of this week's target.");
       await expect(page.locator('.weakest')).toContainText(/Science.*1\/5/);
       await expect(page.locator('.focus')).toContainText('Science for 3 days');
       const bars = page.locator('details.subject-row > summary');
@@ -91,7 +91,7 @@ for (const theme of ['light', 'dark'] as const) {
         if (date === '2026-12-13') await expect(revision).toContainText('Science for 3 days');
         else await expect(revision).toHaveCount(0);
       }
-      await expect(week).toContainText('9 h remaining');
+      await expect(week).toContainText("You're 9 hours short of this week's target.");
       await go(page, 'History');
       await page.reload();
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('History');
@@ -104,7 +104,7 @@ for (const theme of ['light', 'dark'] as const) {
       await go(page, 'Dashboard');
       await expect(week).toContainText('1 h 15 min');
       await expect(week).toContainText('12%');
-      await expect(week).toContainText('8 h 45 min remaining');
+      await expect(week).toContainText("You're 8 h 45 min short of this week's target.");
       await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '75');
       await expect(page.locator('details.subject-row > summary')).toHaveText([/Science.*1 h 15 min/]);
       await expect(revision).toHaveCount(0);
@@ -123,7 +123,7 @@ for (const theme of ['light', 'dark'] as const) {
       }
       await expect(page.locator('main time')).toHaveText(['13 Dec 2026']);
       await go(page, 'Dashboard');
-      await expect(week).toContainText('9 h 30 min remaining');
+      await expect(week).toContainText("You're 9 h 30 min short of this week's target.");
       await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '30');
       await expect(revision).toContainText('Science for 3 days');
       await revision.evaluate(el => el.scrollIntoView({ block: 'center' }));
