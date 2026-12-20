@@ -250,6 +250,7 @@ typescript-eslint	8.76.0	MIT	direct dev	False
 undici-types	6.21.0	MIT	transitive	False
 update-browserslist-db	1.4.0	MIT	transitive	False
 uri-js	4.4.1	BSD-2-Clause	transitive	False
+visi-react	0.2.0	MIT	direct runtime	False
 vite	8.4.4	MIT	direct dev	False
 vitest	5.1.2	MIT	direct dev	False
 w3c-xmlserializer	5.0.0	MIT	transitive	False

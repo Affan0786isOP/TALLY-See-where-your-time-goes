@@ -1,6 +1,17 @@
 # Changelog
 
-## Unreleased · roadmap completion
+## Unreleased — v1.4.1 competition readiness
+
+- Make the root README sufficient for judges: six-feature walkthrough, calculation rules, embedded screenshots, current Lumi privacy and full dependency/tool disclosures.
+- Align sample-data button guidance and historical screenshot/version labels.
+- Preserve markup-injection regression coverage and document the integrated verification and remaining submission gates.
+
+## v1.4.0 · Lumi (merged, PR #29)
+
+- Local planning and progress suggestions, optional question-to-topic matching with MiniLM and Visi avatar. Only previewed study vocabulary leaves the device on request.
+
+
+## v1.4.0 · Roadmap completion (merged, PR #28)
 
 - Keep unfinished Focus review edits while closing the panel or moving between study pages. Choose **Keep draft** to retain them after reload.
 - Return keyboard focus to the Fullscreen button after exiting Focus fullscreen, including after a Dashboard start.
@@ -49,7 +60,7 @@
 
 - The experimental Study store leaves an absent database untouched during discovery, receipt lookup and premature writes. It rejects unexpected rows before copying a profile. The original profile still uses its existing local storage.
 
-## Unreleased — v1.4.0
+## v1.4.0 · Dashboard redesign (merged, PR #27)
 
 - Start with one illustrated invitation to log a session or try fictional data. Returning students keep their earlier insights when the current week is empty.
 - Show subject bars, reminders, weekly comparisons and daily activity only when relevant. Find export, sample and reset controls under Manage data. Recovery controls open automatically when needed.

@@ -1,6 +1,15 @@
 # Tally tool disclosures
 
-## v1.4.0-roadmap-completion (unreleased)
+## Lumi integration (PR #29, merged into main)
+
+ChatGPT/Codex used GitHub and Git to implement and integrate local planning plus optional same-origin MiniLM intent classification. Runtime: visi-react 0.2.0 (MIT, optional avatar), Python, NumPy 2.5.5, ONNX Runtime 1.32.0, Hugging Face Tokenizers 0.21.4, pinned Xenova/all-MiniLM-L6-v2 quantized assets (Apache-2.0), and Vercel Python function packaging. The earlier Cloudflare Workers AI/GPT-OSS-20B and Hack Club AI candidates were retired; neither is a current runtime dependency. Local topics work without a model or API credential. No generative answer is requested. The dashboard facts and duration stay on-device; only previewed study words are sent on explicit Ask online.
+
+## v1.4.1 competition readiness
+
+ChatGPT/Codex used Git, GitHub connector, Bash, Python, Node.js/npm, Vitest, Playwright and an external @sparticuz/chromium installation, plus AutoForge and QualityForge guidance. The lockfile inventory and root README now include Lumi and all current npm lock entries. Earlier video candidates were prepared with ChatGPT/Codex, DemoForge, FFmpeg and ElevenLabs; final recording and external submission are separate. See the readiness report for exact verification limits.
+
+
+## v1.4.0-roadmap-completion (merged; historical development record)
 
 GPT workers contributed the restore capacity tests, writer compatibility comparison, reminder and appearance regressions, and revision exam accessibility changes. Codex integrated the changes and ran local checks with fictional profiles.
 
@@ -85,3 +94,7 @@ ChatGPT (Codex) used GitHub and Git to review and integrate the shared navigatio
 ## Dashboard redesign candidate
 
 ChatGPT (Codex) used GitHub and Git for branch review, authored the dashboard UI, inline SVG and regression tests, and used Node.js, npm, Vitest and Playwright for verification. Local Chromium used an external @sparticuz/chromium executable. The captures show a fresh profile and fictional sample records. ImageMagick was used to review the layouts.
+
+### v1.4.1 regression follow-up
+
+Readiness work used python-docx to read the supplied IAIB brief, curl for the anonymous live-link HTTP check, Firefox 162 and substitute Chromium 158 through Playwright for the core and expanded regression tests, and npm/ESLint/TypeScript for validation. Official Chromium download failed; WebKit was downloaded but missing host dependencies prevented execution. This is development verification, not an additional shipped runtime dependency. The README contains the judge-facing disclosure.

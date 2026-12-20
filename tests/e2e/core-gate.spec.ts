@@ -104,10 +104,10 @@ for (const theme of ['light', 'dark'] as const) {
       await go(page, 'Dashboard');
       await expect(week).toContainText('1 h 15 min');
       await expect(week).toContainText('12%');
-      await expect(week).toContainText('8 h 45 min short');
+      await expect(week).toContainText('8 h 45 min remaining');
       await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '75');
       await expect(page.locator('details.subject-row > summary')).toHaveText([/Science.*1 h 15 min/]);
-      await expect(revision).toContainText('No revision due');
+      await expect(revision).toHaveCount(0);
       await go(page, 'History');
       const row = page.getByRole('main').getByRole('listitem').first();
       for (const choice of ['Keep session', 'Delete session']) {

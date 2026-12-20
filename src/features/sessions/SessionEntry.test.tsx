@@ -215,7 +215,11 @@ describe('session entry form (4.2 B+)', () => {
     await user.click(screen.getByRole('button', { name: 'Save session' }));
     expect(store.sessions[0]).toMatchObject({ subject: '<b>Maths</b>', topic: '<img src=x onerror=alert(1)>' });
     expect(screen.getByRole('status')).toHaveTextContent('<b>Maths</b>');
-    expect(document.querySelector('b, img')).toBeNull();
+    // Dashboard illustrations are legitimate images; the submitted markup must never become an element.
+    expect(document.querySelector('b, img[src="x"], [onerror]')).toBeNull();
+    await user.click(screen.getByRole('link', { name: 'History' }));
+    expect(await screen.findByText('<img src=x onerror=alert(1)>')).toBeVisible();
+    expect(document.querySelector('b, img[src="x"], [onerror]')).toBeNull();
   });
 
   it('suggests earlier subjects through the subject list', async () => {

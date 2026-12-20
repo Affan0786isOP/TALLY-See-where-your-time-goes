@@ -60,8 +60,10 @@ test('selected profile shows backup reminder after 10 new sessions and 30 days, 
 
   // Let the real IndexedDB startup verification finish before advancing
   // the browser clock past its transaction timeout.
-  await expect(page.getByRole('region', { name: 'Study time comparison' }))
-    .toContainText('No saved sessions for these dates');
+  await expect(page.getByRole('region', { name: 'Your week' })).toContainText('0 h of 10 h');
+  await expect(page.getByText(/No sessions in the last 7 days/)).toBeVisible();
+  await expect(page.locator('#lumi-entry')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Study time comparison' })).toHaveCount(0);
   await page.clock.fastForward(6 * DAY_MS);
   await expect(reminder).toBeHidden();
 

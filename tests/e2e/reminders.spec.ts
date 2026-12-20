@@ -90,7 +90,7 @@ test('SEC-03: a markup-like subject stays literal in the chart, confidence, aler
   const main = page.getByRole('main');
   await expect(main.getByRole('region', { name: 'Time to revise' })).toContainText("You haven't studied <b>Maths</b> for 3 days.");
   await expect(main.getByRole('region', { name: 'Weakest subject' })).toContainText('<b>Maths</b>');
-  await expect(main.locator('summary').first()).toContainText('<b>Maths</b>');
+  await expect(main.locator('details.subject-row > summary').first()).toContainText('<b>Maths</b>');
   await expect(main.locator('b')).toHaveCount(0);
   await followTab(page, 'History');
   if (isMobile) await page.getByRole('button', { name: /^Filters/ }).click();

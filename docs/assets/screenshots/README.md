@@ -1,12 +1,20 @@
 # TALLY screenshot gallery
 
+## v1.4.1 readiness captures
+
+Fresh local Chromium captures of the integrated runtime at d354711, 20 December 2026, fictional sample data. Desktop 1280px; phone 390px with the dashboard viewport height expanded so the fixed dock does not obscure the page. Lumi local topic mode was verified at both widths.
+
+- [Desktop dashboard](v1.4.1/dashboard-desktop.jpg) · [Phone dashboard](v1.4.1/dashboard-phone.jpg)
+- [Desktop Lumi](v1.4.1/lumi-desktop.jpg) · [Phone Lumi](v1.4.1/lumi-phone.jpg)
+
+
 For the [six competition checks](../../submission/README.md#six-required-features), use the original profile. To see the [Science reminder before and after logging a session](sprint-science/README.md), compare the two phone captures from the same fictional week.
 
-## Unreleased v1.4.0 roadmap candidate
+## Historical v1.4.0 roadmap captures (before final integration)
 
 The first four rows show a **separate local profile**. To reproduce them with fictional data, start in a fresh browser profile.
 
-1. Choose **Open TALLY** on Home, then **Load sample data** on Dashboard.
+1. Choose **Open TALLY** on Home, then **Try sample data** on an empty Dashboard.
 2. Under **Your data**, choose **Local profiles → Review local copy → Create separate copy → Use separate profile**. Check that the button now reads **Local profiles · Separate copy**.
 3. On Dashboard, expand **View study time by day**. Visit **History** for CSV export, **Focus** for the timer and **Study tools → Study reports** for the reports.
 

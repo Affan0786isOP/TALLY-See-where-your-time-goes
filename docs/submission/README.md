@@ -2,7 +2,7 @@
 
 [Project brief and rubric](../IAIB-2026-StudySprint.md#10-evaluation--100-marks) · [Local setup](../../README.md#run-locally) · [Fictional screenshot gallery](../assets/screenshots/README.md) · [Tools and credits](tool-disclosures.md) · [2:45 recording draft](recording.md)
 
-Use a fresh browser profile and choose **Open TALLY** on Home. The [gallery](../assets/screenshots/README.md) includes 24 unreleased roadmap images alongside versioned historical captures. These show fictional data in local Chromium. See the [competition walkthrough](competition-demo.md) for a timed demo.
+Use a fresh browser profile and choose **Open TALLY** on Home. The [gallery](../assets/screenshots/README.md) includes 24 historical roadmap images alongside versioned historical captures. These show fictional data in local Chromium. See the [competition walkthrough](competition-demo.md) for a timed demo.
 
 ## The Science example
 
@@ -35,10 +35,4 @@ Use a fresh browser profile and choose **Open TALLY** on Home. The [gallery](../
 
 ## Source and test evidence
 
-- [v1.2.1 source baseline](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/tree/24e5a4f3eef8b551018aec0ab643b629047e5dfb): the core walkthrough above. The first twelve versions were reconstructed during migration; their PR dates describe that migration. [PR #19](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/pull/19) brought the Home and About series into main at [bc9ffb6](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/bc9ffb6658919f35cae485662d74941e1453b21e).
-- **Unreleased sprint:** CSV exports and the manual revision shortcut are enabled in this branch build. Persistent Focus, Restore and Undo are not. See the [checkpoint](../planning/roadmap-sprint-checkpoint.md), [local evidence by revision](../planning/roadmap-sprint-review.md), [changelog](../../CHANGELOG.md) and [version history](../../HISTORY.md).
-- The exact walkthrough was [rehearsed locally on desktop and at 320 px](../planning/roadmap-sprint-review.md#judge-walkthrough-on-the-sprint-build). For a local rerun, follow the [verification commands](../../README.md#verify) and record SHA, Node version, browser and outcomes. Phone-width browser tests are not physical-phone or hosted proof. The [brief’s artifact checklist](../IAIB-2026-StudySprint.md#9-what-to-submit) is separate; nothing here claims a published app, accessible video, or a completed submission.
-
-## Sprint review is separate from submission
-
-**834** local tests passed. The updated app passed **545** default Chromium checks (five expected skips) and **312** checks in the separate Chromium, Firefox and WebKit suite. These local suites overlap; neither verifies hosted or physical-device behavior. The [runtime evidence](../planning/roadmap-sprint-review.md#full-browser-rerun-after-the-focus-fix) is for this private review branch. The video link, signed-out source and app links, and submission receipt remain separate. The recording draft is not a finished video.
+The v1.4.0 source on main integrates the dashboard redesign, separate local profiles, Focus and Lumi (PRs #27–29). For the current judge-facing description and full tool inventory, use the [root README](../../README.md); the walkthrough above remains valid on the original profile. Older screenshot galleries and test reports are historical, not evidence of the latest deployment. The current branch verification is recorded in the [readiness report](../planning/v1.4.1-readiness.md). The timed script is not a completed recording.

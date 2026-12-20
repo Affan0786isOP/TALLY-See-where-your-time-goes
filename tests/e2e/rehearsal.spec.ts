@@ -67,7 +67,7 @@ test('8B keyboard rehearsal from sample load through refresh', async ({ page }) 
   await go('Dashboard');
   await expect(week).toContainText('3 h 45 min');
   await expect(week).toContainText('37%');
-  await expect(week).toContainText('6 h 15 min short');
+  await expect(week).toContainText('6 h 15 min remaining');
   await expect(page.locator('details.subject-row > summary').filter({ hasText: 'Science' })).toContainText('1 h 45 min');
   await expect(page.locator('.weakest')).toContainText(/Science.*1\/5/);
   await expect(reminder).toHaveCount(0);

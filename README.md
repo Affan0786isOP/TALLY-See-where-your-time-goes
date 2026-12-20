@@ -1,111 +1,102 @@
 # TALLY · See where your time goes
 
-**StudySprint · Smart Study Planner · IAIB 2026 · PS03**
+**StudySprint — Smart Study Planner | IAIB 2026 · PS03**
 
-TALLY helps students decide what to study next. Log a session with a confidence rating, compare time across subjects and see which subjects need another visit. No account required.
+Built by [Affan](https://affan.co.in/) as a non-commercial student project with AI-assisted development.
 
-[Run locally](#run-locally) · [Judge quick demo](#judge-quick-demo) · [Competition walkthrough](docs/submission/competition-demo.md) · [Screenshots](docs/assets/screenshots/README.md) · [Tools and libraries](#assets-and-tools)
+**[Open TALLY — tally.affan.co.in](https://tally.affan.co.in/)** · [Judge walkthrough](#judge-quick-demo) · [Screenshots](#screenshots) · [Tools and libraries](#tools-and-credits) · [Run locally](#run-locally)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/roadmap/profile-dashboard-dark-desktop.png">
-  <img src="docs/assets/screenshots/roadmap/profile-dashboard-light-desktop.png" alt="TALLY Dashboard with the fictional study week and daily activity expanded">
-</picture>
+## What problem does TALLY solve?
 
-*Local Chromium captures from the unreleased v1.4.0 candidate using fictional data in a separate profile.* [Phone-width Dashboard](docs/assets/screenshots/roadmap/profile-dashboard-light-phone.png) · [History](docs/assets/screenshots/roadmap/profile-history-csv-light-desktop.png) · [Focus](docs/assets/screenshots/roadmap/profile-focus-dark-phone.png) · [Study reports](docs/assets/screenshots/roadmap/profile-study-tools-reports-light-desktop.png)
+Students often know how long they intended to study, but not how their actual time was distributed or which subjects need revision. TALLY turns daily study logs into a seven-day progress dashboard, reminders and practical next steps. It is designed for laptop and phone, needs no account, and keeps study records in the browser.
+
+## Screenshots
+
+<p>
+  <img width="600" src="docs/assets/screenshots/v1.4.1/dashboard-desktop.jpg" alt="TALLY Dashboard: three fictional study sessions, weekly goal and revision reminders.">
+  <img width="220" src="docs/assets/screenshots/v1.4.1/dashboard-phone.jpg" alt="The same sample dashboard at phone width.">
+</p>
+
+*Fresh local Chromium captures of the integrated v1.4.0 runtime used for v1.4.1 readiness, dated 20 December 2026 with fictional records. 1280px desktop and 390px phone-width (height expanded to keep the dock clear); not physical-device or live-deployment evidence.*
+
+<p>
+  <img width="570" src="docs/assets/screenshots/v1.4.1/lumi-desktop.jpg" alt="Lumi local coaching showing three hours studied and seven hours remaining.">
+  <img width="220" src="docs/assets/screenshots/v1.4.1/lumi-phone.jpg" alt="Lumi weekly progress at phone width.">
+</p>
+
+*Lumi local topic controls and progress advice; online inference is not demonstrated by these screenshots.*
+
+<p>
+  <img width="440" src="docs/assets/screenshots/roadmap/profile-history-csv-light-desktop.png" alt="History with stored study sessions and CSV export.">
+  <img width="220" src="docs/assets/screenshots/roadmap/profile-focus-dark-phone.png" alt="Focus timer in a separate local profile on a narrow dark-mode screen.">
+</p>
+
+*Earlier v1.4.0 local captures of History and Focus; navigation may differ in the integrated source.*
 
 ## Judge quick demo
 
-Start in a fresh browser profile. Choose **Open TALLY → Load sample data**. All six checks work in the original profile.
+Open the live link in a fresh/private browser window, then choose **Open TALLY** on Home. On an empty Dashboard choose **Try sample data**. The alternative **Manage data → Load sample data** is also available when sample loading is permitted. All six mandatory features work in the original profile; no optional setup is required.
 
-| Check | What to do | What to look for |
+| Requirement | Try it | Expected outcome |
 | --- | --- | --- |
-| **F5 · Goal and dashboard** | Inspect the weekly progress bar and subject chart. | Three 60-minute sessions total **3 h**, or **30%** of the 10-hour goal. |
-| **F1 · Add a session** | Choose **Log study for Science**. Try **Save session** with minutes and confidence blank, then enter 30 minutes and confidence 4 for today and save. | Required fields show errors on the first attempt. The valid session takes the total to **3 h 30 min (35%)**. |
-| **F6 · Smart alerts** | Compare the Dashboard before and after saving Science. | The three-day revision reminder clears and time remaining falls from **7 h** to **6 h 30 min**. The earlier confidence rating of 1/5 remains in the summary. |
-| **F2 · Saved history** | Reload and open **History** in the same browser and site. | Four sessions remain, with the newest dates first. |
-| **F4 · Search and filter** | Search for Science, then restrict the date range to today. | Two matching sessions narrow to the new 30-minute entry. Filtering leaves the weekly total unchanged. |
-| **F3 · Edit and delete** | Edit the new entry to 45 minutes and check Dashboard. Return to History and use **More → Delete session** to delete only that entry. | Progress reaches **3 h 45 min (37%)**, then returns to **3 h (30%)**. The Science reminder returns. |
-| **F5 · Change the goal** | On Dashboard, choose **Edit goal**, enter 12 hours and 0 minutes, then choose **Save goal**. | The same 3 hours now count for **25%**, with 9 hours remaining. |
+| **F5 — Goal and dashboard** | Review the weekly total, goal bar, weakest subject and chart. | Three fictional 60-minute sessions total **3 h**, **30%** of a 10-hour goal. Science has the lowest historical confidence (1/5). |
+| **F6 — Smart alerts** | Read the revision reminder and goal gap. | Science has not been studied for **3 days**; **7 h remain**. |
+| **F1 — Add and validate** | Choose **Log study for Science**; submit without minutes or confidence, then enter today, 30 minutes and confidence 4. | Missing required fields are rejected; a valid save takes the total to **3 h 30 min (35%)**. Science has 90 total minutes. |
+| **F6 — Recalculate alerts** | Return to Dashboard. | The Science inactivity reminder clears; **6 h 30 min remain**. The earlier 1/5 confidence remains, because confidence and recency are different signals. |
+| **F2 — Saved history** | Open History, refresh, or reopen the same browser profile and site. | Four saved sessions remain, newest dates first. |
+| **F4 — Search and filter** | Search for Science, then restrict the dates to today. | Two matches narrow to the new 30-minute entry. The Dashboard total does not change. |
+| **F3 — Edit and delete** | Edit that entry to 45 minutes, then delete only that entry via **More → Delete session**. | Total becomes **3 h 45 min (37%)**, then **3 h (30%)** again; Science becomes due. |
+| **F5 — Change the goal** | Choose **Edit goal**, set 12 h and 0 min, then save. | **25%**, with **9 h remaining**. |
 
-For the full walkthrough, see the [competition demo](docs/submission/competition-demo.md) and [browser checks for each requirement](docs/submission/README.md#six-required-features).
+Each entry includes a study date, subject, positive whole minutes and confidence **1–5**; an optional topic helps with search. The default goal is 10 hours and can be changed. History supports corrections, deletion, subject/text/date filtering and CSV export. Use fictional data for judging.
 
-### Explore the separate profile
+## How progress is calculated
 
-On Dashboard, open **Manage data → Local profiles → Review local copy → Create separate copy → Use separate profile**. This copies the fictional records into a separate browser database. Changes stay in the profile you select. Use **Local profiles → Return to original profile** to switch back.
-
-- In **Focus**, start a one-minute countdown. When it finishes, choose **Review**, enter a subject and confidence, then choose **Review changes → Save to History** to count the time.
-- Open **Study tools** for reports, **Study plan**, **Personal progress** and **Preferences**. Try a subject goal or change the layout to Compact. **Reset appearance** keeps the other choices and study records.
-- Under **Manage data**, choose **Back up → Download** to keep a private JSON file. Use **Restore a Tally backup** to preview replacement. Read the [backup and Undo limits](#back-up-the-separate-profile) before confirming.
-
-The new session clears the reminder because **revision depends on recency**. Science still appears under **Weakest subject** because TALLY keeps the lowest confidence rating across the full history. That rating is a student's self-assessment, not a measure of mastery.
-
-| For | Start here |
+| Metric | Rule |
 | --- | --- |
-| Evaluating the six required features | [Review guide](docs/submission/README.md) · [Scoring criteria](docs/IAIB-2026-StudySprint.md#10-evaluation--100-marks) · [Tools and credits](docs/submission/tool-disclosures.md) |
-| Running and testing TALLY | [Local setup](#run-locally) · [Verification](#verify) · [Privacy](#privacy-and-limitations) |
-| Following development | [Version history](HISTORY.md) · [Changelog](CHANGELOG.md) · [Branch conventions](CONTRIBUTING.md) · [Roadmap](docs/planning/ROADMAP.md) |
+| This week | Today and the preceding six **local calendar dates**, not a fixed Monday-to-Sunday week. Future entries do not count. |
+| Weekly progress | Study minutes divided by goal minutes; displayed percent rounds down. The bar caps at 100% while text can show overachievement. |
+| Subject chart | Weekly minutes grouped by normalized subject name; case and repeated spaces do not split subjects. |
+| Weakest subject | Lowest individual historical confidence, then lower average, more recent minimum and subject name for ties; confidence is self-reported, not mastery. |
+| Revision | By default, a subject is due after three calendar days without study. A new recent session clears the alert; changes to records recalculate it. |
+| Goal gap | Goal minus eligible minutes; reaching the target does not disable independent revision reminders. |
+| Streak | Consecutive distinct study dates ending today or yesterday. |
+| Exam countdown | Earliest upcoming exam, including today; exams don't contribute study minutes. |
 
-**Unreleased roadmap branch** · [Changes](CHANGELOG.md) · [Verification](docs/planning/ROADMAP-VERIFY.md) · [Remaining work](docs/planning/ROADMAP-PROGRESS.md)
+## Optional features
 
-<details>
-<summary>Earlier versions and public page navigation</summary>
+- **Exam countdown and streaks:** add fictional exams in Study tools; review study dates, confidence and revision prompts.
+- **Lumi study coach:** expand **Lumi · What should I study next?** on Dashboard. Choose a topic and time budget for recommendations based on the actual local dashboard facts (progress, due subjects, lowest confidence and exams). No study minutes are saved until the normal session form is confirmed.
+- **Focus timer:** Countdown, Pomodoro and Stopwatch, presets, mini timer and review before crediting History.
+- **Study reports and plans:** compare periods, simulate goals, set subject targets and exam plans, and adjust revision preferences.
+- **Data protection:** CSV export, private JSON backup/restore, time-limited Undo, and separate local profiles.
 
-## What this version includes
+For the extended Focus, reporting and backup features, choose **Dashboard → Local profiles → Review local copy → Create separate copy → Use separate profile**. The original records remain intact. Use **Return to original profile** to switch back. The six competition tasks do not depend on this optional workflow.
 
-This branch previews **v1.4.0** (unreleased). The prepared demo video shows **v1.2.1**. To reproduce the version in this repository, run it locally. The hosted version can change independently.
+### Lumi: how AI and privacy work
 
-A visit to the bare address opens Dashboard when this browser has saved sessions or exams. Use `/#/home` or `/#/about` to visit the public pages directly. The study routes remain `/#/dashboard`, `/#/history` and `/#/study-tools`. The header switches to a menu on narrow screens.
+Lumi's recommendations and numeric facts are calculated on-device, using deterministic rules. **Ask online** optionally classifies an English question into five study topics (or unknown) using a server-side MiniLM-L6-v2 sentence-similarity model via the same-origin `/api/lumi` Python function; it is not a generative chatbot. The interface previews the allowlisted study words that will be sent. It does not send stored study records, subject names from the dashboard, numeric durations or chat history. An entered word that also belongs to the vocabulary can still appear in the preview; do not enter personal details. The hosting service receives ordinary request metadata. The model downloads pinned, checksum-verified assets from Hugging Face on first use. There is no commercial LLM API key and no login; local topic buttons remain usable if online matching fails or the student chooses not to send a question. No camera or microphone is used. Online production availability, hosting terms and age eligibility must be checked separately from the local implementation.
 
-See the [v1.2.0 handoff](docs/planning/v1.2.0-handoff.md) and [v1.2.1 About review](docs/planning/v1.2.1-about-page.md) for verification.
+## Privacy and limitations
 
-<details>
-<summary>Theme and navigation changes in v1.1</summary>
-
-Version 1.1.1 adds a single light and dark mode toggle with a circular reveal from the point you click or tap.
-
-### Navigation in v1.1.2
-
-Scroll past 40 pixels to shrink the header into a floating bar. Scroll back to 40 pixels or less to expand it. With reduced motion enabled, the bar stays expanded. On short screens or with enlarged text, it scrolls away to leave room for the page. WebKit switches themes immediately to avoid a crash during navigation. In browsers that show the circular reveal, the theme icon stays still when it finishes.
-
-</details>
-
-## What changed in v1.3.0
-
-The v1.3.0 Dashboard added two seven-day periods, daily totals, CSV export and a **Log study** shortcut for the first due revision subject. The shortcut prefills the subject. You decide when to save.
-
-</details>
-
-## Export study sessions
-
-On Dashboard, **Manage data** exports all saved sessions. In History, the export follows the displayed search and filters. If Tally detects that another tab changed the sessions, reload before exporting. A CSV is a readable spreadsheet copy. Anyone you share it with can read the subjects and topics. Use JSON for a restorable backup. See the [spreadsheet import guide](docs/csv-import.md).
-
-## How Tally calculates progress
-
-| Feature | Rule |
-| --- | --- |
-| Weekly goal | Today and the previous six local calendar dates. The default is 10 hours. Edit the hours and minutes on Dashboard. Progress rounds down. At 12 h of 10 h the bar is full and the text shows 120%, 2 hours over. |
-| Subject chart | Normalize case and repeated spaces. Use the newest surviving spelling. Each bar compares the subject's minutes with the largest weekly subject total. Expand it for daily values. |
-| Confidence | Start with the lowest individual rating across all eligible history. Resolve ties by lower average, then the more recent minimum, then subject name. |
-| Revision | A subject is due after three calendar days without a session. Meeting the weekly goal leaves these reminders active. |
-| Streak | Count distinct consecutive study dates ending today or yesterday. Longest streak includes earlier runs. |
-| Exams | Show the earliest upcoming exam, including today. A countdown changes with the local date. Exams add no study minutes. |
-
-History filters affect the list and its CSV export. Dashboard totals always use the full set of eligible records. Session entry validates dates, whole minutes, confidence and a maximum of 1,440 minutes per day. Tally follows your device theme until you choose light or dark mode, then remembers your choice on this device.
+- Study records, exams, goals and preferences are kept in localStorage or the opt-in IndexedDB profile on the same browser origin. There is no account or cloud study-data sync.
+- Clearing site data, private browsing, changing site origin or device may remove access to records. Export CSV for viewing or a private JSON backup from the separate profile for recovery. Restore replaces that profile and Undo expires after the next edit or seven days.
+- Reload after detected changes from another tab. If storage cannot be verified, follow the recovery notice rather than treating the dashboard as complete.
+- Offline operation is limited to already-loaded views and supported local operations; cold launch, lazy-loaded screens and online Lumi matching may require a connection.
+- The optional coach suggests study actions, not educational diagnoses or guarantees. Fictional sample data is available; no real personal details are required for the competition.
 
 ## Run locally
 
-Use Node.js 24.18.0 and npm 11.16.0, the versions used for local verification.
+Node.js 24.18.0 and npm 11.16.0 are the contributor-pinned tools.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. Stop the server with Ctrl+C. For a production preview run `npm run build` followed by `npm run preview`. Use localhost or HTTPS for secure browser identifiers.
+Open the local URL printed by Vite. For a production preview use `npm run build` then `npm run preview`. The Vite server supports Lumi local topics; the optional matching endpoint needs a Python-capable same-origin deployment or local handler. To reproduce the real model tests, install `requirements.txt` in an isolated Python environment and run `python -m unittest discover -s tests -p test_lumi.py`.
 
 ## Verify
-
-The [development checklist](docs/planning/ROADMAP-PROGRESS.md) distinguishes enabled behavior from isolated browser tests.
 
 ```sh
 npm run check
@@ -114,90 +105,311 @@ npm run test:e2e
 npx playwright test --config playwright.qa.config.ts
 ```
 
-`npm run check` runs lint, type checks, unit and component tests, the build, asset budgets, acceptance ID checks and font verification. `npm run test:e2e` runs the default Chromium phone- and desktop-width checks. `npx playwright test --config playwright.qa.config.ts` runs the separate QA projects, including Firefox, WebKit and Chromium with reduced motion. Run the two browser suites separately with port 4174 free, or set `PW_PORT` to another free port. Record the checked-out revision and any failures or skips.
+The full check runs ESLint, TypeScript, Vitest, production build, asset budgets, acceptance ID and font verification. Run the browser suites sequentially with port 4174 free (or set PW_PORT). The source includes tests for F1–F6, storage/restart, validation, responsive operation, keyboard, axe accessibility and optional features. Phone-width emulation is not a physical-phone test.
 
-## Privacy and limitations
-
-Study records stay in this browser on this site. There is no account, cloud backup or cross-device sync. Private browsing, clearing site storage or changing the origin can make records unavailable. Reload after another tab makes changes.
-
-### Local profiles · unreleased
-
-Open **Dashboard → Manage data → Local profiles** and choose **Review local copy**. Check the sessions, exams, goal and theme, then choose **Create separate copy**. TALLY keeps your original records. The copy lives in IndexedDB on this site and shares the same risk of loss if you clear site storage.
-
-Choose **Use separate profile** to switch after verification. The two profiles change independently. Close or reload other tabs before continuing. To return, open **Local profiles** and choose **Return to original profile**. Changes in the separate profile stay there. A recovery copy, unreadable record or unverified timer can block copying.
-
-If TALLY cannot open a selected profile, use **Try again** or **Check for rescue copy**. If the stored identity matches and the record can be represented as text, **Download rescue text** saves a private copy for inspection. It may include timer details. You cannot restore this file in TALLY. **Open original profile** switches back without erasing the separate profile.
-
-**Clear all data** applies to the profile you have open. It resets the weekly goal to 10 hours and the theme to System. Check any recovery warning before assuming a reset finished. A separate profile survives clearing the original, and vice versa.
-
-### Back up the separate profile
-
-On Dashboard, open **Manage data** and choose **Back up**. Review the counts before choosing **Download**. The JSON file contains private study details, including saved review drafts. Keep it somewhere private. Running and paused timers, unsaved edits, recovery copies and device history stay out of the file. If the profile changes, cancel and reopen the summary. Use **Restore a Tally backup** to check a file, preview what changes and confirm replacement. Finish any running or paused timer first. Keep a backup of the current profile. A second successful restore replaces the prior Undo copy. **Undo last restore** is available until the next edit or seven days. Imported pending reviews stay unconfirmed. New backups link confirmed Focus runs to their History entries. Older backups can lack these links. Check History before saving a retained review. If verification fails, reload and inspect History before retrying.
-
-In a separate profile, open **Study tools** to compare weeks or months, check confidence trends, try a goal without saving it, and review 12 weeks of study activity. Use **Study plan** to set subject goals, plan around exams and adjust recurring study or revision dates. Suggestions use logged study and cannot measure readiness.
-
-**Personal progress** lets you choose private recaps, milestones, rest days and personal bests. The sharing preview sends nothing. **Preferences** controls layout, theme, revision reminders and formats. The selected start of week applies to weekly reports. Your goal continues to use the last seven days. English is the only reviewed language. Profile backups also carry saved plans and choices. Restoring an older file that lacks these choices resets them.
-
-Open **Help and walkthrough** below the study workspace to follow five steps or search the FAQ. Walkthrough checkmarks last until you leave that page. Help and About load on demand and may require a connection.
-
-In Focus, choose **Presets** to pin up to three routines. Picking a routine loads it without starting the timer. During Pomodoro, timing changes default to **Next cycle**. Choose **Next round** to change the next eligible focus round without shortening the current break. A pending review has its own discard action, separate from stopping a running timer.
-
-If creating a separate profile is interrupted, open **Review local copy** and choose **Verify unfinished copy**. Check the preview before confirming. If the original records have changed, Tally keeps both copies and blocks the switch. Keep using your original profile.
-
-If you go offline with Tally already open, keep that tab open. You can still view study records and export CSV. An open separate profile also supports local session entry and navigation to Focus. Opening a new tab, reloading or restarting the browser may require a connection.
-
-Only starting a JSON backup updates its date. This date cannot tell you whether the file reached your downloads folder. The browser may decline a request to keep device storage persistent. A storage estimate cannot guarantee that the browser will accept a write. Keep a separate copy of the file.
-
-Reminders appear after both 30 elapsed days and 10 newly confirmed sessions. Without a recorded backup or prior baseline, counting starts with the first new session or reminder preference. Older sessions and sample records do not count. Snooze for 1, 7 or 30 days, or turn reminders off under **Backup settings**.
-
-### Focus in the separate profile
-
-Choose **Start focus** on Dashboard for a 25-minute countdown with a blank subject. In Focus, **Quick settings** lets you choose where Dashboard starts open and enable optional completion sound. The tab title shows time and completion without the subject.
-
-Open **Focus** to choose Countdown, Pomodoro or Stopwatch. You can pause a timer and move between study pages. On return, check the elapsed time and the local date. Finished timers stay pending and do not affect totals. Choose **Review** to edit the subject, topic, date and minutes and select confidence. **Review changes** prepares the entries for confirmation. Only **Save to History** records the study time.
-
-If a timer start fails and Tally verifies there is no saved run, choose **Retry** or **Continue without saving**. A temporary timer lasts only in this tab. Other tabs cannot coordinate it. Refreshing or closing loses it, and it cannot add time to History. If a saved timer change fails during a run, use **Retry** to apply the original action at its original time.
-
-The prepared review survives reload. Choose **Keep draft** before leaving to preserve incomplete edits, including a missing confidence rating. This leaves History unchanged. In **Presets**, save your current setup with a name and optional subject. Pin up to three routines. Selecting a saved routine loads the settings without starting a timer. Clearing the separate profile also removes its presets.
-
-**Fullscreen** requests browser fullscreen. If the browser refuses, the expanded view keeps the timer running. Press Escape to return. Temporary mode and parts of the timer acceptance suite remain open.
-
-See the [dependency inventory](docs/submission/dependencies.tsv) for lockfile versions, including optional packages.
-
-The production build includes the [MIT licence and copyright notice for React, React DOM and Scheduler](public/THIRD-PARTY-NOTICES.txt). When updating runtime dependencies, compare the package versions and licence texts against the notice before rebuilding.
+**Fresh integrated checks (20 December):** Node 24.24.0 / npm 11.21.3 on Linux; all 1,305 unit/component tests in 116 files passed, as did lint, TypeScript, production build, budgets (99.65 KiB initial JS gzip, 11.96 KiB CSS, 91.97 KiB fonts), QA mappings and fonts. Chromium and Firefox desktop and 320px core F1–F6 tests passed in both themes (Firefox 16/16 core-gate cases). The local real MiniLM test passed all six intent examples. Animated theme switching in the substitute Chromium executable crashed at both widths; the same persistence tests passed in Firefox and in reduced-motion Chromium. The complete default Chromium run scheduled 902 cases: 890 passed, 7 failed and 5 conditionally skipped; five of the failed cases passed in targeted correction runs. The two normal-motion selected-profile theme cases remain unresolved in substitute Chromium, so this is not a clean regression run. The full cross-browser matrix, WebKit (missing host libraries) and deployed inference remain distinct release gates. npm audit reported zero advisories. A bounded credential-pattern sweep across 3,571 reachable Git blobs found no confirmed secret; one candidate was a documented public telemetry ingestion key in a dev-only skill. This is not an exhaustive security certification.
 
 ## Tools and credits
 
-Affan built TALLY as a non-commercial student project with AI assistance in planning, implementation, debugging, testing, review and documentation. ChatGPT prepared this README and checked the two existing captures. The study calculations run locally without an AI service.
+AI tools, app builders, libraries and other tools are disclosed here for judges, including tools from earlier development stages. TALLY is source code, not an app-builder export.
 
-The [agent guide](.agent/README.md) lists optional project rules and skill collections. You can run and test Tally without installing an agent.
-
-The [tool ledger](docs/submission/tool-disclosures.md) records who used each tool and at which stage. The [dependency inventory](docs/submission/dependencies.tsv) lists package versions, including transitive and optional dependencies.
-
-| Work | Tools and libraries |
+| Category | Tools and actual use |
 | --- | --- |
-| AI-assisted planning, implementation, testing and review | T3 Code, OpenAI ChatGPT (Dot and subagents), OpenAI Codex (GPT-6.3 Astra and GPT-6.2 Sol), GPT-6 Luna, Terra, GPT workers, Claude Sonnet 5.5 and Opus 5.5, Gemini 4 Hydrogen via Antigravity |
-| Repository navigation and design guidance | Codebase Memory MCP, Ponytail, DevForge, UIForge, partial AutoForge and QualityForge review, Affan Portfolio V3 scroll reference and visual references supplied by Affan |
-| Development and research | PowerShell, Git, GitHub, GitHub CLI, GitHub connector, Composio and web research on the IAIB brief and Vercel terms |
-| Browser app | JavaScript, TypeScript, React, React DOM, Scheduler, CSS, SVG, localStorage and IndexedDB |
-| Build and static checks | Node.js, npm, Vite, `@vitejs/plugin-react`, `@types/node`, `@types/react`, `@types/react-dom`, ESLint, `@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh` and `globals` |
-| Tests and accessibility | Vitest, jsdom, Testing Library (`@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event`), Playwright (`@playwright/test`), Chromium, Firefox, WebKit and axe (`@axe-core/playwright`) |
-| Performance and export checks | Chrome DevTools, Chromium CPU profiler, Lighthouse and LibreOffice Calc for the documented CSV import check |
-| Fonts and preparation | Google Fonts, Fontsource Variable (`@fontsource-variable/dm-sans`, `@fontsource-variable/newsreader`), Python, fontTools, Brotli, opentype.js and wawoff2 |
+| AI assistance | OpenAI ChatGPT (Dot, GPT workers/subagents, Codex GPT-6.3 Astra and GPT-6.2 Sol, GPT-6 Luna and Terra), T3 Code, Claude Sonnet 5.5, Claude Opus 5.5, Gemini 4 Hydrogen via Antigravity — planning, implementation, debugging, reviews, testing and documentation. |
+| Engineering guidance | Codebase Memory MCP (0.13.0), Ponytail (5.3.3), DevForge, UIForge, AutoForge, QualityForge (partial reviews and documentation/verification guidance); Affan Portfolio V3 scroll reference and student-supplied references. Bundled skills are not all claimed as executed. |
+| Source and development | Git, GitHub, GitHub CLI, GitHub connector, Composio, PowerShell, Bash, Node.js, npm, Python, web research. |
+| Browser application | HTML, CSS, SVG, JavaScript, TypeScript, React, React DOM, Scheduler, localStorage, IndexedDB, Web Audio and Fullscreen APIs. |
+| Optional Lumi | Visi / visi-react 0.2.0 (MIT avatar library), Python, NumPy 2.5.5, ONNX Runtime 1.32.0, Hugging Face Tokenizers 0.21.4 and the pinned Xenova/all-MiniLM-L6-v2 quantized model (Apache-2.0). Cloudflare Workers AI/GPT-OSS-20B and Hack Club AI were earlier investigated/implemented candidates retired from the final runtime. |
+| Build and checks | Vite, @vitejs/plugin-react, ESLint, @eslint/js, typescript-eslint, eslint-plugin-react-hooks, eslint-plugin-react-refresh, globals, TypeScript type definitions, npm lockfile, Vitest, jsdom, Testing Library (React, jest-dom, user-event), Playwright, axe-core, Chromium, Firefox, WebKit, external @sparticuz/chromium, Chrome DevTools, Lighthouse. |
+| Fonts and graphics | Google Fonts, Fontsource Variable DM Sans and Newsreader, fontTools, Brotli, opentype.js, wawoff2, ImageMagick. |
+| Data and hosting | LibreOffice Calc (CSV import verification), Vercel (hosting and optional Python function), Hugging Face (pinned public model assets). |
+| Readiness work | ChatGPT/Codex, GitHub connector, shell, Python and python-docx for brief extraction, dependency inventory and bounded credential-pattern review, curl for public HTTP check, Playwright, npm. |
+| Demo production | ChatGPT/Codex, DemoForge, FFmpeg and ElevenLabs were used to prepare prior demo candidates; final recording/upload is a separate submission item. |
 
-Newsreader is distributed under the [SIL Open Font License](public/fonts/newsreader-license.txt).
+**Licences and attribution:** React, React DOM and Scheduler MIT notices are in [THIRD-PARTY-NOTICES](public/THIRD-PARTY-NOTICES.txt). Visi by joshkim456 is credited under the [MIT licence](public/licenses/visi-react.txt). DM Sans (Copyright 2014 The DM Sans Project Authors) and Newsreader are distributed under SIL Open Font License 1.1: [DM Sans](public/fonts/OFL.txt) and [Newsreader](public/fonts/newsreader-license.txt). The local DM Sans variant adds tabular digit alternatives from Fontsource Variable 5.3.1. MiniLM model and tokenizer: [Xenova/all-MiniLM-L6-v2, pinned revision](https://huggingface.co/Xenova/all-MiniLM-L6-v2/tree/751bff37182d3f1213fa05d7196b954e230abad9). All app calculations are independent of generative AI.
 
-Newsreader comes from Fontsource Variable under the [SIL Open Font License](public/fonts/newsreader-license.txt).
+<details>
+<summary>Complete npm dependency inventory (direct, transitive and optional; from package-lock.json)</summary>
 
-DM Sans — Copyright 2014 The DM Sans Project Authors. The local Tally DM Sans variant is distributed under the [SIL Open Font License 1.1](public/fonts/OFL.txt). It adds a tabular alternative for each digit, reusing the original shapes. The source is the Latin variable WOFF2 from @fontsource-variable/dm-sans 5.3.1 (v17).
+| Package | Version | Licence metadata | Scope | Optional |
+| --- | --- | --- | --- | --- |
+| @adobe/css-tools | 4.5.0 | MIT | transitive | False |
+| @asamuzakjp/css-color | 3.2.0 | MIT | transitive | False |
+| lru-cache | 10.4.3 | ISC | transitive | False |
+| @axe-core/playwright | 4.14.1 | MPL-2.0 | direct dev | False |
+| @babel/code-frame | 7.29.20 | MIT | transitive | False |
+| @babel/compat-data | 7.29.17 | MIT | transitive | False |
+| @babel/core | 7.29.20 | MIT | transitive | False |
+| @babel/generator | 7.29.20 | MIT | transitive | False |
+| @babel/helper-compilation-targets | 7.29.17 | MIT | transitive | False |
+| @babel/helper-globals | 7.29.17 | MIT | transitive | False |
+| @babel/helper-module-imports | 7.29.17 | MIT | transitive | False |
+| @babel/helper-module-transforms | 7.29.20 | MIT | transitive | False |
+| @babel/helper-string-parser | 7.29.20 | MIT | transitive | False |
+| @babel/helper-validator-identifier | 7.29.20 | MIT | transitive | False |
+| @babel/helper-validator-option | 7.29.17 | MIT | transitive | False |
+| @babel/helpers | 7.29.20 | MIT | transitive | False |
+| @babel/parser | 7.29.20 | MIT | transitive | False |
+| @babel/runtime | 7.29.20 | MIT | transitive | False |
+| @babel/template | 7.29.17 | MIT | transitive | False |
+| @babel/traverse | 7.29.20 | MIT | transitive | False |
+| @babel/types | 7.29.20 | MIT | transitive | False |
+| @cacheable/memory | 2.2.0 | MIT | transitive | False |
+| @cacheable/utils | 2.5.0 | MIT | transitive | False |
+| @csstools/color-helpers | 5.1.0 | MIT-0 | transitive | False |
+| @csstools/css-calc | 2.1.4 | MIT | transitive | False |
+| @csstools/css-color-parser | 3.1.0 | MIT | transitive | False |
+| @csstools/css-parser-algorithms | 3.0.5 | MIT | transitive | False |
+| @csstools/css-tokenizer | 3.0.4 | MIT | transitive | False |
+| @eslint-community/eslint-utils | 4.10.1 | MIT | transitive | False |
+| eslint-visitor-keys | 3.4.3 | Apache-2.0 | transitive | False |
+| @eslint-community/regexpp | 4.12.4 | MIT | transitive | False |
+| @eslint/config-array | 0.23.7 | Apache-2.0 | transitive | False |
+| @eslint/config-helpers | 0.7.0 | Apache-2.0 | transitive | False |
+| @eslint/core | 1.2.1 | Apache-2.0 | transitive | False |
+| @eslint/js | 10.0.1 | MIT | direct dev | False |
+| @eslint/object-schema | 3.0.5 | Apache-2.0 | transitive | False |
+| @eslint/plugin-kit | 0.7.3 | Apache-2.0 | transitive | False |
+| @fontsource-variable/dm-sans | 5.3.1 | OFL-1.1 | direct dev | False |
+| @fontsource-variable/newsreader | 5.3.1 | OFL-1.1 | direct runtime | False |
+| @humanfs/core | 0.19.2 | Apache-2.0 | transitive | False |
+| @humanfs/node | 0.16.8 | Apache-2.0 | transitive | False |
+| @humanfs/types | 0.15.0 | Apache-2.0 | transitive | False |
+| @humanwhocodes/module-importer | 1.0.1 | Apache-2.0 | transitive | False |
+| @humanwhocodes/retry | 0.4.3 | Apache-2.0 | transitive | False |
+| @isaacs/nonrecursive-glob-match | 1.1.0 | BlueOak-1.0.0 | transitive | False |
+| @jridgewell/gen-mapping | 0.3.13 | MIT | transitive | False |
+| @jridgewell/remapping | 2.3.5 | MIT | transitive | False |
+| @jridgewell/resolve-uri | 3.1.3 | MIT | transitive | False |
+| @jridgewell/sourcemap-codec | 1.6.0 | MIT | transitive | False |
+| @jridgewell/trace-mapping | 0.3.31 | MIT | transitive | False |
+| @keyv/bigmap | 1.3.1 | MIT | transitive | False |
+| @keyv/serialize | 1.1.1 | MIT | transitive | False |
+| @oxc-project/types | 0.163.0 | MIT | transitive | False |
+| @playwright/test | 1.66.0 | Apache-2.0 | direct dev | False |
+| @rolldown/binding-android-arm-eabi | 1.5.1 | MIT | transitive | True |
+| @rolldown/binding-android-arm64 | 1.5.1 | MIT | transitive | True |
+| @rolldown/binding-darwin-arm64 | 1.5.1 | MIT | transitive | True |
+| @rolldown/binding-darwin-x64 | 1.5.1 | MIT | transitive | True |
+| @rolldown/binding-freebsd-x64 | 1.5.1 | MIT | transitive | True |
+| @rolldown/binding-linux-arm-gnueabihf | 1.5.1 | MIT | transitive | True |
+| @rolldown/binding-linux-arm64-gnu | 1.5.1 | MIT | transitive | True |
+| @rolldown/binding-linux-arm64-musl | 1.5.1 | MIT | transitive | True |
+| @rolldown/binding-linux-ppc64-gnu | 1.5.1 | MIT | transitive | True |
+| @rolldown/binding-linux-s390x-gnu | 1.5.1 | MIT | transitive | True |
+| @rolldown/binding-linux-x64-gnu | 1.5.1 | MIT | transitive | True |
+| @rolldown/binding-linux-x64-musl | 1.5.1 | MIT | transitive | True |
+| @rolldown/binding-openharmony-arm64 | 1.5.1 | MIT | transitive | True |
+| @rolldown/binding-wasm32-wasi | 1.5.1 | MIT | transitive | True |
+| @rolldown/binding-win32-arm64-msvc | 1.5.1 | MIT | transitive | True |
+| @rolldown/binding-win32-x64-msvc | 1.5.1 | MIT | transitive | True |
+| @rolldown/pluginutils | 1.1.2 | MIT | transitive | False |
+| @testing-library/dom | 10.4.2 | MIT | transitive | False |
+| @testing-library/jest-dom | 8.0.0 | MIT | direct dev | False |
+| dom-accessibility-api | 0.6.3 | MIT | transitive | False |
+| @testing-library/react | 16.3.3 | MIT | direct dev | False |
+| @testing-library/user-event | 14.6.15 | MIT | direct dev | False |
+| @types/aria-query | 5.0.4 | MIT | transitive | False |
+| @types/chai | 5.2.3 | MIT | transitive | False |
+| @types/deep-eql | 4.0.2 | MIT | transitive | False |
+| @types/estree | 1.0.11 | MIT | transitive | False |
+| @types/json-schema | 7.0.15 | MIT | transitive | False |
+| @types/node | 22.20.8 | MIT | direct dev | False |
+| @types/react | 19.3.4 | MIT | direct dev | False |
+| @types/react-dom | 19.3.0 | MIT | direct dev | False |
+| @typescript-eslint/eslint-plugin | 8.76.0 | MIT | transitive | False |
+| ignore | 7.0.18 | MIT | transitive | False |
+| @typescript-eslint/parser | 8.76.0 | MIT | transitive | False |
+| @typescript-eslint/project-service | 8.76.0 | MIT | transitive | False |
+| @typescript-eslint/scope-manager | 8.76.0 | MIT | transitive | False |
+| @typescript-eslint/tsconfig-utils | 8.76.0 | MIT | transitive | False |
+| @typescript-eslint/type-utils | 8.76.0 | MIT | transitive | False |
+| @typescript-eslint/types | 8.76.0 | MIT | transitive | False |
+| @typescript-eslint/typescript-estree | 8.76.0 | MIT | transitive | False |
+| semver | 7.8.6 | ISC | transitive | False |
+| @typescript-eslint/utils | 8.76.0 | MIT | transitive | False |
+| @typescript-eslint/visitor-keys | 8.76.0 | MIT | transitive | False |
+| @vitejs/plugin-react | 6.3.1 | MIT | direct dev | False |
+| @vitest/mocker | 5.1.2 | MIT | transitive | False |
+| @vitest/spy | 5.1.2 | MIT | transitive | False |
+| acorn | 8.19.2 | MIT | transitive | False |
+| acorn-jsx | 5.3.2 | MIT | transitive | False |
+| agent-base | 7.1.4 | MIT | transitive | False |
+| ajv | 6.15.0 | MIT | transitive | False |
+| ansi-regex | 5.0.1 | MIT | transitive | False |
+| ansi-styles | 5.2.0 | MIT | transitive | False |
+| argparse | 2.0.1 | Python-2.0 | transitive | False |
+| aria-query | 5.3.0 | Apache-2.0 | transitive | False |
+| assertion-error | 2.0.1 | MIT | transitive | False |
+| axe-core | 4.14.1 | MPL-2.0 | transitive | False |
+| balanced-match | 4.0.4 | MIT | transitive | False |
+| baseline-browser-mapping | 2.11.44 | Apache-2.0 | transitive | False |
+| brace-expansion | 5.1.5 | MIT | transitive | False |
+| browserslist | 4.29.6 | MIT | transitive | False |
+| cacheable | 2.5.0 | MIT | transitive | False |
+| caniuse-lite | 1.0.30001834 | CC-BY-4.0 | transitive | False |
+| chai | 6.3.0 | MIT | transitive | False |
+| convert-source-map | 2.0.0 | MIT | transitive | False |
+| cross-spawn | 7.1.2 | MIT | transitive | False |
+| css.escape | 1.5.1 | MIT | transitive | False |
+| cssstyle | 4.6.0 | MIT | transitive | False |
+| csstype | 3.2.4 | MIT | transitive | False |
+| data-urls | 5.0.0 | MIT | transitive | False |
+| debug | 4.4.3 | MIT | transitive | False |
+| decimal.js | 10.6.0 | MIT | transitive | False |
+| deep-is | 0.1.4 | MIT | transitive | False |
+| dequal | 2.0.3 | MIT | transitive | False |
+| detect-libc | 2.1.2 | Apache-2.0 | transitive | False |
+| dom-accessibility-api | 0.5.16 | MIT | transitive | False |
+| electron-to-chromium | 1.5.511 | ISC | transitive | False |
+| entities | 6.0.1 | BSD-2-Clause | transitive | False |
+| es-module-lexer | 2.3.2 | MIT | transitive | False |
+| escalade | 3.2.0 | MIT | transitive | False |
+| escape-string-regexp | 4.0.0 | MIT | transitive | False |
+| eslint | 10.17.0 | MIT | direct dev | False |
+| eslint-plugin-react-hooks | 7.1.1 | MIT | direct dev | False |
+| eslint-plugin-react-refresh | 0.5.8 | MIT | direct dev | False |
+| eslint-scope | 9.1.3 | BSD-2-Clause | transitive | False |
+| eslint-visitor-keys | 5.0.1 | Apache-2.0 | transitive | False |
+| espree | 11.2.0 | BSD-2-Clause | transitive | False |
+| esquery | 1.7.0 | BSD-3-Clause | transitive | False |
+| estraverse | 5.3.0 | BSD-2-Clause | transitive | False |
+| estree-walker | 3.0.3 | MIT | transitive | False |
+| esutils | 2.0.3 | BSD-2-Clause | transitive | False |
+| expect-type | 1.4.0 | Apache-2.0 | transitive | False |
+| fast-deep-equal | 3.1.3 | MIT | transitive | False |
+| fast-json-stable-stringify | 2.1.0 | MIT | transitive | False |
+| fast-levenshtein | 2.0.6 | MIT | transitive | False |
+| fdir | 6.5.0 | MIT | transitive | False |
+| file-entry-cache | 11.1.5 | MIT | transitive | False |
+| find-up | 5.0.0 | MIT | transitive | False |
+| flat-cache | 6.1.23 | MIT | transitive | False |
+| flatted | 3.6.1 | ISC | transitive | False |
+| fsevents | 2.3.3 | MIT | transitive | True |
+| gensync | 1.0.0-beta.2 | MIT | transitive | False |
+| glob-parent | 6.0.2 | ISC | transitive | False |
+| globals | 17.15.0 | MIT | direct dev | False |
+| hashery | 1.5.1 | MIT | transitive | False |
+| hermes-estree | 0.25.1 | MIT | transitive | False |
+| hermes-parser | 0.25.1 | MIT | transitive | False |
+| hookified | 1.15.1 | MIT | transitive | False |
+| html-encoding-sniffer | 4.0.0 | MIT | transitive | False |
+| http-proxy-agent | 7.0.2 | MIT | transitive | False |
+| https-proxy-agent | 7.0.6 | MIT | transitive | False |
+| iconv-lite | 0.6.3 | MIT | transitive | False |
+| ignore | 5.3.2 | MIT | transitive | False |
+| imurmurhash | 0.1.4 | MIT | transitive | False |
+| indent-string | 4.0.0 | MIT | transitive | False |
+| is-extglob | 2.1.1 | MIT | transitive | False |
+| is-glob | 4.0.3 | MIT | transitive | False |
+| is-potential-custom-element-name | 1.0.1 | MIT | transitive | False |
+| isexe | 2.0.0 | ISC | transitive | False |
+| js-tokens | 4.0.0 | MIT | transitive | False |
+| jsdom | 26.1.0 | MIT | direct dev | False |
+| jsesc | 3.1.0 | MIT | transitive | False |
+| json-schema-traverse | 0.4.1 | MIT | transitive | False |
+| json-stable-stringify-without-jsonify | 1.0.1 | MIT | transitive | False |
+| json5 | 2.2.3 | MIT | transitive | False |
+| keyv | 5.6.0 | MIT | transitive | False |
+| levn | 0.4.1 | MIT | transitive | False |
+| lightningcss | 1.33.0 | MPL-2.0 | transitive | False |
+| lightningcss-android-arm64 | 1.33.0 | MPL-2.0 | transitive | True |
+| lightningcss-darwin-arm64 | 1.33.0 | MPL-2.0 | transitive | True |
+| lightningcss-darwin-x64 | 1.33.0 | MPL-2.0 | transitive | True |
+| lightningcss-freebsd-x64 | 1.33.0 | MPL-2.0 | transitive | True |
+| lightningcss-linux-arm-gnueabihf | 1.33.0 | MPL-2.0 | transitive | True |
+| lightningcss-linux-arm64-gnu | 1.33.0 | MPL-2.0 | transitive | True |
+| lightningcss-linux-arm64-musl | 1.33.0 | MPL-2.0 | transitive | True |
+| lightningcss-linux-x64-gnu | 1.33.0 | MPL-2.0 | transitive | True |
+| lightningcss-linux-x64-musl | 1.33.0 | MPL-2.0 | transitive | True |
+| lightningcss-win32-arm64-msvc | 1.33.0 | MPL-2.0 | transitive | True |
+| lightningcss-win32-x64-msvc | 1.33.0 | MPL-2.0 | transitive | True |
+| locate-path | 6.0.0 | MIT | transitive | False |
+| lru-cache | 5.1.1 | ISC | transitive | False |
+| lz-string | 1.5.0 | MIT | transitive | False |
+| magic-string | 1.5.1 | MIT | transitive | False |
+| min-indent | 1.0.1 | MIT | transitive | False |
+| minimatch | 11.0.13 | BlueOak-1.0.0 | transitive | False |
+| ms | 2.1.3 | MIT | transitive | False |
+| nanoid | 3.3.20 | MIT | transitive | False |
+| napi-windows-process-start-time | 0.1.0 | MIT | transitive | True |
+| natural-compare | 1.4.0 | MIT | transitive | False |
+| node-releases | 2.0.69 | MIT | transitive | False |
+| nwsapi | 2.2.28 | MIT | transitive | False |
+| obug | 3.0.0 | MIT | transitive | False |
+| opentype.js | 2.0.2 | MIT | direct dev | False |
+| optionator | 0.9.4 | MIT | transitive | False |
+| p-limit | 3.1.0 | MIT | transitive | False |
+| p-locate | 5.0.0 | MIT | transitive | False |
+| parse5 | 7.3.0 | MIT | transitive | False |
+| path-exists | 4.0.0 | MIT | transitive | False |
+| path-key | 3.1.1 | MIT | transitive | False |
+| picocolors | 1.1.1 | ISC | transitive | False |
+| picomatch | 4.0.7 | MIT | transitive | False |
+| playwright | 1.66.0 | Apache-2.0 | transitive | False |
+| playwright-core | 1.66.0 | Apache-2.0 | transitive | False |
+| postcss | 8.5.35 | MIT | transitive | False |
+| prelude-ls | 1.2.1 | MIT | transitive | False |
+| pretty-format | 27.5.1 | MIT | transitive | False |
+| punycode | 2.3.1 | MIT | transitive | False |
+| qified | 0.10.1 | MIT | transitive | False |
+| hookified | 2.2.0 | MIT | transitive | False |
+| react | 19.3.1 | MIT | direct runtime | False |
+| react-dom | 19.3.1 | MIT | direct runtime | False |
+| react-is | 17.0.2 | MIT | transitive | False |
+| redent | 3.0.0 | MIT | transitive | False |
+| rolldown | 1.5.1 | MIT | transitive | False |
+| rrweb-cssom | 0.8.0 | MIT | transitive | False |
+| safer-buffer | 2.1.2 | MIT | transitive | False |
+| saxes | 6.0.0 | ISC | transitive | False |
+| scheduler | 0.28.0 | MIT | transitive | False |
+| semver | 6.3.2 | ISC | transitive | False |
+| shebang-command | 2.0.0 | MIT | transitive | False |
+| shebang-regex | 3.0.0 | MIT | transitive | False |
+| source-map-js | 1.3.0 | BSD-3-Clause | transitive | False |
+| std-env | 4.3.0 | MIT | transitive | False |
+| strip-indent | 3.0.0 | MIT | transitive | False |
+| symbol-tree | 3.2.4 | MIT | transitive | False |
+| tinybench | 6.2.5 | MIT | transitive | False |
+| tinyexec | 1.5.1 | MIT | transitive | False |
+| tinyglobby | 0.2.17 | MIT | transitive | False |
+| tldts | 6.1.86 | MIT | transitive | False |
+| tldts-core | 6.1.86 | MIT | transitive | False |
+| tough-cookie | 5.1.2 | BSD-3-Clause | transitive | False |
+| tr46 | 5.1.1 | MIT | transitive | False |
+| ts-api-utils | 2.5.0 | MIT | transitive | False |
+| type-check | 0.4.0 | MIT | transitive | False |
+| typescript | 5.9.3 | Apache-2.0 | direct dev | False |
+| typescript-eslint | 8.76.0 | MIT | direct dev | False |
+| undici-types | 6.21.0 | MIT | transitive | False |
+| update-browserslist-db | 1.4.0 | MIT | transitive | False |
+| uri-js | 4.4.1 | BSD-2-Clause | transitive | False |
+| visi-react | 0.2.0 | MIT | direct runtime | False |
+| vite | 8.4.4 | MIT | direct dev | False |
+| vitest | 5.1.2 | MIT | direct dev | False |
+| w3c-xmlserializer | 5.0.0 | MIT | transitive | False |
+| wawoff2 | 2.0.1 | MIT | direct dev | False |
+| webidl-conversions | 7.0.0 | BSD-2-Clause | transitive | False |
+| whatwg-encoding | 3.1.1 | MIT | transitive | False |
+| whatwg-mimetype | 4.0.0 | MIT | transitive | False |
+| whatwg-url | 14.2.0 | MIT | transitive | False |
+| which | 2.0.2 | ISC | transitive | False |
+| why-is-node-running | 3.2.1 | MIT | transitive | False |
+| word-wrap | 1.2.5 | MIT | transitive | False |
+| ws | 8.23.3 | MIT | transitive | False |
+| xml-name-validator | 5.0.0 | Apache-2.0 | transitive | False |
+| xmlchars | 2.2.0 | MIT | transitive | False |
+| yallist | 3.1.1 | ISC | transitive | False |
+| yocto-queue | 0.1.0 | MIT | transitive | False |
+| zod | 4.6.7 | MIT | transitive | False |
+| zod-validation-error | 4.0.2 | MIT | transitive | False |
 
-The [checked-in WOFF2](public/fonts/dm-sans-latin-wght-normal.woff2) has SHA-256 `0408a77ceaec1866e66d2798938959fa161a840566c110e23fb0450c2deedd70`. Rebuilding can produce a different hash even when the glyphs, spacing and OpenType features match.
+</details>
 
-To regenerate the font after `npm ci`, use Python with fontTools 4.62.1 and Brotli 1.2.0. Run `python scripts/build-tabular-font.py` to verify the source hash and generate the variant. Run `npm run check:fonts` to check glyph coverage and digit widths, then `npm run build` and `npm run test:e2e -- typography.spec.ts` to verify alignment in the browser.
+The optional Python function additionally pins NumPy, ONNX Runtime and Tokenizers in requirements.txt. Python transitive packages observed in the local readiness environment: certifi 2026.11.20, charset-normalizer 3.5.3, filelock 4.7.0, flatbuffers 26.12.11, fsspec 2026.9.0, hf-xet 1.8.2, huggingface_hub 0.36.2, idna 3.22, packaging 26.4, protobuf 7.37.1, PyYAML 6.0.5, requests 2.34.2, tqdm 4.70.2, typing_extensions 4.16.0, urllib3 2.8.1. Deployment resolves its own transitive versions. Development-only bundled skill collections are separate from application dependencies.
 
+## Submission and version status
 
-## Project records
+The repository is public (GitHub metadata verified on 20 December), and the unauthenticated live URL returned HTTP 200 on that date. A fresh Firefox attempt stopped at a certificate-trust error in the test environment; no bypass was used. This does not certify the deployed revision, private-window interactivity or future uptime. The v1.4.1 competition-readiness patch builds on integrated v1.4.0 (roadmap completion, dashboard redesign and Lumi). This source version is not a claim that the live site has been redeployed. Earlier video candidates are historical and do not represent the final integrated app. The final explanation video must be 2–3 minutes, show all six mandatory features, explain one implementation challenge and describe a next improvement. The official brief requires an accessible Drive or unlisted YouTube link, a public GitHub repository and a login-free live app kept available through 27 December 2026. The submission deadline stated in the brief was 19 December 2026 at 11:59 PM IST; organizer acceptance of any later changes is not guaranteed.
 
-[Project brief](docs/IAIB-2026-StudySprint.md) · [Version history](HISTORY.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Roadmap](docs/planning/ROADMAP.md) · [Local test evidence](docs/planning/roadmap-sprint-review.md)
-
-The first twelve versions were reconstructed during repository migration. Their pull request dates reflect that migration. See the [review guide](docs/submission/README.md) for the source history and submission evidence.
+Optional project records: [Changelog](CHANGELOG.md), [version history](HISTORY.md), [contributing](CONTRIBUTING.md), [detailed technical verification](docs/planning/ROADMAP-VERIFY.md). Everything required for a judge's product walkthrough, screenshots and tool disclosures is above.
