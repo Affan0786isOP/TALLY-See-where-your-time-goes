@@ -21,22 +21,34 @@
 
   --font-sans: 'DM Sans', 'DM Sans Fallback', system-ui, sans-serif;
 
-  /* Indigo Ink and Berry */
-  --color-canvas: #F5F6FC;
-  --color-surface: #FFFFFF;
-  --color-ink: #191931;
-  --color-secondary: #51546C;
-  --color-primary: #3739A8;
-  --color-on-primary: #FFFFFF;
-  --color-annotation: #993851;
-  --color-track: #E0E2F3;
-  --color-border: #777992;
-  --color-reminder: #FFECCF;
-  --color-on-reminder: #774000;
-  --color-error: #B01832;
-  --color-success: #00636D;
+  /* Paper and red pencil: approved palette, every other colour is derived from it. */
+  --color-canvas: #F7F5F1;
+  --color-surface: #FFFEFB;
+  --color-ink: #242220;
+  --color-secondary: #48433E;
+  --color-primary: #B3362D;
+  --color-on-primary: #FFFEFB;
+  --color-highlight: #EADAC6;
+  --color-goal: #B3362D;
+  --color-on-goal: #FFFEFB;
+  --color-on-goal-muted: #F7E4DF;
+  --color-annotation: var(--color-primary);
+  --color-track: #E9E3DA;
+  --color-border: #8A837A;
+  --color-reminder: #F8E7C6;
+  --color-on-reminder: #6B4300;
+  /* Destructive and error states: a deeper red, always outlined or worded, never the brand fill. */
+  --color-error: #A3161A;
+  --color-success: #2D6A4F;
   --color-focus: var(--color-primary);
-  --color-backdrop: rgb(20 20 35 / 67%);
+  --color-backdrop: rgb(36 34 32 / 62%);
+  --color-shadow: rgb(36 34 32 / 14%);
+  /* Subject chart colours: one per subject, cycling, at least 3:1 against the track. */
+  --color-subject-1: #B3362D;
+  --color-subject-2: #2F5D7C;
+  --color-subject-3: #5F7330;
+  --color-subject-4: #9A6516;
+  --color-subject-5: #6E5A4E;
 
   /* 3.6 Spacing & layout */
   --space-1: 4px;
@@ -106,21 +118,31 @@
 :root.dark {
   color-scheme: dark;
 
-  --color-canvas: #141423;
-  --color-surface: #202036;
-  --color-ink: #F4F3FF;
-  --color-secondary: #BDBED7;
-  --color-primary: #B6B5FF;
-  --color-on-primary: #171638;
-  --color-annotation: #FFACC1;
-  --color-track: #383854;
-  --color-border: #8385A6;
-  --color-reminder: #432C16;
-  --color-on-reminder: #FFD39C;
-  --color-error: #FF98A4;
-  --color-success: #76DFEA;
+  --color-canvas: #191817;
+  --color-surface: #252321;
+  --color-ink: #F5F1EB;
+  --color-secondary: #C9C1B7;
+  --color-primary: #EF8578;
+  --color-on-primary: #191817;
+  --color-highlight: #493932;
+  --color-goal: #792A25;
+  --color-on-goal: #F5F1EB;
+  --color-on-goal-muted: #EBCFC9;
+  --color-annotation: var(--color-primary);
+  --color-track: #3A3633;
+  --color-border: #8C8379;
+  --color-reminder: #45321A;
+  --color-on-reminder: #F3CF95;
+  --color-error: #FF8F8F;
+  --color-success: #8FD3AE;
   --color-focus: var(--color-primary);
-  --color-backdrop: rgb(20 20 35 / 67%);
+  --color-backdrop: rgb(10 9 8 / 70%);
+  --color-shadow: rgb(0 0 0 / 40%);
+  --color-subject-1: #EF8578;
+  --color-subject-2: #8DB8D6;
+  --color-subject-3: #B5C77F;
+  --color-subject-4: #E5B567;
+  --color-subject-5: #C9B4A6;
 }
 
 @media (prefers-reduced-motion: reduce) {

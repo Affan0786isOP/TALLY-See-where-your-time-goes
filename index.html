@@ -4,10 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#F5F6FC" />
+    <meta name="theme-color" content="#F7F5F1" />
     <title>Tally</title>
     <link rel="preload" href="/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>html { background: #F7F5F1; } html[data-theme='dark'] { background: #191817; }</style>
     <script>
       // Pre-paint theme: read-only, same envelope as the app (5.10). Never writes or repairs storage.
       (function () {
@@ -26,7 +27,7 @@
         var root = document.documentElement;
         root.dataset.theme = resolved;
         root.style.colorScheme = resolved;
-        document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#141423' : '#F5F6FC');
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#191817' : '#F7F5F1');
       })();
     </script>
   </head>

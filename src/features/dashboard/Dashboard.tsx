@@ -242,9 +242,16 @@ export function Dashboard({ verifiedExams, revisionDays, streak: override, sessi
           <img src={firstStudy} width="116" height="88" alt="" />
           <h2 id="start-title">Let’s get studying.</h2>
           <p>Log your first session to see your progress.</p>
-          {onAdd && <button type="button" className="primary-button" onClick={onAdd}>Add your first session</button>}
-          {data.sampleBlock === null && <button type="button" className="text-button" onClick={data.onLoadSample}
-            aria-describedby="sample-description">Try sample data</button>}
+          <div className="first-study-actions">
+            {onAdd && <button type="button" className="primary-button" onClick={onAdd}>Add your first session</button>}
+            {data.sampleBlock === null && <button type="button" className="text-button" onClick={data.onLoadSample}
+              aria-describedby="sample-description">Try sample data</button>}
+          </div>
+          {/* Decorative preview of what logging fills in; the sentence above says it in words. */}
+          <div className="first-study-preview" aria-hidden="true">
+            <span className="first-study-bars"><i /><i /><i /></span>
+            <span className="first-study-dots"><i /><i /><i /><i /><i /><i /><i /></span>
+          </div>
         </section>
       )}
       <section className="goal-card" aria-labelledby="week-title">
@@ -267,6 +274,7 @@ export function Dashboard({ verifiedExams, revisionDays, streak: override, sessi
         >
           <div className="progress-fill" style={{ width: `${progress.fill}%` }} />
         </div>
+        {fresh && <p className="goal-status">Every minute you log counts toward {fmt.total(goalMinutes)}.</p>}
         {sessions.length > 0 && !studied && <p className="goal-status">
           {futureOnly ? 'Future sessions appear in History and do not count toward this week.'
             : 'No sessions in the last 7 days. Earlier sessions remain in History.'}

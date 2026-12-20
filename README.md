@@ -13,25 +13,27 @@ Students often know how long they intended to study, but not how their actual ti
 ## Screenshots
 
 <p>
-  <img width="600" src="docs/assets/screenshots/v1.4.1/dashboard-desktop.jpg" alt="TALLY Dashboard: three fictional study sessions, weekly goal and revision reminders.">
-  <img width="220" src="docs/assets/screenshots/v1.4.1/dashboard-phone.jpg" alt="The same sample dashboard at phone width.">
+  <img width="600" src="docs/assets/screenshots/v1.5.0/dashboard-desktop.jpg" alt="TALLY Dashboard in the paper and red pencil theme: three fictional study sessions, weekly goal and revision reminder.">
+  <img width="220" src="docs/assets/screenshots/v1.5.0/dashboard-phone.jpg" alt="The same sample dashboard at phone width, in the paper and red pencil theme.">
 </p>
 
-*Fresh local Chromium captures of the integrated v1.4.0 runtime used for v1.4.1 readiness, dated 20 December 2026 with fictional records. 1280px desktop and 390px phone-width (height expanded to keep the dock clear); not physical-device or live-deployment evidence.*
+*Local Chromium captures of v1.5.0 (paper and red pencil theme), 20 December 2026, fictional records. 1280px desktop and 390px phone width (height expanded to keep the dock clear); not physical-device or live-deployment evidence.*
+
+[Dark Dashboard](docs/assets/screenshots/v1.5.0/dashboard-desktop-dark.jpg) · [First visit](docs/assets/screenshots/v1.5.0/empty-desktop.jpg) · [Home](docs/assets/screenshots/v1.5.0/home-desktop.jpg) · [History](docs/assets/screenshots/v1.5.0/history-desktop.jpg) · [Study tools, dark phone](docs/assets/screenshots/v1.5.0/study-tools-dark-phone.jpg)
 
 <p>
-  <img width="570" src="docs/assets/screenshots/v1.4.1/lumi-desktop.jpg" alt="Lumi local coaching showing three hours studied and seven hours remaining.">
-  <img width="220" src="docs/assets/screenshots/v1.4.1/lumi-phone.jpg" alt="Lumi weekly progress at phone width.">
+  <img width="570" src="docs/assets/screenshots/v1.5.0/lumi-desktop.jpg" alt="Lumi coach panel open from the floating launcher in the bottom-right corner, with local study suggestions for Science.">
+  <img width="220" src="docs/assets/screenshots/v1.5.0/lumi-phone.jpg" alt="Lumi floating launcher and coach panel at phone width.">
 </p>
 
-*Lumi local topic controls and progress advice; online inference is not demonstrated by these screenshots.*
+*Lumi opens from the floating launcher in the bottom-right corner; local topic controls shown, online inference not demonstrated.*
 
 <p>
   <img width="440" src="docs/assets/screenshots/roadmap/profile-history-csv-light-desktop.png" alt="History with stored study sessions and CSV export.">
   <img width="220" src="docs/assets/screenshots/roadmap/profile-focus-dark-phone.png" alt="Focus timer in a separate local profile on a narrow dark-mode screen.">
 </p>
 
-*Earlier v1.4.0 local captures of History and Focus; navigation may differ in the integrated source.*
+*Earlier v1.4.0 local captures of History and Focus in the previous palette; navigation may differ in the integrated source.*
 
 ## Judge quick demo
 

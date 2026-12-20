@@ -57,7 +57,7 @@
   left: calc(var(--a) * 1%);
   width: calc((var(--b) - var(--a)) * 1%);
   top: calc(.85em + .4rem);
-  color: var(--berry);
+  color: var(--pencil);
   opacity: var(--story-t);
 }
 .story-add svg { display: block; width: 100%; height: .65rem; overflow: visible; }
@@ -107,7 +107,7 @@
   font-size: 1.125rem;
 }
 .story-time li > :is(b, span) { margin-top: -.1em; }
-.story-time li > i { width: var(--dot); height: var(--dot); margin-top: .3em; border-radius: 50%; border: 2px solid var(--berry); box-sizing: border-box; }
+.story-time li > i { width: var(--dot); height: var(--dot); margin-top: .3em; border-radius: 50%; border: 2px solid var(--pencil); box-sizing: border-box; }
 .story-time li + li > i { background: var(--accent); border-color: var(--accent); }
 .story-time li + li b { color: var(--accent); }
 .story-time li:first-child::after {
@@ -265,4 +265,4 @@
 }
 
 .home main .story-insights a { color: var(--accent); }
-.home main .story-insights a:hover, .home main .about-creator-links a:hover { color: var(--berry); }
+.home main .story-insights a:hover, .home main .about-creator-links a:hover { color: var(--pencil); }

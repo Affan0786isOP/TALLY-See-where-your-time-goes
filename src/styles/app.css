@@ -78,10 +78,10 @@ h1 {
 :root {
   --surface: var(--color-surface);
   --line: color-mix(in srgb, var(--color-ink) 24%, transparent);
-  --tint: color-mix(in srgb, var(--color-primary) 9%, var(--surface));
-  --panel: #25265F;
-  --panel-ink: #F4F3FF;
-  --panel-accent: #B6B5FF;
+  --tint: color-mix(in srgb, var(--color-highlight) 45%, var(--surface));
+  --panel: var(--color-goal);
+  --panel-ink: var(--color-on-goal);
+  --panel-accent: var(--color-on-goal);
   --page-width: 1120px;
 }
 .page, .notices {
@@ -312,7 +312,7 @@ html:has(.modal-backdrop) {
   border: 1px solid var(--line);
   border-radius: 22px;
   padding: clamp(16px, 4vw, 28px);
-  box-shadow: 0 18px 64px #14142333;
+  box-shadow: 0 18px 64px var(--color-shadow);
 }
 .modal-backdrop:has(#discard-title) {
   z-index: 41;
@@ -509,7 +509,7 @@ html:has(.modal-backdrop) {
   .sheet {
     width: 464px;
     padding: 24px 28px;
-    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.18);
+    box-shadow: -8px 0 24px var(--color-shadow);
   }
   .week-line {
     display: block;
@@ -534,10 +534,13 @@ html:has(.modal-backdrop) {
   display: flex;
   gap: var(--space-1);
 }
+/* Destructive: outlined in the deeper error red, so it never reads as the brand's filled red. */
 .danger-button {
-  background: var(--color-error);
-  color: var(--color-canvas);
+  background: var(--color-surface);
+  color: var(--color-error);
+  box-shadow: inset 0 0 0 2px var(--color-error);
 }
+.danger-button:hover { background: color-mix(in srgb, var(--color-error) 10%, var(--color-surface)); }
 .delete-what {
   display: flex;
   flex-direction: column;
@@ -709,10 +712,11 @@ html:has(.modal-backdrop) {
   border-radius: 20px;
   background: var(--panel);
   color: var(--panel-ink);
-  --color-secondary: #BDBED7;
-  --color-track: #51527B;
-  --color-primary: var(--panel-accent);
-  --color-success: #76DFEA;
+  --color-secondary: var(--color-on-goal-muted);
+  --color-track: color-mix(in srgb, var(--color-on-goal) 28%, var(--color-goal));
+  --color-primary: var(--color-on-goal);
+  --color-success: var(--color-on-goal);
+  --color-focus: var(--color-on-goal);
 }
 .goal-card .text-button {
   font-size: 14px;
@@ -1139,4 +1143,214 @@ html:has(.modal-backdrop) {
 
 a.text-button {
   text-decoration: none;
+}
+
+/* Dashboard: one quiet card language on paper. Flat surfaces, hairline borders, the red pencil
+   reserved for the weekly goal and actions. Prefixed with .dashboard so it wins over feature
+   stylesheets in both dev and build order. */
+:root { --card-line: color-mix(in srgb, var(--color-ink) 14%, transparent); }
+
+.dashboard > :is(.streak, .next-exam, [aria-labelledby='subjects-title'], .first-study, .period-comparison, .daily-study-activity),
+.dashboard > .revision {
+  background: var(--surface);
+  border: 1px solid var(--card-line);
+  border-radius: 20px;
+  box-shadow: none;
+}
+.dashboard > .revision { overflow: hidden; box-shadow: none; border: 0; outline: 1px solid var(--card-line); outline-offset: -1px; }
+.dashboard > :is(.streak, .next-exam, [aria-labelledby='subjects-title']) h2,
+.dashboard > .daily-study-activity summary {
+  font-size: 18px;
+  line-height: 26px;
+}
+
+/* Weekly goal: the one solid red card. */
+.dashboard .goal-card { display: flex; flex-direction: column; border-radius: 20px; }
+.dashboard .goal-card .percent { color: var(--color-on-goal); }
+.dashboard .goal-card .progress-fill { border-radius: inherit; background: var(--color-on-goal); }
+.dashboard .goal-card .progress { border-radius: 999px; }
+@media (min-width: 768px) {
+  .dashboard .goal-card { padding: 28px 32px; }
+  .dashboard .goal-card .goal-total { margin-top: auto; padding-top: 24px; }
+  .dashboard .goal-card .metric:first-child { font-size: 56px; line-height: 1.1; }
+  .dashboard .goal-card .progress { margin-top: 18px; }
+}
+@media (min-width: 960px) {
+  .dashboard .goal-card .week-art { width: 200px; top: 64px; right: 28px; }
+  .dashboard .goal-card .goal-total { margin-right: 210px; }
+  /* The art fills the space a taller neighbour leaves above the hours. */
+  .dashboard:has(#weakest-title) .goal-card .week-art { top: 50%; transform: translateY(-62%); }
+}
+
+/* Weakest subject and revision */
+.dashboard > .revision { display: flex; flex-direction: column; }
+.dashboard > .revision > section { padding: 20px; }
+.dashboard > .revision h2,
+.dashboard > .next-exam h2 {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--color-secondary);
+}
+.dashboard > .revision .weakest { margin-top: var(--space-1); }
+.dashboard > .revision .weakest .subject { font-size: 24px; line-height: 30px; }
+.dashboard > .revision:has(.focus) > section + section { flex: 1; border-radius: 0; }
+.dashboard > .revision .focus { font-size: 17px; line-height: 25px; }
+.dashboard > .revision .revision-action {
+  margin: var(--space-2) 0 0 calc(-1 * var(--space-3));
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.dashboard > .revision .due-list li { border-color: color-mix(in srgb, currentColor 22%, transparent); }
+
+/* By subject: each subject keeps one colour, cycling through five. */
+.dashboard .subject-row { --bar: var(--color-subject-1); }
+.dashboard .subject-row:nth-of-type(5n + 2) { --bar: var(--color-subject-2); }
+.dashboard .subject-row:nth-of-type(5n + 3) { --bar: var(--color-subject-3); }
+.dashboard .subject-row:nth-of-type(5n + 4) { --bar: var(--color-subject-4); }
+.dashboard .subject-row:nth-of-type(5n + 5) { --bar: var(--color-subject-5); }
+.dashboard .subject-row .bar-fill { fill: var(--bar); }
+.dashboard .subject-row summary { padding-block: 14px; }
+.dashboard .subject-row:last-child summary { padding-bottom: 4px; }
+.dashboard .subject-row summary .subject { display: inline-flex; align-items: center; gap: 10px; }
+.dashboard .subject-row summary .subject::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--bar);
+}
+.dashboard .subject-row summary .bar { height: 8px; border-radius: 999px; }
+.dashboard .subject-row .daily { padding: 4px 0 16px 20px; }
+.dashboard .subject-row .daily li .bar { border-radius: 999px; overflow: hidden; }
+.dashboard [aria-labelledby='subjects-title'] .section-head { align-items: baseline; margin-bottom: 4px; }
+
+/* Study streak: a tile per day. Studied days are filled, missed days an empty ring: shape, not colour alone. */
+.dashboard .streak-count { margin-top: var(--space-1); }
+.dashboard .streak-days { gap: 6px; margin-top: 16px; }
+.dashboard .streak-days li {
+  gap: 6px;
+  padding: 12px 2px;
+  border-radius: 12px;
+  border: 1px solid var(--card-line);
+}
+.dashboard .streak-days li.studied { background: var(--tint); }
+.dashboard .streak-days li:last-child { border: 2px solid var(--color-ink); }
+.dashboard .streak-days .studied .streak-dot { box-shadow: none; }
+.dashboard .streak-day { justify-items: center; gap: 0; }
+.dashboard .streak-day > span:first-child { font-size: 14px; line-height: 18px; color: var(--color-secondary); }
+.dashboard .streak-day > span:nth-child(2) { font-size: 18px; line-height: 24px; font-weight: 700; }
+/* The month stays in the accessible date text; the range above already names it. */
+.dashboard .streak-day > span:nth-child(3) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Next exam */
+.dashboard .next-exam-count { color: var(--color-primary); }
+
+/* Collapsible cards share one chevron. */
+.dashboard > .daily-study-activity { padding: 4px 20px; }
+.dashboard > .daily-study-activity summary,
+.dashboard > .data-controls > details > summary,
+.page:has(.dashboard) > .help-panel > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  list-style: none;
+  cursor: pointer;
+}
+.dashboard > .daily-study-activity summary::-webkit-details-marker,
+.dashboard > .data-controls > details > summary::-webkit-details-marker,
+.page:has(.dashboard) > .help-panel > summary::-webkit-details-marker { display: none; }
+.dashboard > .daily-study-activity summary::after,
+.dashboard > .data-controls > details > summary::after,
+.page:has(.dashboard) > .help-panel > summary::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin: 0 4px 4px auto;
+  border: solid var(--color-secondary);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  transition: transform var(--motion-feedback);
+}
+.dashboard > .daily-study-activity details[open] summary::after,
+.dashboard > .data-controls > details[open] > summary::after,
+.page:has(.dashboard) > .help-panel[open] > summary::after { transform: translateY(4px) rotate(225deg); }
+.dashboard > .daily-study-activity summary { min-block-size: 56px; }
+.dashboard .daily-study-activity__day { border-radius: 12px; }
+
+/* Manage data and Help: quieter, outlined only. */
+.dashboard > .data-controls,
+.page:has(.dashboard) > .help-panel {
+  margin-top: var(--space-4);
+  padding: 4px 20px 12px;
+  border: 1px solid var(--card-line);
+  border-radius: 20px;
+}
+.page:has(.dashboard) > .help-panel { padding-block: 0; }
+.dashboard > .data-controls > details > summary,
+.page:has(.dashboard) > .help-panel > summary { min-height: 56px; font-weight: 650; }
+.dashboard > .data-controls > .text-button { margin-left: -12px; }
+
+/* Empty state: a clear first step and a glimpse of what fills in. */
+.dashboard > .first-study { padding: 32px 24px; }
+.dashboard .first-study img { width: 120px; margin-bottom: 8px; }
+.dashboard .first-study h2 { font-size: 26px; line-height: 32px; }
+.dashboard .first-study > p { margin: 8px 0 20px; }
+.first-study-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 12px; }
+.first-study-actions .text-button { margin: 0; color: var(--color-primary); text-decoration: underline; text-underline-offset: 4px; }
+.first-study-preview {
+  display: grid;
+  gap: 14px;
+  width: min(100%, 320px);
+  margin-top: 28px;
+  padding: 16px 18px;
+  border: 1px dashed var(--color-border);
+  border-radius: 14px;
+}
+.first-study-bars { display: grid; gap: 8px; }
+.first-study-bars i, .first-study-dots i { display: block; border-radius: 999px; }
+.first-study-bars i { height: 8px; background: var(--color-track); }
+.first-study-bars i::before { content: ''; display: block; height: 100%; border-radius: inherit; }
+.first-study-bars i:nth-child(1)::before { width: 72%; background: var(--color-subject-1); }
+.first-study-bars i:nth-child(2)::before { width: 48%; background: var(--color-subject-2); }
+.first-study-bars i:nth-child(3)::before { width: 30%; background: var(--color-subject-3); }
+.first-study-dots { display: flex; justify-content: space-between; }
+.first-study-dots i { width: 14px; height: 14px; border: 2px solid var(--color-border); }
+.first-study-dots i:nth-child(n + 5) { border-color: var(--color-primary); background: var(--color-primary); }
+@media (prefers-reduced-motion: no-preference) {
+  .first-study-bars i::before { animation: first-study-grow 900ms var(--ease-theme-reveal) both; }
+  .first-study-bars i:nth-child(2)::before { animation-delay: 120ms; }
+  .first-study-bars i:nth-child(3)::before { animation-delay: 240ms; }
+  @keyframes first-study-grow { from { width: 0; } }
+}
+.dashboard > .first-study + .goal-card .goal-status { margin-top: 2px; }
+@media (min-width: 960px) {
+  .dashboard > .first-study + .goal-card .week-art { display: block; width: 150px; top: 96px; }
+  .dashboard > .first-study + .goal-card .goal-total { margin-right: 0; }
+}
+
+@media (min-width: 768px) {
+  .dashboard:has(#weakest-title) { align-items: stretch; column-gap: 24px; }
+  .dashboard > section, .dashboard > .revision { margin-top: 24px; }
+  .dashboard > :is(.streak, .next-exam, [aria-labelledby='subjects-title']) { padding: 24px 28px; }
+  .dashboard > .revision > section { padding: 22px 28px; }
+  .dashboard > :is(.daily-study-activity, .data-controls),
+  .page:has(.dashboard) > .help-panel { padding-inline: 28px; margin-top: 24px; }
+  .dashboard > .streak { display: flex; flex-direction: column; }
+  .dashboard > .streak .streak-days { margin-top: auto; padding-top: 16px; }
+}
+
+@media (forced-colors: active) {
+  .dashboard > :is(.streak, .next-exam, [aria-labelledby='subjects-title'], .first-study, .period-comparison, .daily-study-activity, .revision, .data-controls),
+  .page:has(.dashboard) > .help-panel,
+  .dashboard .streak-days li { border: 1px solid CanvasText; }
+  .dashboard .subject-row summary .subject::before { background: CanvasText; }
 }

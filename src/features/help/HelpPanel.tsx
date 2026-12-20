@@ -18,7 +18,7 @@ export function HelpPanel({ separateProfile }: HelpProps) {
   }
 
   return (
-    <details onToggle={event => { if (event.currentTarget.open) void load(); }}>
+    <details className="help-panel" onToggle={event => { if (event.currentTarget.open) void load(); }}>
       <summary>Help and walkthrough</summary>
       {status === 'loading' && <p role="status">Loading help…</p>}
       {status === 'failed' && <p role="alert">Help could not load. Check your connection.{' '}

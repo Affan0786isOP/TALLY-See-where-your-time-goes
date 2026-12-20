@@ -66,7 +66,7 @@ test.describe('theme', () => {
     await page.route('**/assets/*.js', (route) => route.fulfill({ contentType: 'text/javascript', body: '' })); // app never runs: pre-paint script alone must set the theme
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#141423');
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#191817');
     expect(await page.evaluate(() => document.documentElement.style.colorScheme)).toBe('dark');
   });
 

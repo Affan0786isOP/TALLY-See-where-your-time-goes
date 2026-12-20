@@ -1,5 +1,9 @@
 # Tally tool disclosures
 
+## v1.5.0 paper and red pencil
+
+Claude Code (Anthropic) implemented the re-theme, the Dashboard and empty-state refresh and the floating Lumi launcher in a cloud session, following the Ponytail coding guidance (consulted). Verification used Git, Node.js/npm, ESLint, TypeScript, Vitest, Vite, Playwright with the preinstalled Chromium, axe and a Python WCAG contrast script. Screenshots use fictional sample data. No new runtime dependency or hosted service was added; the existing visi-react `colours.tint` option recolours the avatar.
+
 ## Lumi integration (PR #29, merged into main)
 
 ChatGPT/Codex used GitHub and Git to implement and integrate local planning plus optional same-origin MiniLM intent classification. Runtime: visi-react 0.2.0 (MIT, optional avatar), Python, NumPy 2.5.5, ONNX Runtime 1.32.0, Hugging Face Tokenizers 0.21.4, pinned Xenova/all-MiniLM-L6-v2 quantized assets (Apache-2.0), and Vercel Python function packaging. The earlier Cloudflare Workers AI/GPT-OSS-20B and Hack Club AI candidates were retired; neither is a current runtime dependency. Local topics work without a model or API credential. No generative answer is requested. The dashboard facts and duration stay on-device; only previewed study words are sent on explicit Ask online.
