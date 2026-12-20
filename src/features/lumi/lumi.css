@@ -49,6 +49,7 @@
   width: min(380px, 100vw - 2 * var(--lumi-gap));
   max-height: calc(100dvh - var(--lumi-bottom) - var(--lumi-launcher-size) - 12px - var(--lumi-gap));
   overflow: auto;
+  scrollbar-width: none;
   overscroll-behavior: contain;
   padding: 18px 20px 4px;
   color: var(--color-ink);
@@ -58,6 +59,7 @@
   box-shadow: 0 18px 48px var(--color-shadow);
   overflow-wrap: anywhere;
 }
+.lumi-panel::-webkit-scrollbar { display: none; }
 .lumi-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; margin-bottom: 12px; }
 .lumi-head h2 { margin: 0; font-size: 18px; line-height: 26px; }
 .lumi-head h2:focus { outline: none; }
@@ -77,6 +79,8 @@
 
 @media (forced-colors: active) {
   .lumi-launcher, .lumi-panel { border: 2px solid CanvasText; }
+  .lumi-panel { scrollbar-width: auto; scrollbar-color: auto; }
+  .lumi-panel::-webkit-scrollbar { display: initial; }
   .lumi-launcher-avatar:empty { display: none; }
   .lumi-launcher { grid-template-rows: 1fr; }
 }
