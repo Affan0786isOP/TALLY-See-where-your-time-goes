@@ -2,7 +2,7 @@
 
 ## v1.4.1-competition-readiness (candidate)
 
-Correct judge-facing README, screenshots and instructions; reconcile the npm inventory and Lumi disclosures; verify the integrated source and record outstanding release gates. Base: d354711 (PR #29).
+Correct judge-facing README, screenshots and instructions; reconcile the npm inventory and Lumi disclosures; verify the integrated source and record outstanding release gates. Base: d354711 (PR #29). Draft PR #30; full Chromium run and subsequent targeted corrections are recorded in the readiness report. Normal-motion Chromium theme and full cross-browser gates remain open.
 
 ## Lumi · Merged, PR #29
 

@@ -2,7 +2,7 @@
 
 ## v1.4.1 competition-readiness (20 December 2026)
 
-Fresh integrated baseline d354711. Linux Node 24.24.0/npm 11.21.3. Full npm check 1,305/1,305 tests, lint, types, build, budget, QA-ID and font checks passed. External Chromium targeted reruns covered all mandatory feature journeys at 320/1280 in both themes. Two selected-profile restart tests passed after synchronizing their sample action. See [readiness report](v1.4.1-readiness.md) for exact evidence, initial stale-assertion failures, bounded secret scan, npm audit and open browser/deployment gates.
+Fresh integrated baseline d354711. Linux Node 24.24.0/npm 11.21.3. Full npm check 1,305/1,305 tests, lint, types, build, budget, QA-ID and font checks passed. External Chromium targeted reruns covered all mandatory feature journeys at 320/1280 in both themes. Two selected-profile restart tests passed after synchronizing their sample action. Default Chromium completed 890 passed, 7 failed and 5 skipped of 902 scheduled; five failed cases passed in targeted corrections, while animated selected-profile theme cases crashed on both widths of the substitute executable. Firefox core gate passed 16/16, and theme persistence passed 2/2 in Firefox and 2/2 in reduced-motion Chromium. See [readiness report](v1.4.1-readiness.md) for exact evidence, initial stale-assertion failures, bounded secret scan, npm audit and open browser/deployment gates.
 
 ## Presets and fullscreen on parent e985f62a345e55f1edca67bc47e7a203ad0f2067
 

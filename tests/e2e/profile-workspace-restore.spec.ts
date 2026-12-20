@@ -12,6 +12,25 @@ async function openTool(page: import('@playwright/test').Page, name: string) {
   return panel;
 }
 
+// Restoration deliberately navigates to a fresh document. Wait for the
+// Dashboard's actual decorative asset to finish loading before the additional
+// persistence reload and subsequent navigation, so a deliberate navigation
+// cannot abort an in-flight asset and obscure the storage assertions.
+async function waitForDashboardArtwork(page: import('@playwright/test').Page) {
+  const art = page.locator('img.week-art');
+  await art.waitFor({ state: 'attached' });
+  await expect.poll(() => art.evaluate(node => {
+    const image = node as HTMLImageElement;
+    return image.complete && image.naturalWidth > 0;
+  })).toBe(true);
+}
+
+async function reloadRestoredDashboard(page: import('@playwright/test').Page) {
+  await waitForDashboardArtwork(page);
+  await page.reload();
+  await waitForDashboardArtwork(page);
+}
+
 async function downloadBackup(page: import('@playwright/test').Page, path: string) {
   await dataPanel(page).getByRole('button', { name: 'Back up', exact: true }).click();
   const summary = page.getByRole('region', { name: 'Back up this device' });
@@ -75,7 +94,7 @@ test('selected profile JSON backup restores plan, preferences and progress, with
   await expect(restore.getByRole('heading', { name: 'Restore preview' })).toBeVisible();
   await restore.getByLabel('I understand this replaces the data on this device with this backup.').check();
   await Promise.all([page.waitForEvent('load'), restore.getByRole('button', { name: 'Replace with this backup', exact: true }).click()]);
-  await page.reload();
+  await reloadRestoredDashboard(page);
 
   const restoredPlan = await openTool(page, 'Study plan');
   await expect(restoredPlan.getByRole('heading', { name: 'Fictional Astrobiology', level: 3 })).toBeVisible();
@@ -92,7 +111,7 @@ test('selected profile JSON backup restores plan, preferences and progress, with
   const confirm = page.getByRole('button', { name: 'Confirm Undo', exact: true });
   await expect(confirm).toBeVisible();
   await Promise.all([page.waitForEvent('load'), confirm.click()]);
-  await page.reload();
+  await reloadRestoredDashboard(page);
   const undonePlan = await openTool(page, 'Study plan');
   await expect(undonePlan.getByRole('heading', { name: 'Fictional Astrobiology', level: 3 })).toHaveCount(0);
   const undoneProgress = await openTool(page, 'Personal progress');

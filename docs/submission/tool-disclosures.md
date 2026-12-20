@@ -94,3 +94,7 @@ ChatGPT (Codex) used GitHub and Git to review and integrate the shared navigatio
 ## Dashboard redesign candidate
 
 ChatGPT (Codex) used GitHub and Git for branch review, authored the dashboard UI, inline SVG and regression tests, and used Node.js, npm, Vitest and Playwright for verification. Local Chromium used an external @sparticuz/chromium executable. The captures show a fresh profile and fictional sample records. ImageMagick was used to review the layouts.
+
+### v1.4.1 regression follow-up
+
+Readiness work used python-docx to read the supplied IAIB brief, curl for the anonymous live-link HTTP check, Firefox 162 and substitute Chromium 158 through Playwright for the core and expanded regression tests, and npm/ESLint/TypeScript for validation. Official Chromium download failed; WebKit was downloaded but missing host dependencies prevented execution. This is development verification, not an additional shipped runtime dependency. The README contains the judge-facing disclosure.
