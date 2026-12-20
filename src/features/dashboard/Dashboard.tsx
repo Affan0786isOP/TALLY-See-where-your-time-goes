@@ -206,7 +206,7 @@ export function Dashboard({ verifiedExams, revisionDays, streak: override, sessi
           <h2>Saved sessions could not be shown</h2>
           <p>Your saved sessions could not be loaded, so no progress is shown here. See the notice above.</p>
         </section>
-        {comparison && <PeriodComparisonCard comparison={compareStudyPeriods({ kind: 'unavailable' }, today)} />}
+        {comparison && <PeriodComparisonCard formats={formats} comparison={compareStudyPeriods({ kind: 'unavailable' }, today)} />}
         <DataControls {...data} exportSessions={null} showRescue />
       </>
     );
@@ -218,7 +218,8 @@ export function Dashboard({ verifiedExams, revisionDays, streak: override, sessi
   const futureOnly = sessions.length > 0 && lowest.length === 0;
   const widest = Math.max(0, ...rows.map((row) => row.minutes));
   const streak = override === undefined ? computeStreak(sessions, today) : override;
-  const matching = verifiedExams && comparison?.kind === 'confirmed-sessions' && due[0]
+  const confirmedSessions = comparison?.kind === 'confirmed-sessions' && comparison.sessions === sessions && !partialSessionRecovery;
+  const matching = verifiedExams && confirmedSessions && due[0]
     ? matchingRevisionExam(due[0], exams, today) : null;
   const upcoming = nextExam(exams, today);
   const plural = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`;
@@ -310,10 +311,11 @@ export function Dashboard({ verifiedExams, revisionDays, streak: override, sessi
             <>
               <p className="focus">{dueSentence(due[0]!)}</p>
               <p className="muted">Longest gap first. Last logged on <time dateTime={due[0]!.date}>{fmt.longDate(due[0]!.date)}</time>.</p>
-              {matching && <p>Matching exam: {matching.name} on <time dateTime={matching.examDate}>{fmt.longDate(matching.examDate)}</time>.
-                {' '}Exam dates do not change the order or indicate readiness.</p>}
+              {matching && <p id="revision-exam">Matching exam: {matching.name} on <time dateTime={matching.examDate}>{fmt.longDate(matching.examDate)}</time>.
+                {' '}This is the next exam for {due[0]!.subject}. Exam dates do not change the order or indicate readiness.</p>}
               {onLogRevision && (
                 <button key={due[0]!.key} id="log-revision" data-revision-subject={due[0]!.subject}
+                  aria-describedby={matching ? 'revision-exam' : undefined}
                   type="button" className="text-button revision-action"
                   onClick={() => onLogRevision(due[0]!.subject)}>
                   Log study for {due[0]!.subject}

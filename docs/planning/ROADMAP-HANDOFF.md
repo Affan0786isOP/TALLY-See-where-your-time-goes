@@ -50,3 +50,5 @@ Verified remote 97c782fbdcbef8c51c5e0eaf2d0cfcf06231055e. DP-24/36 browser check
 At af30ff6d9b0dfd4f7cba7b679bc6cfeca2b7fa00 capacity tests passed. DP-18 protects the selected Undo row. Test actual older deployments separately. Next verify Undo write faults, navigation parity with main cad5b59 and appearance controls.
 
 Parent 515cf9606b89b32fcc82bffd9f5f048e029eab7f. V17-001 through V17-003 verified for selected profiles. Next finish local-midnight and matching exam regression evidence and V17-004 reminders. Navigation follows cad5b59 while release metadata stays unchanged.
+
+Parent ee8c1f4b7c2401c55d2b41557f2cb5ce094ff476. V15-002 and V16-002 verified on three engines. Undo after importing an older pending review restored History exactly once. Continue V17-004 reminders, F-004 launch destinations and F-009 selection.

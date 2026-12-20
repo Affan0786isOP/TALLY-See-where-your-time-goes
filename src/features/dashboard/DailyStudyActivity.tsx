@@ -7,24 +7,29 @@ import './daily-study-activity.css';
 
 type Activity = NonNullable<ReturnType<typeof dailyStudyActivity>>;
 
+function DayLabel({ date, format = 'long' }: { date: string; format?: PreferencesData['formats']['date'] }) {
+  const fullDate = formatDate(date, format, 'en');
+  if (format !== 'long') return <time dateTime={date}>{fullDate}</time>;
+  const [day, month] = fullDate.split(' ');
+  return (
+    <time dateTime={date}>
+      <span aria-hidden="true">{day} {month?.slice(0, 3)}</span>
+      <span className="sr-only">{fullDate}</span>
+    </time>
+  );
+}
+
 function Week({ days, label, formats }: { days: Activity['last']; label: string; formats?: PreferencesData['formats'] }) {
   return (
     <section className="daily-study-activity__week" aria-label={label}>
       <p className="daily-study-activity__label" aria-hidden="true">{label}</p>
       <ol className="daily-study-activity__days" role="list">
-        {days.map(({ date, minutes }) => {
-          const fullDate = formatDate(date, formats?.date ?? 'long', 'en');
-          const [day, month] = fullDate.split(' ');
-          return (
-            <li key={date} className="daily-study-activity__day" data-level={activityLevel(minutes)}>
-              <time dateTime={date}>
-                <span aria-hidden="true">{day} {month?.slice(0, 3)}</span>
-                <span className="sr-only">{fullDate}</span>
-              </time>
-              <span className="daily-study-activity__time">{minutes > 0 ? formatMinutes(minutes, formats?.duration ?? 'compact', 'en') : 'No logs'}</span>
-            </li>
-          );
-        })}
+        {days.map(({ date, minutes }) => (
+          <li key={date} className="daily-study-activity__day" data-level={activityLevel(minutes)}>
+            <DayLabel date={date} format={formats?.date} />
+            <span className="daily-study-activity__time">{minutes > 0 ? formatMinutes(minutes, formats?.duration ?? 'compact', 'en') : 'No logs'}</span>
+          </li>
+        ))}
       </ol>
     </section>
   );

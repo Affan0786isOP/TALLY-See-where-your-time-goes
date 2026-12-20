@@ -66,6 +66,31 @@ it('withholds reports when the local date is unverified', () => {
   expect(screen.getByText(/unavailable until the local date/)).toBeVisible();
 });
 
+it('describes empty weekly and monthly periods and every date in an empty heatmap', async () => {
+  const user = userEvent.setup();
+  render(<Reports {...props} sessions={[]} />);
+  expect(screen.getByText('13 December 2026 to 19 December 2026')).toBeVisible();
+  expect(screen.getByText('6 December 2026 to 12 December 2026')).toBeVisible();
+  expect(screen.getAllByText('No sessions', { selector: 'dd' })).toHaveLength(2);
+  expect(screen.getByText('No sessions in these periods.')).toBeVisible();
+  expect(screen.getByText('No ratings in the last six weeks.')).toBeVisible();
+
+  await user.selectOptions(screen.getByLabelText('Report period'), 'monthly');
+  expect(screen.getByText('1 December 2026 to 19 December 2026')).toBeVisible();
+  expect(screen.getByText('1 November 2026 to 19 November 2026')).toBeVisible();
+  expect(screen.getAllByText('No sessions', { selector: 'dd' })).toHaveLength(2);
+  expect(screen.getByText('Full previous month (1 November 2026 to 30 November 2026). No sessions.')).toBeVisible();
+
+  await user.click(screen.getByText('View daily study times'));
+  await user.tab();
+  const daily = screen.getByRole('region', { name: 'Daily study times table' });
+  expect(daily).toHaveFocus();
+  const table = within(daily).getByRole('table', { name: 'Daily study times for the last 12 weeks' });
+  expect(within(table).getAllByRole('cell', { name: 'No sessions' })).toHaveLength(84);
+  const dates = within(table).getAllByRole('rowheader');
+  expect(dates[0]).toHaveTextContent('19 December 2026');
+  expect(dates[83]).toHaveTextContent('27 September 2026');
+});
 
 it('keeps report tables available in named keyboard-focusable scroll regions', async () => {
   const user = userEvent.setup();

@@ -12,20 +12,28 @@ async function renderActivity(formats?: PreferencesData['formats']) {
 }
 const body = () => document.body.textContent;
 
-describe('DailyStudyActivity formats', async () => {
+describe('DailyStudyActivity formats', () => {
   it('keeps the built-in output with omitted and default formats', async () => {
     const { unmount } = render(<DailyStudyActivity source={source} today={TODAY} />);
     screen.getByText('View study time by day').click();
-  await screen.findByRole('region', { name: 'Last 7 days' });
+    await screen.findByRole('region', { name: 'Last 7 days' });
+    expect(screen.getByText('16 Dec')).toBeVisible();
+    expect(screen.getByText('16 December 2026')).toBeInTheDocument();
+    expect(screen.getByText('1 h 30 min')).toBeVisible();
     const builtIn = body();
     unmount();
     await renderActivity(defaultPreferences().formats);
     expect(body()).toBe(builtIn);
   });
 
-  it('formats dates and durations using preferences', async () => {
-    await renderActivity({ ...defaultPreferences().formats, date: 'iso', duration: 'clock' });
-    expect(screen.getAllByText('2026-12-16').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('1:30').length).toBeGreaterThan(0);
+  it.each([
+    ['iso', 'clock', '2026-12-16', '1:30'],
+    ['dmy', 'words', '16/12/2026', '1 hour 30 minutes'],
+    ['mdy', 'compact', '12/16/2026', '1 h 30 min'],
+  ] as const)('shows a single %s date and %s duration', async (date, duration, label, time) => {
+    await renderActivity({ ...defaultPreferences().formats, date, duration });
+    expect(screen.getByText(label)).toHaveAttribute('datetime', TODAY);
+    expect(screen.getByText(time)).toBeVisible();
+    expect(screen.getAllByText('No logs')).toHaveLength(13);
   });
 });
