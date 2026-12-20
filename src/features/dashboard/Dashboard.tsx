@@ -280,7 +280,7 @@ export function Dashboard({ verifiedExams, revisionDays, streak: override, sessi
             : 'No sessions in the last 7 days. Earlier sessions remain in History.'}
         </p>}
         {sessions.length > 0 && !studied && onAdd && <button type="button" className="text-button" onClick={onAdd}>Start this week’s first session</button>}
-        {studied > 0 && <p className={feedback.reached ? 'goal-status reached' : 'goal-status'}>{feedback.reached && <Check />}{feedback.reached ? feedback.text : fmt.total(goalMinutes - studied) + ' remaining'}</p>}
+        {studied > 0 && <p className={feedback.reached ? 'goal-status reached' : 'goal-status'}>{feedback.reached && <Check />}{feedback.text}</p>}
       </section>
 
       {lowest[0] && <div className={due[0] && due[0].subject === lowest[0]?.subject ? 'revision paired' : 'revision'}>
