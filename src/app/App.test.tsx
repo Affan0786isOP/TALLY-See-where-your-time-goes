@@ -137,7 +137,7 @@ describe('First open: sample data and reset (SD2)', () => {
     expect(screen.getByText('1/5 on 13 Dec 2026')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Load sample data' })).toBeDisabled();
     // The disabled button cannot keep focus, so the section heading takes it.
-    expect(screen.getByRole('heading', { name: 'Your data' })).toHaveFocus();
+    expect(screen.getByRole('heading', { name: 'Your week' })).toHaveFocus();
   });
 
   it('keeps the sample enabled for a theme choice alone but disables it for a changed goal or existing data', () => {
@@ -228,7 +228,7 @@ describe('First open: sample data and reset (SD2)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Retry removing backup' }));
     expect(screen.queryByRole('button', { name: 'Retry removing backup' })).toBeNull();
     expect(screen.getByRole('status')).toHaveTextContent('Recovery backup removed');
-    expect(screen.getByRole('heading', { name: 'Your data' })).toHaveFocus();
+    expect(screen.getByRole('heading', { name: 'Manage data' })).toHaveFocus();
   });
   const loadSample = async () => {
     const { store } = liveStorage();
@@ -245,14 +245,14 @@ describe('First open: sample data and reset (SD2)', () => {
     await loadSample();
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '180');
     expect(screen.getByText('30%')).toBeInTheDocument();
-    const chart = within(screen.getByRole('region', { name: /Study time by subject/ }));
+    const chart = within(screen.getByRole('region', { name: /By subject/ }));
     for (const subject of ['Maths', 'English', 'Science']) {
       expect(chart.getByText(subject).closest('summary')).toHaveTextContent('1 h');
     }
     expect(within(screen.getByRole('region', { name: 'Weakest subject' })).getByText('Science')).toBeInTheDocument();
     expect(screen.getByText('1/5 on 13 Dec 2026')).toBeInTheDocument();
     expect(screen.getByText("You haven't studied Science for 3 days. Time to revise it!")).toBeInTheDocument();
-    expect(screen.getByText("You're 7 hours short of this week's target.")).toBeInTheDocument();
+    expect(screen.getByText("7 h remaining")).toBeInTheDocument();
   });
 
   it('UX-06: one saved Maths 90 session disables the sample with the reason and leaves the data alone', async () => {
@@ -290,11 +290,11 @@ describe('First open: sample data and reset (SD2)', () => {
     expect(screen.getByRole('button', { name: 'Load sample data' })).toBeEnabled();
   });
 
-  it('UX-15 and UX-19: a fresh start is 10 hours short; logging 45 minutes makes it 9 h 15 min with no invented inactivity', async () => {
+  it('UX-15 and UX-19: a fresh start hides the shortfall; logging 45 minutes makes it 9 h 15 min with no invented inactivity', async () => {
     const { store } = liveStorage();
     render(<App storage={store} now={NOW} />);
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '0% · 0 min of 10 h');
-    expect(screen.getByText("You're 10 hours short of this week's target.")).toBeInTheDocument();
+    expect(screen.queryByText(/remaining|short of/)).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Add session' }));
     const dialog = await screen.findByRole('dialog', { name: 'Add session' });
     await userEvent.type(within(dialog).getByLabelText('Subject'), 'Maths');
@@ -302,8 +302,8 @@ describe('First open: sample data and reset (SD2)', () => {
     await userEvent.click(within(dialog).getByRole('radio', { name: '3' }));
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save session' }));
     expect(store.load().sessions).toHaveLength(1);
-    expect(screen.getByText("You're 9 h 15 min short of this week's target.")).toBeInTheDocument();
-    expect(screen.queryByText(/haven't studied/)).toBeNull();
+    expect(screen.getByText("9 h 15 min remaining")).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Time to revise' })).toBeNull();
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '45');
   });
 });

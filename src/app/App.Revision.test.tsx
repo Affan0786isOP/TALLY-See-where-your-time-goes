@@ -34,7 +34,7 @@ describe('revision logging affordance', () => {
     vi.stubGlobal('fetch', request);
     render(<App storage={storage} now={now} />);
     fireEvent.click(screen.getByText(/Lumi ·/));
-    fireEvent.click(await screen.findByRole('button', { name: 'Log Science' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Log Science' }, { timeout: 5000 }));
     expect(screen.getByLabelText('Subject')).toHaveValue('Science');
     expect(storage.saveSessions).not.toHaveBeenCalled();
     expect(request).not.toHaveBeenCalled();

@@ -4,7 +4,7 @@ import { App } from '../../src/app/App';
 import type { ShellStorage } from '../../src/app/state';
 import type { Session } from '../../src/domain/session';
 import { createStudyAuthorityDatabase } from '../../src/storage/studyAuthorityDatabase';
-import { sameAuthorityStamp, type AuthorityReceipt, type AuthorityStamp } from '../../src/storage/studyAuthorityModel';
+import type { AuthorityReceipt, AuthorityRequest, AuthorityStamp, AuthorityState } from '../../src/storage/studyAuthorityModel';
 import '../../src/styles/tokens.css';
 import '../../src/styles/app.css';
 
@@ -32,7 +32,7 @@ declare global {
 }
 
 function bindEditor(root: HTMLElement): Submit {
-  let opened: AuthorityStamp | undefined;
+  let opened: AuthorityState | undefined;
   let opening = false;
   let dispatching = false;
   root.addEventListener('click', (event) => {
@@ -45,8 +45,8 @@ function bindEditor(root: HTMLElement): Submit {
     opened = undefined;
     void db.read().then(result => {
       if (!button.isConnected || result.status !== 'committed' || result.value.stamp.profile !== profile) return;
-      opened = Object.freeze({ ...result.value.stamp });
-      window.qaAtomicEditor.opened = opened;
+      opened = result.value;
+      window.qaAtomicEditor.opened = { ...opened.stamp };
       dispatching = true;
       try { button.click(); } finally { dispatching = false; }
     }).finally(() => { opening = false; });
@@ -54,22 +54,21 @@ function bindEditor(root: HTMLElement): Submit {
 
   return async intent => {
     // Do not acquire a fresh stamp at submit or silently rebase a refused draft.
-    const expected = opened;
-    if (!expected) return { status: 'refused' };
+    const before = opened;
+    if (!before) return { status: 'refused' };
+    const expected = before.stamp;
     const proof: Proof = { token: intent.id, effect: 'add-session', before: expected };
     const attempt: (typeof window.qaAtomicEditor.attempts)[number] = { proof, subject: intent.subject };
     window.qaAtomicEditor.attempts.push(attempt);
     // Test runner may synchronize two saves but cannot choose a result or write data.
+    const proposal: AuthorityRequest = { token: proof.token, expected, command: { kind: 'add-session', session: { ...intent } } };
     await window.qaAtomicEditorBarrier(proof.token);
-    const result = await db.mutate({ token: proof.token, expected, command: { kind: 'add-session', session: intent } });
+    const result = await db.mutate(proposal);
     attempt.decision = result.status === 'blocked' ? result.reason : result.status;
     if (result.status === 'blocked') return { status: 'refused' };
     if (result.status !== 'committed' && result.status !== 'uncertain') throw new Error('QA save was not verified.');
-    const verified = await db.readReceipt(proof);
-    const snapshot = await db.read();
-    if (verified.status !== 'committed' || !verified.value || snapshot.status !== 'committed'
-      || !sameAuthorityStamp(verified.value.after, snapshot.value.stamp)
-      || (result.status === 'committed' && !sameAuthorityStamp(result.value.after, verified.value.after))) {
+    const snapshot = await db.verifyMutation(before, proposal);
+    if (snapshot.status !== 'committed') {
       throw new Error('QA save readback was not verified.');
     }
     return { status: 'committed', sessions: snapshot.value.data.sessions };

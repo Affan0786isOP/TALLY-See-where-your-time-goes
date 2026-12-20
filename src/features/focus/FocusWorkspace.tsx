@@ -1,4 +1,5 @@
-import { useId, type ReactNode } from 'react';
+import { transitions } from './transitionChoices';
+import { useId, useState, type ReactNode } from 'react';
 import './focus-workspace.css';
 
 export type FocusMode = 'countdown' | 'pomodoro' | 'stopwatch';
@@ -43,15 +44,25 @@ const modes = [
   { key: 'stopwatch', label: 'Stopwatch' },
 ] as const;
 
-const transitions = [
-  { key: 'manual', label: 'Manual', summary: 'You start every break and focus round.' },
-  { key: 'auto-breaks', label: 'Auto breaks', summary: 'Breaks start automatically. You start the next focus round.' },
-  { key: 'fully-automatic', label: 'Fully automatic', summary: 'Breaks and focus rounds start automatically until the cycle ends.' },
-] as const;
+
 
 const phaseLabel: Record<Phase, string> = {
   focus: 'Focus', 'short-break': 'Short break', 'long-break': 'Long break',
 };
+
+function PhaseStatus({ state, pomodoro, announcement }: Pick<FocusWorkspaceProps, 'state' | 'pomodoro' | 'announcement'>) {
+  const phase = state.kind === 'waiting' ? `${phaseLabel[state.nextPhase]} ready`
+    : state.kind === 'running' || state.kind === 'paused' ? phaseLabel[state.phase] : null;
+  const cue = pomodoro && phase ? `${phase}. Round ${pomodoro.round} of ${pomodoro.rounds}.` : '';
+  // Returning to an existing timer is silent. A controller message supersedes
+  // the previous cue so clearing it won't repeat an old phase.
+  const [status, setStatus] = useState({ cue, announcement, text: announcement });
+  if (cue !== status.cue || announcement !== status.announcement) {
+    setStatus({ cue, announcement, text: announcement ?? (cue !== status.cue ? cue : '') });
+  }
+  return <div role="status" aria-live="polite" aria-atomic="true" className="focus-screen-reader">{status.text}</div>;
+}
+
 const clampClock = (seconds: number) => Number.isFinite(seconds) ? Math.floor(Math.max(0, seconds)) : 0;
 const two = (value: number) => String(value).padStart(2, '0');
 
@@ -134,7 +145,12 @@ function Clock({ mode, state, clock }: Pick<FocusWorkspaceProps, 'mode' | 'state
 function WorkspaceButton({ children, primary = false, disabled, onClick }: {
   children: ReactNode; primary?: boolean; disabled?: boolean; onClick: () => void;
 }) {
-  return <button type="button" className={primary ? 'primary-button' : 'text-button'} disabled={disabled} onClick={onClick}>
+  return <button type="button" className={primary ? 'primary-button' : 'text-button'} disabled={disabled} onClick={event => {
+    // WebKit does not focus pointer-activated buttons. Capture the real
+    // opener before a panel or fullscreen view takes keyboard focus.
+    event.currentTarget.focus({ preventScroll: true });
+    onClick();
+  }}>
     {children}
   </button>;
 }
@@ -169,13 +185,13 @@ export function FocusWorkspace(props: FocusWorkspaceProps) {
       <div className="focus-workspace__top">
         <h1 id={`${id}-heading`} tabIndex={-1}>Focus</h1>
         <div className="focus-workspace__top-controls">
-          <WorkspaceButton onClick={action(props.fullscreen ? 'exit-fullscreen' : 'fullscreen')}>
+          <WorkspaceButton disabled={props.disabled && !props.fullscreen} onClick={action(props.fullscreen ? 'exit-fullscreen' : 'fullscreen')}>
             {props.fullscreen ? 'Exit fullscreen' : 'Fullscreen'}
           </WorkspaceButton>
-          {!props.fullscreen && <WorkspaceButton onClick={action('quick-settings')}>Quick settings</WorkspaceButton>}
+          {!props.fullscreen && <WorkspaceButton disabled={props.disabled} onClick={action('quick-settings')}>Quick settings</WorkspaceButton>}
         </div>
       </div>
-      <div role="status" className="focus-screen-reader">{props.announcement}</div>
+      <PhaseStatus state={state} pomodoro={pomodoro} announcement={props.announcement} />
       {(props.recoveryNotice || props.temporary) && (
         <div className="focus-workspace__feedback">
           {props.recoveryNotice && <p>{props.recoveryNotice}</p>}
@@ -183,7 +199,7 @@ export function FocusWorkspace(props: FocusWorkspaceProps) {
         </div>
       )}
       {!props.fullscreen && (
-        <fieldset className="focus-workspace__modes" disabled={isLive} aria-describedby={isLive ? `${id}-mode-lock` : undefined}>
+        <fieldset className="focus-workspace__modes" disabled={isLive || props.disabled} aria-describedby={isLive ? `${id}-mode-lock` : undefined}>
           <legend className="focus-screen-reader">Timer mode</legend>
           <div className="focus-workspace__mode-options">
             {modes.map(({ key, label }) => (
@@ -203,25 +219,25 @@ export function FocusWorkspace(props: FocusWorkspaceProps) {
           {mode === 'pomodoro' && !isIdle && pomodoro
             && <span>Round {pomodoro.round} of {pomodoro.rounds}</span>}
           {mode === 'pomodoro' && selectedTransition && !props.fullscreen
-            && <WorkspaceButton onClick={action('transitions')}>{selectedTransition} <span aria-hidden="true">⌄</span></WorkspaceButton>}
+            && <WorkspaceButton disabled={props.disabled} onClick={action('transitions')}>{selectedTransition} <span aria-hidden="true">⌄</span></WorkspaceButton>}
         </div>
         <div className="focus-workspace__subject">
           <h2>{subject || (isIdle ? 'Ready to focus' : 'Focus session')}</h2>
           {topic && <p>{topic}</p>}
         </div>
         {!props.fullscreen && state.kind !== 'finished' && (
-          <WorkspaceButton onClick={action('edit-subject')}>{subject ? 'Edit subject' : 'Add a subject (optional)'}</WorkspaceButton>
+          <WorkspaceButton disabled={props.disabled} onClick={action('edit-subject')}>{subject ? 'Edit subject' : 'Add a subject (optional)'}</WorkspaceButton>
         )}
         {mode === 'countdown' && isIdle && countdownSetup && !props.fullscreen && (
           <div className="focus-workspace__duration">
             <label htmlFor={`${id}-minutes`}>Duration (minutes)</label>
             <div className="focus-workspace__stepper">
-              <button type="button" className="text-button" aria-label="Decrease duration by 5 minutes" disabled={validMinutes && minutes === 1}
+              <button type="button" className="text-button" aria-label="Decrease duration by 5 minutes" disabled={props.disabled || (validMinutes && minutes === 1)}
                 onClick={() => onAction({ type: 'duration', value: String(Math.max(1, stepBase - 5)) })}>−</button>
-              <input id={`${id}-minutes`} type="text" inputMode="numeric" autoComplete="off" value={countdownSetup.minutes}
+              <input id={`${id}-minutes`} type="text" disabled={props.disabled} inputMode="numeric" autoComplete="off" value={countdownSetup.minutes}
                 aria-invalid={Boolean(localError)} aria-describedby={localError ? `${id}-duration-error` : undefined}
                 onChange={(event) => onAction({ type: 'duration', value: event.currentTarget.value })} />
-              <button type="button" className="text-button" aria-label="Increase duration by 5 minutes" disabled={validMinutes && minutes === 240}
+              <button type="button" className="text-button" aria-label="Increase duration by 5 minutes" disabled={props.disabled || (validMinutes && minutes === 240)}
                 onClick={() => onAction({ type: 'duration', value: String(Math.min(240, stepBase + 5)) })}>+</button>
             </div>
             {localError ? <p className="focus-workspace__error" id={`${id}-duration-error`}>{localError}</p>
@@ -229,7 +245,7 @@ export function FocusWorkspace(props: FocusWorkspaceProps) {
           </div>
         )}
         {showTransitionPrompt && !props.fullscreen && (
-          <fieldset className="focus-workspace__transitions">
+          <fieldset className="focus-workspace__transitions" disabled={props.disabled}>
             <legend>How should your Pomodoro rounds work?</legend>
             {transitions.map(({ key, label, summary }) => (
               <label key={key}>
@@ -249,12 +265,12 @@ export function FocusWorkspace(props: FocusWorkspaceProps) {
         {isLive && <WorkspaceButton disabled={props.disabled} onClick={action('finish')}>Finish</WorkspaceButton>}
         {canSkip && <WorkspaceButton disabled={props.disabled} onClick={action('skip-break')}>Skip break</WorkspaceButton>}
         {!props.fullscreen && mode !== 'stopwatch' && !isLive && (
-          <WorkspaceButton onClick={action('presets')}>Presets</WorkspaceButton>
+          <WorkspaceButton disabled={props.disabled} onClick={action('presets')}>Presets</WorkspaceButton>
         )}
       </div>
       {!props.fullscreen && pendingCount > 0 && (
         <div className="focus-workspace__pending">
-          <WorkspaceButton onClick={action('pending-reviews')}>Pending reviews ({pendingCount})</WorkspaceButton>
+          <WorkspaceButton disabled={props.disabled} onClick={action('pending-reviews')}>Pending reviews ({pendingCount})</WorkspaceButton>
         </div>
       )}
     </section>

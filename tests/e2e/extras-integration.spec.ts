@@ -1,3 +1,4 @@
+import { openData } from './openData';
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { historyH } from '../fixtures/history';
@@ -54,14 +55,18 @@ test('UX-14: an exam alone blocks samples until confirmed reset', async ({ page 
   await openTools(page);
   await addExam(page);
   await page.goto('/#/dashboard');
+  await openData(page);
   const sample = page.getByRole('button', { name: 'Load sample data' });
   await expect(sample).toBeDisabled();
   await expect(page.locator('main')).toContainText('Term assessment');
   expect(JSON.parse((await saved(page))!).sessions).toEqual([]);
+  await openData(page);
   await page.getByRole('button', { name: 'Clear all data', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Clear all data', exact: true }).click();
+  await openData(page);
   await expect(sample).toBeEnabled();
   await page.reload();
+  await openData(page);
   await expect(sample).toBeEnabled();
   await expect(page.locator('main')).not.toContainText('Term assessment');
   expect(await saved(page)).toBeNull();

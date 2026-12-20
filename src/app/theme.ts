@@ -72,7 +72,10 @@ export function changeTheme(
   }
 
   motion.addEventListener('change', reduce);
-  if (origin === 'keyboard' || motion.matches || typeof document.startViewTransition !== 'function') {
+  // WebKit can crash when the route changes during the root clip-path
+  // transition, even after skipTransition(). Keep navigation safe.
+  const webkit = navigator.vendor === 'Apple Computer, Inc.';
+  if (origin === 'keyboard' || motion.matches || webkit || typeof document.startViewTransition !== 'function') {
     applyTheme(theme);
   } else {
     void reveal(origin);

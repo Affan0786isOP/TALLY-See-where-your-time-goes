@@ -103,7 +103,7 @@ export function validPomodoroTiming(timing: PomodoroTiming): boolean {
     && whole(timing.longBreakMinutes, 60) && whole(timing.rounds, 12);
 }
 
-function validTransitions(transitions: PomodoroTransitions): boolean {
+export function validTransitions(transitions: unknown): transitions is PomodoroTransitions {
   return transitions === 'manual' || transitions === 'auto-breaks' || transitions === 'fully-automatic';
 }
 
@@ -259,7 +259,7 @@ function applied(original: FocusRun, run: FocusRun, carriedAction = true): Focus
   return { kind: 'updated', run: { ...run, revision: original.revision + 1 }, carriedAction };
 }
 
-function nextFocusRound(run: FocusRun): number | null {
+export function nextFocusRound(run: FocusRun): number | null {
   if (run.config.mode !== 'pomodoro' || run.phase.kind === 'long-break') return null;
   const next = run.phase.kind === 'focus' && run.phase.startedAt === null ? run.phase.round : run.phase.round + 1;
   return next <= run.config.timing.rounds ? next : null;

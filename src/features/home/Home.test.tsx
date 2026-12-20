@@ -88,11 +88,11 @@ it('keeps the historical low when today clears the reminder', () => {
   expect(revised).toBe(true);
 });
 
-it('explains the separate comparison, reminder and rolling goal without saving the examples', () => {
+it('explains the separate comparison, reminder and rolling goal without saving the examples', async () => {
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
   history.replaceState(null, '', '/#/about');
   render(<App />);
-  const comparison = within(screen.getByRole('figure', { name: 'Same time, different confidence' }));
+  const comparison = within(await screen.findByRole('figure', { name: 'Same time, different confidence' }));
   const [maths, science] = comparison.getAllByRole('listitem');
   expect(maths).toHaveTextContent('Maths30 min4/5');
   expect(science).toHaveTextContent('Science30 min1/5');

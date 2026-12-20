@@ -4,7 +4,7 @@ import { App } from '../../src/app/App';
 import type { ShellStorage } from '../../src/app/state';
 import type { Session } from '../../src/domain/session';
 import { createStudyAuthorityDatabase } from '../../src/storage/studyAuthorityDatabase';
-import { sameAuthorityStamp, type AuthorityReceipt, type AuthorityState } from '../../src/storage/studyAuthorityModel';
+import { sameAuthorityStamp, type AuthorityReceipt, type AuthorityRequest, type AuthorityState } from '../../src/storage/studyAuthorityModel';
 import '../../src/styles/tokens.css';
 import '../../src/styles/app.css';
 
@@ -46,33 +46,37 @@ function bindGoalEditor(root: HTMLElement): Save {
     opened = undefined;
     void db.read().then(result => {
       if (!button.isConnected || result.status !== 'committed' || result.value.stamp.profile !== profile) return;
-      opened = result.value;
-      window.qaGoalEditor.opened = result.value.stamp;
+      opened = structuredClone(result.value);
+      window.qaGoalEditor.opened = { ...opened.stamp };
       dispatching = true;
       try { button.click(); } finally { dispatching = false; }
     }).finally(() => { opening = false; });
   }, { capture: true });
 
   return async intent => {
-    const atOpen = opened;
-    if (!atOpen || atOpen.data.goalMinutes !== intent.previous) return { status: 'refused' };
-    const proof: Proof = { token: crypto.randomUUID(), effect: 'set-goal', before: atOpen.stamp };
+    const before = opened;
+    if (!before || before.data.goalMinutes !== intent.previous) return { status: 'refused' };
+    const expected = before.stamp;
+    const proof: Proof = { token: crypto.randomUUID(), effect: 'set-goal', before: expected };
     const attempt: Attempt = { proof, minutes: intent.next };
     window.qaGoalEditor.attempts.push(attempt);
+    const proposal: AuthorityRequest = {
+      token: proof.token,
+      expected,
+      command: { kind: 'set-goal', minutes: intent.next },
+    };
     await window.qaWaitForGoalWriter(proof.token);
-    const result = await db.mutate({
-      token: proof.token, expected: atOpen.stamp, command: { kind: 'set-goal', minutes: intent.next },
-    });
+    const result = await db.mutate(proposal);
     attempt.decision = result.status === 'blocked' ? result.reason : result.status;
     if (result.status === 'blocked') return { status: 'refused' };
     if (result.status !== 'committed' && result.status !== 'uncertain') throw new Error('QA goal could not be verified.');
-    const verified = await db.readReceipt(proof);
-    const readback = await db.read();
-    if (verified.status !== 'committed' || !verified.value || readback.status !== 'committed'
-      || !sameAuthorityStamp(verified.value.after, readback.value.stamp)
-      || (result.status === 'committed' && !sameAuthorityStamp(result.value.after, verified.value.after))
-      || readback.value.data.goalMinutes !== intent.next) throw new Error('QA goal readback did not match.');
-    return { status: 'committed', goalMinutes: readback.value.data.goalMinutes };
+    const snapshot = await db.verifyMutation(before, proposal);
+    if (snapshot.status !== 'committed'
+      || (result.status === 'committed' && !sameAuthorityStamp(result.value.after, snapshot.value.stamp))
+      || snapshot.value.data.goalMinutes !== intent.next) {
+      throw new Error('QA goal readback did not match.');
+    }
+    return { status: 'committed', goalMinutes: snapshot.value.data.goalMinutes };
   };
 }
 

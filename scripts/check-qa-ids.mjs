@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import './check-dp-cases.mjs';
 
 const specPath = path.resolve('docs/planning/phase-01/1.5-acceptance-tests.md');
 const qaPath = path.resolve('docs/planning/phase-07/7B-qa-plan.md');
@@ -12,6 +13,8 @@ for (const line of specText.split(/\r?\n/)) {
   const match = line.match(/^\|\s*([A-Z0-9]+-[A-Za-z0-9]+)\s*\|/);
   if (!match) continue;
   const id = match[1];
+  // Data protection has its own four-document mapping outside the original 229.
+  if (id.startsWith('DP-')) continue;
   specIds.set(id, (specIds.get(id) ?? 0) + 1);
 }
 
@@ -57,3 +60,21 @@ if (dupSpec.length || dupQa.length || missingInQa.length || unknownInQa.length |
 }
 
 console.log(`PASS 7B/1.5 reconciliation: ${specIds.size} unique IDs matched.`);
+
+// Keep Focus separate from the original 229 cases. A matching title is
+// traceability only, never evidence of a passing browser journey.
+const read = filename => fs.readFileSync(path.resolve(filename), 'utf8');
+const focusIds = Array.from(read('docs/planning/v1.3.0-claude-audit.md')
+  .matchAll(/^\| (FT-\d+) \|/gm), match => match[1]);
+const mapped = Array.from(read('docs/planning/ROADMAP-FOCUS-CASES.md')
+  .matchAll(/^\| (FT-\d+)\b/gm), match => match[1]);
+const automated = new Set(['focus-acceptance', 'profile-focus', 'profile-focus-race', 'profile-mini']
+  .flatMap(name => Array.from(read('tests/e2e/' + name + '.spec.ts').matchAll(/^test\('([^']+)'/gm),
+    match => match[1].match(/\bFT-\d+\b/g) ?? []).flat()));
+if (focusIds.length !== 20 || new Set(focusIds).size !== 20
+  || mapped.length !== focusIds.length || automated.size !== focusIds.length
+  || focusIds.some(id => !mapped.includes(id) || !automated.has(id))) {
+  console.error({ focusIds, mapped, automated });
+  process.exit(1);
+}
+console.log('PASS Focus mapping: 20 approved IDs in the crosswalk and browser test titles.');

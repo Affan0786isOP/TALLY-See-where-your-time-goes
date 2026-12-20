@@ -3,11 +3,12 @@ import { createPortal, flushSync } from 'react-dom';
 import { type Entry } from '../domain/entry';
 import { isExam, parseExams, type Exam } from '../domain/exam';
 import { hasConflict, isSession, type Session } from '../domain/session';
-import { formatDuration, weekMinutes } from '../domain/week';
+import { weekMinutes } from '../domain/week';
 import type { PeriodComparisonSource } from '../domain/periodComparison';
 import { Dashboard } from '../features/dashboard/Dashboard';
+import { HelpPanel } from '../features/help/HelpPanel';
 import { GoalEditor } from '../features/dashboard/GoalEditor';
-import { dayText, sessionLabel } from '../features/history/group';
+import { historyFormatters, sessionLabel } from '../features/history/group';
 import { History } from '../features/history/History';
 import { type ExamChange, type ExamMode, StudyTools } from '../features/tools/StudyTools';
 import { SessionForm } from '../features/sessions/SessionForm';
@@ -57,7 +58,7 @@ function guardedSnapshot(value: unknown, required: readonly Session[]): Session[
 export function App({ storage = shellStorage, now = realNow, guardedAddSession, guardedChangeSession, guardedGoal, guardedAddExam, guardedChangeExam, focusFixture }: {
   storage?: ShellStorage;
   now?: () => Date;
-  // Experimental injection used by isolated tests only. The real boot path supplies no writer.
+  // The selected local profile supplies guarded writers. Original storage stays separate.
   // An adapter must settle by a bounded deadline and fence uncertain outcomes before retry.
   guardedAddSession?: GuardedAddSession;
   guardedChangeSession?: GuardedChangeSession;
@@ -69,7 +70,7 @@ export function App({ storage = shellStorage, now = realNow, guardedAddSession, 
   focusFixture?: ComponentType;
 }) {
   const [FocusFixture] = useState(() => focusFixture);
-  const availableRoutes = FocusFixture ? focusFixtureRoutes : AVAILABLE_ROUTES;
+  const availableRoutes = FocusFixture || storage.Focus ? focusFixtureRoutes : AVAILABLE_ROUTES;
   const [observedConflictStorage, setObservedConflictStorage] = useState<ShellStorage>();
   useEffect(() => {
     const observe = storage.observePrimaryChange;
@@ -114,13 +115,23 @@ function useComparisonRead(storage: ShellStorage, sessions: readonly Session[], 
   useLayoutEffect(() => {
     if (!eligible || !storage.verifyComparisonSnapshot) return;
     const view = { storage, sessions, epoch };
-    const refresh = () => setVerified(storage.verifyComparisonSnapshot?.(sessions) ? view : null);
+    let attempt = 0;
+    const refresh = () => {
+      const ticket = ++attempt;
+      const matches = () => storage.verifyComparisonSnapshot?.(sessions);
+      if (!storage.verifyProfileExport) return setVerified(matches() ? view : null);
+      setVerified(null);
+      void storage.verifyProfileExport().catch(() => false).then(valid => {
+        if (ticket === attempt && valid && matches()) setVerified(view);
+      });
+    };
     const onVisibility = () => { if (document.visibilityState === 'visible') refresh(); };
     refresh();
     window.addEventListener('focus', refresh);
     window.addEventListener('pageshow', refresh);
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
+      attempt++;
       window.removeEventListener('focus', refresh);
       window.removeEventListener('pageshow', refresh);
       document.removeEventListener('visibilitychange', onVisibility);
@@ -159,9 +170,11 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
   const [deleteFailed, setDeleteFailed] = useState<boolean | 'unconfirmed'>(false);
   const [deletePending, setDeletePending] = useState(false);
   const [clearOpen, setClearOpen] = useState(false);
+  const [clearReview, setClearReview] = useState<ReturnType<NonNullable<ShellStorage['profileSummary']>>>();
   // Which Study tools exam dialog is open; add and edit forms are guarded like the session form (2.5).
   const [examMode, setExamMode] = useState<ExamMode | null>(null);
   const [clearFailed, setClearFailed] = useState(false);
+  const [dataPending, setDataPending] = useState(false);
   const [retryConfirmed, setRetryConfirmed] = useState(false);
   const [sampleFailed, setSampleFailed] = useState(false);
   const [backupRetryFailed, setBackupRetryFailed] = useState(false);
@@ -213,7 +226,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
   const focusDestination = useRef(route === 'focus');
   useEffect(() => {
     guardRef.current = (resume) => {
-      if (guardedPending.current !== null) return false;
+      if (guardedPending.current !== null || dataPending) return false;
       if (!open.current) {
         if (document.querySelector('[role="dialog"]')) {
           focusDestination.current = true;
@@ -239,10 +252,13 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
     sampleBlock, loadSample, clearData, backupPending, retryBackup, comparisonReadEpoch,
   } = useShell(storage);
   const partialSessionRecovery = loadFailed && sessions.length > 0;
+  const formats = storage.readFormats?.();
+  const historyFormat = historyFormatters(formats?.date, formats?.duration);
+  const formatDuration = historyFormat.minutes;
   const comparison = useComparisonRead(storage, sessions,
-    route === 'dashboard' && !guardedAddSession && !guardedChangeSession && !guardedGoal && !guardedAddExam && !guardedChangeExam && !comparisonPeerChange && studyWritable && !loadFailed && !backupPending, comparisonReadEpoch);
+    route === 'dashboard' && (!!storage.profileSummary || (!guardedAddSession && !guardedChangeSession && !guardedGoal && !guardedAddExam && !guardedChangeExam)) && !comparisonPeerChange && studyWritable && !loadFailed && !backupPending, comparisonReadEpoch);
   // Export availability does not authorize a write.
-  const canLogRevision = studyWritable && !observedPeerChange
+  const canLogSession = studyWritable && !observedPeerChange
     && window.isSecureContext && typeof crypto.randomUUID === 'function';
   const { today, refreshToday } = useToday(now);
   const dayBefore = removing ? sessions.filter((s) => s.studyDate === removing.studyDate).reduce((sum, s) => sum + s.minutes, 0) : 0;
@@ -279,7 +295,8 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
       target?.focus();
       return;
     }
-    // Modal restores focus to its opener; when that was a dialog already closed, fall back to the row.
+    // When saving removes the opener, focus the updated week or the edited row.
+    if (!id && document.activeElement === document.body) document.getElementById('week-title')?.focus();
     if (id && document.activeElement === document.body) {
       const row = document.querySelector<HTMLElement>(`[data-edit="${id}"]`);
       (row ?? document.getElementById('history-search'))?.focus();
@@ -520,11 +537,15 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
     document.querySelector<HTMLElement>(`[data-more="${id}"]`)?.focus();
   };
 
-  // The sample button disables itself on success, so focus moves to the section heading instead of being lost.
+  // A successful sample load replaces the first-session card. Focus the updated week.
   const focusDataHeading = () => document.getElementById('data-title')?.focus();
-  const loadSampleEntry = () => {
+  const loadSampleEntry = async () => {
+    if (dataPending) return;
     setSaved(null);
-    const ok = loadSample(now());
+    const action = loadSample(now());
+    if (action instanceof Promise) setDataPending(true);
+    const ok = action instanceof Promise ? await action : action;
+    setDataPending(false);
     refreshToday();
     if (!ok) { setSampleFailed(true); return; }
     flushSync(() => {
@@ -532,10 +553,14 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
       setEpoch((n) => n + 1);
       setSaved('Fictional sample data loaded · 3 sessions · Clear all data removes it');
     });
-    focusDataHeading();
+    document.getElementById('week-title')?.focus();
   };
-  const clearEntry = () => {
-    const result = clearData();
+  const clearEntry = async () => {
+    if (dataPending) return;
+    const action = clearData(clearReview);
+    if (action instanceof Promise) setDataPending(true);
+    const result = action instanceof Promise ? await action : action;
+    setDataPending(false);
     if (result === 'failed') { setClearFailed(true); return; }
     // An incomplete reset is not a success: the leftover backup is reported by the Dashboard, not here.
     flushSync(() => {
@@ -549,7 +574,9 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
     });
     if (document.activeElement === document.body) focusDataHeading();
   };
-  const cancelClear = () => flushSync(() => { setClearOpen(false); setClearFailed(false); });
+  const cancelClear = () => {
+    if (!dataPending) flushSync(() => { setClearOpen(false); setClearFailed(false); });
+  };
   const retryBackupEntry = () => {
     if (!retryConfirmed) {
       setSaved(null);
@@ -568,8 +595,8 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
   const changes = editing || goalOpen || examMode === 'edit';
 
   useEffect(() => {
-    document.title = `${ROUTE_LABEL[route]} · Tally`;
-  }, [route]);
+    if (!storage.Focus) document.title = `${ROUTE_LABEL[route]} · Tally`;
+  }, [route, storage.Focus]);
 
   return (
     <>
@@ -589,7 +616,9 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
         )}
       </div>
       <main className="page" inert={locked}>
-        {route === 'focus' && FocusFixture ? <FocusFixture /> : <h1 tabIndex={-1}>{ROUTE_LABEL[route]}</h1>}
+        {route === 'focus' && FocusFixture ? <FocusFixture /> : route !== 'focus' || !storage.Focus
+          ? <h1 tabIndex={-1}>{ROUTE_LABEL[route]}</h1> : null}
+        {storage.Focus && <storage.Focus pageLabel={ROUTE_LABEL[route]} active={route === 'focus'} publish={publishGuardedSessions} />}
         {partialSessionRecovery && (route === 'dashboard' || route === 'history') && (
           <p className="muted">
             {route === 'dashboard'
@@ -599,20 +628,24 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
         )}
         {route === 'dashboard' && (
           <Dashboard
+            formats={formats}
+            {...storage.dashboardOptions?.(today)}
             paused={locked}
             partialSessionRecovery={partialSessionRecovery}
-            comparison={comparison}
+            comparison={comparison} verifiedExams={examsReadable && !observedPeerChange}
             sessions={sessions} exams={exams} goalMinutes={goalMinutes} today={today} unavailable={loadFailed && sessions.length === 0} csvReadable={csvReadable} csvGuard={csvGuard}
+            onAdd={canLogSession ? startAdd : undefined}
             onEditGoal={openGoal}
-            onCoachLog={canLogRevision && examsReadable ? subject => {
+            onCoachLog={canLogSession && examsReadable ? subject => {
               coachOpener.current = true;
               openAdd(subject);
             } : undefined}
-            onLogRevision={canLogRevision ? openAdd : undefined}
+            onLogRevision={canLogSession ? openAdd : undefined}
             data={{
-              sampleBlock, sampleFailed, backupPending, backupRetryFailed,
+              separateProfile: !!storage.profileSummary, Backup: storage.Backup,
+              sampleBlock: dataPending ? 'Saving changes…' : sampleBlock, sampleFailed, backupPending, backupRetryFailed,
               onLoadSample: loadSampleEntry,
-              onClear: () => { setSaved(null); setClearOpen(true); },
+              onClear: () => { setSaved(null); setClearReview(storage.profileSummary?.()); setClearOpen(true); },
               onRetryBackup: retryBackupEntry,
             }}
           />
@@ -624,6 +657,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
           />
         )}
         <History
+          formats={formats}
           key={epoch}
           active={route === 'history'}
           partialSessionRecovery={partialSessionRecovery}
@@ -631,6 +665,10 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
           onAdd={startAdd}
           onEdit={startEdit} onMore={setActions}
         />
+        {route === 'study-tools' && storage.WorkspaceTools && (
+          <storage.WorkspaceTools today={today} onLogRevision={canLogSession ? openAdd : undefined} />
+        )}
+        <HelpPanel key={route} separateProfile={!!storage.profileSummary} />
         <footer className="study-footer"><a href={hrefFor('about')}>About TALLY</a></footer>
       </main>
       {entryOpen && (
@@ -648,7 +686,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
       )}
       {actions && (
         <Modal labelledBy="actions-title" className="confirm actions" onEscape={() => setActions(null)}>
-          <h2 id="actions-title">{sessionLabel(actions)}</h2>
+          <h2 id="actions-title">{sessionLabel(actions, historyFormat)}</h2>
           <div className="actions-list">
             <button type="button" className="text-button" onClick={() => startEdit(actions)}>Edit session</button>
             <button type="button" className="text-button destructive" onClick={() => startRemove(actions)}>Delete session</button>
@@ -662,7 +700,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
             <p className="delete-what">
               <strong>{removing.subject}</strong>
               {removing.topic && <span>{removing.topic}</span>}
-              <span>{dayText(removing.studyDate)} · {formatDuration(removing.minutes)}</span>
+              <span>{historyFormat.date(removing.studyDate)} · {formatDuration(removing.minutes)}</span>
             </p>
             <p>Day total: {formatDuration(dayBefore)} before, {formatDuration(dayBefore - removing.minutes)} after.</p>
             {deleteFailed && <p role="alert" className="form-error">{deleteFailed === 'unconfirmed'
@@ -678,15 +716,18 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
       {clearOpen && (
         <Modal labelledBy="clear-title" className="confirm" onEscape={cancelClear}>
           <h2 id="clear-title">Clear all data?</h2>
-          <p>This permanently deletes all Tally data in this browser, including sessions, saved study tools and any recovery backup. Your weekly goal returns to 10 hours and your theme to System. You cannot undo this.</p>
+          {clearReview
+            ? <p>This permanently clears the selected profile ({clearReview.description}). Your original profile stays separate. The weekly goal returns to 10 hours and the theme to System. You cannot undo this.</p>
+            : <p>This permanently deletes the original profile’s sessions, saved study tools and any recovery backup. A separate local copy stays in place. Your weekly goal returns to 10 hours and your theme to System. You cannot undo this.</p>}
           {clearFailed && <p role="alert" className="form-error">
-            {storage.load().writable === false
+            {clearReview ? 'The reset could not be confirmed. Cancel and check the profile before trying again.'
+              : storage.load().writable === false
               ? storage.load().notice ?? 'Storage is read-only. Reload to check your data.'
               : 'Your data could not be cleared. It is still saved.'}
           </p>}
           <div className="confirm-actions">
-            <button type="button" className="text-button" onClick={cancelClear}>Cancel</button>
-            <button type="button" className="primary-button danger-button" onClick={clearEntry}>Clear all data</button>
+            <button type="button" className="text-button" disabled={dataPending} onClick={cancelClear}>Cancel</button>
+            <button type="button" className="primary-button danger-button" disabled={dataPending || (!!clearReview && clearFailed)} onClick={clearEntry}>{dataPending ? 'Clearing…' : 'Clear all data'}</button>
           </div>
         </Modal>
       )}

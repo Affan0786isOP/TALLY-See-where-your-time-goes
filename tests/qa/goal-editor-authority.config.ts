@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { fileURLToPath } from 'node:url';
 
 const port = Number(process.env.PW_GOAL_EDITOR_PORT || 4403);
 const chromiumPath = process.env.PW_CHROME_PATH?.trim();
@@ -13,7 +14,7 @@ export default defineConfig({
   use: { baseURL: url, timezoneId: 'Asia/Kolkata', trace: 'retain-on-failure' },
   webServer: {
     command: `node ./node_modules/vite/bin/vite.js --host 127.0.0.1 --port ${port} --strictPort`,
-    cwd: new URL('../../', import.meta.url).pathname,
+    cwd: fileURLToPath(new URL('../../', import.meta.url)),
     url,
     reuseExistingServer: false,
   },

@@ -2,11 +2,11 @@
 
 [Project brief and rubric](../IAIB-2026-StudySprint.md#10-evaluation--100-marks) · [Local setup](../../README.md#run-locally) · [Fictional screenshot gallery](../assets/screenshots/README.md) · [Tools and credits](tool-disclosures.md) · [2:45 recording draft](recording.md)
 
-Use a fresh browser profile and choose **Open TALLY** on Home. The gallery is local Chromium capture evidence, not a hosted check: About is v1.2.1 and the other current images are v1.2.0, with both themes and phone-width examples.
+Use a fresh browser profile and choose **Open TALLY** on Home. The [gallery](../assets/screenshots/README.md) includes 24 unreleased roadmap images alongside versioned historical captures. These show fictional data in local Chromium. See the [competition walkthrough](competition-demo.md) for a timed demo.
 
 ## The Science example
 
-1. On Dashboard, choose **Load sample data**. The three fictional sessions total **3 h**, **30%** of the 10-hour goal; **7 h remain**, and Science is due for revision.
+1. On Dashboard, choose **Try sample data**. The three fictional sessions total **3 h**, **30%** of the 10-hour goal; **7 h remain**, and Science is due for revision.
 2. Log **Science, today, 30 minutes, confidence 4** and save. Dashboard reaches **3 h 30 min**, **35%**, with **6 h 30 min remaining**. The reminder clears, but the earlier **1/5** stays in the all-time confidence summary. A new revision session is not a claim of mastery.
 3. Reload, find the new record in **History**, and edit it to 45 minutes. Dashboard reaches **3 h 45 min (37%)**. Then use **More** to delete only the new record: Dashboard returns to **3 h (30%)** and Science is due again.
 

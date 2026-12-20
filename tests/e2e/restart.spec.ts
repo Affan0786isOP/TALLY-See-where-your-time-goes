@@ -1,10 +1,11 @@
+import { checkInterruptedReset, interruptReset, selectSample } from './profileCrashFixture';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type BrowserContext, type Page, chromium, expect, test as base } from '@playwright/test';
 import { getChromiumLaunchOptions } from '../../playwright.config';
 import { restartSessions } from '../fixtures/history';
-import { observeErrors, SEED } from './fixtures';
+import { followTab, observeErrors, SEED } from './fixtures';
 
 const test = base.extend<{ openProfile: () => Promise<Page> }>({
   openProfile: async ({ baseURL }, use, info) => {
@@ -36,6 +37,34 @@ const test = base.extend<{ openProfile: () => Promise<Page> }>({
       }
     }
   },
+});
+
+test('selected profile survives a full browser restart without overwriting its original', async ({ openProfile }) => {
+  const first = await openProfile();
+  await first.goto('/#/dashboard');
+  await first.getByRole('button', { name: 'Load sample data' }).click();
+  const raw = await first.evaluate(() => localStorage.getItem('tally.data'));
+  expect(raw).toBeTruthy();
+  await first.getByRole('button', { name: 'Local profiles', exact: true }).click();
+  await first.getByRole('button', { name: 'Review local copy' }).click();
+  await first.getByRole('button', { name: 'Create separate copy' }).click();
+  await first.getByRole('button', { name: 'Use separate profile' }).click();
+  await expect(first.getByRole('button', { name: /Local profiles .* Separate copy/ })).toBeVisible();
+  const profile = await first.evaluate(() => localStorage.getItem('tally.profile.selected'));
+  expect(profile).toBeTruthy();
+  await first.getByRole('button', { name: 'Edit goal' }).click();
+  const dialog = first.getByRole('dialog');
+  await dialog.getByLabel('Hours').fill('5');
+  await dialog.getByRole('button', { name: 'Save goal' }).click();
+  await expect(dialog).toBeHidden();
+
+  const returned = await openProfile();
+  await expect(returned.getByRole('listitem').filter({ hasText: 'Science' })).toContainText('Motion');
+  await expect(returned.getByRole('main').getByRole('listitem')).toHaveCount(3);
+  await returned.goto('/#/dashboard');
+  await expect(returned.getByRole('region', { name: 'Your week' })).toContainText('60%');
+  expect(await returned.evaluate(() => localStorage.getItem('tally.profile.selected'))).toBe(profile);
+  expect(await returned.evaluate(() => localStorage.getItem('tally.data'))).toBe(raw);
 });
 
 test('F2-05: a full browser restart preserves saved sessions and goal', async ({ openProfile }) => {
@@ -104,4 +133,58 @@ test('F2-07: deleting the last session survives a full browser restart', async (
   await expect(reopened.getByRole('heading', { name: 'No sessions yet' })).toBeVisible();
   expect(await reopened.evaluate(() => JSON.parse(localStorage.getItem('tally.data')!)))
     .toMatchObject({ sessions: [], goalMinutes: 480 });
+});
+
+for (const boundary of ['before commit', 'before readback'] as const) {
+  test('full Chromium crash during reset ' + boundary, async ({ openProfile }) => {
+    const raw = await selectSample(await openProfile());
+    // A clean restart first isolates the reset from any pending profile selection.
+    const page = await openProfile();
+    await page.goto('/#/dashboard');
+    await expect(page.getByRole('button', { name: /Local profiles .* Separate copy/ })).toBeVisible();
+    const client = await interruptReset(page, boundary);
+    const closed = page.context().waitForEvent('close');
+    // This browser is launched by openProfile with a fresh disposable directory.
+    void client.send('Browser.crash').catch(() => {});
+    await closed;
+    await checkInterruptedReset(await openProfile(), boundary, raw);
+  });
+}
+
+test('a paused countdown survives browser restarts and elapsed recovery leaves History unchanged', async ({ openProfile }) => {
+  const first = await openProfile();
+  const raw = await selectSample(first);
+  await followTab(first, 'Focus');
+  await first.getByLabel('Duration (minutes)').fill('5');
+  const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+  await button(first, 'Start').click();
+  await button(first, 'Pause').click();
+  await expect(button(first, 'Resume')).toBeVisible();
+
+  const paused = await openProfile();
+  await paused.clock.setFixedTime(new Date('2026-12-16T10:00:00+05:30'));
+  await paused.reload();
+  await followTab(paused, 'Focus');
+  await button(paused, 'Resume').click();
+  await expect(button(paused, 'Pause')).toBeVisible();
+
+  const finished = await openProfile();
+  await finished.clock.setFixedTime(new Date('2026-12-16T10:10:00+05:30'));
+  await finished.reload();
+  await expect(finished.getByRole('main').getByRole('listitem')).toHaveCount(3);
+  await finished.getByRole('link', { name: /Review Focus/ }).click();
+  await button(finished, 'Review').click();
+  await expect(finished.getByRole('heading', { name: /review/i }).last()).toBeVisible();
+  await expect(finished.getByText(/\(recovered\)/)).toBeVisible();
+  await expect(finished.getByText(/300 sec .*5 min proposed/)).toBeVisible();
+  await finished.getByLabel('Subject', { exact: true }).fill('Draft subject');
+  await button(finished, 'Keep draft').click();
+  await expect(finished.getByText('Draft saved. History is unchanged.').first()).toBeVisible();
+  const reopened = await openProfile();
+  await expect(reopened.getByRole('link', { name: /Review Focus/ })).toBeVisible();
+  await expect(reopened.getByRole('main').getByRole('listitem')).toHaveCount(3);
+  await reopened.getByRole('link', { name: /Review Focus/ }).click();
+  await button(reopened, 'Review').click();
+  await expect(reopened.getByLabel('Subject', { exact: true })).toHaveValue('Draft subject');
+  expect(await reopened.evaluate(() => localStorage.getItem('tally.data'))).toBe(raw);
 });

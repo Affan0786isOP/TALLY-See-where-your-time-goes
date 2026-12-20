@@ -1,5 +1,63 @@
 # Changelog
 
+## Unreleased · roadmap completion
+
+- Keep unfinished Focus review edits while closing the panel or moving between study pages. Choose **Keep draft** to retain them after reload.
+- Return keyboard focus to the Fullscreen button after exiting Focus fullscreen, including after a Dashboard start.
+- Announce the closest matching exam on the revision action and hide it when study data cannot be verified. Show numeric activity dates once.
+- Keep the same primary navigation order across public and study pages as in v1.3.1.
+- Protect Undo copies from older selected-profile writers until Undo ends.
+- Warn when projected restore storage reaches 80% of the browser estimate. Restore remains available if capacity is unknown.
+- Identify invalid backup sessions by row without showing private text. Request persistent storage only after recording the first JSON download.
+- Refuse a restore if keeping imported reviews would make Undo impossible.
+- Pin built-in Pomodoro routines, choose when timing changes apply and discard a pending review without cancelling a different timer. Preserve the displayed pause time on a failed save.
+- Refresh the screenshot gallery with both themes, selected-profile tools and original-profile recovery screens.
+- Keep unfinished profile copies isolated until a fresh review verifies the same records.
+- Refuse a local copy or switch when the original timer key may contain a pending reset.
+- Hide private progress summaries when another tab changes the profile. Preserve unsaved choices and close sharing previews when preferences change.
+- Restore keyboard focus to the About heading after a slow first load.
+- Keep Focus run links with confirmed records across JSON restore and Undo. Check the Undo deadline on every profile launch and show recovery guidance if cleanup fails.
+- Save Pomodoro transitions and show estimated finish times in Focus setup.
+- Apply saved date and study-time formats to the Dashboard, History actions and period comparisons. Reset appearance without resetting formats or study records.
+- Compare weekly and monthly study, explore confidence and simulate goals. Set subject goals and exam plans, adjust revision dates, choose display formats and opt in to private progress summaries in a separate profile.
+- Reuse History grouping when filters clear and avoid building rows on inactive pages.
+- Follow a five-step walkthrough or search the FAQ from the study workspace. Load Help and About on demand.
+- Preview and explicitly replace a separate profile from a local backup. Undo remains available for up to seven days or until the next edit.
+- See when the last JSON backup started. Snooze or turn off local backup reminders on Dashboard.
+- Back up a separate profile as local JSON after reviewing the contents. Active timers stay on the device.
+- Preserve rescue text for damaged profiles whose receipts share a revision record.
+- Require a fresh clear-data review if the selected profile changes while the confirmation is open.
+- Offer a temporary timer after an aborted start and a fresh check of the saved profile.
+- Start a 25-minute countdown from Dashboard. Choose where it opens, search previous subjects and optionally play a local completion sound.
+- Keep incomplete Focus reviews across restarts without adding study time to History.
+- Save, edit and pin Focus routines in the separate profile. Fullscreen now uses the browser when available and keeps the same timer in expanded view if denied.
+- Recovered rounds are identified in review. Unrelated profile edits leave the timer clock anchored.
+- The separate local profile now offers Focus from the study navigation. Review a finished timer, edit the proposed entries and explicitly save to History.
+- Focus review transactions now reserve the reviewed records and require a separate confirmation to add them to History. The workspace is still under development.
+- Separate profile writes now request strict durability from IndexedDB before Tally checks the saved records.
+- If a separate profile cannot open, check for a private rescue text copy before switching back. Tally only offers a download for an identifiable record it can encode without losing fields.
+- Added regression coverage for interrupted profile writes. A failed save must preserve the last committed timer and cannot duplicate a completed operation.
+
+- Switch themes immediately in WebKit to avoid a crash when navigating during the transition.
+- Review a local copy in **Dashboard → Your data → Local profiles**. Choose when to switch and return to the original without merging changes. In the separate profile, session, goal, theme, exam, sample and reset actions use the same IndexedDB transaction checks.
+
+- The experimental profile copy now checks existing Focus storage before and after copying. A changed source or an unknown timer blocks confirmation. Original records stay in place.
+
+- Added a shared profile store under test. A completed Focus timer waits for review and contributes no study time automatically. Reset clears the run and waiting reviews along with study records and rejects commands from older tabs.
+
+- Experimental session, exam, goal and theme editors check the saved records against the submitted change before reporting success. A different edit with the same token cannot confirm a save.
+
+- The experimental Study store leaves an absent database untouched during discovery, receipt lookup and premature writes. It rejects unexpected rows before copying a profile. The original profile still uses its existing local storage.
+
+## Unreleased — v1.4.0
+
+- Start with one illustrated invitation to log a session or try fictional data. Returning students keep their earlier insights when the current week is empty.
+- Show subject bars, reminders, weekly comparisons and daily activity only when relevant. Find export, sample and reset controls under Manage data. Recovery controls open automatically when needed.
+
+## 1.3.1 — Navigation · 20 December 2026
+
+- Reach Home, Dashboard, History, Study tools and About in the same order from every primary navbar and phone menu.
+
 ## 1.3.0 — Roadmap sprint · 19 December 2026
 
 - Expand daily activity to see saved minutes for each of the past 14 local dates.

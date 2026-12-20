@@ -1,5 +1,21 @@
 # Tally tool disclosures
 
+## v1.4.0-roadmap-completion (unreleased)
+
+GPT workers contributed the restore capacity tests, writer compatibility comparison, reminder and appearance regressions, and revision exam accessibility changes. Codex integrated the changes and ran local checks with fictional profiles.
+
+GPT workers helped review progress calculations, implement delayed About focus and draft browser regressions for recap privacy, offline use and History edits. The integration review corrected the offline simulation and stale-alert locator.
+
+T3 Code ran OpenAI Codex (GPT-6.3 Astra) for implementation and review. Gemini Hydrogen via Antigravity audited backup, later features, quality and storage entry points. Hydrogen also drafted editor fixture updates, sample insertion, the Home theme adapter, the profile preview and related tests, and checked bundle constraints, reviewed failure paths and drafted sample and recovery browser cases and the rescue controls with component tests. Hydrogen drafted review transaction tests, the review editor and the Pomodoro timing form, preset management, fullscreen handling, the searchable subject picker and the local audio helper. Hydrogen also checked the Dashboard start and consent requirements and drafted the temporary timer quota tests. Hydrogen also drafted JSON backup tests, the reminder UI, reminder checks and the DP acceptance map. Claude Sonnet implemented the backup summary connection and Claude Opus reviewed the proposed storage boundaries. GPT-6 Luna audited Focus after a Hydrogen request failed. The audit used Codebase Memory, direct source checks and local DevForge guidance. Verification uses PowerShell, Git, Node 24.18.0, npm, TypeScript, ESLint, Vitest, Vite and Playwright. No new runtime dependency was added.
+
+Sol began reports and planning. Sonnet completed those modules and built progress, preferences, History formatting and related tests. Hydrogen worked on History rendering. Astra integrated the selected-profile transaction, backup, Undo and study pages. Sonnet reviewed workspace correctness and helped document remaining gates.
+
+Hydrogen drafted the optional walkthrough, FAQ and component tests. Astra connected the panel, split About loading and added keyboard, failure and accessibility checks.
+
+Sonnet drafted the restore projection, restore and Undo controls and browser interruption tests. Hydrogen drafted restore transaction and fault tests. Opus reviewed the Undo design. Astra integrated transaction validation, guarded reload and the retained-review regression.
+
+Astra prepared the v2 exploration proposals and checked the illustrative cost arithmetic. Terra drafted the parallel dependency queue.
+
 ## v1.3.0-roadmap-sprint (v1.3.0 integration)
 
 ChatGPT prepared the package version, lockfile, documentation and GitHub integration using existing sprint evidence. No fresh browser or device run was performed during version preparation.
@@ -61,3 +77,11 @@ The corrected build at e235cad includes the Sonnet exam lifecycle fix and Astra'
 | Python and Node.js | Dependency inventory and evidence packaging | dependencies.tsv and Stage 12 archive | Executed |
 
 Planning tools and earlier research are recorded in 8B §8.3B. Carry those forward separately from implementation evidence.
+
+## v1.3.1 navigation
+
+ChatGPT (Codex) used GitHub and Git to review and integrate the shared navigation change. Node.js 24.18.0, npm, Vitest and Playwright supported verification. Local Chromium runs used the @sparticuz/chromium binary outside the project dependencies.
+
+## Dashboard redesign candidate
+
+ChatGPT (Codex) used GitHub and Git for branch review, authored the dashboard UI, inline SVG and regression tests, and used Node.js, npm, Vitest and Playwright for verification. Local Chromium used an external @sparticuz/chromium executable. The captures show a fresh profile and fictional sample records. ImageMagick was used to review the layouts.

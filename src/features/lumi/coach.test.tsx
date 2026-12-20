@@ -19,6 +19,9 @@ it('separates durations and unknown words from study vocabulary', () => {
   expect(duration('45 minutes', 10)).toBe(45);
   expect(duration('2 hours', 10)).toBe(120);
   expect(duration('0 min', 10)).toBeNull();
+  expect(duration('1.5 hours', 10)).toBe(90);
+  expect(duration('1 hour 30 minutes', 10)).toBe(90);
+  expect(blocks(45, 30)).toBe('25 min study → 5 min break → 5 min study');
   expect(blocks(45)).toBe('25 min study → 5 min break → 15 min study');
 });
 

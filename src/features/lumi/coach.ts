@@ -21,19 +21,20 @@ export function studyWords(question: string) {
 }
 
 export function duration(question: string, fallback: number) {
-  const match = question.match(/\b(\d+)\s*(h(?:ours?)?|hrs?|m(?:in(?:ute)?s?)?)\b/i);
+  const match = question.match(/\b(\d+(?:\.\d+)?)\s*(?:h(?:ours?)?|hrs?)\b(?:\s*(?:and\s+)?(\d+)\s*m(?:in(?:ute)?s?)?\b)?|\b(\d+(?:\.\d+)?)\s*m(?:in(?:ute)?s?)?\b/i);
   if (!match) return fallback;
-  const minutes = Number(match[1]) * (/^h/i.test(match[2]!) ? 60 : 1);
+  const minutes = Math.round(Number(match[1] ?? 0) * 60 + Number(match[2] ?? match[3] ?? 0));
   return minutes > 0 && minutes <= 180 ? minutes : null;
 }
 
-export function blocks(minutes: number) {
+export function blocks(minutes: number, target = minutes) {
   const parts = [];
-  while (minutes > 0) {
-    const work = Math.min(25, minutes);
+  while (minutes > 0 && target > 0) {
+    const work = Math.min(25, minutes, target);
     parts.push(work + ' min study');
     minutes -= work;
-    if (minutes > 0) {
+    target -= work;
+    if (minutes > 5 && target > 0) {
       const rest = Math.min(5, minutes);
       parts.push(rest + ' min break');
       minutes -= rest;

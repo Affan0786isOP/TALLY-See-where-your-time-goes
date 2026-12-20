@@ -76,12 +76,17 @@ test('abort after request success rolls back the data and proof, not just a coun
 
 test('lost acknowledgement is uncertain until exact readback; no replay or duplicate', async ({ page, context }) => {
   await open(page);
-  await initialize(page);
+  const initial = await initialize(page);
+  if (initial.status !== 'committed') throw new Error('Missing initial snapshot');
   const proposal = add('delayed', '91');
   expect(await page.evaluate(p => window.tallyAuthorityQa.delayAcknowledgement(p), proposal)).toEqual({ status: 'uncertain' });
   const peer = await context.newPage();
   await open(peer);
   const found = await proof(peer, proposal);
+  const verify = (request: AuthorityRequest) => peer.evaluate(({ before, request }) =>
+    window.tallyAuthorityQa.verifyMutation(before, request), { before: initial.value, request });
+  expect(await verify(add('delayed', '92'))).toEqual({ status: 'uncertain' });
+  expect(await verify(proposal)).toMatchObject({ status: 'committed', value: { stamp: { revision: 1 } } });
   expect(found).toMatchObject({ status: 'committed', value: { token: 'delayed', before: stamp, after: { revision: 1 } } });
   expect(await proof(peer, { ...proposal, expected: { ...stamp, revision: 1 } })).toEqual({ status: 'committed', value: null });
   expect(await submit(peer, proposal)).toEqual({ status: 'blocked', reason: 'duplicate-token' });
@@ -127,6 +132,36 @@ test('unknown persisted format stays untouched after attempted mutation and init
     };
   }));
   expect(intact).toEqual(unsupported);
+});
+
+test('discovery, proof lookup and a premature write leave an absent database absent', async ({ page }) => {
+  await open(page);
+  const inventory = () => page.evaluate(async () => (await indexedDB.databases()).map(db => db.name));
+  const proposal = add('premature', '91');
+  const before = await inventory();
+  expect(before).not.toContain('tally.qa.study-authority.browser-probe');
+  expect(await read(page)).toEqual({ status: 'uninitialized' });
+  expect(await proof(page, proposal)).toEqual({ status: 'uninitialized' });
+  expect(await submit(page, proposal)).toEqual({ status: 'uninitialized' });
+  await open(page);
+  expect(await inventory()).toEqual(before);
+  expect((await initialize(page)).status).toBe('committed');
+  expect(await inventory()).toContain('tally.qa.study-authority.browser-probe');
+});
+
+test('unrecognized rows block initialization and mutation even without a current snapshot', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => new Promise<void>((resolve, reject) => {
+    const open = indexedDB.open('tally.qa.study-authority.browser-probe', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('candidate').put('preserve', 'foreign');
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => { open.result.close(); resolve(); };
+  }));
+  expect(await read(page)).toEqual({ status: 'invalid-state' });
+  expect(await initialize(page)).toEqual({ status: 'invalid-state' });
+  expect(await submit(page, add('blocked', '91'))).toEqual({ status: 'invalid-state' });
+  await open(page);
+  expect(await read(page)).toEqual({ status: 'invalid-state' });
 });
 
 test('explicit edit, goal, exam, and delete preserve unrelated fields and previous receipts', async ({ page }) => {

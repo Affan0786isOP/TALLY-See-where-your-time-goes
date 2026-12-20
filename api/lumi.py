@@ -1,6 +1,7 @@
 """Lumi intent classification. Study records and answers stay in the browser."""
 import hashlib
 import json
+import tempfile
 import threading
 import time
 from http.server import BaseHTTPRequestHandler
@@ -20,7 +21,7 @@ _retry = 0
 
 
 def asset(name, digest):
-    path = Path('/tmp/lumi-ml') / name.split('/')[-1]
+    path = Path(tempfile.gettempdir()) / 'lumi-ml' / name.split('/')[-1]
     if path.exists():
         data = path.read_bytes()
         if hashlib.sha256(data).hexdigest() == digest:
