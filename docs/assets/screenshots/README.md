@@ -1,5 +1,20 @@
 # Tally · Candidate gallery
 
+## Unreleased v1.4.0 roadmap candidate
+
+Captured from local production build `799405ceff15e98497185405d947f0698ba757d7`. The [gallery test](../../../tests/qa/gallery.spec.ts) fixes the clock at noon on 19 December 2026 (UTC+05:30) and uses Chromium with reduced motion. Desktop captures start at 1280 × 720 CSS pixels. Phone captures start at 320 × 700 and expand to the document height so the fixed dock clears the records. All images show the full page.
+
+For the first four rows, choose **Load sample data** on the Dashboard, then **Local profiles** → **Review local copy** → **Create separate copy** → **Use separate profile**. The final two rows keep legacy storage active with one valid fictional session and one invalid zero-minute session.
+
+| Page | Desktop light | Desktop dark | Phone light | Phone dark |
+| --- | --- | --- | --- | --- |
+| Dashboard with daily activity expanded | [1280px light](roadmap/profile-dashboard-light-desktop.png) | [1280px dark](roadmap/profile-dashboard-dark-desktop.png) | [320px light](roadmap/profile-dashboard-light-phone.png) | [320px dark](roadmap/profile-dashboard-dark-phone.png) |
+| History with CSV export | [1280px light](roadmap/profile-history-csv-light-desktop.png) | [1280px dark](roadmap/profile-history-csv-dark-desktop.png) | [320px light](roadmap/profile-history-csv-light-phone.png) | [320px dark](roadmap/profile-history-csv-dark-phone.png) |
+| Focus before starting a session | [1280px light](roadmap/profile-focus-light-desktop.png) | [1280px dark](roadmap/profile-focus-dark-desktop.png) | [320px light](roadmap/profile-focus-light-phone.png) | [320px dark](roadmap/profile-focus-dark-phone.png) |
+| Study tools with Study reports expanded | [1280px light](roadmap/profile-study-tools-reports-light-desktop.png) | [1280px dark](roadmap/profile-study-tools-reports-dark-desktop.png) | [320px light](roadmap/profile-study-tools-reports-light-phone.png) | [320px dark](roadmap/profile-study-tools-reports-dark-phone.png) |
+| Legacy Dashboard with recovery warning | [1280px light](roadmap/legacy-dashboard-rescue-light-desktop.png) | [1280px dark](roadmap/legacy-dashboard-rescue-dark-desktop.png) | [320px light](roadmap/legacy-dashboard-rescue-light-phone.png) | [320px dark](roadmap/legacy-dashboard-rescue-dark-phone.png) |
+| Legacy History with CSV export unavailable | [1280px light](roadmap/legacy-history-rescue-light-desktop.png) | [1280px dark](roadmap/legacy-history-rescue-dark-desktop.png) | [320px light](roadmap/legacy-history-rescue-light-phone.png) | [320px dark](roadmap/legacy-history-rescue-dark-phone.png) |
+
 ## Unreleased sprint: Science before and after
 
 [See the matched mobile crops and capture notes](sprint-science/README.md), or [view them in the judge walkthrough](../../submission/README.md#mobile-evidence-the-same-fictional-profile-before-and-after). The older gallery below remains versioned.

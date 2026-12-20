@@ -2,6 +2,7 @@
 
 ## Unreleased · roadmap completion
 
+- Refresh the screenshot gallery with both themes, selected-profile tools and original-profile recovery screens.
 - Keep unfinished profile copies isolated until a fresh review verifies the same records.
 - Refuse a local copy or switch when the original timer key may contain a pending reset.
 - Hide private progress summaries when another tab changes the profile. Preserve unsaved choices and close sharing previews when preferences change.

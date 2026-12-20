@@ -209,3 +209,7 @@ TALLY_S0_SPIKE=1 Playwright QA focus-idb-spike, one worker, 1280 projects. Chrom
 The preceding Windows npm run check passed lint, typecheck, 1,233 tests in 106 files, build, budgets, QA identifiers and fonts. The run overlapped development and is not a final integrated result. Staged copy implementation passed profile-switch and the first two profile-pending-copy cases on Chromium 1280 (13/13), Firefox 320 and WebKit 320 (26/26). Dedicated legacy-copy through tests/qa/profile-database.config.ts passed 9/9 across the three engines. After refining the recovery messages, targeted ESLint and typecheck passed, and Vitest legacyCopy passed 5/5.
 
 Final profile-pending-copy rerun on chromium-1280, firefox-320 and webkit-320 passed 9/9 including forced direct selection. Test groups overlap. No claim about legacy OS-suspended tabs.
+
+### Gallery at 799405ceff15e98497185405d947f0698ba757d7
+
+Playwright test -c tests/qa/gallery.config.ts --workers=1 passed 8/8. Validated all 24 unique gallery links against PNGs and widths (1280 or 320). Local Chromium production preview with fictional records, no physical-device claim. Regenerate on visible changes.

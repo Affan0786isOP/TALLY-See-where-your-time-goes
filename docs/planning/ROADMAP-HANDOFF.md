@@ -36,3 +36,7 @@ Last verified remote before this increment was 09089537b9739056540f0b8376aedd4c4
 ### Legacy reset guard
 
 Remote verified at 94e57ab471f91a78e2e3227b979758b73385627e. Guard both Focus storage locations. Next, isolate pending candidates until post-write checks pass. Previously created unmarked profiles have no provenance proof. Continue Q-020 and Q-022 evidence, then resume the S0 and migration gates.
+
+### Candidate gallery
+
+Verified remote app 799405ceff15e98497185405d947f0698ba757d7. New copies are isolated until verification. A diverged source still prevents retry and leaves the candidate intact. Q-020 images refer to this build. Profile dense History, address long frames without losing browser Find, and retain the S0 gate.
