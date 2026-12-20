@@ -1,6 +1,15 @@
 # Tally version history
 
-## v1.4.0-roadmap-completion (unreleased)
+## v1.4.1-competition-readiness (candidate)
+
+Correct judge-facing README, screenshots and instructions; reconcile the npm inventory and Lumi disclosures; verify the integrated source and record outstanding release gates. Base: d354711 (PR #29).
+
+## Lumi · Merged, PR #29
+
+Local dashboard-based coaching, optional MiniLM question matching and Visi avatar integration. No hosted generative API required.
+
+
+## v1.4.0-roadmap-completion (merged, PR #28)
 
 The branch carries forward the v1.3.1 navigation fix. The selected profile supports appearance reset, configurable revision reminders and matching exam details for verified study records.
 
@@ -42,11 +51,11 @@ Development continues from the v1.3.0 tag on one owner-authorized branch. [The r
 
 The first twelve versions were reconstructed from earlier development work. The PR dates record the migration. The original development and integration branches were removed after the migration. Each version identifies its source revision in the [changelog](CHANGELOG.md). Follow the [Git workflow](CONTRIBUTING.md) for new versions.
 
-The repository is private. Passing a milestone does not authorize deployment or publication.
+Earlier development took place in a private repository; the repository is now public. Passing a milestone does not authorize deployment or publication.
 
 The Dashboard source at c6ed3de contains two milestones. Version 0.6.0 includes weekly goals and their regression tests. Version 0.7.0 restores the subject charts, confidence rankings and their test cases.
 
-## v1.4.0-dashboard-redesign · Unreleased
+## v1.4.0-dashboard-redesign · Merged, PR #27
 
 - `v1.4.0-dashboard-redesign: guide the first session and reveal relevant insights` changes Dashboard presentation and keyboard focus.
 - `v1.4.0-dashboard-redesign: verify progressive dashboard states and data controls` covers the first save, a quiet week, comparisons and recovery.

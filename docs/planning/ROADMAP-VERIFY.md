@@ -1,5 +1,9 @@
 # Verification ledger
 
+## v1.4.1 competition-readiness (20 December 2026)
+
+Fresh integrated baseline d354711. Linux Node 24.24.0/npm 11.21.3. Full npm check 1,305/1,305 tests, lint, types, build, budget, QA-ID and font checks passed. External Chromium targeted reruns covered all mandatory feature journeys at 320/1280 in both themes. Two selected-profile restart tests passed after synchronizing their sample action. See [readiness report](v1.4.1-readiness.md) for exact evidence, initial stale-assertion failures, bounded secret scan, npm audit and open browser/deployment gates.
+
 ## Presets and fullscreen on parent e985f62a345e55f1edca67bc47e7a203ad0f2067
 
 Windows Node 24.18.0. Typecheck and targeted ESLint passed. npm test -- focus profile --maxWorkers=2 passed 182/182, including pin replacement, reset and stale commands. Build and budgets passed.
