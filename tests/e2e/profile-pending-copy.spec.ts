@@ -82,6 +82,44 @@ test('an interrupted copy needs a fresh preview and explicit confirmation before
   expect(await original(page)).toBe(raw);
 });
 
+test('a quota failure during promotion leaves the copy available for fresh verification', async ({ page }) => {
+  await page.goto('/#/dashboard');
+  await button(page, 'Load sample data').click();
+  await expect(page.getByRole('region', { name: 'Your week' })).toContainText('30%');
+  const raw = await original(page);
+  if (!raw) throw new Error('Missing sample data');
+  await page.getByText('Local profiles', { exact: true }).click();
+  await button(page, 'Review local copy').click();
+  await expect(button(page, 'Create separate copy')).toBeVisible();
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    let writes = 0;
+    IDBObjectStore.prototype.put = function (value: unknown, key?: IDBValidKey) {
+      if (this.transaction.db.name === 'tally.profile.v2' && ++writes === 2) {
+        IDBObjectStore.prototype.put = put;
+        throw new DOMException('Profile storage full', 'QuotaExceededError');
+      }
+      return put.call(this, value, key);
+    };
+  });
+  await button(page, 'Create separate copy').click();
+  await expect(profiles(page).locator('[aria-live="polite"]')).toHaveText('Copy not confirmed. Your original profile is still selected. Check both profiles before continuing.');
+  await expect(button(page, 'Use separate profile')).toHaveCount(0);
+  expect(await selection(page)).toBeNull();
+  expect(await original(page)).toBe(raw);
+  const pending = await candidate(page);
+  if (!('pendingCopy' in pending)) throw new Error('Expected an isolated candidate');
+  expect(pending.pendingCopy.data.sessions).toEqual(JSON.parse(raw).sessions);
+
+  await reviewAfterReload(page);
+  await expect(page.getByText('Saved sessions (3)', { exact: true })).toBeVisible();
+  await button(page, 'Create separate copy').click();
+  await expect(button(page, 'Use separate profile')).toBeVisible();
+  expect(await candidate(page)).toEqual(pending.pendingCopy);
+  expect(await selection(page)).toBeNull();
+  expect(await original(page)).toBe(raw);
+});
+
 test('direct selection of an unfinished copy cannot open the dashboard', async ({ page }) => {
   const { raw, pending } = await interruptCopy(page);
   await page.evaluate(id => localStorage.setItem('tally.profile.selected', id), pending.pendingCopy.stamp.profile);

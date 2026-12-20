@@ -213,3 +213,7 @@ Final profile-pending-copy rerun on chromium-1280, firefox-320 and webkit-320 pa
 ### Gallery at 799405ceff15e98497185405d947f0698ba757d7
 
 Playwright test -c tests/qa/gallery.config.ts --workers=1 passed 8/8. Validated all 24 unique gallery links against PNGs and widths (1280 or 320). Local Chromium production preview with fictional records, no physical-device claim. Regenerate on visible changes.
+
+### Promotion quota failure on 7489d90ba63a67d395bf78749a5a3526f4adf87b plus Focus working changes
+
+Playwright QA profile-pending-copy -g "quota failure during promotion" passed at 320 in Chromium, Firefox and WebKit. Throwing QuotaExceededError on the second put preserved the original and isolated candidate, with no selection. A fresh preview and confirmation succeeded after reload.
