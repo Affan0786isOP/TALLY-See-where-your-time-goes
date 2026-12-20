@@ -11,6 +11,7 @@ test('FT-16 phone mini timer offers the waiting break and steps aside for editin
   await page.getByText('Pomodoro', { exact: true }).click();
   await page.getByRole('radio', { name: /Manual/ }).click();
   await button(page, 'Start').click();
+  await expect(button(page, 'Pause')).toBeEnabled();
   await page.clock.setFixedTime(new Date(Date.now() + 31 * 60_000));
   await page.reload();
   await followTab(page, 'Dashboard');
@@ -37,4 +38,25 @@ test('FT-16 phone mini timer offers the waiting break and steps aside for editin
   await expect(startBreak).toBeVisible();
   await startBreak.click();
   await expect(mini.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
+});
+
+test('FT-16 timed mini indicator tracks elapsed time and stays fixed on pause', async ({ page }) => {
+  await page.clock.install();
+  await selectSample(page);
+  await followTab(page, 'Focus');
+  await button(page, 'Start').click();
+  await expect(button(page, 'Pause')).toBeEnabled();
+  await followTab(page, 'History');
+  const mini = page.getByRole('complementary', { name: 'Focus timer' });
+  const bar = mini.getByRole('progressbar', { name: 'Focus time elapsed' });
+  await expect(bar).toBeVisible();
+  await expect(bar).toHaveCSS('height', '6px');
+  await page.clock.fastForward(5 * 60_000);
+  await expect.poll(async () => Number(await bar.getAttribute('aria-valuenow'))).toBeGreaterThanOrEqual(20);
+  await mini.getByRole('button', { name: 'Pause' }).click();
+  await expect(mini.getByRole('button', { name: 'Resume' })).toBeEnabled();
+  const percent = Number(await bar.getAttribute('aria-valuenow'));
+  expect(percent).toBeLessThan(21);
+  await page.clock.fastForward(2 * 60_000);
+  await expect(bar).toHaveAttribute('aria-valuenow', String(percent));
 });

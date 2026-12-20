@@ -40,3 +40,7 @@ Remote verified at 94e57ab471f91a78e2e3227b979758b73385627e. Guard both Focus st
 ### Candidate gallery
 
 Verified remote app 799405ceff15e98497185405d947f0698ba757d7. New copies are isolated until verification. A diverged source still prevents retry and leaves the candidate intact. Q-020 images refer to this build. Profile dense History, address long frames without losing browser Find, and retain the S0 gate.
+
+### Focus timing and controls
+
+Last verified push before this increment cee2549d4eab2aa29bcf3ef5c64964ba5570e1cf. See VERIFY for the targeted Focus results and limitations. Recheck AF-08 through paused and waiting phases, measure dense History and repeat the integrated suite. Keep experimental lock paths disabled.

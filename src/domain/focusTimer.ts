@@ -259,7 +259,7 @@ function applied(original: FocusRun, run: FocusRun, carriedAction = true): Focus
   return { kind: 'updated', run: { ...run, revision: original.revision + 1 }, carriedAction };
 }
 
-function nextFocusRound(run: FocusRun): number | null {
+export function nextFocusRound(run: FocusRun): number | null {
   if (run.config.mode !== 'pomodoro' || run.phase.kind === 'long-break') return null;
   const next = run.phase.kind === 'focus' && run.phase.startedAt === null ? run.phase.round : run.phase.round + 1;
   return next <= run.config.timing.rounds ? next : null;

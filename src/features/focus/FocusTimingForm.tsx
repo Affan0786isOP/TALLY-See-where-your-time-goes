@@ -6,6 +6,8 @@ import { Field_ } from '../../ui/Field';
 export interface FocusTimingFormProps {
   timing: PomodoroTiming;
   onApply: (next: PomodoroTiming) => void;
+  nextRound?: number | null;
+  onApplyNextRound?: (next: PomodoroTiming) => void;
   busy: boolean;
   minRounds?: number;
 }
@@ -69,11 +71,12 @@ const FIELD_ORDER: readonly { key: TimingKey; label: string }[] = [
   { key: 'rounds', label: 'Rounds' },
 ];
 
-export function FocusTimingForm({ timing, onApply, busy, minRounds = 1 }: FocusTimingFormProps) {
+export function FocusTimingForm({ timing, onApply, busy, minRounds = 1, nextRound, onApplyNextRound }: FocusTimingFormProps) {
   const baseId = useId();
   const [prevTiming, setPrevTiming] = useState(timing);
   const [draft, setDraft] = useState<Draft>(() => toDraft(timing));
   const [submitted, setSubmitted] = useState(false);
+  const [selectedRound, setSelectedRound] = useState<number>();
   const refs = useRef<Partial<Record<TimingKey, HTMLInputElement | null>>>({});
 
   if (
@@ -85,7 +88,15 @@ export function FocusTimingForm({ timing, onApply, busy, minRounds = 1 }: FocusT
     setPrevTiming(timing);
     setDraft(toDraft(timing));
     setSubmitted(false);
+    setSelectedRound(undefined);
   }
+
+  const roundCount = parseWhole(draft.rounds);
+  const reason = nextRound == null ? 'No focus round remains in this cycle.'
+    : !Number.isInteger(roundCount) || roundCount < nextRound ? `Enter at least ${nextRound} rounds to include the next focus round.`
+    : !onApplyNextRound ? 'Changes can only apply to the next cycle.' : undefined;
+  const useNextRound = selectedRound !== undefined && selectedRound === nextRound && !reason;
+  if (selectedRound !== undefined && !useNextRound) setSelectedRound(undefined);
 
   const validation = validateTimingDraft(draft, minRounds);
   const errors = submitted && !validation.ok ? validation.errors : {};
@@ -108,7 +119,9 @@ export function FocusTimingForm({ timing, onApply, busy, minRounds = 1 }: FocusT
     }
 
     setSubmitted(false);
-    onApply(result.value);
+    setSelectedRound(undefined);
+    if (useNextRound && onApplyNextRound) onApplyNextRound(result.value);
+    else onApply(result.value);
   };
 
   return (
@@ -133,6 +146,23 @@ export function FocusTimingForm({ timing, onApply, busy, minRounds = 1 }: FocusT
           </Field_>
         );
       })}
+      {nextRound !== undefined && (
+        <fieldset disabled={busy} style={{ minInlineSize: 0 }}>
+          <legend>Apply from</legend>
+          <label style={{ display: 'flex', alignItems: 'center', minBlockSize: 44 }}>
+            <input type="radio" name={`${baseId}-boundary`} style={{ inlineSize: 'auto' }}
+              checked={!useNextRound} onChange={() => setSelectedRound(undefined)} />
+            Next cycle
+          </label>
+          <label style={{ display: 'flex', alignItems: 'center', minBlockSize: 44 }}>
+            <input type="radio" name={`${baseId}-boundary`} style={{ inlineSize: 'auto' }}
+              checked={useNextRound} disabled={!!reason} aria-describedby={reason ? `${baseId}-reason` : undefined}
+              onChange={() => setSelectedRound(nextRound ?? undefined)} />
+            Next round
+          </label>
+          {reason && <p id={`${baseId}-reason`}>{reason}</p>}
+        </fieldset>
+      )}
       <button type="submit" className="primary-button" disabled={busy}>
         Apply
       </button>

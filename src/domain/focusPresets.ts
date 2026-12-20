@@ -1,5 +1,6 @@
 import { normalizeSubject } from './entry';
 import {
+  POMODORO_PRESETS,
   validFocusConfig,
   validPomodoroTiming,
   type FocusConfig,
@@ -8,6 +9,12 @@ import {
 import { whole } from './session';
 
 export const MAX_PINNED_PRESETS = 3;
+export const BUILTIN_ROUTINES: readonly { id: string; name: string; timing: PomodoroTiming }[] = [
+  { id: 'builtin:classic', name: 'Classic', timing: POMODORO_PRESETS.classic },
+  { id: 'builtin:deep', name: 'Deep work', timing: POMODORO_PRESETS.deepWork },
+  { id: 'builtin:quick', name: 'Quick revision', timing: POMODORO_PRESETS.quickRevision },
+];
+const builtinIds = new Set(BUILTIN_ROUTINES.map(routine => routine.id));
 const MAX_LABEL_LENGTH = 60;
 
 const PRESET_FIELDS = ['id', 'name', 'config', 'subject'] as const;
@@ -112,7 +119,7 @@ export function isFocusPresets(value: unknown): value is FocusPresets {
 
     const pinned = new Set<string>();
     for (const pin of value.pins) {
-      if (typeof pin !== 'string' || !ids.has(pin) || pinned.has(pin)) return false;
+      if (typeof pin !== 'string' || (!ids.has(pin) && !builtinIds.has(pin)) || pinned.has(pin)) return false;
       pinned.add(pin);
     }
 
@@ -162,7 +169,8 @@ export function changePresets(current: FocusPresets, command: PresetCommand): Fo
         };
       }
 
-      if (index !== -1) return null;
+      // Existing custom IDs remain editable, but new items cannot shadow a built-in.
+      if (index !== -1 || builtinIds.has(normalized.id)) return null;
       return {
         items: [...current.items, normalized],
         pins: [...current.pins],
@@ -181,7 +189,7 @@ export function changePresets(current: FocusPresets, command: PresetCommand): Fo
 
     case 'pin-preset': {
       if (!isValidId(command.id)
-        || !current.items.some((item) => item.id === command.id)
+        || (!builtinIds.has(command.id) && !current.items.some((item) => item.id === command.id))
         || current.pins.includes(command.id)) {
         return null;
       }

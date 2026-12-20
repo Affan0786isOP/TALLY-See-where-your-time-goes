@@ -1,3 +1,4 @@
+import { pomodoroSummary } from './pomodoroSummary';
 import { transitions } from '../focus/transitionChoices';
 import { formatDate, formatTime } from '../../domain/preferencesFormat';
 import { toDateKey } from '../../domain/calendar';
@@ -37,6 +38,7 @@ function inventoryOf({ profile, draft }: { profile: ProfileState; draft: Draft }
     ...(settings ? [
       { label: 'Timer sound', value: settings.sound ? 'On' : 'Off' },
       { label: 'After starting', value: destinations[settings.destination] },
+      ...(settings.timing ? [{ label: 'Pomodoro timing', value: pomodoroSummary(settings.timing) }] : []),
       ...(settings.transitions ? [{ label: 'Pomodoro transitions',
         value: transitions.find(choice => choice.key === settings.transitions)!.label }] : []),
     ] : []),

@@ -16,6 +16,7 @@ describe('FocusTimingForm', () => {
     const user = userEvent.setup();
     const onApply = vi.fn();
     render(<FocusTimingForm timing={baseTiming} onApply={onApply} busy={false} />);
+    expect(screen.queryByRole('group', { name: 'Apply from' })).not.toBeInTheDocument();
 
     const focusInput = screen.getByLabelText('Focus (minutes)');
     const shortInput = screen.getByLabelText('Short break (minutes)');
@@ -45,6 +46,48 @@ describe('FocusTimingForm', () => {
       longBreakMinutes: 20,
       rounds: 3,
     });
+  });
+
+  it('defaults live edits to the next cycle and submits an explicit next-round override once', async () => {
+    const user = userEvent.setup();
+    const onApply = vi.fn();
+    const onApplyNextRound = vi.fn();
+    render(<FocusTimingForm timing={baseTiming} onApply={onApply} busy={false} nextRound={3} onApplyNextRound={onApplyNextRound} />);
+    expect(screen.getByRole('group', { name: 'Apply from' })).toBeInTheDocument();
+    const cycle = screen.getByRole('radio', { name: 'Next cycle' });
+    const apply = screen.getByRole('button', { name: 'Apply' });
+    expect(cycle).toBeChecked();
+    await user.click(apply);
+    expect(onApply).toHaveBeenCalledExactlyOnceWith(baseTiming);
+    const focus = screen.getByLabelText('Focus (minutes)');
+    await user.clear(focus);
+    await user.type(focus, '45');
+    await user.click(screen.getByRole('radio', { name: 'Next round' }));
+    expect(onApplyNextRound).not.toHaveBeenCalled();
+    await user.click(apply);
+    expect(onApplyNextRound).toHaveBeenCalledExactlyOnceWith({ ...baseTiming, focusMinutes: 45 });
+    expect(onApply).toHaveBeenCalledTimes(1);
+    expect(cycle).toBeChecked();
+  });
+
+  it('explains unavailable overrides and still allows shorter future cycles', async () => {
+    const user = userEvent.setup();
+    const props = { timing: baseTiming, onApply: vi.fn(), busy: false, onApplyNextRound: vi.fn() };
+    const { rerender } = render(<FocusTimingForm {...props} nextRound={3} />);
+    const round = screen.getByRole('radio', { name: 'Next round' });
+    await user.click(round);
+    const count = screen.getByLabelText('Rounds');
+    await user.clear(count);
+    await user.type(count, '2');
+    expect(round).toBeDisabled();
+    expect(round).toHaveAccessibleDescription(/at least 3 rounds/);
+    expect(screen.getByRole('radio', { name: 'Next cycle' })).toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Apply' }));
+    expect(props.onApply).toHaveBeenCalledExactlyOnceWith({ ...baseTiming, rounds: 2 });
+    expect(props.onApplyNextRound).not.toHaveBeenCalled();
+    rerender(<FocusTimingForm {...props} nextRound={null} />);
+    expect(round).toBeDisabled();
+    expect(round).toHaveAccessibleDescription('No focus round remains in this cycle.');
   });
 
   it('validates domain limits and minRounds, shows accessible errors, and focuses first invalid field', async () => {

@@ -1,4 +1,4 @@
-import { validTransitions, type PomodoroTransitions } from '../domain/focusTimer';
+import { validPomodoroTiming, validTransitions, type PomodoroTiming, type PomodoroTransitions } from '../domain/focusTimer';
 import { pruneFocusCredits, validFocusCredits, type FocusCredit } from './focusCredits';
 import { changeWorkspace, isWorkspace, type Workspace, type WorkspaceCommand } from './workspace';
 import { projectRestore } from './restoreProjection';
@@ -15,11 +15,19 @@ import {
   type AuthorityCommand, type AuthorityData, type AuthorityStamp,
 } from './studyAuthorityModel';
 
-export type FocusSettings = { transitions?: PomodoroTransitions; sound: boolean; destination: 'focus' | 'mini' | 'fullscreen' };
+export type FocusSettings = { timing?: PomodoroTiming; transitions?: PomodoroTransitions; sound: boolean; destination: 'focus' | 'mini' | 'fullscreen' };
 function validSettings(value: unknown): value is FocusSettings {
   const hasMode = !!value && typeof value === 'object' && 'transitions' in value;
+  const hasTiming = !!value && typeof value === 'object' && 'timing' in value;
+  if (hasTiming) {
+    if (!exact(value.timing, ['focusMinutes', 'shortBreakMinutes', 'longBreakMinutes', 'rounds'])) return false;
+    const { focusMinutes, shortBreakMinutes, longBreakMinutes, rounds } = value.timing;
+    if (typeof focusMinutes !== 'number' || typeof shortBreakMinutes !== 'number'
+      || typeof longBreakMinutes !== 'number' || typeof rounds !== 'number'
+      || !validPomodoroTiming({ focusMinutes, shortBreakMinutes, longBreakMinutes, rounds })) return false;
+  }
   return (!hasMode || validTransitions(value.transitions))
-    && exact(value, hasMode ? ['sound', 'destination', 'transitions'] : ['sound', 'destination']) && typeof value.sound === 'boolean'
+    && exact(value, ['sound', 'destination', ...(hasMode ? ['transitions'] : []), ...(hasTiming ? ['timing'] : [])]) && typeof value.sound === 'boolean'
     && (value.destination === 'focus' || value.destination === 'mini' || value.destination === 'fullscreen');
 }
 

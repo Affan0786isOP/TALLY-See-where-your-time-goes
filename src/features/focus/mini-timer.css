@@ -14,3 +14,29 @@
   }
 }
 aside.profile-mini :is(a, button) { min-block-size: 44px; }
+
+.profile-mini__track {
+  flex: 0 0 100%;
+  block-size: 6px;
+  background: var(--color-track);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.profile-mini__track > span {
+  display: block;
+  block-size: 100%;
+  background: var(--color-annotation);
+  /* Follow clock readings directly, including pauses and phase resets. */
+  transition: none;
+  animation: none;
+}
+
+@media (forced-colors: active) {
+  .profile-mini__track {
+    forced-color-adjust: none;
+    background: Canvas;
+    outline: 1px solid CanvasText;
+  }
+  .profile-mini__track > span { background: Highlight; }
+}

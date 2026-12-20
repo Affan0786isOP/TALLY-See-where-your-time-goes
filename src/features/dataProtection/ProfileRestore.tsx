@@ -5,6 +5,7 @@ import { inspectProfileBackup } from '../../storage/profileBackup';
 import type { ProfileState } from '../../storage/profileModel';
 import { projectRestore, type RestoreProjection } from '../../storage/restoreProjection';
 import { nextStamp } from '../../storage/studyAuthorityModel';
+import { pomodoroSummary } from './pomodoroSummary';
 import { transitions } from '../focus/transitionChoices';
 import './restore-preview.css';
 
@@ -49,6 +50,7 @@ function rows(before: Shown, after: Shown): [string, ReactNode, ReactNode][] {
     ['Personal preferences', before.workspace?.preferences ? 'Saved' : 'Default', after.workspace?.preferences ? 'Saved' : 'Default'],
     ['Progress choices', before.workspace?.progress ? 'Saved' : 'Default', after.workspace?.progress ? 'Saved' : 'Default'],
     ['Focus settings', settingsText(before.settings), settingsText(after.settings)],
+    ['Pomodoro timing', pomodoroSummary(before.settings?.timing), pomodoroSummary(after.settings?.timing)],
     ['Pomodoro transitions', transitionsText(before.settings), transitionsText(after.settings)],
     ['Focus presets', before.presets?.items.length ?? 0, after.presets?.items.length ?? 0],
     ['Pending reviews', before.focus.pending.length, after.focus.pending.length],

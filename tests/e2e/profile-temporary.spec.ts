@@ -93,7 +93,11 @@ test('a failed pause retries the original action without counting the wait', asy
   await button(page, 'Pause').click();
   await expect(page.getByRole('alert')).toContainText('Timer change not saved');
   await expect(button(page, 'Continue without saving')).toHaveCount(0);
+  await expect(page).toHaveTitle(/^Pause not saved /);
+  const frozen = await page.title();
   await page.clock.setFixedTime(new Date(Date.now() + 31 * 60_000));
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(page).toHaveTitle(frozen);
   await page.evaluate(() => {
     (window as unknown as { __restoreProfilePut?: () => void }).__restoreProfilePut?.();
   });

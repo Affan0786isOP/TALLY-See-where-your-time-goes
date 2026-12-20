@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { POMODORO_PRESETS } from './focusTimer';
 import {
+  BUILTIN_ROUTINES,
   changePresets,
   isFocusPresets,
   type FocusPreset,
@@ -94,6 +95,34 @@ describe('isFocusPresets', () => {
 });
 
 describe('changePresets', () => {
+  it('pins built-ins by reference and shares the replacement limit with custom presets', () => {
+    const ids = ['builtin:classic', 'builtin:deep', 'builtin:quick'];
+    expect(BUILTIN_ROUTINES.map(routine => routine.id)).toEqual(ids);
+    const pinned = ids.reduce((state, id) => apply(state, { kind: 'pin-preset', id }), empty);
+    expect(pinned).toEqual({ items: [], pins: ids });
+    expect(isFocusPresets(JSON.parse(JSON.stringify(pinned)))).toBe(true);
+    const custom = apply(pinned, { kind: 'save-preset', preset: makePreset('p1'), replace: false });
+    expect(changePresets(custom, { kind: 'pin-preset', id: 'p1' })).toBeNull();
+    const mixed = apply(custom, { kind: 'pin-preset', id: 'p1', replaceId: 'builtin:deep' });
+    expect(mixed.pins).toEqual(['builtin:classic', 'p1', 'builtin:quick']);
+    expect(apply(mixed, { kind: 'pin-preset', id: 'builtin:deep', replaceId: 'p1' })).toEqual(custom);
+    expect(apply(mixed, { kind: 'unpin-preset', id: 'builtin:classic' }).pins).toEqual(['p1', 'builtin:quick']);
+    expect(isFocusPresets({ items: [], pins: ['builtin:unknown'] })).toBe(false);
+    expect(isFocusPresets({ items: [], pins: ['builtin:deep', 'builtin:deep'] })).toBe(false);
+    expect(changePresets(empty, { kind: 'pin-preset', id: 'builtin:unknown' })).toBeNull();
+  });
+
+  it('preserves legacy custom presets with built-in IDs and prevents new collisions', () => {
+    const id = 'builtin:classic';
+    const preset = makePreset(id);
+    const legacy = { items: [preset], pins: [id] };
+    expect(isFocusPresets(legacy)).toBe(true);
+    expect(changePresets(empty, { kind: 'save-preset', preset, replace: false })).toBeNull();
+    const edited = apply(legacy, { kind: 'save-preset', preset: { ...preset, name: 'Mine' }, replace: true });
+    expect(edited).toEqual({ items: [{ ...preset, name: 'Mine' }], pins: [id] });
+    expect(apply(edited, { kind: 'delete-preset', id })).toEqual(empty);
+  });
+
   it('creates, updates, and deletes custom presets without mutating inputs', () => {
     const p1 = makePreset('p1', { name: '  Morning   Focus ', subject: '  Biology  ' });
     const created = apply(empty, { kind: 'save-preset', preset: p1, replace: false });

@@ -195,12 +195,12 @@ test('FT-07 a transition change applies at the next boundary without restarting 
   await panel(page).getByRole('button', { name: /^Auto breaks/ }).click();
   await expect(button(page, 'Auto breaks')).toBeVisible();
   await expect(button(page, 'Pause')).toBeVisible();
-  await expect(page.getByText('Round 1 of 4')).toBeVisible();
+  await expect(page.getByText('Round 1 of 4', { exact: true })).toBeVisible();
   await page.clock.setFixedTime(new Date(Date.now() + 26 * MINUTE));
   await page.reload();
   await expect(button(page, 'Skip break')).toBeVisible();
   await expect(button(page, 'Start break')).toHaveCount(0);
-  await expect(page.getByText('Short break')).toBeVisible();
+  await expect(page.getByText('Short break', { exact: true })).toBeVisible();
 });
 
 test('FT-07 changing transitions while a break is waiting does not start it', async ({ page }) => {

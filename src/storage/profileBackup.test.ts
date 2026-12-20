@@ -229,7 +229,7 @@ describe('profileBackup', () => {
     for (const destination of ['focus', 'mini', 'fullscreen'] as const) {
       let state = change(initialProfile('device-a')!, `prefs-${destination}`, {
         kind: 'focus-settings',
-        settings: { sound: destination !== 'mini', destination },
+        settings: { sound: destination !== 'mini', destination, ...(destination === 'mini' ? { timing: { focusMinutes: 45, shortBreakMinutes: 7, longBreakMinutes: 17, rounds: 3 } } : {}) },
       });
       if (destination === 'fullscreen') {
         state = change(state, 'save-p', { kind: 'save-preset', preset: presetsFixture[0]!, replace: false });
@@ -240,7 +240,7 @@ describe('profileBackup', () => {
       const restored = inspectProfileBackup(new TextEncoder().encode(prepared!.text));
       expect(restored.kind).toBe('validated');
       if (restored.kind === 'validated') {
-        expect(restored.profile.settings).toEqual({ sound: destination !== 'mini', destination });
+        expect(restored.profile.settings).toEqual({ sound: destination !== 'mini', destination, ...(destination === 'mini' ? { timing: { focusMinutes: 45, shortBreakMinutes: 7, longBreakMinutes: 17, rounds: 3 } } : {}) });
         if (destination === 'fullscreen') {
           expect(restored.profile.presets).toEqual({ items: [presetsFixture[0]], pins: ['p-1'] });
         } else {

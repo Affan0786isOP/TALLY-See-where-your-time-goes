@@ -2,6 +2,8 @@
 
 ## v1.4.0-roadmap-completion (unreleased)
 
+Pomodoro changes can take effect next cycle or at the next eligible focus round. The selected profile keeps timing preferences and pinned routines through JSON backup, restore and Undo.
+
 New separate copies stay unavailable to ordinary readers until the source and staged records pass verification. An interrupted copy can be reviewed again if the original still matches.
 
 Progress now hides derived summaries when the profile cannot be verified and keeps unsaved choices available for review. Reset lists the affected planning and progress records.

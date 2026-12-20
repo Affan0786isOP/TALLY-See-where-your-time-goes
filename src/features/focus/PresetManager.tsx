@@ -1,8 +1,8 @@
 import { useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { normalizeSubject } from '../../domain/entry';
-import { MAX_PINNED_PRESETS as MAX_PINS, type FocusPreset, type FocusPresets, type PresetCommand } from '../../domain/focusPresets';
-import type { FocusConfig } from '../../domain/focusTimer';
+import { BUILTIN_ROUTINES, MAX_PINNED_PRESETS as MAX_PINS, type FocusPreset, type FocusPresets, type PresetCommand } from '../../domain/focusPresets';
+import type { FocusConfig, PomodoroTiming } from '../../domain/focusTimer';
 import { Field_ } from '../../ui/Field';
 import './preset-manager.css';
 
@@ -13,6 +13,7 @@ export interface PresetManagerProps {
   busy: boolean;
   onCommand: (command: PresetCommand) => Promise<boolean>;
   onSelect: (preset: FocusPreset) => void;
+  onBuiltin?: (timing: PomodoroTiming) => void;
 }
 
 function createPresetId(): string {
@@ -44,6 +45,7 @@ export function PresetManager({
   busy,
   onCommand,
   onSelect,
+  onBuiltin,
 }: PresetManagerProps) {
   const baseId = useId();
   const headingId = `${baseId}-heading`;
@@ -51,6 +53,8 @@ export function PresetManager({
   const subjectId = `${baseId}-subject`;
   const updateTimingId = `${baseId}-update-timing`;
   const nameRef = useRef<HTMLInputElement | null>(null);
+  const replacementRef = useRef<HTMLFieldSetElement>(null);
+  const pinOpener = useRef<HTMLButtonElement | null>(null);
 
   const [prevSubject, setPrevSubject] = useState(subject);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -72,13 +76,16 @@ export function PresetManager({
     }
   }
 
-  const pendingPinPreset = pendingPinId
-    ? presets.items.find((item) => item.id === pendingPinId && !presets.pins.includes(item.id)) ?? null
+  // Older custom presets can have any ID. Keep them authoritative in both lists.
+  const builtins = BUILTIN_ROUTINES.filter(routine => !presets.items.some(item => item.id === routine.id));
+  const available = onBuiltin ? [...presets.items, ...builtins] : presets.items;
+  const pendingPinPreset = pendingPinId && presets.pins.length >= MAX_PINS
+    ? available.find((item) => item.id === pendingPinId && !presets.pins.includes(item.id)) ?? null
     : null;
 
   const pinnedPresets = presets.pins
-    .map((pinId) => presets.items.find((item) => item.id === pinId))
-    .filter((item): item is FocusPreset => item !== undefined);
+    .map((pinId) => presets.items.find(item => item.id === pinId) ?? builtins.find(item => item.id === pinId))
+    .filter(item => item !== undefined);
 
   const nameError = submitted && !draftName.trim() ? 'Preset name is required.' : undefined;
   const canSaveNew = config !== null;
@@ -157,17 +164,25 @@ export function PresetManager({
     }
   };
 
-  const handlePinClick = async (preset: FocusPreset) => {
+  const handlePinClick = async (preset: Pick<FocusPreset, 'id'>, opener: HTMLButtonElement) => {
     if (busy) return;
+    setPendingPinId(null);
     if (presets.pins.includes(preset.id)) {
       await onCommand({ kind: 'unpin-preset', id: preset.id });
       return;
     }
     if (presets.pins.length >= MAX_PINS && pinnedPresets.length > 0) {
-      setPendingPinId(preset.id);
+      pinOpener.current = opener;
+      flushSync(() => setPendingPinId(preset.id));
+      replacementRef.current?.focus();
       return;
     }
     await onCommand({ kind: 'pin-preset', id: preset.id });
+  };
+
+  const closeReplacement = () => {
+    setPendingPinId(null);
+    pinOpener.current?.focus();
   };
 
   const handleReplacePin = async (replaceId: string) => {
@@ -177,9 +192,7 @@ export function PresetManager({
       id: pendingPinPreset.id,
       replaceId,
     });
-    if (ok) {
-      setPendingPinId(null);
-    }
+    if (ok) closeReplacement();
   };
 
   return (
@@ -250,7 +263,7 @@ export function PresetManager({
       </form>
 
       {pendingPinPreset && (
-        <fieldset className="focus-workspace__transitions">
+        <fieldset ref={replacementRef} tabIndex={-1} className="focus-workspace__transitions">
           <legend>
             3 presets pinned. Choose one to replace with {pendingPinPreset.name}:
           </legend>
@@ -270,7 +283,7 @@ export function PresetManager({
               type="button"
               className="text-button"
               disabled={busy}
-              onClick={() => setPendingPinId(null)}
+              onClick={closeReplacement}
             >
               Cancel
             </button>
@@ -278,12 +291,12 @@ export function PresetManager({
         </fieldset>
       )}
 
-      {presets.items.length === 0 ? (
-        <p>No custom presets saved yet.</p>
-      ) : (
+      {presets.items.length === 0 && <p>No custom presets saved yet.</p>}
+      {available.length > 0 && (
         <ul className="preset-manager__list">
-          {presets.items.map((preset) => {
+          {available.map((preset) => {
             const isPinned = presets.pins.includes(preset.id);
+            const custom = 'config' in preset;
             return (
               <li key={preset.id} className="preset-manager__row">
                 <div className="preset-manager__group">
@@ -291,12 +304,12 @@ export function PresetManager({
                     type="button"
                     className="text-button"
                     disabled={busy}
-                    onClick={() => onSelect(preset)}
+                    onClick={() => custom ? onSelect(preset) : onBuiltin?.(preset.timing)}
                   >
-                    {preset.name}
+                    {custom ? preset.name : `${preset.name} · ${preset.timing.focusMinutes} min focus`}
                   </button>
-                  <span>{formatConfigSummary(preset.config)}</span>
-                  {preset.subject && <span>{preset.subject}</span>}
+                  {custom && <span>{formatConfigSummary(preset.config)}</span>}
+                  {custom && preset.subject && <span>{preset.subject}</span>}
                   {isPinned && <span>Pinned</span>}
                 </div>
                 <div className="preset-manager__group">
@@ -305,11 +318,11 @@ export function PresetManager({
                     className="text-button"
                     disabled={busy}
                     aria-label={`${isPinned ? 'Unpin' : 'Pin'} ${preset.name}`}
-                    onClick={() => handlePinClick(preset)}
+                    onClick={event => handlePinClick(preset, event.currentTarget)}
                   >
                     {isPinned ? 'Unpin' : 'Pin'}
                   </button>
-                  <button
+                  {custom && <button
                     type="button"
                     className="text-button"
                     disabled={busy}
@@ -317,8 +330,8 @@ export function PresetManager({
                     onClick={() => startEdit(preset)}
                   >
                     Edit
-                  </button>
-                  <button
+                  </button>}
+                  {custom && <button
                     type="button"
                     className="text-button"
                     disabled={busy}
@@ -326,7 +339,7 @@ export function PresetManager({
                     onClick={() => handleDelete(preset.id)}
                   >
                     Delete
-                  </button>
+                  </button>}
                 </div>
               </li>
             );

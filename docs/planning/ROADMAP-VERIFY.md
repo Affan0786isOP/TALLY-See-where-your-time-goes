@@ -217,3 +217,7 @@ Playwright test -c tests/qa/gallery.config.ts --workers=1 passed 8/8. Validated 
 ### Promotion quota failure on 7489d90ba63a67d395bf78749a5a3526f4adf87b plus Focus working changes
 
 Playwright QA profile-pending-copy -g "quota failure during promotion" passed at 320 in Chromium, Firefox and WebKit. Throwing QuotaExceededError on the second put preserved the original and isolated candidate, with no selection. A fresh preview and confirmation succeeded after reload.
+
+### Focus after cee2549d4eab2aa29bcf3ef5c64964ba5570e1cf
+
+Windows, Node 24, production preview with one Playwright QA worker. Initial focus-acceptance ran 58/60 across Chromium 1280 and Firefox and WebKit 320. WebKit FT-03 and FT-05 exposed dropped input while busy. Disabled those controls until ready. The follow-up at 320 in all engines found the mini test reloading before Start persisted. Awaiting enabled Pause protects that precondition. AF-08, mini, review discard, failed pause and related tests then passed 39/42. FT-07 locators also matched the new phase announcement. After selecting the exact visible labels, FT-04, FT-05, FT-07 and profile-builtins passed 15/15 across Chromium, Firefox and WebKit at 320. These runs overlap. Typecheck and ESLint passed, Vitest passed 116/116 in 13 files and timingBackup passed 7/7 separately. Gzip JS 99.50 KiB, CSS 11.44 KiB and fonts 91.97 KiB. Screen-reader playback and physical devices unverified.

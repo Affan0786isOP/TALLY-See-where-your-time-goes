@@ -63,12 +63,12 @@ export function ProfileTimer({ active, pageLabel, timer, publish }: {
   }, [run, timer, temporary]);
   useEffect(() => {
     if (!running) return;
-    const update = () => { if (!document.hidden) setNow({ epochMs: Date.now(), monotonicMs: performance.now() }); };
+    const update = () => { setNow({ epochMs: Date.now(), monotonicMs: performance.now() }); };
     const interval = window.setInterval(update, 1000);
     document.addEventListener('visibilitychange', update);
     return () => { clearInterval(interval); document.removeEventListener('visibilitychange', update); };
   }, [running]);
-  const projection = run && clock ? readFocusTimer(run, {
+  const projection = run && clock ? readFocusTimer(run, unsynced?.action.type === 'pause' ? unsynced.reading : {
     kind: 'visible', anchor: clock.anchor, checkElapsed: clock.checkElapsed, monotonicMs: Math.max(now.monotonicMs, clock.anchor.monotonicMs), epochMs: now.monotonicMs < clock.anchor.monotonicMs ? clock.anchor.epochMs : now.epochMs,
   }) : null;
 
@@ -77,6 +77,12 @@ export function ProfileTimer({ active, pageLabel, timer, publish }: {
     flight.current = true;
     setBusy(true);
     setMessage(undefined);
+    const chime = () => {
+      if (command.kind === 'advance-focus' && command.action.type === 'tick' && settings.sound && !clock?.overdue) {
+        const player = sound.current ??= createFocusSound();
+        void player.play().then(ok => { if (player === sound.current) setAudioBlocked(!ok); });
+      }
+    };
     try {
       if (temporary) {
         if (command.kind !== 'advance-focus' && command.kind !== 'cancel-focus' && command.kind !== 'discard-review') return false;
@@ -84,15 +90,19 @@ export function ProfileTimer({ active, pageLabel, timer, publish }: {
         if (!focus) return false;
         setTemporary(focus.run || focus.pending.length ? { focus, epochMs: Date.now(), monotonicMs: performance.now() } : undefined);
         if (!focus.run) setSetup(false);
+        chime();
         return true;
       }
       const saved = await timer.submit(command);
       if (!saved) throw Error();
       setUnsynced(undefined);
-      if (command.kind === 'advance-focus' && command.action.type === 'tick' && settings.sound && !clock?.overdue) {
-        const player = sound.current ??= createFocusSound();
-        void player.play().then(ok => { if (player === sound.current) setAudioBlocked(!ok); });
+      chime();
+      if (command.kind === 'focus-settings' && command.settings.timing && run
+        && JSON.stringify(command.settings.timing) !== JSON.stringify(settings.timing)) {
+        setMessage('Timing saved for the next Pomodoro cycle.');
       }
+      if (command.kind === 'advance-focus' && command.action.type === 'apply-next-round'
+        && saved.focus.run?.nextRoundTiming) setMessage('Timing saved for the next focus round.');
       if (command.kind === 'keep-review') setMessage('Draft saved. History is unchanged.');
       if (command.kind === 'confirm-review') {
         publish([...saved.data.sessions]);
@@ -140,7 +150,7 @@ export function ProfileTimer({ active, pageLabel, timer, publish }: {
   const time = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
   const phase = run?.phase.kind === 'focus' ? 'Focus' : 'Break';
   const waiting = projection?.state === 'waiting';
-  const status = waiting ? phase + ' ready'
+  const status = unsynced?.action.type === 'pause' ? 'Pause not saved ' + time : waiting ? phase + ' ready'
     : (running ? '' : 'Paused ') + phase + ' ' + time;
   const cue = run ? status : pending.length ? 'Focus complete' : '';
   useEffect(() => {
@@ -197,6 +207,9 @@ export function ProfileTimer({ active, pageLabel, timer, publish }: {
   </section>;
   if (!active) {
     const shortcut = pageLabel === 'Dashboard' && !run && !temporary;
+    const duration = run?.phase.durationMs;
+    const elapsedPercent = projection && duration != null && duration > 0
+      ? 100 * projection.activeMs / duration : null;
     if (!shortcut && !run && !pending.length && !message) return null;
     return <aside className="profile-mini" data-typing={typing || undefined} aria-label="Focus timer">
       {retry}
@@ -214,6 +227,10 @@ export function ProfileTimer({ active, pageLabel, timer, publish }: {
       {run && <button type="button" disabled={busy || !!unsynced} className="text-button"
         onClick={() => act(waiting ? { type: 'start-phase' } : { type: running ? 'pause' : 'resume' })}>
         {waiting ? 'Start ' + phase.toLowerCase() : running ? 'Pause' : 'Resume'}</button>}
+      {elapsedPercent !== null && <div className="profile-mini__track" role="progressbar"
+        aria-label={phase + ' time elapsed'} aria-valuenow={Math.round(elapsedPercent * 100) / 100}>
+        <span style={{ width: elapsedPercent + '%' }} />
+      </div>}
       {message && <p role="status">{message}</p>}
     </aside>;
   }
@@ -244,6 +261,19 @@ export function ProfileTimer({ active, pageLabel, timer, publish }: {
           {i + 1}. {item === oldest && 'Review or discard - '}{item.review.rounds[0]?.subject || item.mode} {item.review.rounds[0]?.studyDate}
         </option>)}
       </select></label>}
+      <DiscardReview key={'discard-' + draft.review.runId} busy={busy || !!unsynced}
+        discard={() => submit({ kind: 'discard-review', id: draft.review.runId, confirm: true })} />
       <ReviewEditor key={draft.review.runId} draft={draft} sessions={profile.data.sessions} busy={busy} onCommand={submit} />
     </>} />;
+}
+
+function DiscardReview({ busy, discard }: { busy: boolean; discard: () => Promise<boolean> }) {
+  const [confirm, setConfirm] = useState(false);
+  return confirm ? <div role="group" aria-label="Discard this review">
+    <p>Remove this pending review? Your timer and History will stay unchanged.</p>
+    <button type="button" className="text-button" disabled={busy} onClick={() => setConfirm(false)}>Keep review</button>
+    <button type="button" className="danger-button primary-button" disabled={busy}
+      onClick={() => void discard()}>Confirm discard review</button>
+  </div> : <button type="button" className="text-button" disabled={busy}
+    onClick={() => setConfirm(true)}>Discard review</button>;
 }
