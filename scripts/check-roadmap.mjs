@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-const statuses = ['COMPLETE', 'PARTIAL', 'TEST-ONLY', 'NOT STARTED', 'BLOCKED', 'EXPLORATORY'];
+const statuses = ['COMPLETE', 'PARTIAL', 'TEST-ONLY', 'NOT STARTED', 'BLOCKED', 'EXPLORATORY', 'DEFERRED-COMPETITION'];
 const ids = new Set();
 const counts = new Map(statuses.map(status => [status, 0]));
 for (const section of ['PROGRESS', 'FOCUS', 'BACKUP', 'FEATURES', 'QUALITY']) {
@@ -22,3 +22,12 @@ for (const section of ['PROGRESS', 'FOCUS', 'BACKUP', 'FEATURES', 'QUALITY']) {
 const complete = counts.get('COMPLETE');
 console.log([...counts].map(([status, count]) => status + ' ' + count).join(', '));
 console.log(`${complete}/${ids.size} complete (${(100 * complete / ids.size).toFixed(1)}%)`);
+
+const competition = readFileSync(new URL('../docs/planning/COMPETITION.md', import.meta.url), 'utf8');
+const checklist = [...competition.matchAll(/^\| ([FBP]\d+) \| ([A-Z-]+) \| .+ \|$/gm)];
+if (checklist.map(row => row[1]).join() !== 'F1,F2,F3,F4,F5,F6,B1,B2,B3,B4,B5,P1,P2,P3,P4'
+  || checklist.some(row => !['COMPLETE', 'PARTIAL', 'BLOCKED'].includes(row[2]))) {
+  throw Error('Invalid competition checklist');
+}
+const verified = checklist.filter(row => row[2] === 'COMPLETE').length;
+console.log('Competition delivery ' + verified + '/15 (' + (verified / 15 * 100).toFixed(1) + '%)');

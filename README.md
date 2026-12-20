@@ -4,14 +4,38 @@
 
 Log a study session, see where the last seven days went and decide what to revise next. TALLY keeps records in your browser and works without an account.
 
-[Try it in 60 seconds](#try-it-in-60-seconds) · [Judge review and six requirements](docs/submission/README.md#six-required-features) · [Project brief](docs/IAIB-2026-StudySprint.md) · [Screenshot gallery](docs/assets/screenshots/README.md)
+[Run locally](#run-locally) · [Judge quick demo](#judge-quick-demo) · [Competition walkthrough](docs/submission/competition-demo.md) · [Screenshots](docs/assets/screenshots/README.md) · [Tools and libraries](#assets-and-tools)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/v1.2.0/dashboard-1280-dark.png">
-  <img src="docs/assets/screenshots/v1.2.0/dashboard-1280-light.png" alt="TALLY Dashboard showing three hours of study towards a ten-hour goal and a Science reminder">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/roadmap/profile-dashboard-dark-desktop.png">
+  <img src="docs/assets/screenshots/roadmap/profile-dashboard-light-desktop.png" alt="TALLY Dashboard with the fictional study week and daily activity expanded">
 </picture>
 
-*Fictional Dashboard, captured locally in Chromium from v1.2.0. The [gallery](docs/assets/screenshots/README.md) labels each screenshot’s version and includes both themes and phone-width examples.*
+*Local Chromium captures from the unreleased v1.4.0 candidate using fictional data in a separate profile.* [Phone-width Dashboard](docs/assets/screenshots/roadmap/profile-dashboard-light-phone.png) · [History](docs/assets/screenshots/roadmap/profile-history-csv-light-desktop.png) · [Focus](docs/assets/screenshots/roadmap/profile-focus-dark-phone.png) · [Study reports](docs/assets/screenshots/roadmap/profile-study-tools-reports-light-desktop.png)
+
+## Judge quick demo
+
+Start in a fresh browser profile. Choose **Open TALLY → Load sample data**. All six checks work in the original profile.
+
+| Check | What to do | What to look for |
+| --- | --- | --- |
+| **F5 · Goal and dashboard** | Inspect the weekly progress bar and subject chart. | Three 60-minute sessions total **3 h**, or **30%** of the 10-hour goal. |
+| **F1 · Add a session** | Choose **Log study for Science**. Try **Save session** with minutes and confidence blank, then enter 30 minutes and confidence 4 for today and save. | Required fields show errors on the first attempt. The valid session takes the total to **3 h 30 min (35%)**. |
+| **F6 · Smart alerts** | Compare the Dashboard before and after saving Science. | The three-day revision reminder clears and time remaining falls from **7 h** to **6 h 30 min**. The earlier confidence rating of 1/5 remains in the summary. |
+| **F2 · Saved history** | Reload and open **History** in the same browser and site. | Four sessions remain, with the newest dates first. |
+| **F4 · Search and filter** | Search for Science, then restrict the date range to today. | Two matching sessions narrow to the new 30-minute entry. Filtering leaves the weekly total unchanged. |
+| **F3 · Edit and delete** | Edit the new entry to 45 minutes and check Dashboard. Return to History and use **More → Delete session** to delete only that entry. | Progress reaches **3 h 45 min (37%)**, then returns to **3 h (30%)**. The Science reminder returns. |
+| **F5 · Change the goal** | On Dashboard, choose **Edit goal**, enter 12 hours and 0 minutes, then choose **Save goal**. | The same 3 hours now count for **25%**, with 9 hours remaining. |
+
+For the full walkthrough, see the [competition demo](docs/submission/competition-demo.md) and [browser checks for each requirement](docs/submission/README.md#six-required-features).
+
+### Explore the separate profile
+
+On Dashboard, open **Your data → Local profiles → Review local copy → Create separate copy → Use separate profile**. This copies the fictional records into a separate browser database. Changes stay in the profile you select. Use **Local profiles → Return to original profile** to switch back.
+
+- In **Focus**, start a one-minute countdown. When it finishes, choose **Review**, enter a subject and confidence, then choose **Review changes → Save to History** to count the time.
+- Open **Study tools** for reports, **Study plan**, **Personal progress** and **Preferences**. Try a subject goal or change the layout to Compact. **Reset appearance** keeps the other choices and study records.
+- Under **Your data**, choose **Back up → Download** to keep a private JSON file. Use **Restore a Tally backup** to preview replacement. Read the [backup and Undo limits](#back-up-the-separate-profile) before confirming.
 
 ## Explore the project
 
@@ -23,13 +47,8 @@ Log a study session, see where the last seven days went and decide what to revis
 
 **Unreleased roadmap branch** · [Changes](CHANGELOG.md) · [Verification](docs/planning/ROADMAP-VERIFY.md) · [Remaining work](docs/planning/ROADMAP-PROGRESS.md)
 
-## Try it in 60 seconds
-
-1. In a fresh browser profile, choose **Open TALLY** on Home to reach Dashboard. Choose **Load sample data**. The three fictional sessions total 3 hours, or 30% of the 10-hour goal. Science has the lowest confidence and is due for revision.
-2. Choose **Add session**, enter Science for today, select 30 minutes and confidence 4, then save. The total rises to 3 hours 30 minutes, or 35%, with 6 hours 30 minutes left. The Science reminder clears. The earlier 1/5 remains in the all-time confidence summary.
-3. Reload and search **History** for Science: the new session survives. Edit it to 45 minutes to check that Dashboard reaches 3 hours 45 minutes (37%). Delete only that new session via **More**: the total returns to 3 hours (30%) and the reminder comes back.
-
-For the exact checks behind these results, see [the F1–F6 review](docs/submission/README.md#six-required-features).
+<details>
+<summary>Earlier versions and public page navigation</summary>
 
 ## Home and About in v1.2.1
 
@@ -54,17 +73,11 @@ Scroll past 40 pixels to shrink the header into a floating bar. Scroll back to 4
 
 The v1.3.0 Dashboard added two seven-day periods, daily totals, CSV export and a **Log study** shortcut for the first due revision subject. The shortcut prefills the subject. You decide when to save.
 
-## Trying the unreleased branch
+</details>
 
-Use **Local profiles** on Dashboard to review a separate copy. The original stays in this browser. Changes in the two profiles do not sync. Use fictional data when testing recovery.
+## Export study sessions
 
-- **Start focus** begins a 25-minute countdown. You can change the start view in Focus settings. A finished timer counts only after you review it and choose **Save to History**.
-- Under **Study tools**, open **Preferences** to change layout, theme, reminders or display formats. **Reset appearance** keeps the other choices and study records.
-- Under **Your data**, download a JSON backup before replacing records. Keep the file private. It includes pending reviews and excludes running and paused timers. Check the preview before confirming a restore. Undo ends after seven days or at the next qualifying edit. A storage estimate cannot guarantee that the browser will accept a write.
-
-### Export study sessions
-
-On Dashboard, **Your data** exports all saved sessions. In History, the export follows the displayed search and filters. If Tally detects that another tab changed the sessions, reload before exporting. A CSV is a spreadsheet copy, not a restorable backup; anyone you share it with can read the subjects and topics. See the [spreadsheet import guide](docs/csv-import.md).
+On Dashboard, **Your data** exports all saved sessions. In History, the export follows the displayed search and filters. If Tally detects that another tab changed the sessions, reload before exporting. A CSV is a readable spreadsheet copy. Anyone you share it with can read the subjects and topics. Use JSON for a restorable backup. See the [spreadsheet import guide](docs/csv-import.md).
 
 ## How Tally calculates progress
 
@@ -133,7 +146,7 @@ If creating a separate profile is interrupted, open **Review local copy** and ch
 
 If you go offline with Tally already open, keep that tab open. You can still view study records and export CSV. An open separate profile also supports local session entry and navigation to Focus. Opening a new tab, reloading or restarting the browser may require a connection.
 
-Only starting a JSON backup updates its date. This date cannot tell you whether the file reached your downloads folder. The browser may decline a request to keep device storage persistent. Keep a separate copy of the file.
+Only starting a JSON backup updates its date. This date cannot tell you whether the file reached your downloads folder. The browser may decline a request to keep device storage persistent. A storage estimate cannot guarantee that the browser will accept a write. Keep a separate copy of the file.
 
 Reminders appear after both 30 elapsed days and 10 newly confirmed sessions. Without a recorded backup or prior baseline, counting starts with the first new session or reminder preference. Older sessions and sample records do not count. Snooze for 1, 7 or 30 days, or turn reminders off under **Backup settings**.
 
@@ -157,9 +170,20 @@ The production build includes the [MIT licence and copyright notice for React, R
 
 The [agent guide](.agent/README.md) lists optional project rules and skill collections. You can run and test Tally without installing an agent.
 
-- **App and build:** React, React DOM, TypeScript, CSS, SVG, Node.js, npm and Vite.
-- **Verification:** ESLint, Vitest, Testing Library, jsdom, Playwright, axe and Lighthouse (recorded candidate audits).
-- **Development and review:** The project record includes T3 Code, OpenAI Codex, Claude, Gemini Hydrogen, Ponytail, Codebase Memory and selected DevForge guidance. See the [tool ledger](docs/submission/tool-disclosures.md) for stage-specific usage and [dependency inventory](docs/submission/dependencies.tsv) for library versions.
+The [tool ledger](docs/submission/tool-disclosures.md) records who used each tool and at which stage. The [dependency inventory](docs/submission/dependencies.tsv) lists package versions, including transitive and optional dependencies.
+
+| Work | Tools and libraries |
+| --- | --- |
+| AI-assisted planning, implementation, testing and review | T3 Code, OpenAI ChatGPT (Dot and subagents), OpenAI Codex (GPT-6.3 Astra and GPT-6.2 Sol), GPT-6 Luna, Terra, GPT workers, Claude Sonnet 5.5 and Opus 5.5, Gemini 4 Hydrogen via Antigravity |
+| Repository navigation and design guidance | Codebase Memory MCP, Ponytail, DevForge, UIForge, partial AutoForge and QualityForge review, Affan Portfolio V3 scroll reference and visual references supplied by Affan |
+| Development and research | PowerShell, Git, GitHub, GitHub CLI, GitHub connector, Composio and web research on the IAIB brief and Vercel terms |
+| Browser app | JavaScript, TypeScript, React, React DOM, Scheduler, CSS, SVG, localStorage and IndexedDB |
+| Build and static checks | Node.js, npm, Vite, `@vitejs/plugin-react`, `@types/node`, `@types/react`, `@types/react-dom`, ESLint, `@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh` and `globals` |
+| Tests and accessibility | Vitest, jsdom, Testing Library (`@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event`), Playwright (`@playwright/test`), Chromium, Firefox, WebKit and axe (`@axe-core/playwright`) |
+| Performance and export checks | Chrome DevTools, Chromium CPU profiler, Lighthouse and LibreOffice Calc for the documented CSV import check |
+| Fonts and preparation | Google Fonts, Fontsource Variable (`@fontsource-variable/dm-sans`, `@fontsource-variable/newsreader`), Python, fontTools, Brotli, opentype.js and wawoff2 |
+
+Newsreader is distributed under the [SIL Open Font License](public/fonts/newsreader-license.txt).
 
 DM Sans — Copyright 2014 The DM Sans Project Authors. The local Tally DM Sans variant is distributed under the [SIL Open Font License 1.1](public/fonts/OFL.txt). It adds a tabular alternative for each digit, reusing the original shapes. The source is the Latin variable WOFF2 from @fontsource-variable/dm-sans 5.3.1 (v17).
 

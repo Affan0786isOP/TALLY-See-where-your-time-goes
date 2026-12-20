@@ -1,10 +1,18 @@
-# Tally · Candidate gallery
+# TALLY screenshot gallery
+
+For the [six competition checks](../../submission/README.md#six-required-features), use the original profile. To see the [Science reminder before and after logging a session](sprint-science/README.md), compare the two phone captures from the same fictional week.
 
 ## Unreleased v1.4.0 roadmap candidate
 
-Captured from local production build `799405ceff15e98497185405d947f0698ba757d7`. The [gallery test](../../../tests/qa/gallery.spec.ts) fixes the clock at noon on 19 December 2026 (UTC+05:30) and uses Chromium with reduced motion. Desktop captures start at 1280 × 720 CSS pixels. Phone captures start at 320 × 700 and expand to the document height so the fixed dock clears the records. All images show the full page.
+The first four rows show a **separate local profile**. To reproduce them with fictional data, start in a fresh browser profile.
 
-For the first four rows, choose **Load sample data** on the Dashboard, then **Local profiles** → **Review local copy** → **Create separate copy** → **Use separate profile**. The final two rows keep legacy storage active with one valid fictional session and one invalid zero-minute session.
+1. Choose **Open TALLY** on Home, then **Load sample data** on Dashboard.
+2. Under **Your data**, choose **Local profiles → Review local copy → Create separate copy → Use separate profile**. Check that the button now reads **Local profiles · Separate copy**.
+3. On Dashboard, expand **View study time by day**. Visit **History** for CSV export, **Focus** for the timer and **Study tools → Study reports** for the reports.
+
+To switch back, choose **Local profiles → Return to original profile** on Dashboard. The last two rows show a separate recovery test with one valid fictional session and one invalid zero-minute entry. Loading sample data alone will not trigger that warning.
+
+**Navigation changed after capture.** These study screens omit **About**. The current build includes **About** after the study links on every page, following the v1.3.1 navigation fix.
 
 | Page | Desktop light | Desktop dark | Phone light | Phone dark |
 | --- | --- | --- | --- | --- |
@@ -15,13 +23,15 @@ For the first four rows, choose **Load sample data** on the Dashboard, then **Lo
 | Legacy Dashboard with recovery warning | [1280px light](roadmap/legacy-dashboard-rescue-light-desktop.png) | [1280px dark](roadmap/legacy-dashboard-rescue-dark-desktop.png) | [320px light](roadmap/legacy-dashboard-rescue-light-phone.png) | [320px dark](roadmap/legacy-dashboard-rescue-dark-phone.png) |
 | Legacy History with CSV export unavailable | [1280px light](roadmap/legacy-history-rescue-light-desktop.png) | [1280px dark](roadmap/legacy-history-rescue-dark-desktop.png) | [320px light](roadmap/legacy-history-rescue-light-phone.png) | [320px dark](roadmap/legacy-history-rescue-dark-phone.png) |
 
-## Unreleased sprint: Science before and after
+The [gallery test](../../../tests/qa/gallery.spec.ts) captured these 24 full-page images in local Chromium with reduced motion on build `799405ceff15e98497185405d947f0698ba757d7`. The clock was fixed at noon on 19 December 2026 (UTC+05:30). The desktop viewport started at 1280 × 720 CSS pixels. The phone viewport started at 320 × 700 and expanded to document height to keep the fixed dock clear of the records.
 
-[See the matched mobile crops and capture notes](sprint-science/README.md), or [view them in the judge walkthrough](../../submission/README.md#mobile-evidence-the-same-fictional-profile-before-and-after). The older gallery below remains versioned.
+## Science before and after
 
-## About in v1.2.1 and the other pages in v1.2.0
+The [judge walkthrough](../../submission/README.md#mobile-evidence-the-same-fictional-profile-before-and-after) shows how logging 30 minutes of Science changes weekly progress from 30% to 35% and clears the revision reminder. The earlier confidence rating stays visible.
 
-Local Chromium production captures with reduced motion, including the updated public footer. The public pages show the fictional week. The study screens use Load sample data. The phone captures expand vertically to keep the dock clear of the records.
+## Archived v1.2.0 and v1.2.1 gallery
+
+About shows v1.2.1. The other four pages show v1.2.0. These local Chromium captures use reduced motion and fictional data. The phone captures expand vertically to keep the dock clear of the records.
 
 | Page | Desktop light | Desktop dark | Phone light | Phone dark |
 | --- | --- | --- | --- | --- |
@@ -37,7 +47,7 @@ Local Chromium production captures with reduced motion, including the updated pu
 
 Local redesign build 04e7d3a. These Chromium captures use fictional records dated 16 December 2026, reduced motion and double pixel density. Desktop views are 1280 CSS pixels wide and mobile views are 390. The viewport expands vertically for long pages so the fixed controls do not cover the content.
 
-## First visit with an editable ten-hour goal
+### First visit with an editable ten-hour goal
 
 ![First visit with an editable ten-hour goal · desktop · light](empty-desktop-light.png)
 
@@ -47,7 +57,7 @@ Local redesign build 04e7d3a. These Chromium captures use fictional records date
 
 ![First visit with an editable ten-hour goal · mobile · dark](empty-mobile-dark.png)
 
-## Three hours studied, Science due and a daily breakdown
+### Three hours studied, Science due and a daily breakdown
 
 ![Three hours studied, Science due and a daily breakdown · desktop · light](dashboard-desktop-light.png)
 
@@ -57,7 +67,7 @@ Local redesign build 04e7d3a. These Chromium captures use fictional records date
 
 ![Three hours studied, Science due and a daily breakdown · mobile · dark](dashboard-mobile-dark.png)
 
-## Maths and Algebra draft with a 45-minute projection
+### Maths and Algebra draft with a 45-minute projection
 
 ![Maths and Algebra draft with a 45-minute projection · desktop · light](session-entry-desktop-light.png)
 
@@ -67,7 +77,7 @@ Local redesign build 04e7d3a. These Chromium captures use fictional records date
 
 ![Maths and Algebra draft with a 45-minute projection · mobile · dark](session-entry-mobile-dark.png)
 
-## Four sessions grouped by study date, including 9 December
+### Four sessions grouped by study date, including 9 December
 
 ![Four sessions grouped by study date, including 9 December · desktop · light](history-desktop-light.png)
 
@@ -77,7 +87,7 @@ Local redesign build 04e7d3a. These Chromium captures use fictional records date
 
 ![Four sessions grouped by study date, including 9 December · mobile · dark](history-mobile-dark.png)
 
-## One hour of Maths matching Algebra on 10–16 December
+### One hour of Maths matching Algebra on 10–16 December
 
 ![One hour of Maths matching Algebra on 10–16 December · desktop · light](filtered-history-desktop-light.png)
 
@@ -87,7 +97,7 @@ Local redesign build 04e7d3a. These Chromium captures use fictional records date
 
 ![One hour of Maths matching Algebra on 10–16 December · mobile · dark](filtered-history-mobile-dark.png)
 
-## Maths assessment in four days
+### Maths assessment in four days
 
 ![Maths assessment in four days · desktop · light](study-tools-desktop-light.png)
 

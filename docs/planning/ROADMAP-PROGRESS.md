@@ -1,6 +1,6 @@
 # Roadmap completion ledger
 
-Baseline credit was 12/118 (10.2%). Selected profile integration, backup persistence, reviewed exploration proposals in-app guidance and optional private progress bring this to 57/118 (48.3%) including the DP case mapping and capacity projection. Guarded writer credit applies to the explicitly selected profile. The original workspace remains separate and lacks transaction protection. IA-02 includes Chromium desktop restart F2-05, F2-07 and F3-11. Recheck all completed rows after integration.
+Baseline credit was 12/118 (10.2%). Selected profile integration, backup persistence, reviewed exploration proposals in-app guidance and optional private progress bring this to 61/118 (51.7%) including the DP case mapping and capacity projection. Guarded writer credit applies to the explicitly selected profile. The original workspace remains separate and lacks transaction protection. IA-02 includes Chromium desktop restart F2-05, F2-07 and F3-11. Recheck all completed rows after integration.
 
 Run `node scripts/check-roadmap.mjs` to count the five requirement tables and detect duplicate IDs, missing fields and unknown statuses.
 
@@ -29,11 +29,11 @@ Each row counts once. Only COMPLETE earns credit. Partial integration, candidate
 | S-09 | PARTIAL | Dirty drafts | S-04 through S-08 | Preserve typed fields and focus on refusal or cross-tab change | concurrent editor journeys |
 | S-10 | PARTIAL | Recovery and repair | S-02 | Retain rescue copies and block unsupported states | profile-recovery and profileRescue verify identity-bound text preservation including repeated receipt stamps. Repair remains open. |
 | S-11 | PARTIAL | Reset | S-02 | Count all affected records, recheck and invalidate prior epoch atomically | profile-crash covers both commit boundaries. profile-database rejects older epochs. profile-focus exercises timer completion during confirmation. Revisit scope with Restore Undo and rescue. |
-| S-12 | PARTIAL | Sealed migration | S-02 | Preview exact source and empty target, opt in, revalidate, verify durable copy, retain original | copyCandidate.ts isolates unfinished rows. profile-pending-copy.spec.ts verifies explicit retry, refusal on divergence and blocked direct startup. Legacy unmarked provenance remains unknown. |
+| S-12 | DEFERRED-COMPETITION | Sealed migration | S-02 | Preview exact source and empty target, opt in, revalidate, verify durable copy, retain original | copyCandidate.ts isolates unfinished rows. profile-pending-copy.spec.ts verifies explicit retry, refusal on divergence and blocked direct startup. Legacy unmarked provenance remains unknown. Previous status PARTIAL. |
 | S-13 | PARTIAL | Legacy isolation | S-12 | Old Add, repair and Clear cannot modify adopted profile | Fixed v1.2.1 tab and reopened app passed in three engines. Chromium also passed with a debugger-suspended writer. OS suspension remains open. |
-| S-14 | PARTIAL | Rollback | S-12 | Explicit transfer preserves both profiles and discloses divergence | revert after later legacy edits |
-| S-15 | PARTIAL | Concurrent writers | S-03 | No acknowledged write disappears across supported engines | Chromium, Firefox and WebKit simultaneous actions |
-| S-16 | PARTIAL | Crash and quota safety | S-03 | Never replay on ambiguous storage failure | profile-database, profile-crash and restart. Full Chromium termination during reset passed at both commit boundaries. Other engines have transaction fault evidence only. |
+| S-14 | DEFERRED-COMPETITION | Rollback | S-12 | Explicit transfer preserves both profiles and discloses divergence | revert after later legacy edits Previous status PARTIAL. |
+| S-15 | DEFERRED-COMPETITION | Concurrent writers | S-03 | No acknowledged write disappears across supported engines | Chromium, Firefox and WebKit simultaneous actions Previous status PARTIAL. |
+| S-16 | DEFERRED-COMPETITION | Crash and quota safety | S-03 | Never replay on ambiguous storage failure | profile-database, profile-crash and restart. Full Chromium termination during reset passed at both commit boundaries. Other engines have transaction fault evidence only. Previous status PARTIAL. |
 | S-17 | COMPLETE | Sample data | S-02 | Insert all sample records once into an eligible profile | race sample and manual Add and profile-sample in the running app |
 | X-01 | COMPLETE | Optional accounts | local profile | Document identity separation, consent and deletion | review data flows and costs |
 | X-02 | COMPLETE | Encrypted sync | X-01 | Specify key recovery, conflicts and device revocation | review offline and loss scenarios |
@@ -42,3 +42,5 @@ Each row counts once. Only COMPLETE earns credit. Partial integration, candidate
 | X-05 | COMPLETE | AI planning | consent | Assess offline alternatives and data minimization | review errors and operating costs |
 | X-06 | COMPLETE | Collaboration | X-01, X-02, moderation | Document permission boundaries and revocation | review abuse and privacy cases |
 | X-07 | COMPLETE | Architecture and cost | X-01 through X-06 | Map dependencies, consent and variable cost drivers | decision review without provisioning |
+
+See [competition delivery](COMPETITION.md) for the separate 15-item checklist. DEFERRED-COMPETITION rows stay in the original denominator and receive no completion credit.

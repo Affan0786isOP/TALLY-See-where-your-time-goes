@@ -2,7 +2,7 @@
 
 [Project brief and rubric](../IAIB-2026-StudySprint.md#10-evaluation--100-marks) · [Local setup](../../README.md#run-locally) · [Fictional screenshot gallery](../assets/screenshots/README.md) · [Tools and credits](tool-disclosures.md) · [2:45 recording draft](recording.md)
 
-Use a fresh browser profile and choose **Open TALLY** on Home. The gallery is local Chromium capture evidence, not a hosted check: About is v1.2.1 and the other current images are v1.2.0, with both themes and phone-width examples.
+Use a fresh browser profile and choose **Open TALLY** on Home. The [gallery](../assets/screenshots/README.md) includes 24 unreleased roadmap images alongside versioned historical captures. These show fictional data in local Chromium. See the [competition walkthrough](competition-demo.md) for a timed demo.
 
 ## The Science example
 

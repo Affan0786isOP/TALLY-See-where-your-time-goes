@@ -268,3 +268,5 @@ Windows, Node 24.18.0, fictional profiles and one Playwright worker. Before the 
 - playwright.qa.config.ts core-gate and profile-review-draft at chromium-1280 and chromium-320 passed 18/18. Two themes, accessibility checks, recovery and unsaved navigation followed by explicit save and reload.
 - Expanded intermediate chart checks after editing. playwright.config.ts core-gate, rehearsal and restart filtered to F1 F2, keyboard rehearsal, F2-05, F2-07 and F3-11 passed 12/12 across both Chromium projects. Reopen tests use disposable Chromium browser profiles. No physical phone claim.
 - profile-restore-reviews, profile-review-fault and profile-review-limit passed 3/3 on chromium-desktop. Updated test and ledger scripts passed targeted ESLint and npm run typecheck. Runs overlap and are reported separately.
+
+Application and competition tests pushed at 9cb6961de4b01e3543d723061b33cdbe2b43f0d4. Remote SHA matched. The following documentation and ledger update preserves the checked runtime. The gallery labels earlier local captures. The 2:45 walkthrough is a script only.

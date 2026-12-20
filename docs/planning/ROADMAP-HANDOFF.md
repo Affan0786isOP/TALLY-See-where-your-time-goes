@@ -58,3 +58,9 @@ V17-004 complete on parent ec641a40f62192f4e188db76e6fecd0c5e79b96c. Continue wi
 Parent 0bb76ed3651e0e437b18ca730668f49baa9a24fd. F-004 and F-009 verified on three engines. Next finish F-013 keyboard returns, F-014 and F-015 audio and permission cases and F-006/007 confirmation abort.
 
 Parent cb6a94ad254428cd6408104a1a60335ab074d7f5. Verified fullscreen, mini permission boundaries and sound fallback. Cross-browser rounding and temporary mode checks in progress. Dirty reviews and explicit draft persistence remain under test.
+
+## Competition-first handoff
+
+Branch v1.4.0-roadmap-completion. Competition app and tests pushed and verified at 9cb6961de4b01e3543d723061b33cdbe2b43f0d4. See [competition checklist](COMPETITION.md) and [walkthrough](../submission/competition-demo.md). All 15 repository delivery items verified. Original ledger 61/118, with 12 explicitly deferred. Run node scripts/check-roadmap.mjs to reproduce both counts. Later documentation commits do not change the tested application.
+
+Use fictional data in a fresh browser. Demo F1-F6 in the original profile, then review and select a separate local copy for bonuses. Profiles do not sync. Use one editing tab for the original. Browser tests cover emulated phone widths. No physical-device, live-site, recorded-video, submission or production release claim. The brief's deadline has passed. No further product expansion is planned under this scope.
