@@ -46,6 +46,7 @@ export type ProfileState = {
   stamp: AuthorityStamp;
   data: AuthorityData;
   focus: ProfileFocus;
+  minWriter?: '1.4';
   undo?: { id: string; epoch: number; createdAt: number; expiresAt: number; previous: ProfileState; previousBackupEnabled?: boolean; applied: string };
   credits?: readonly FocusCredit[];
   workspace?: Workspace;
@@ -95,6 +96,12 @@ function validContents(value: unknown): value is ProfileState {
       || !Number.isSafeInteger(undo.createdAt) || !Number.isSafeInteger(undo.expiresAt)
       || undo.expiresAt !== undo.createdAt + undoWindow
       || !isPortableProjection(undo.previous)) return false;
+    // Older candidates reject unknown fields on the whole row. Keep old
+    // snapshots readable and install the floor on every protected write.
+    if ('minWriter' in value) {
+      if (value.minWriter !== '1.4') return false;
+      fields.push('minWriter');
+    }
     fields.push('undo');
   }
   if (value && typeof value === 'object' && 'credits' in value) fields.push('credits');
@@ -376,6 +383,6 @@ export function planProfileMutation(current: ProfileState, request: ProfileReque
   }
   const receipt = { token: request.token, effect: command.kind, before: current.stamp, after: stamp };
   const receipts = command.kind === 'reset' ? [receipt] : [...current.receipts, receipt].slice(-maxProofs);
-  const next: ProfileState = { version: 2, stamp, data, focus, receipts, ...(credits?.length ? { credits } : {}), ...(workspace ? { workspace } : {}), ...(undo ? { undo } : {}), ...(activity ? { activity } : {}), ...(presets ? { presets } : {}), ...(settings ? { settings } : {}) };
+  const next: ProfileState = { version: 2, stamp, data, focus, receipts, ...(credits?.length ? { credits } : {}), ...(workspace ? { workspace } : {}), ...(undo ? { undo, minWriter: '1.4' as const } : {}), ...(activity ? { activity } : {}), ...(presets ? { presets } : {}), ...(settings ? { settings } : {}) };
   return isProfileState(next) ? { kind: 'put', next, receipt } : invalid;
 }

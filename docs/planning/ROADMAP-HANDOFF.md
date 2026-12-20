@@ -46,3 +46,5 @@ Verified remote app 799405ceff15e98497185405d947f0698ba757d7. New copies are iso
 Last verified push before this increment cee2549d4eab2aa29bcf3ef5c64964ba5570e1cf. See VERIFY for the targeted Focus results and limitations. Recheck AF-08 through paused and waiting phases, measure dense History and repeat the integrated suite. Keep experimental lock paths disabled.
 
 Verified remote 97c782fbdcbef8c51c5e0eaf2d0cfcf06231055e. DP-24/36 browser checks passed on three engines. Next work covers DP-11 capacity and rollback faults, then DP-18 writer compatibility. Keep the original profile separate. Release gates remain open.
+
+At af30ff6d9b0dfd4f7cba7b679bc6cfeca2b7fa00 capacity tests passed. DP-18 protects the selected Undo row. Test actual older deployments separately. Next verify Undo write faults, navigation parity with main cad5b59 and appearance controls.

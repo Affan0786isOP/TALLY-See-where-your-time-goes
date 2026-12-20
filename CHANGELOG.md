@@ -2,6 +2,7 @@
 
 ## Unreleased · roadmap completion
 
+- Protect Undo copies from older selected-profile writers until Undo ends.
 - Warn when projected restore storage reaches 80% of the browser estimate. Restore remains available if capacity is unknown.
 - Identify invalid backup sessions by row without showing private text. Request persistent storage only after recording the first JSON download.
 - Refuse a restore if keeping imported reviews would make Undo impossible.

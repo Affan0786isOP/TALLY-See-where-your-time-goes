@@ -66,6 +66,8 @@ async function restoreWithUndo(page: Page, testInfo: TestInfo) {
     page.waitForEvent('load'),
     restore.getByRole('button', { name: 'Replace with this backup', exact: true }).click(),
   ]);
+  // Wait for the asynchronously imported database before testing another reload.
+  await expect(undoHeading(page)).toBeVisible();
   await page.reload();
   await expect(undoHeading(page)).toBeVisible();
   const saved = await readCandidate(page);
