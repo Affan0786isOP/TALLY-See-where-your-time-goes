@@ -23,20 +23,20 @@ Use a fresh browser profile so the example stays separate from your own records.
 
 | Action | Expected result |
 | --- | --- |
-| Select **Open TALLY** and **Load sample data**. | Three sessions total 3 hours toward a 10-hour goal. Science is due. |
+| Select **Open TALLY** and **Try sample data**. | Three sessions total 3 hours toward a 10-hour goal. Science is due. |
 | Choose **Add session**. Save Science for today with 30 minutes and confidence 4/5. | Progress reaches 35% with 6 hours 30 minutes left. |
 | Reload, search **History** for Science and edit the new session to 45 minutes. | Dashboard shows 3 hours 45 minutes and 37%. TALLY rounds down. |
 | Under **More**, delete only the session you added. | Progress returns to 30% and Science is due again. |
 
 ## What this version includes
 
-The source here is **v1.3.1**. The prepared demo video shows **v1.2.1**. To reproduce the version in this repository, run it locally. The hosted version can change independently.
+This branch previews **v1.4.0** (unreleased). The prepared demo video shows **v1.2.1**. To reproduce the version in this repository, run it locally. The hosted version can change independently.
 
-Compare the last seven dates with the preceding seven and inspect daily totals. **Log study** prefills the first due subject. You still choose the details and save the session yourself.
+Choose **Add your first session** to begin. **By subject** shows this week’s logged time. **Weekly comparison** appears when both seven-day periods have sessions. Expand **Daily activity** to inspect individual dates. When this week is empty, earlier confidence ratings and due reminders remain visible. **Log study** prefills the first due subject. You still choose the details and save the session yourself.
 
 ### Export study sessions
 
-On Dashboard, **Your data** exports all saved sessions. In History, the export follows the displayed search and filters. If Tally detects that another tab changed the sessions, reload before exporting. A CSV is a spreadsheet copy, not a restorable backup; anyone you share it with can read the subjects and topics. See the [spreadsheet import guide](docs/csv-import.md).
+On Dashboard, **Manage data** lets you export all saved sessions once you have at least one. In History, the export follows the displayed search and filters. If Tally detects that another tab changed the sessions, reload before exporting. A CSV is a spreadsheet copy, not a restorable backup; anyone you share it with can read the subjects and topics. See the [spreadsheet import guide](docs/csv-import.md).
 
 ## How Tally calculates progress
 

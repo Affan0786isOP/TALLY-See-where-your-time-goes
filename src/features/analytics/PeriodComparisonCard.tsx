@@ -47,8 +47,8 @@ export function PeriodComparisonCard({ comparison }: { comparison: PeriodCompari
 
   return (
     <section className="period-comparison" aria-labelledby={id}>
-      <h2 id={id}>Study time comparison</h2>
-      <p className="period-comparison__note">Saved sessions for this site in this browser profile.</p>
+      <h2 id={id}>Weekly comparison</h2>
+
       {comparison.kind === 'invalid-date' ? (
         <p>The local date could not be verified. A study time comparison isn’t available.</p>
       ) : (
@@ -64,7 +64,11 @@ export function PeriodComparisonCard({ comparison }: { comparison: PeriodCompari
                 : `${formatDuration(change.minutes)} ${change.direction} logged than in the previous 7 days.`}
             </p>
           )}
-          <p className="period-comparison__note">The last 7 days include today, which is still in progress.</p>
+          <details className="period-comparison__note">
+            <summary>How it works</summary>
+            <p>Saved sessions for this site in this browser profile.</p>
+            <p>The last 7 days include today, which is still in progress.</p>
+          </details>
         </>
       )}
     </section>

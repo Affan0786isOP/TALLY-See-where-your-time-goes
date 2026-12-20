@@ -1,3 +1,4 @@
+import { openData } from './openData';
 import type { Page } from '@playwright/test';
 import { sampleS } from '../fixtures/history';
 import { expect, SEED, test } from './fixtures';
@@ -6,6 +7,7 @@ const sample = (page: Page) => page.getByRole('button', { name: 'Load sample dat
 const raw = (page: Page) => page.evaluate(() => localStorage.getItem('tally.data'));
 
 async function reset(page: Page) {
+  await openData(page);
   await page.getByRole('button', { name: 'Clear all data', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Clear all data', exact: true }).click();
 }
@@ -19,6 +21,7 @@ test('UX-07/14a: backup and Dark allow a single sample write and dates survive m
     }
   }, SEED);
   await page.goto('/#/dashboard');
+  await openData(page);
   await expect(sample(page)).toBeEnabled();
   await page.evaluate(() => {
     const write = Storage.prototype.setItem;
@@ -27,6 +30,7 @@ test('UX-07/14a: backup and Dark allow a single sample write and dates survive m
       write.call(this, key, value);
     };
   });
+  await openData(page);
   await sample(page).click();
   const saved = await raw(page);
   expect(JSON.parse(saved!).theme).toBe('dark');
@@ -36,6 +40,7 @@ test('UX-07/14a: backup and Dark allow a single sample write and dates survive m
   await page.clock.setFixedTime(new Date('2026-12-17T00:01:00+05:30'));
   await page.reload();
   await expect(page.locator('main')).toContainText('Science for 4 days');
+  await openData(page);
   await expect(sample(page)).toBeDisabled();
   expect(await raw(page)).toBe(saved);
   expect(await page.evaluate(() => localStorage.getItem('tally.recovery'))).toBe('original');
@@ -45,6 +50,7 @@ test('UX-04: a new day at click time determines the sample dates, even with only
   await page.clock.setFixedTime(new Date('2026-12-16T23:59:00+05:30'));
   await page.addInitScript(() => localStorage.setItem('tally.recovery', 'untouched'));
   await page.goto('/#/dashboard');
+  await openData(page);
   await expect(sample(page)).toBeEnabled();
   await expect(page.locator('body')).not.toContainText(/were cleared|reset incomplete/i);
   await page.clock.setFixedTime(new Date('2026-12-17T00:01:00+05:30'));
@@ -55,7 +61,7 @@ test('UX-04: a new day at click time determines the sample dates, even with only
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '180');
   await expect(page.getByRole('region', { name: 'Time to revise' })).toContainText('Science for 3 days');
   await expect(page.locator('.weakest')).toContainText(/Science.*1\/5/);
-  await expect(page.locator('.goal-card')).toContainText(/30%.*7 hours short/);
+  await expect(page.locator('.goal-card')).toContainText(/30%.*7 h remaining/);
   await expect(page.locator('details.subject-row > summary')).toHaveText([/English.*1 h/, /Maths.*1 h/, /Science.*1 h/]);
   expect(await page.evaluate(() => localStorage.getItem('tally.recovery'))).toBe('untouched');
 });
@@ -90,6 +96,7 @@ test('ST-14: a backup changed during reset survives and stale sessions disappear
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('status')).toContainText(/reset incomplete.*reload/i);
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
+  await openData(page);
   await expect(sample(page)).toBeDisabled();
 });
 
@@ -105,10 +112,12 @@ test('UX-16: a rejected sample write leaves the app fresh for a retry', async ({
       write.call(this, key, value);
     };
   });
+  await openData(page);
   await sample(page).click();
   await expect(page.getByRole('alert').first()).toBeVisible();
   expect(await raw(page)).toBeNull();
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
+  await openData(page);
   await sample(page).click();
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '180');
   expect(JSON.parse((await raw(page))!).sessions).toHaveLength(3);
@@ -140,10 +149,11 @@ for (const key of ['tally.data', 'tally.recovery']) {
       await expect(page.getByRole('alert').first()).toBeVisible();
     } else {
       expect(await raw(page)).toBeNull();
-      await expect(page.getByRole('region', { name: 'Weakest subject' })).toContainText('Insufficient data');
+      await expect(page.getByRole('region', { name: 'Weakest subject' })).toHaveCount(0);
       await expect(page.locator('body')).toContainText(/reset incomplete/i);
       await page.getByRole('button', { name: /retry removing backup/i }).click();
       expect(await page.evaluate(() => localStorage.getItem('tally.recovery'))).toBeNull();
+      await openData(page);
       await expect(sample(page)).toBeEnabled();
     }
     expect(await page.evaluate(() => localStorage.getItem('other'))).toBe('untouched');
@@ -161,6 +171,7 @@ for (const scenario of ['unreadable', 'unsupported', 'damaged with backup']) {
       }
     }, { scenario, original });
     await page.goto('/#/dashboard');
+    await openData(page);
     await expect(sample(page)).toBeDisabled();
     await expect(page.getByRole('progressbar')).toHaveCount(0);
     await reset(page);

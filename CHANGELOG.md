@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — v1.4.0
+
+- Start with one illustrated invitation to log a session or try fictional data. Returning students keep their earlier insights when the current week is empty.
+- Show subject bars, reminders, weekly comparisons and daily activity only when relevant. Find export, sample and reset controls under Manage data. Recovery controls open automatically when needed.
+
 ## 1.3.1 — Navigation · 20 December 2026
 
 - Reach Home, Dashboard, History, Study tools and About in the same order from every primary navbar and phone menu.

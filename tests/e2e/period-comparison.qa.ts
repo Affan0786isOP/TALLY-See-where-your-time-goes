@@ -6,7 +6,7 @@ const fixture = '/tests/e2e/fixtures/period-comparison.html';
 for (const theme of ['light', 'dark'] as const) {
   test(`comparison stays readable and quiet at default and enlarged text in ${theme}`, async ({ page }) => {
     await page.goto(`${fixture}?theme=${theme}`);
-    const card = page.getByRole('region', { name: 'Study time comparison' });
+    const card = page.getByRole('region', { name: 'Weekly comparison' });
     await expect(card.getByText('Last 7 days', { exact: true })).toBeVisible();
     await expect(card.getByText('Previous 7 days', { exact: true })).toBeVisible();
     await expect(card.getByText('13 December 2026', { exact: true })).toBeVisible();
@@ -16,6 +16,9 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(card.getByText('1 h 30 min', { exact: true })).toBeVisible();
     await expect(card.getByText('30 min', { exact: true })).toBeVisible();
     await expect(card.getByText('1 h more logged than in the previous 7 days.')).toBeVisible();
+    const info = card.getByText('How it works');
+    await info.focus();
+    await page.keyboard.press('Enter');
     await expect(card.getByText(/today, which is still in progress/)).toBeVisible();
     await expect(card.getByRole('progressbar')).toHaveCount(0);
     await expect(card.locator('svg[aria-hidden="true"]')).toHaveCount(2);
@@ -48,7 +51,11 @@ for (const theme of ['light', 'dark'] as const) {
       const after = page.getByRole('button', { name: 'After comparison' });
       await before.focus();
       await page.keyboard.press('Tab');
+      await expect(info).toBeFocused();
+      await page.keyboard.press('Tab');
       await expect(after).toBeFocused();
+      await page.keyboard.press('Shift+Tab');
+      await expect(info).toBeFocused();
       await page.keyboard.press('Shift+Tab');
       await expect(before).toBeFocused();
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);

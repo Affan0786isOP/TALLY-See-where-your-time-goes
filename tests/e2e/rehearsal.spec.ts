@@ -30,7 +30,7 @@ test('8B keyboard rehearsal from sample load through refresh', async ({ page }) 
   }
   const week = page.getByRole('region', { name: 'Your week' });
   const reminder = page.locator('.focus');
-  await button('Load sample data');
+  await button('Try sample data');
   await expect(week).toContainText('30%');
   await expect(reminder).toContainText('Science for 3 days');
   const original = await page.evaluate(() => localStorage.getItem('tally.data'));
@@ -39,7 +39,7 @@ test('8B keyboard rehearsal from sample load through refresh', async ({ page }) 
     await type('Hours', hours);
     await button('Save goal');
     await expect(week).toContainText(percent);
-    if (hours === '12') await expect(week).toContainText('9 hours short');
+    if (hours === '12') await expect(week).toContainText('9 h remaining');
   }
   await button('Add session');
   await type('Subject', 'Science');
@@ -53,7 +53,7 @@ test('8B keyboard rehearsal from sample load through refresh', async ({ page }) 
   await type('Minutes studied', '30');
   await button('Save session');
   await expect(week).toContainText('35%');
-  await expect(week).toContainText('6 h 30 min short');
+  await expect(week).toContainText('6 h 30 min remaining');
   await expect(reminder).toHaveCount(0);
   await go('History');
   await tabTo(page.getByRole('searchbox'));

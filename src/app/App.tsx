@@ -240,7 +240,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
   const comparison = useComparisonRead(storage, sessions,
     route === 'dashboard' && !guardedAddSession && !guardedChangeSession && !guardedGoal && !guardedAddExam && !guardedChangeExam && !comparisonPeerChange && studyWritable && !loadFailed && !backupPending, comparisonReadEpoch);
   // Export availability does not authorize a write.
-  const canLogRevision = studyWritable && !observedPeerChange
+  const canLogSession = studyWritable && !observedPeerChange
     && window.isSecureContext && typeof crypto.randomUUID === 'function';
   const { today, refreshToday } = useToday(now);
   const dayBefore = removing ? sessions.filter((s) => s.studyDate === removing.studyDate).reduce((sum, s) => sum + s.minutes, 0) : 0;
@@ -272,7 +272,8 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
       target?.focus();
       return;
     }
-    // Modal restores focus to its opener; when that was a dialog already closed, fall back to the row.
+    // When saving removes the opener, focus the updated week or the edited row.
+    if (!id && document.activeElement === document.body) document.getElementById('week-title')?.focus();
     if (id && document.activeElement === document.body) {
       const row = document.querySelector<HTMLElement>(`[data-edit="${id}"]`);
       (row ?? document.getElementById('history-search'))?.focus();
@@ -513,7 +514,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
     document.querySelector<HTMLElement>(`[data-more="${id}"]`)?.focus();
   };
 
-  // The sample button disables itself on success, so focus moves to the section heading instead of being lost.
+  // A successful sample load replaces the first-session card. Focus the updated week.
   const focusDataHeading = () => document.getElementById('data-title')?.focus();
   const loadSampleEntry = () => {
     setSaved(null);
@@ -525,7 +526,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
       setEpoch((n) => n + 1);
       setSaved('Fictional sample data loaded · 3 sessions · Clear all data removes it');
     });
-    focusDataHeading();
+    document.getElementById('week-title')?.focus();
   };
   const clearEntry = () => {
     const result = clearData();
@@ -596,8 +597,9 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
             partialSessionRecovery={partialSessionRecovery}
             comparison={comparison}
             sessions={sessions} exams={exams} goalMinutes={goalMinutes} today={today} unavailable={loadFailed && sessions.length === 0} csvReadable={csvReadable} csvGuard={csvGuard}
+            onAdd={canLogSession ? startAdd : undefined}
             onEditGoal={openGoal}
-            onLogRevision={canLogRevision ? openAdd : undefined}
+            onLogRevision={canLogSession ? openAdd : undefined}
             data={{
               sampleBlock, sampleFailed, backupPending, backupRetryFailed,
               onLoadSample: loadSampleEntry,

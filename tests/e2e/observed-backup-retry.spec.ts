@@ -1,3 +1,4 @@
+import { openData } from './openData';
 import type { Page } from '@playwright/test';
 import { expect, observeErrors, SEED, test } from './fixtures';
 
@@ -34,7 +35,8 @@ test('an observed peer replacement prevents an incomplete-reset retry from delet
     };
   }, { backup: BACKUP, previous: OLD, current: NEW });
   await page.goto('/#/dashboard');
-  const panel = page.getByRole('region', { name: 'Your data' });
+  const panel = page.getByRole('region', { name: 'Manage data' });
+  await openData(page);
   await panel.getByRole('button', { name: 'Clear all data', exact: true }).click();
   await page.getByRole('dialog', { name: 'Clear all data?' }).getByRole('button', { name: 'Clear all data', exact: true }).click();
   const retry = panel.getByRole('button', { name: 'Retry removing backup' });
@@ -55,7 +57,7 @@ test('an observed peer replacement prevents an incomplete-reset retry from delet
   await retry.click();
   await expect(page.getByRole('status')).toContainText('Stored data changed. Reload before removing a backup.');
   await expect(retry).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Your data' })).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Manage data' })).toBeFocused();
   expect(await readRaw(peer, BACKUP)).toBe(NEW);
   expect(await readRaw(peer, PRIMARY)).toBeNull();
 

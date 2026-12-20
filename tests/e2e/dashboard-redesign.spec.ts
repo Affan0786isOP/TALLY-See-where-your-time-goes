@@ -1,0 +1,35 @@
+import { expect, test } from './fixtures';
+
+test('first session unlocks the chart and activity, then a quiet week keeps history', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-20T12:00:00+05:30'));
+  await page.goto('/#/dashboard');
+  const first = page.getByRole('button', { name: 'Add your first session' });
+  const manage = page.locator('.data-controls details');
+  await expect(first).toBeInViewport();
+  await expect(manage).not.toHaveAttribute('open');
+  await expect(page.locator('.revision, .period-comparison, .daily-study-activity, .subject-row, .session-csv')).toHaveCount(0);
+  await first.click();
+  const dialog = page.getByRole('dialog', { name: 'Add session' });
+  await page.keyboard.press('Escape');
+  await expect(first).toBeFocused();
+  await first.click();
+  await dialog.getByLabel('Subject').fill('Physics');
+  await dialog.getByLabel('Minutes studied').fill('45');
+  await dialog.getByRole('radio', { name: '4', exact: true }).check({ force: true });
+  await dialog.getByRole('button', { name: 'Save session' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('.subject-row')).toContainText('Physics');
+  await expect(page.getByText('9 h 15 min remaining')).toBeVisible();
+  await expect(page.getByText('Daily activity', { exact: true })).toBeVisible();
+  await expect(page.locator('.first-study, #revise-title, .period-comparison')).toHaveCount(0);
+  await expect(page.locator('#week-title')).toBeFocused();
+  await page.clock.setFixedTime(new Date('2026-12-29T12:00:00+05:30'));
+  await page.reload();
+  await expect(page.locator('.weakest')).toContainText('Physics');
+  await expect(page.locator('#revise-title')).toBeVisible();
+  await expect(page.locator('.first-study, .subject-row, .period-comparison')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Start this week’s first session' }).click();
+  await expect(dialog.getByLabel('Subject')).toHaveValue('');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('html')).toHaveJSProperty('scrollWidth', page.viewportSize()!.width);
+});
