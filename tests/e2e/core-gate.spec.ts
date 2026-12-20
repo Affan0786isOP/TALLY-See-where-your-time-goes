@@ -1,3 +1,4 @@
+import { openData } from './openData';
 import AxeBuilder from '@axe-core/playwright';
 import { writeFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
@@ -35,7 +36,7 @@ for (const theme of ['light', 'dark'] as const) {
 
     test('F5 sample, chart, preview, goal and reset', async ({ page }) => {
       const week = page.getByRole('region', { name: 'Your week' });
-      await expect(week).toContainText('10 hours short');
+      await expect(week).toContainText('0%');
       await audit(page, 'empty');
       await go(page, 'History');
       await expect(page.getByRole('button', { name: 'Add your first session' })).toBeVisible();
@@ -44,11 +45,11 @@ for (const theme of ['light', 'dark'] as const) {
         await button(page, 'Switch to light theme').click();
         await button(page, 'Switch to dark theme').click();
         await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-        await expect(button(page, 'Load sample data')).toBeEnabled();
+        await expect(button(page, 'Try sample data')).toBeEnabled();
       }
-      await button(page, 'Load sample data').click();
+      await button(page, 'Try sample data').click();
       await expect(week).toContainText('30%');
-      await expect(week).toContainText('7 hours short');
+      await expect(week).toContainText('7 h remaining');
       await expect(page.locator('.weakest')).toContainText(/Science.*1\/5/);
       await expect(page.locator('.focus')).toContainText('Science for 3 days');
       const bars = page.locator('details.subject-row > summary');
@@ -62,9 +63,10 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(dialog).toContainText('After saving · 60%');
       await button(page, 'Save goal').click();
       await expect(week).toContainText('60%');
+      await openData(page);
       await button(page, 'Clear all data').click();
       await dialog.getByRole('button', { name: 'Clear all data' }).click();
-      await expect(week).toContainText('10 hours short');
+      await expect(week).toContainText('0%');
       await expect(bars).toHaveCount(0);
     });
 
@@ -86,9 +88,10 @@ for (const theme of ['light', 'dark'] as const) {
         if (date === '2026-12-13') await evidence(page, 'F1');
         await button(page, 'Save session').click();
         await expect(dialog).toBeHidden();
-        await expect(revision).toContainText(date === '2026-12-13' ? 'Science for 3 days' : 'No revision due');
+        if (date === '2026-12-13') await expect(revision).toContainText('Science for 3 days');
+        else await expect(revision).toHaveCount(0);
       }
-      await expect(week).toContainText('9 hours short');
+      await expect(week).toContainText('9 h remaining');
       await go(page, 'History');
       await page.reload();
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('History');
@@ -120,7 +123,7 @@ for (const theme of ['light', 'dark'] as const) {
       }
       await expect(page.locator('main time')).toHaveText(['13 Dec 2026']);
       await go(page, 'Dashboard');
-      await expect(week).toContainText('9 h 30 min short');
+      await expect(week).toContainText('9 h 30 min remaining');
       await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '30');
       await expect(revision).toContainText('Science for 3 days');
       await revision.evaluate(el => el.scrollIntoView({ block: 'center' }));
@@ -185,7 +188,7 @@ test('NAV-04 MOB-08: both routes release tabs and reveal the final focused contr
       await expect(page.locator('a[href*="timer"]')).toHaveCount(0);
       const tabs = page.getByRole('banner');
       await expect(tabs).not.toHaveCSS('position', 'sticky');
-      const last = page.locator('main button:visible').last();
+      const last = page.locator('main button:visible, main summary:visible').last();
       await last.focus();
       await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
       await expect(last).toBeFocused();

@@ -49,6 +49,15 @@
 
 - The experimental Study store leaves an absent database untouched during discovery, receipt lookup and premature writes. It rejects unexpected rows before copying a profile. The original profile still uses its existing local storage.
 
+## Unreleased — v1.4.0
+
+- Start with one illustrated invitation to log a session or try fictional data. Returning students keep their earlier insights when the current week is empty.
+- Show subject bars, reminders, weekly comparisons and daily activity only when relevant. Find export, sample and reset controls under Manage data. Recovery controls open automatically when needed.
+
+## 1.3.1 — Navigation · 20 December 2026
+
+- Reach Home, Dashboard, History, Study tools and About in the same order from every primary navbar and phone menu.
+
 ## 1.3.0 — Roadmap sprint · 19 December 2026
 
 - Expand daily activity to see saved minutes for each of the past 14 local dates.

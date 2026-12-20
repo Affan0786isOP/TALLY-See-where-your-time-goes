@@ -67,9 +67,9 @@ test('opens a pristine Science draft using the keyboard, returns focus on cancel
   await expect(form).toHaveCount(0);
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '210');
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '35% · 3 h 30 min of 10 h');
-  await expect(revision(page)).toContainText('No revision due');
+  await expect(revision(page)).toHaveCount(0);
   await expect(cta).toHaveCount(0);
-  await expect(revision(page).getByRole('heading', { name: 'Time to revise' })).toBeFocused();
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
   await expect(page.getByRole('region', { name: 'Weakest subject' })).toContainText(/Science.*1\/5/);
   const rows = savedRows(await readRaw(page));
   expect(rows).toHaveLength(4);

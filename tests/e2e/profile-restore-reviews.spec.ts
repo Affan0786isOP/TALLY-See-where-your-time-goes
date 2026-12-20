@@ -41,7 +41,7 @@ test('Undo restores a saved Focus session exactly once after importing its older
 
   // Back up before preparing History entries so Undo must match the run ID alone.
   await followTab(page, 'Dashboard');
-  await page.getByRole('region', { name: 'Your data' }).getByRole('button', { name: 'Back up', exact: true }).click();
+  await page.getByRole('region', { name: 'Manage data' }).getByRole('button', { name: 'Back up', exact: true }).click();
   const summary = page.getByRole('region', { name: 'Back up this device' });
   const [download] = await Promise.all([
     page.waitForEvent('download'),

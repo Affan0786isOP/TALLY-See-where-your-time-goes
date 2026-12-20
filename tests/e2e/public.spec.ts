@@ -1,3 +1,4 @@
+import { openData } from './openData';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, followTab, SEED, test } from './fixtures';
 
@@ -171,7 +172,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 test('a public Back destination protects the draft and reset restores first entry', async ({ page }) => {
   await page.goto('/#/about');
   await page.locator('main .open-tally').click();
-  await page.getByRole('button', { name: 'Load sample data' }).click();
+  await page.getByRole('button', { name: 'Try sample data' }).click();
   await page.getByRole('button', { name: 'Add session' }).click();
   await page.getByLabel('Minutes studied').fill('45');
   await page.goBack();
@@ -181,6 +182,7 @@ test('a public Back destination protects the draft and reset restores first entr
   await page.getByRole('button', { name: 'Discard', exact: true }).click();
   await expect(page.locator('.about-hero')).toBeVisible();
   await page.goForward();
+  await openData(page);
   await page.getByRole('main').getByRole('button', { name: 'Clear all data', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Clear all data', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);

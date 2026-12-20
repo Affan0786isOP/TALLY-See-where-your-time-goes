@@ -46,6 +46,18 @@ The repository is private. Passing a milestone does not authorize deployment or 
 
 The Dashboard source at c6ed3de contains two milestones. Version 0.6.0 includes weekly goals and their regression tests. Version 0.7.0 restores the subject charts, confidence rankings and their test cases.
 
+## v1.4.0-dashboard-redesign · Unreleased
+
+- `v1.4.0-dashboard-redesign: guide the first session and reveal relevant insights` changes Dashboard presentation and keyboard focus.
+- `v1.4.0-dashboard-redesign: verify progressive dashboard states and data controls` covers the first save, a quiet week, comparisons and recovery.
+- `v1.4.0-dashboard-redesign: reopen data controls for reset accessibility checks` follows the new collapsed panel after sample load.
+- `v1.4.0-dashboard-redesign: document the unreleased dashboard candidate` adds fictional captures and updates the walkthrough.
+
+## v1.3.1-fix-navigation · 20 December 2026
+
+- `v1.3.1-fix-navigation: unify public and study navigation` updates the shared header and drawer with cross-page browser coverage.
+- `v1.3.1-fix-navigation: prepare the 1.3.1 release` aligns the package, lockfile, README and release records.
+
 ## v1.3.0-roadmap-sprint · 19 December 2026
 
 One private review branch from the [v1.2.1 source baseline](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/tree/24e5a4f3eef8b551018aec0ab643b629047e5dfb). [All work commits](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/compare/24e5a4f3eef8b551018aec0ab643b629047e5dfb...v1.3.0-roadmap-sprint) · [Roadmap checkpoint](docs/planning/roadmap-sprint-checkpoint.md) · [Verification and decisions](docs/planning/roadmap-sprint-review.md). The version covers enabled features only. The [evening ledger](docs/planning/roadmap-sprint-evening-wave.md) distinguishes isolated experiments from changes available in the app. Earlier work subjects were retained as recorded; from [`43bdaeb`](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/commit/43bdaeba09df384e451e045837a1579b14c056d6), new work commits use the exact branch-name prefix from [CONTRIBUTING](CONTRIBUTING.md).

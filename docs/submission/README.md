@@ -6,7 +6,7 @@ Use a fresh browser profile and choose **Open TALLY** on Home. The [gallery](../
 
 ## The Science example
 
-1. On Dashboard, choose **Load sample data**. The three fictional sessions total **3 h**, **30%** of the 10-hour goal; **7 h remain**, and Science is due for revision.
+1. On Dashboard, choose **Try sample data**. The three fictional sessions total **3 h**, **30%** of the 10-hour goal; **7 h remain**, and Science is due for revision.
 2. Log **Science, today, 30 minutes, confidence 4** and save. Dashboard reaches **3 h 30 min**, **35%**, with **6 h 30 min remaining**. The reminder clears, but the earlier **1/5** stays in the all-time confidence summary. A new revision session is not a claim of mastery.
 3. Reload, find the new record in **History**, and edit it to 45 minutes. Dashboard reaches **3 h 45 min (37%)**. Then use **More** to delete only the new record: Dashboard returns to **3 h (30%)** and Science is due again.
 

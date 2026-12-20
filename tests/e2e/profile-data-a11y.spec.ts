@@ -12,7 +12,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
       expect((await audit()).violations).toEqual([]);
 
-      const opener = page.getByRole('region', { name: 'Your data' }).getByRole('button', { name: 'Back up', exact: true });
+      const opener = page.getByRole('region', { name: 'Manage data' }).getByRole('button', { name: 'Back up', exact: true });
       await opener.focus();
       await expect(opener).toBeFocused();
       await page.keyboard.press('Enter');

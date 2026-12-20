@@ -7,7 +7,7 @@ const RESTORED_AT = new Date('2026-12-16T12:00:00+05:30');
 const EXPIRES_AT = new Date(RESTORED_AT.getTime() + 7 * 24 * 60 * 60 * 1000);
 
 const button = (page: Page | Locator, name: string) => page.getByRole('button', { name, exact: true });
-const dataPanel = (page: Page) => page.getByRole('region', { name: 'Your data' });
+const dataPanel = (page: Page) => page.getByRole('region', { name: 'Manage data' });
 const undoHeading = (page: Page) => dataPanel(page).getByRole('heading', { name: 'Undo last restore' });
 const legacyData = (page: Page) => page.evaluate(() => localStorage.getItem('tally.data'));
 

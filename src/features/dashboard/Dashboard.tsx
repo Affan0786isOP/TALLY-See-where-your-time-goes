@@ -34,6 +34,7 @@ type Props = {
   paused?: boolean;
   /** Saved display choices; omitted keeps the built-in labels. The week stays the rolling last 7 days. */
   formats?: PreferencesData['formats'];
+  onAdd?: () => void;
   onEditGoal: () => void;
   onLogRevision?: (subject: string) => void;
   data: DataProps;
@@ -148,9 +149,34 @@ function DataControls({
 
   return (
     <section className="data-controls" aria-labelledby="data-title">
-      <h2 id="data-title" tabIndex={-1}>Your data</h2>
-      {Backup && <Backup />}
-      {!separateProfile && (showRescue || backupPending) && <RescueCopies />}
+      <details open={separateProfile || showRescue || backupPending || sampleFailed}>
+        <summary><h2 id="data-title" tabIndex={-1}>Manage data</h2></summary>
+        {Backup && <Backup />}
+        {!separateProfile && (showRescue || backupPending) && <RescueCopies />}
+        {backupPending && (
+          <div className="backup-pending">
+            <p>A recovery backup remains in this browser. Removing it permanently deletes that copy.</p>
+            {backupRetryFailed && <p role="alert" className="form-error">The backup could not be removed. Try again.</p>}
+            <button type="button" className="text-button" onClick={onRetryBackup}>Retry removing backup</button>
+          </div>
+        )}
+        {rows === null
+          ? <p>{CSV_UNAVAILABLE}</p>
+          : rows.length > 0 && <SessionCsvExport rows={rows} filtered={false} guard={csvGuard} />}
+        <p id="sample-description">Load three fictional sessions for Maths, English and Science. Their dates are set when you load them.</p>
+        {sampleBlock && <p id="sample-note" className="muted">{sampleBlock}</p>}
+        {sampleFailed && <p role="alert" className="form-error">{separateProfile
+          ? 'The sample could not be verified. Reload and check History before trying again.'
+          : 'The sample could not be saved. Nothing was added.'}</p>}
+        <div className="data-actions">
+          <button type="button" className="primary-button" disabled={sampleBlock !== null} aria-describedby={sampleBlock ? 'sample-note' : undefined} onClick={onLoadSample}>
+            Load sample data
+          </button>
+        </div>
+        <div className="data-controls-clear">
+          <button type="button" className="text-button" onClick={onClear}>Clear all data</button>
+        </div>
+      </details>
       <button type="button" className="text-button" aria-expanded={profilesOpen} aria-controls="local-profiles" onClick={() => {
         setProfilesOpen(!profilesOpen);
         if (!profilesOpen && !Chooser) {
@@ -163,34 +189,11 @@ function DataControls({
         {Chooser ? <Chooser selected={separateProfile} /> :
           <p>{loadFailed ? 'Profile controls unavailable. Reconnect and try again.' : 'Loading profile controls…'}</p>}
       </div>
-      {backupPending && (
-        <div className="backup-pending">
-          <p>A recovery backup remains in this browser. Removing it permanently deletes that copy.</p>
-          {backupRetryFailed && <p role="alert" className="form-error">The backup could not be removed. Try again.</p>}
-          <button type="button" className="text-button" onClick={onRetryBackup}>Retry removing backup</button>
-        </div>
-      )}
-      {rows === null
-        ? <p>{CSV_UNAVAILABLE}</p>
-        : <SessionCsvExport rows={rows} filtered={false} guard={csvGuard} />}
-      <p>Load three fictional sessions for Maths, English and Science. Their dates are set when you load them.</p>
-      {sampleBlock && <p id="sample-note" className="muted">{sampleBlock}</p>}
-      {sampleFailed && <p role="alert" className="form-error">{separateProfile
-        ? 'The sample could not be verified. Reload and check History before trying again.'
-        : 'The sample could not be saved. Nothing was added.'}</p>}
-      <div className="data-actions">
-        <button type="button" className="primary-button" disabled={sampleBlock !== null} aria-describedby={sampleBlock ? 'sample-note' : undefined} onClick={onLoadSample}>
-          Load sample data
-        </button>
-      </div>
-      <div className="data-controls-clear">
-        <button type="button" className="text-button" onClick={onClear}>Clear all data</button>
-      </div>
     </section>
   );
 }
 
-export function Dashboard({ verifiedExams, revisionDays, streak: override, sessions, exams = [], goalMinutes, today, unavailable, partialSessionRecovery = false, comparison, csvReadable = !unavailable, csvGuard, paused = false, formats, onEditGoal, onLogRevision, data }: Props) {
+export function Dashboard({ verifiedExams, revisionDays, streak: override, sessions, exams = [], goalMinutes, today, unavailable, partialSessionRecovery = false, comparison, csvReadable = !unavailable, csvGuard, paused = false, formats, onAdd, onEditGoal, onLogRevision, data }: Props) {
   const fmt = useMemo(() => makeFormatters(formats?.date, formats?.duration), [formats?.date, formats?.duration]);
   const studied = weekMinutes(sessions, today);
   const feedback = goalFeedback(studied, goalMinutes, formats && formats.duration !== 'compact' ? fmt.minutes : undefined);
@@ -216,6 +219,9 @@ export function Dashboard({ verifiedExams, revisionDays, streak: override, sessi
   const progress = goalProgress(studied, goalMinutes);
   const { rows, lowest } = analytics(sessions, today);
   const futureOnly = sessions.length > 0 && lowest.length === 0;
+  const periods = comparison && compareStudyPeriods(comparison, today);
+  const hasActivity = periods?.kind === 'ready' && (periods.current.sessionCount + periods.previous.sessionCount > 0);
+  const fresh = sessions.length === 0 && !partialSessionRecovery && csvReadable && !data.backupPending && comparison?.kind !== 'unavailable';
   const widest = Math.max(0, ...rows.map((row) => row.minutes));
   const streak = override === undefined ? computeStreak(sessions, today) : override;
   const confirmedSessions = comparison?.kind === 'confirmed-sessions' && comparison.sessions === sessions && !partialSessionRecovery;
@@ -227,6 +233,26 @@ export function Dashboard({ verifiedExams, revisionDays, streak: override, sessi
   return (
     <div className="dashboard">
       <div className="sr-only" data-testid="dashboard-feedback-announcement" aria-live="polite" aria-atomic="true">{announcement}</div>
+      {fresh && (
+        <section className="first-study" aria-labelledby="start-title">
+          <svg viewBox="0 0 116 88" width="116" height="88" fill="none" aria-hidden="true">
+            <circle cx="58" cy="44" r="41" fill="#B6B5FF" opacity=".26" />
+            <g stroke="#191931" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path fill="#B6B5FF" d="M9 24h98v50H9z"/>
+              <path fill="#F4F3FF" d="M58 71Q40 61 14 67V17Q41 11 58 22Q75 11 102 17V67Q76 61 58 71ZM58 22v49"/>
+              <path d="M24 31q12-2 23 2M24 41q12-2 23 2M24 51q9-2 15 1" stroke="#8385A6"/>
+              <path d="m70 42 7 7 15-19" stroke="#5551B5" strokeWidth="5"/>
+              <path fill="#FFACC1" d="M86 15v24l6-5 6 5V15Z" transform="translate(-21 3) scale(1 .85)"/>
+            </g>
+            <path fill="currentColor" d="m13 1 2 6 6 2-6 2-2 6-2-6-6-2 6-2zm91 6 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/>
+          </svg>
+          <h2 id="start-title">Let’s get studying.</h2>
+          <p>Log your first session to see your progress.</p>
+          {onAdd && <button type="button" className="primary-button" onClick={onAdd}>Add your first session</button>}
+          {data.sampleBlock === null && <button type="button" className="text-button" onClick={data.onLoadSample}
+            aria-describedby="sample-description">Try sample data</button>}
+        </section>
+      )}
       <section className="goal-card" aria-labelledby="week-title">
         <svg className="week-art" viewBox="0 0 220 138" fill="none" aria-hidden="true">
           <circle cx="128" cy="68" r="61" fill="#51527B" />
@@ -249,7 +275,7 @@ export function Dashboard({ verifiedExams, revisionDays, streak: override, sessi
         </svg>
         <div className="section-head">
           <div>
-            <h2 id="week-title">Your week</h2>
+            <h2 id="week-title" tabIndex={-1}>Your week</h2>
             <p className="muted">{fmt.range(dates[0]!, today)} · Last 7 days</p>
           </div>
           <button type="button" className="text-button" onClick={onEditGoal}>Edit goal</button>
@@ -265,50 +291,35 @@ export function Dashboard({ verifiedExams, revisionDays, streak: override, sessi
         >
           <div className="progress-fill" style={{ width: `${progress.fill}%` }} />
         </div>
-        <p className={feedback.reached ? 'goal-status reached' : 'goal-status'}>{feedback.reached && <Check />}{feedback.text}</p>
+        {sessions.length > 0 && !studied && <p className="goal-status">
+          {futureOnly ? 'Future sessions appear in History and do not count toward this week.'
+            : 'No sessions in the last 7 days. Earlier sessions remain in History.'}
+        </p>}
+        {sessions.length > 0 && !studied && onAdd && <button type="button" className="text-button" onClick={onAdd}>Start this week’s first session</button>}
+        {studied > 0 && <p className={feedback.reached ? 'goal-status reached' : 'goal-status'}>{feedback.reached && <Check />}{feedback.reached ? feedback.text : fmt.total(goalMinutes - studied) + ' remaining'}</p>}
       </section>
 
-      <div className={due[0] && due[0].subject === lowest[0]?.subject ? 'revision paired' : 'revision'}>
+      {lowest[0] && <div className={due[0] && due[0].subject === lowest[0]?.subject ? 'revision paired' : 'revision'}>
         <section aria-labelledby="weakest-title">
           <h2 id="weakest-title">Weakest subject</h2>
-          {lowest[0] ? (
-            <>
-              <p className="weakest">
-                <strong className="subject">{lowest[0].subject}</strong>
-                <span className="muted">Lowest confidence · {partialSessionRecovery ? 'Recovered sessions' : 'All time'}</span>
-                <span>{lowest[0].rating}/5 on {fmt.date(lowest[0].date)}</span>
-              </p>
-              {lowest.length > 1 && (
-                <details className="confidence-ties">
-                  <summary>Others with the same low score ({lowest.length - 1})</summary>
-                  <ul>
-                    {lowest.slice(1).map(item => (
-                      <li key={item.subject}>{item.subject} · {item.rating}/5 on {fmt.date(item.date)}</li>
-                    ))}
-                  </ul>
-                </details>
-              )}
-            </>
-          ) : (
-            <p className="weakest">
-              <strong>Insufficient data</strong>
-              <span className="muted">No weakest subject yet.</span>
-            </p>
+          <p className="weakest">
+            <strong className="subject">{lowest[0].subject}</strong>
+            <span className="muted">Lowest confidence · {partialSessionRecovery ? 'Recovered sessions' : 'All time'}</span>
+            <span>{lowest[0].rating}/5 on {fmt.date(lowest[0].date)}</span>
+          </p>
+          {lowest.length > 1 && (
+            <details className="confidence-ties">
+              <summary>Others with the same low score ({lowest.length - 1})</summary>
+              <ul>
+                {lowest.slice(1).map(item => (
+                  <li key={item.subject}>{item.subject} · {item.rating}/5 on {fmt.date(item.date)}</li>
+                ))}
+              </ul>
+            </details>
           )}
         </section>
-
-        {revisionDays !== null && <section aria-labelledby="revise-title">
+        {due[0] && <section aria-labelledby="revise-title">
           <h2 id="revise-title" tabIndex={-1}>Time to revise</h2>
-          {due.length === 0 ? (
-            <>
-              <p className="revise-empty">{sessions.length === 0 ? 'Your first session' : 'No revision due'}</p>
-              <p className="muted">{futureOnly ? 'No sessions dated today or earlier.'
-                : sessions.length === 0 ? 'Log a session to start tracking subjects.'
-                : revisionDays && revisionDays !== 3 ? 'All logged subjects are within your revision interval.'
-                : 'Every logged subject was studied in the last two days or today.'}</p>
-            </>
-          ) : (
-            <>
               <p className="focus">{dueSentence(due[0]!)}</p>
               <p className="muted">Longest gap first. Last logged on <time dateTime={due[0]!.date}>{fmt.longDate(due[0]!.date)}</time>.</p>
               {matching && <p id="revision-exam">Matching exam: {matching.name} on <time dateTime={matching.examDate}>{fmt.longDate(matching.examDate)}</time>.
@@ -326,10 +337,8 @@ export function Dashboard({ verifiedExams, revisionDays, streak: override, sessi
                   {due.slice(1).map(item => <li key={item.key}>{dueSentence(item)}</li>)}
                 </ul>
               )}
-            </>
-          )}
         </section>}
-      </div>
+      </div>}
 
       {upcoming && (
         <section className="next-exam" aria-labelledby="next-exam-title">
@@ -362,23 +371,17 @@ export function Dashboard({ verifiedExams, revisionDays, streak: override, sessi
         </section>
       )}
 
-      <section aria-labelledby="subjects-title">
-        <h2 id="subjects-title" className="section-head">
-          Study time by subject <span className="muted">Last 7 days</span>
-        </h2>
-        {rows.length === 0 ? (
-          <p>{futureOnly ? 'Future sessions appear in History and do not count toward this week.'
-            : sessions.length === 0 ? 'Log your first session to see how your time adds up.'
-            : 'No sessions in the last 7 days. Earlier sessions remain in History.'}</p>
-        ) : (
-          rows.map(row => <SubjectRow key={row.subject} row={row} dates={dates} widest={widest} fmt={fmt} />)
-        )}
-      </section>
+      {rows.length > 0 && (
+        <section aria-labelledby="subjects-title">
+          <h2 id="subjects-title" className="section-head">
+            By subject <span className="muted">Last 7 days</span>
+          </h2>
+          {rows.map(row => <SubjectRow key={row.subject} row={row} dates={dates} widest={widest} fmt={fmt} />)}
+        </section>
+      )}
 
-      {comparison && <>
-        <PeriodComparisonCard formats={formats} comparison={compareStudyPeriods(comparison, today)} />
-        <DailyStudyActivity formats={formats} source={comparison} today={today} />
-      </>}
+      {periods && (periods.kind !== 'ready' || periods.change) && <PeriodComparisonCard formats={formats} comparison={periods} />}
+      {comparison && (hasActivity || comparison.kind === 'unavailable') && <DailyStudyActivity formats={formats} source={comparison} today={today} />}
       <DataControls {...data} exportSessions={csvReadable ? sessions : null} csvGuard={csvGuard} showRescue={partialSessionRecovery || !csvReadable || comparison?.kind === 'unavailable'} />
     </div>
   );

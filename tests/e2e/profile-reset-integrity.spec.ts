@@ -30,7 +30,7 @@ async function setLayout(page: Page, layout: 'Compact' | 'Standard') {
 
 async function restoreWorkspace(page: Page, path: string) {
   await setLayout(page, 'Compact');
-  await page.getByRole('region', { name: 'Your data' }).getByRole('button', { name: 'Back up', exact: true }).click();
+  await page.getByRole('region', { name: 'Manage data' }).getByRole('button', { name: 'Back up', exact: true }).click();
   const summary = page.getByRole('region', { name: 'Back up this device' });
   const [download] = await Promise.all([
     page.waitForEvent('download'),

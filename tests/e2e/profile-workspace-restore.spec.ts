@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, followTab, test } from './fixtures';
 import { selectSample } from './profileCrashFixture';
 
-const dataPanel = (page: import('@playwright/test').Page) => page.getByRole('region', { name: 'Your data' });
+const dataPanel = (page: import('@playwright/test').Page) => page.getByRole('region', { name: 'Manage data' });
 const restoreRegion = (page: import('@playwright/test').Page) => page.getByRole('region', { name: 'Restore a Tally backup' });
 
 async function openTool(page: import('@playwright/test').Page, name: string) {

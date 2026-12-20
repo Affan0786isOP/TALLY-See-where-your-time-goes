@@ -1,3 +1,4 @@
+import { openData } from './openData';
 import type { Page } from '@playwright/test';
 import { historyH, sampleS } from '../fixtures/history';
 import { overnight } from '../fixtures/reminders';
@@ -18,7 +19,7 @@ test('F6-06/07/08: changing study dates recomputes the latest practice and delet
   const recent = { ...sampleS[0]!, subject: 'Science', topic: 'Light' };
   await start(page, [recent, sampleS[2]!]);
   const reminders = page.getByRole('region', { name: 'Time to revise' });
-  await expect(reminders).not.toContainText(scienceDue);
+  await expect(reminders).toHaveCount(0);
   for (const date of ['2026-12-12', '2026-12-16']) {
     await followTab(page, 'History');
     await page.getByRole('button', { name: /^Edit Science.*Light/ }).click();
@@ -27,7 +28,7 @@ test('F6-06/07/08: changing study dates recomputes the latest practice and delet
     await form.getByRole('button', { name: 'Save changes' }).click();
     await followTab(page, 'Dashboard');
     if (date === '2026-12-12') await expect(reminders).toContainText(scienceDue);
-    else await expect(reminders).toContainText('No revision due');
+    else await expect(reminders).toHaveCount(0);
   }
   for (const topic of ['Light', 'Motion']) {
     await followTab(page, 'History');
@@ -37,8 +38,8 @@ test('F6-06/07/08: changing study dates recomputes the latest practice and delet
     await followTab(page, 'Dashboard');
     if (topic === 'Light') await expect(reminders).toContainText(scienceDue);
   }
-  await expect(reminders).not.toContainText('Science');
-  await expect(page.getByRole('region', { name: 'Weakest subject' })).toContainText('Insufficient data');
+  await expect(reminders).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Weakest subject' })).toHaveCount(0);
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
 });
 
@@ -64,7 +65,7 @@ test('DT-05: resume updates both the week and all revision gaps without writing 
   // Jump over midnight without running the pending timer, as in a suspended tab.
   await page.clock.setFixedTime(new Date('2026-12-17T00:01:00+05:30'));
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  await expect(main).toContainText("You're 9 hours short of this week's target.");
+  await expect(main).toContainText("9 h remaining");
   await expect(main).toContainText(/Maths for 7 days[\s\S]*Science[\s\S]*3 days/);
   await expect(main.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '60');
   await expect(main).not.toContainText('Weekly goal reached!');
@@ -104,6 +105,7 @@ test('revision feedback and CSV download announce only their own changes', async
   });
 
   const requested = page.waitForEvent('download');
+  await openData(page);
   await main.getByRole('button', { name: /^Export all .* as CSV$/ }).click();
   await requested;
   await expect(csv).toHaveText(/^CSV download requested: tally-sessions-all-.*[.]csv$/);
@@ -166,7 +168,7 @@ test('5.8: a goal draft leaves revision and progress intact, and completion keep
   const editor = page.getByRole('dialog', { name: 'Edit weekly goal' });
   await editor.getByLabel('Hours').fill('2');
   await expect(editor).toContainText('150%');
-  await expect(main).toContainText("You're 7 hours short of this week's target.");
+  await expect(main).toContainText("7 h remaining");
   await expect(main).toContainText(scienceDue);
   expect(await raw(page)).toBe(saved);
   await editor.getByRole('button', { name: 'Save goal' }).click();
@@ -205,7 +207,7 @@ test('F6-10 / ST-05: an invalid date and a failed retry both preserve the saved 
   await expect(form.getByRole('alert')).toBeVisible();
   await expect(form.getByLabel('Subject')).toHaveValue('Science');
   await expect(main).toContainText(scienceDue);
-  await expect(main).toContainText("You're 7 hours short of this week's target.");
+  await expect(main).toContainText("7 h remaining");
   expect(await raw(page)).toBe(saved);
 });
 

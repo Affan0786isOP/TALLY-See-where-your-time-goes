@@ -35,3 +35,45 @@
     gap: 0;
   }
 }
+.data-controls > details > summary, .period-comparison__note summary {
+  cursor: pointer;
+  padding-block: 10px;
+  min-height: 44px;
+  font-weight: 650;
+}
+.data-controls > details > summary h2 { display: inline; font-size: 1rem; }
+.data-controls:has(> details) { padding-top: 0; border-top-width: 1px; }
+.dashboard .first-study {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(16px, 2vw, 28px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  text-align: center;
+}
+.first-study svg { width: 100px; height: auto; margin-bottom: 12px; }
+.first-study p { color: var(--color-secondary); margin: 6px 0 18px; }
+.first-study .text-button { margin-top: 4px; }
+.first-study button { max-width: 100%; white-space: normal; }
+.dashboard .goal-card > button { margin-top: 8px; }
+@media (min-width: 768px) {
+  .dashboard:has(.first-study) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 0 20px;
+  }
+  .first-study { grid-row: 1; }
+  .first-study + .goal-card { display: flex; flex-direction: column; justify-content: center; }
+  .first-study + .goal-card .week-art { display: none; }
+  .first-study + .goal-card .goal-total { margin-right: 0; }
+  .dashboard:not(:has(#subjects-title)) > .streak { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dashboard > :is(.first-study, .revision, .streak, .period-comparison, [aria-labelledby="subjects-title"]) {
+    animation: dashboard-enter 180ms ease-out;
+  }
+  @keyframes dashboard-enter { from { opacity: .55; } }
+}

@@ -4,7 +4,7 @@ test.use({ timezoneId: 'Asia/Kolkata' });
 const key = 'tally.data';
 const backup = 'tally.recovery';
 const noon = new Date('2026-12-19T12:00:00+05:30');
-const card = (p: Page) => p.getByRole('region', { name: 'Study time comparison' });
+const card = (p: Page) => p.getByRole('region', { name: 'Weekly comparison' });
 const totals = (p: Page) => card(p).locator('.period-comparison__total');
 const bars = (p: Page) => card(p).locator('.period-comparison__bar');
 const raw = (p: Page) => p.evaluate(([k, b]) => [localStorage.getItem(k), localStorage.getItem(b)], [key, backup] as const);
@@ -51,21 +51,13 @@ async function unavailable(page: Page) {
 test('verified empty windows and same-looking saved sessions are handled without guessing provenance', async ({ page }) => {
   await page.clock.setFixedTime(noon);
   await page.goto('/#/dashboard');
-  await expect(card(page)).toContainText('Saved sessions for this site in this browser profile');
-  await expect(totals(page)).toHaveText([/no saved sessions/i, /no saved sessions/i]);
-  expect(await dates(page)).toEqual(['2026-12-13', '2026-12-19', '2026-12-06', '2026-12-12']);
+  await expect(card(page)).toHaveCount(0);
   expect(await raw(page)).toEqual([null, null]);
-  const headings = await page.locator('main h2').allTextContents();
-  const position = (pattern: RegExp) => headings.findIndex(text => pattern.test(text));
-  expect(position(/study time by subject/i)).toBeGreaterThanOrEqual(0);
-  expect(position(/study time comparison/i)).toBeGreaterThan(position(/study time by subject/i));
-  expect(position(/your data/i)).toBeGreaterThan(position(/study time comparison/i));
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await expect(card(page).locator('a[href],button,input,select,textarea,[tabindex],[aria-live]')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Load sample data' }).click();
-  await expect(totals(page)).toHaveText([/^3\s*h$/i, /no saved sessions/i]);
+  await page.getByRole('button', { name: 'Try sample data' }).click();
+  await expect(card(page)).toHaveCount(0);
   await add(page);
-  await expect(totals(page)).toHaveText([/^4\s*h$/i, /no saved sessions/i]);
+  await expect(card(page)).toHaveCount(0);
   await expect(bars(page)).toHaveCount(0);
   const before = await raw(page);
   const sessions = JSON.parse(before[0]!).sessions as ReturnType<typeof row>[];
@@ -74,7 +66,7 @@ test('verified empty windows and same-looking saved sessions are handled without
   expect(matches).toHaveLength(2);
   expect(new Set(matches.map(s => s.id)).size).toBe(2);
   await page.reload();
-  await expect(totals(page)).toHaveText([/^4\s*h$/i, /no saved sessions/i]);
+  await expect(card(page)).toHaveCount(0);
   expect(await raw(page)).toEqual(before);
 });
 
@@ -95,8 +87,8 @@ for (const denied of [false, true]) {
 test('ordinary peer save suppresses stale comparison until reload', async ({ page, context }) => {
   await page.clock.setFixedTime(noon);
   await page.goto('/#/dashboard');
-  await page.getByRole('button', { name: 'Load sample data' }).click();
-  await expect(totals(page)).toHaveText([/^3\s*h$/i, /no saved sessions/i]);
+  await page.getByRole('button', { name: 'Try sample data' }).click();
+  await expect(card(page)).toHaveCount(0);
   const peer = await context.newPage();
   await peer.clock.setFixedTime(noon);
   await peer.goto('/#/dashboard');
@@ -116,11 +108,12 @@ test('local midnight rolls both windows without writing', async ({ page }) => {
   await seed(page, encoded);
   await page.clock.install({ time: new Date('2026-12-19T23:55:00+05:30') });
   await page.goto('/#/dashboard');
+  expect(await dates(page)).toEqual(['2026-12-13', '2026-12-19', '2026-12-06', '2026-12-12']);
   await expect(totals(page)).toHaveText([/^1\s*h$/i, /^30\s*min$/i]);
   await expect(bars(page)).toHaveCount(2);
   await page.clock.fastForward(6 * 60_000);
-  await expect.poll(() => dates(page)).toEqual(['2026-12-14', '2026-12-20', '2026-12-07', '2026-12-13']);
-  await expect(totals(page)).toHaveText([/^1\s*h$/i, /no saved sessions/i]);
+  await expect(page.getByRole('region', { name: 'Your week' })).toContainText('14–20 Dec 2026');
+  await expect(card(page)).toHaveCount(0);
   await expect(bars(page)).toHaveCount(0);
   expect(await raw(page)).toEqual([encoded, null]);
 });
@@ -128,8 +121,8 @@ test('local midnight rolls both windows without writing', async ({ page }) => {
 test('a failed same-tab save rechecks access instead of leaving verified totals visible', async ({ page }) => {
   await page.clock.setFixedTime(noon);
   await page.goto('/#/dashboard');
-  await page.getByRole('button', { name: 'Load sample data' }).click();
-  await expect(totals(page)).toHaveText([/^3\s*h$/i, /no saved sessions/i]);
+  await page.getByRole('button', { name: 'Try sample data' }).click();
+  await expect(card(page)).toHaveCount(0);
   const stored = await raw(page);
   await page.getByRole('button', { name: 'Add session', exact: true }).first().click();
   const dialog = page.getByRole('dialog', { name: 'Add session' });
@@ -151,7 +144,7 @@ test('a failed same-tab save rechecks access instead of leaving verified totals 
   await expect(comparison.locator('.period-comparison__total')).toHaveText(['Records unavailable', 'Records unavailable']);
   await page.reload();
   expect(await raw(page)).toEqual(stored);
-  await expect(totals(page)).toHaveText([/^3\s*h$/i, /no saved sessions/i]);
+  await expect(card(page)).toHaveCount(0);
 });
 
 const daily = (p: Page) => p.getByRole('region', { name: 'Daily study activity' });
@@ -161,14 +154,13 @@ const dailyDate = (p: Page, date: string) => daily(p).locator('li').filter({ has
 test('daily activity opens by keyboard, maps verified dates, and redraws only after a successful save', async ({ page }) => {
   await page.clock.setFixedTime(noon);
   await page.goto('/#/dashboard');
+  await expect(daily(page)).toHaveCount(0);
+  expect(await raw(page)).toEqual([null, null]);
+  await page.getByRole('button', { name: 'Try sample data' }).click();
   const trigger = daily(page).locator('summary');
   await trigger.focus();
   await page.keyboard.press('Enter');
   await expect(trigger).toBeFocused();
-  await expect(daily(page)).toContainText('No saved sessions in these 14 days');
-  await expect(dailyCells(page)).toHaveCount(0);
-  expect(await raw(page)).toEqual([null, null]);
-  await page.getByRole('button', { name: 'Load sample data' }).click();
   await expect(dailyCells(page)).toHaveCount(14);
   await expect(dailyDate(page, '2026-12-19')).toContainText('1 h');
   await expect(dailyDate(page, '2026-12-06')).toContainText('No logs');
@@ -188,7 +180,7 @@ test('daily activity opens by keyboard, maps verified dates, and redraws only af
 test('visible activity clears when an ordinary peer save invalidates the snapshot', async ({ page, context }) => {
   await page.clock.setFixedTime(noon);
   await page.goto('/#/dashboard');
-  await page.getByRole('button', { name: 'Load sample data' }).click();
+  await page.getByRole('button', { name: 'Try sample data' }).click();
   await daily(page).locator('summary').click();
   await expect(dailyCells(page)).toHaveCount(14);
   const peer = await context.newPage();

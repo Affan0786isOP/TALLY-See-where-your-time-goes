@@ -16,7 +16,7 @@ for (const scenario of ['near quota', 'estimate rejected'] as const) {
     }, scenario === 'estimate rejected');
 
     const legacy = await selectSample(page);
-    const data = page.getByRole('region', { name: 'Your data' });
+    const data = page.getByRole('region', { name: 'Manage data' });
     await data.getByRole('button', { name: 'Back up', exact: true }).click();
     const summary = page.getByRole('region', { name: 'Back up this device' });
     const downloading = page.waitForEvent('download');

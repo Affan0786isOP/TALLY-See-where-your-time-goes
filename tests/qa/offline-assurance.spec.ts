@@ -34,7 +34,7 @@ const bytes = (page: Page) => page.evaluate(() => [
 ]);
 const dashboard = (page: Page) => page.getByRole('heading', { name: 'Dashboard', exact: true });
 const history = (page: Page) => page.getByRole('heading', { name: 'History', exact: true });
-const dataPanel = (page: Page) => page.getByRole('region', { name: 'Your data' });
+const dataPanel = (page: Page) => page.getByRole('region', { name: 'Manage data' });
 
 // Exact one-release filenames, not a wildcard URL bypass; API requests to any
 // static URL also fail because resource kind, method, query and body are checked.

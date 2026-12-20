@@ -15,7 +15,7 @@ test('DP-36 only the first confirmed JSON backup requests persistence, never CSV
     } });
   });
   const requests = () => page.evaluate(() => (window as Window & { persistRequests?: number }).persistRequests);
-  const data = page.getByRole('region', { name: 'Your data' });
+  const data = page.getByRole('region', { name: 'Manage data' });
   const backUp = data.getByRole('button', { name: 'Back up', exact: true });
   const summary = page.getByRole('region', { name: 'Back up this device' });
 

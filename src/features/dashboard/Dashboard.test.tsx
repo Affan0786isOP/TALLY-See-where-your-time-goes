@@ -13,7 +13,7 @@ const DATA: DataProps = {
 const show = (sessions: Session[], goalMinutes = 600, extra: { unavailable?: boolean; onEditGoal?: () => void; data?: Partial<DataProps> } = {}) =>
   render(<Dashboard sessions={sessions} goalMinutes={goalMinutes} today={TODAY} unavailable={extra.unavailable ?? false} onEditGoal={extra.onEditGoal ?? (() => {})} data={{ ...DATA, ...extra.data }} />);
 
-const summaries = () => within(screen.getByRole('region', { name: /Study time by subject/ }))
+const summaries = () => within(screen.getByRole('region', { name: /By subject/ }))
   .getAllByText((_, el) => el?.tagName === 'SUMMARY').map((el) => el.textContent);
 const session = (over: Partial<Session>): Session => ({
   id: crypto.randomUUID(), studyDate: TODAY, createdAt: 1, subject: 'Maths', minutes: 30, confidence: 3, ...over,
@@ -42,7 +42,7 @@ describe('Dashboard goal progress (4.1 A, 5.7)', () => {
     expect(screen.getByText('3 h')).toBeInTheDocument();
     expect(screen.getByText('of 10 h')).toBeInTheDocument();
     expect(screen.getByText('30%')).toBeInTheDocument();
-    expect(screen.getByText("You're 7 hours short of this week's target.")).toBeInTheDocument();
+    expect(screen.getByText("7 h remaining")).toBeInTheDocument();
   });
 
   it('exposes one accessible progressbar whose value is capped at the goal', () => {
@@ -57,7 +57,7 @@ describe('Dashboard goal progress (4.1 A, 5.7)', () => {
   it('floors 599 of 600 minutes to 99% and says 1 minute short (F5-15)', () => {
     show([session({ minutes: 599 })]);
     expect(screen.getByText('99%')).toBeInTheDocument();
-    expect(screen.getByText("You're 1 minute short of this week's target.")).toBeInTheDocument();
+    expect(screen.getByText("1 min remaining")).toBeInTheDocument();
   });
 
   it('replaces the shortfall with Weekly goal reached! at exact completion', () => {
@@ -104,19 +104,19 @@ describe('Dashboard goal progress (4.1 A, 5.7)', () => {
 });
 
 describe('Dashboard empty and failure states', () => {
-  it('first visit: 0 h of 10 h, 0%, 10 h short and the invitation, with no invented cue', () => {
+  it('first visit: 0 h of 10 h, 0% and the invitation, with no invented cue', () => {
     show([]);
     expect(screen.getByText('0 h')).toBeInTheDocument();
     expect(screen.getByText('of 10 h')).toBeInTheDocument();
     expect(screen.getByText('0%')).toBeInTheDocument();
-    expect(screen.getByText("You're 10 hours short of this week's target.")).toBeInTheDocument();
-    expect(screen.getByText('Log your first session to see how your time adds up.')).toBeInTheDocument();
-    expect(screen.getByText('Insufficient data')).toBeInTheDocument();
+    expect(screen.queryByText(/remaining|short of/)).toBeNull();
+    expect(screen.getByText('Log your first session to see your progress.')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Weakest subject' })).toBeNull();
     expect(screen.queryByText(/Lowest confidence/)).toBeNull();
-    expect(screen.queryByText(/haven't studied/)).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Time to revise' })).toBeNull();
     // Stage 9: the sample is only offered; nothing is loaded without the button.
     expect(screen.getByRole('button', { name: 'Load sample data' })).toBeEnabled();
-    expect(screen.queryAllByRole('group')).toHaveLength(0);
+    expect(screen.getByText('Manage data').closest('details')).not.toHaveAttribute('open');
   });
 
   it('distinguishes no recent sessions from no records and keeps the all-time weakest subject', () => {
@@ -139,7 +139,7 @@ describe('Dashboard empty and failure states', () => {
 describe('Time by subject (4.7 A+B)', () => {
   it('ranks by minutes then name and shows every duration as text', () => {
     show(dashboardExample);
-    expect(screen.getByRole('heading', { name: 'Study time by subject Last 7 days' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'By subject Last 7 days' })).toBeInTheDocument();
     expect(summaries()).toEqual(['Maths1 h 30 min', 'English1 h', 'Science30 min']);
   });
 
@@ -232,9 +232,8 @@ describe('Revision reminders (4.8 A+B, 5.6)', () => {
 
   it('F6-01: Science studied two days ago has no reminder', () => {
     show([session({ subject: 'Science', studyDate: '2026-12-14' })]);
-    expect(screen.queryByText(/haven't studied/)).toBeNull();
-    expect(within(reminders()).getByText('No revision due')).toBeInTheDocument();
-    expect(within(reminders()).getByText('Every logged subject was studied in the last two days or today.')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Time to revise' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Time to revise' })).toBeNull();
   });
 
   it('F6-02: Science three days ago is due, as one highlighted reminder', () => {
@@ -244,14 +243,13 @@ describe('Revision reminders (4.8 A+B, 5.6)', () => {
 
   it('F6-04: a Science session today clears the reminder even beside an older one', () => {
     show([session({ subject: 'Science', studyDate: '2026-12-13' }), session({ subject: 'Science', studyDate: TODAY })]);
-    expect(screen.queryByText(/haven't studied/)).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Time to revise' })).toBeNull();
   });
 
   it('first visit: invites the first session and invents no inactivity (F6, UX-19)', () => {
     show([]);
-    expect(within(reminders()).getByText('Your first session')).toBeInTheDocument();
-    expect(within(reminders()).getByText('Log a session to start tracking subjects.')).toBeInTheDocument();
-    expect(screen.queryByText(/haven't studied/)).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Time to revise' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Time to revise' })).toBeNull();
   });
 
   it('reminders are independent of the weekly window: a 1 Dec session is due', () => {
@@ -283,7 +281,7 @@ describe('Revision reminders (4.8 A+B, 5.6)', () => {
 
   it('does not describe future-only history as recent study or a first visit', () => {
     show([session({ studyDate: '2026-12-17' })]);
-    expect(reminders()).toHaveTextContent('No sessions dated today or earlier.');
+    expect(screen.getByText(/Future sessions appear in History/)).toBeVisible();
     expect(screen.queryByText(/Earlier sessions remain|Your first session/i)).toBeNull();
   });
 
@@ -354,9 +352,9 @@ describe('Sample data and reset controls (SD2)', () => {
   it('offers an enabled sample button that says the sample is fictional', async () => {
     const onLoadSample = vi.fn();
     show([], 600, { data: { onLoadSample } });
-    const region = screen.getByRole('region', { name: 'Your data' });
+    const region = screen.getByRole('region', { name: 'Manage data' });
     expect(within(region).getByText(/fictional/)).toBeInTheDocument();
-    expect(within(region).getByRole('button', { name: 'Export all 0 sessions as CSV' })).toBeDisabled();
+    expect(within(region).queryByRole('button', { name: /Export all/ })).toBeNull();
     await userEvent.click(within(region).getByRole('button', { name: 'Load sample data' }));
     expect(onLoadSample).toHaveBeenCalledTimes(1);
   });
@@ -412,19 +410,19 @@ describe('Dashboard exact 1.5 scenarios (F5-03..09, F5-16..20, F5-25, F5-32)', (
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '30');
   });
 
-  it('F5-05: a fresh start shows the empty chart, 0 min, a 10 h goal, 0% and 10 hours short', () => {
+  it('F5-05: a fresh start shows a 10 h goal and 0% without deficit copy', () => {
     show([]);
-    expect(screen.getByText('Log your first session to see how your time adds up.')).toBeInTheDocument();
+    expect(screen.getByText('Log your first session to see your progress.')).toBeInTheDocument();
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '0% · 0 min of 10 h');
     expect(screen.getByText('of 10 h')).toBeInTheDocument();
     expect(screen.getByText('0%')).toBeInTheDocument();
-    expect(screen.getByText("You're 10 hours short of this week's target.")).toBeInTheDocument();
+    expect(screen.queryByText(/remaining|short of/)).toBeNull();
   });
 
   it.each([
-    ['F5-06', 180, 600, '30%', '30%', "You're 7 hours short of this week's target."],
-    ['F5-07', 450, 600, '75%', '75%', "You're 2 h 30 min short of this week's target."],
-    ['F5-25', 200, 600, '33%', '33.333333333333336%', "You're 6 h 40 min short of this week's target."],
+    ['F5-06', 180, 600, '30%', '30%', "7 h remaining"],
+    ['F5-07', 450, 600, '75%', '75%', "2 h 30 min remaining"],
+    ['F5-25', 200, 600, '33%', '33.333333333333336%', "6 h 40 min remaining"],
     ['F5-08', 600, 600, '100%', '100%', 'Weekly goal reached!'],
     ['F5-09', 720, 600, '120%', '100%', 'Weekly goal reached! 2 hours over'],
   ])('%s: %i of %i minutes shows %s, bar %s and its message', (_id, minutes, goal, percent, width, text) => {

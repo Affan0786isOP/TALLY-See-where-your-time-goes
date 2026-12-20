@@ -42,7 +42,7 @@ const test = base.extend<{ openProfile: () => Promise<Page> }>({
 });
 
 const button = (page: Page | Locator, name: string) => page.getByRole('button', { name, exact: true });
-const dataPanel = (page: Page) => page.getByRole('region', { name: 'Your data' });
+const dataPanel = (page: Page) => page.getByRole('region', { name: 'Manage data' });
 const restoreRegion = (page: Page) => page.getByRole('region', { name: 'Restore a Tally backup' });
 const undoButton = (page: Page) => dataPanel(page).getByRole('button', { name: 'Undo last restore', exact: true });
 const legacyData = (page: Page) => page.evaluate(() => localStorage.getItem('tally.data'));

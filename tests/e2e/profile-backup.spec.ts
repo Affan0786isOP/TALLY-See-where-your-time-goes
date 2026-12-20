@@ -4,7 +4,7 @@ import { expect, followTab, test } from './fixtures';
 import { selectSample } from './profileCrashFixture';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
-const dataPanel = (page: Page) => page.getByRole('region', { name: 'Your data' });
+const dataPanel = (page: Page) => page.getByRole('region', { name: 'Manage data' });
 const summaryRegion = (page: Page) => page.getByRole('region', { name: 'Back up this device' });
 const legacyData = (page: Page) => page.evaluate(() => localStorage.getItem('tally.data'));
 

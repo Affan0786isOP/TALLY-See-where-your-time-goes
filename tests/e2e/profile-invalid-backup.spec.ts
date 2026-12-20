@@ -19,7 +19,7 @@ function readProfile(page: Page) {
 
 test('DP-24 duplicate IDs and daily overflow identify rows without exposing session details or writing records', async ({ page }) => {
   const raw = await selectSample(page);
-  const data = page.getByRole('region', { name: 'Your data' });
+  const data = page.getByRole('region', { name: 'Manage data' });
   await data.getByRole('button', { name: 'Back up', exact: true }).click();
   const summary = page.getByRole('region', { name: 'Back up this device' });
   const downloading = page.waitForEvent('download');

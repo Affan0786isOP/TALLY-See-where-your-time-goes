@@ -23,7 +23,7 @@ async function currentRow(page: Page) {
 
 test('DP-18: restore sets the writer floor, rejects a stale reset and clears the floor on Undo', async ({ page, problems }) => {
   const sample = JSON.parse((await selectSample(page))!);
-  await page.getByRole('region', { name: 'Your data' }).getByRole('button', { name: 'Back up', exact: true }).click();
+  await page.getByRole('region', { name: 'Manage data' }).getByRole('button', { name: 'Back up', exact: true }).click();
   const summary = page.getByRole('region', { name: 'Back up this device' });
   const downloading = page.waitForEvent('download');
   await summary.getByRole('button', { name: 'Download', exact: true }).click();

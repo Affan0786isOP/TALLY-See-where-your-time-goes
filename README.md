@@ -1,8 +1,8 @@
 # TALLY · See where your time goes
 
-**IAIB 2026 · StudySprint — Smart Study Planner**
+**StudySprint · Smart Study Planner · IAIB 2026 · PS03**
 
-Log a study session, see where the last seven days went and decide what to revise next. TALLY keeps records in your browser and works without an account.
+TALLY helps students decide what to study next. Log a session with a confidence rating, compare time across subjects and see which subjects need another visit. No account required.
 
 [Run locally](#run-locally) · [Judge quick demo](#judge-quick-demo) · [Competition walkthrough](docs/submission/competition-demo.md) · [Screenshots](docs/assets/screenshots/README.md) · [Tools and libraries](#assets-and-tools)
 
@@ -31,13 +31,13 @@ For the full walkthrough, see the [competition demo](docs/submission/competition
 
 ### Explore the separate profile
 
-On Dashboard, open **Your data → Local profiles → Review local copy → Create separate copy → Use separate profile**. This copies the fictional records into a separate browser database. Changes stay in the profile you select. Use **Local profiles → Return to original profile** to switch back.
+On Dashboard, open **Manage data → Local profiles → Review local copy → Create separate copy → Use separate profile**. This copies the fictional records into a separate browser database. Changes stay in the profile you select. Use **Local profiles → Return to original profile** to switch back.
 
 - In **Focus**, start a one-minute countdown. When it finishes, choose **Review**, enter a subject and confidence, then choose **Review changes → Save to History** to count the time.
 - Open **Study tools** for reports, **Study plan**, **Personal progress** and **Preferences**. Try a subject goal or change the layout to Compact. **Reset appearance** keeps the other choices and study records.
-- Under **Your data**, choose **Back up → Download** to keep a private JSON file. Use **Restore a Tally backup** to preview replacement. Read the [backup and Undo limits](#back-up-the-separate-profile) before confirming.
+- Under **Manage data**, choose **Back up → Download** to keep a private JSON file. Use **Restore a Tally backup** to preview replacement. Read the [backup and Undo limits](#back-up-the-separate-profile) before confirming.
 
-## Explore the project
+The new session clears the reminder because **revision depends on recency**. Science still appears under **Weakest subject** because TALLY keeps the lowest confidence rating across the full history. That rating is a student's self-assessment, not a measure of mastery.
 
 | For | Start here |
 | --- | --- |
@@ -50,9 +50,9 @@ On Dashboard, open **Your data → Local profiles → Review local copy → Crea
 <details>
 <summary>Earlier versions and public page navigation</summary>
 
-## Home and About in v1.2.1
+## What this version includes
 
-A first visit opens Home. **How it works** follows a fictional week through one more Science session. About shows why Sunday’s session clears the reminder, how it takes the weekly total from 30% to 35% and where your records stay. **Open TALLY** takes you to Dashboard. Neither public page loads samples into your records.
+This branch previews **v1.4.0** (unreleased). The prepared demo video shows **v1.2.1**. To reproduce the version in this repository, run it locally. The hosted version can change independently.
 
 A visit to the bare address opens Dashboard when this browser has saved sessions or exams. Use `/#/home` or `/#/about` to visit the public pages directly. The study routes remain `/#/dashboard`, `/#/history` and `/#/study-tools`. The header switches to a menu on narrow screens.
 
@@ -77,7 +77,7 @@ The v1.3.0 Dashboard added two seven-day periods, daily totals, CSV export and a
 
 ## Export study sessions
 
-On Dashboard, **Your data** exports all saved sessions. In History, the export follows the displayed search and filters. If Tally detects that another tab changed the sessions, reload before exporting. A CSV is a readable spreadsheet copy. Anyone you share it with can read the subjects and topics. Use JSON for a restorable backup. See the [spreadsheet import guide](docs/csv-import.md).
+On Dashboard, **Manage data** exports all saved sessions. In History, the export follows the displayed search and filters. If Tally detects that another tab changed the sessions, reload before exporting. A CSV is a readable spreadsheet copy. Anyone you share it with can read the subjects and topics. Use JSON for a restorable backup. See the [spreadsheet import guide](docs/csv-import.md).
 
 ## How Tally calculates progress
 
@@ -90,7 +90,7 @@ On Dashboard, **Your data** exports all saved sessions. In History, the export f
 | Streak | Count distinct consecutive study dates ending today or yesterday. Longest streak includes earlier runs. |
 | Exams | Show the earliest upcoming exam, including today. A countdown changes with the local date. Exams add no study minutes. |
 
-History filters only affect the displayed list. Session entry validates dates, whole minutes, confidence and a maximum of 1,440 minutes per day. Tally follows your device theme until you choose light or dark mode, then remembers your choice on this device.
+History filters affect the list and its CSV export. Dashboard totals always use the full set of eligible records. Session entry validates dates, whole minutes, confidence and a maximum of 1,440 minutes per day. Tally follows your device theme until you choose light or dark mode, then remembers your choice on this device.
 
 ## Run locally
 
@@ -122,7 +122,7 @@ Study records stay in this browser on this site. There is no account, cloud back
 
 ### Local profiles · unreleased
 
-Open **Dashboard → Your data → Local profiles** and choose **Review local copy**. Check the sessions, exams, goal and theme, then choose **Create separate copy**. TALLY keeps your original records. The copy lives in IndexedDB on this site and shares the same risk of loss if you clear site storage.
+Open **Dashboard → Manage data → Local profiles** and choose **Review local copy**. Check the sessions, exams, goal and theme, then choose **Create separate copy**. TALLY keeps your original records. The copy lives in IndexedDB on this site and shares the same risk of loss if you clear site storage.
 
 Choose **Use separate profile** to switch after verification. The two profiles change independently. Close or reload other tabs before continuing. To return, open **Local profiles** and choose **Return to original profile**. Changes in the separate profile stay there. A recovery copy, unreadable record or unverified timer can block copying.
 
@@ -132,7 +132,7 @@ If TALLY cannot open a selected profile, use **Try again** or **Check for rescue
 
 ### Back up the separate profile
 
-On Dashboard, open **Your data** and choose **Back up**. Review the counts before choosing **Download**. The JSON file contains private study details, including saved review drafts. Keep it somewhere private. Running and paused timers, unsaved edits, recovery copies and device history stay out of the file. If the profile changes, cancel and reopen the summary. Use **Restore a Tally backup** to check a file, preview what changes and confirm replacement. Finish any running or paused timer first. Keep a backup of the current profile. A second successful restore replaces the prior Undo copy. **Undo last restore** is available until the next edit or seven days. Imported pending reviews stay unconfirmed. New backups link confirmed Focus runs to their History entries. Older backups can lack these links. Check History before saving a retained review. If verification fails, reload and inspect History before retrying.
+On Dashboard, open **Manage data** and choose **Back up**. Review the counts before choosing **Download**. The JSON file contains private study details, including saved review drafts. Keep it somewhere private. Running and paused timers, unsaved edits, recovery copies and device history stay out of the file. If the profile changes, cancel and reopen the summary. Use **Restore a Tally backup** to check a file, preview what changes and confirm replacement. Finish any running or paused timer first. Keep a backup of the current profile. A second successful restore replaces the prior Undo copy. **Undo last restore** is available until the next edit or seven days. Imported pending reviews stay unconfirmed. New backups link confirmed Focus runs to their History entries. Older backups can lack these links. Check History before saving a retained review. If verification fails, reload and inspect History before retrying.
 
 In a separate profile, open **Study tools** to compare weeks or months, check confidence trends, try a goal without saving it, and review 12 weeks of study activity. Use **Study plan** to set subject goals, plan around exams and adjust recurring study or revision dates. Suggestions use logged study and cannot measure readiness.
 
@@ -166,7 +166,9 @@ See the [dependency inventory](docs/submission/dependencies.tsv) for lockfile ve
 
 The production build includes the [MIT licence and copyright notice for React, React DOM and Scheduler](public/THIRD-PARTY-NOTICES.txt). When updating runtime dependencies, compare the package versions and licence texts against the notice before rebuilding.
 
-## Assets and tools
+## Tools and credits
+
+Affan built TALLY as a non-commercial student project with AI assistance in planning, implementation, debugging, testing, review and documentation. ChatGPT prepared this README and checked the two existing captures. The study calculations run locally without an AI service.
 
 The [agent guide](.agent/README.md) lists optional project rules and skill collections. You can run and test Tally without installing an agent.
 
@@ -185,8 +187,17 @@ The [tool ledger](docs/submission/tool-disclosures.md) records who used each too
 
 Newsreader is distributed under the [SIL Open Font License](public/fonts/newsreader-license.txt).
 
+Newsreader comes from Fontsource Variable under the [SIL Open Font License](public/fonts/newsreader-license.txt).
+
 DM Sans — Copyright 2014 The DM Sans Project Authors. The local Tally DM Sans variant is distributed under the [SIL Open Font License 1.1](public/fonts/OFL.txt). It adds a tabular alternative for each digit, reusing the original shapes. The source is the Latin variable WOFF2 from @fontsource-variable/dm-sans 5.3.1 (v17).
 
 The [checked-in WOFF2](public/fonts/dm-sans-latin-wght-normal.woff2) has SHA-256 `0408a77ceaec1866e66d2798938959fa161a840566c110e23fb0450c2deedd70`. Rebuilding can produce a different hash even when the glyphs, spacing and OpenType features match.
 
 To regenerate the font after `npm ci`, use Python with fontTools 4.62.1 and Brotli 1.2.0. Run `python scripts/build-tabular-font.py` to verify the source hash and generate the variant. Run `npm run check:fonts` to check glyph coverage and digit widths, then `npm run build` and `npm run test:e2e -- typography.spec.ts` to verify alignment in the browser.
+
+
+## Project records
+
+[Project brief](docs/IAIB-2026-StudySprint.md) · [Version history](HISTORY.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Roadmap](docs/planning/ROADMAP.md) · [Local test evidence](docs/planning/roadmap-sprint-review.md)
+
+The first twelve versions were reconstructed during repository migration. Their pull request dates reflect that migration. See the [review guide](docs/submission/README.md) for the source history and submission evidence.
