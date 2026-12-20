@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — v1.5.0 paper and red pencil
+
+- Re-theme every page to warm paper, graphite and red pencil in light and dark modes. All colours come from semantic tokens; indigo, lavender and berry are gone. Destructive actions are outlined in a deeper error red so they never read as the brand's filled red.
+- Calmer Dashboard: one card style, a solid red weekly goal card, colour-keyed subjects, day tiles for the streak and even spacing. Help sits under the cards in the same shape.
+- A friendlier first visit: the empty Dashboard previews what logging fills in and the goal card explains how time counts.
+- Lumi now floats in the bottom-right corner and opens its coach in a panel; Escape or Close returns focus to the launcher.
+- Match the browser theme colour and first paint to the new canvas, and update the favicon.
+
 ## Unreleased — v1.4.1 competition readiness
 
 - Make the root README sufficient for judges: six-feature walkthrough, calculation rules, embedded screenshots, current Lumi privacy and full dependency/tool disclosures.

@@ -75,5 +75,5 @@
   .dashboard > :is(.first-study, .revision, .streak, .period-comparison, [aria-labelledby="subjects-title"]) {
     animation: dashboard-enter 180ms ease-out;
   }
-  @keyframes dashboard-enter { from { opacity: .55; } }
+  @keyframes dashboard-enter { from { opacity: .85; } }
 }

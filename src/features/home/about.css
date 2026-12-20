@@ -39,7 +39,7 @@
   border: 1px solid color-mix(in srgb, var(--accent) 23%, transparent);
   border-radius: .8em;
   padding: 1.5em 1.75em;
-  box-shadow: 0 .5em 1.25em -.6em #19193122;
+  box-shadow: 0 .5em 1.25em -.6em var(--color-shadow);
 }
 
 .home .about-sheet h2,
@@ -131,7 +131,7 @@
   font-weight: 650;
   color: var(--accent);
 }
-.home .about-step:nth-child(2) .about-step-demo { color: var(--berry); }
+.home .about-step:nth-child(2) .about-step-demo { color: var(--pencil); }
 
 .home .about-step h3 {
   font-size: clamp(1.375rem, 2.2vw, 1.85rem);

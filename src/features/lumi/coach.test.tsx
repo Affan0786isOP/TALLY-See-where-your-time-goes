@@ -57,3 +57,17 @@ it('cancels inference when a new local answer is chosen', async () => {
   expect(send.mock.calls[0]?.[1].signal?.aborted).toBe(true);
   expect(screen.getByText(/No upcoming exam/)).toBeVisible();
 });
+
+it('floats as a launcher: opens a labelled panel and Escape returns focus to the launcher', async () => {
+  render(<Lumi {...facts} />);
+  const launcher = screen.getByRole('button', { name: 'Lumi · What should I study next?' });
+  expect(launcher).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(launcher);
+  const panel = screen.getByRole('dialog', { name: 'Lumi' });
+  expect(launcher).toHaveAttribute('aria-expanded', 'true');
+  expect(screen.getByRole('heading', { name: 'Lumi' })).toHaveFocus();
+  await screen.findByLabelText('Ask Lumi');
+  fireEvent.keyDown(panel, { key: 'Escape' });
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(launcher).toHaveFocus();
+});

@@ -37,7 +37,7 @@ const durable = (p: Page) => p.evaluate(() => window.tallyQaThemeAuthority.read(
 async function chrome(page: Page, theme: 'light' | 'dark') {
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
   await expect(page.locator('html')).toHaveCSS('color-scheme', theme);
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', theme === 'dark' ? '#141423' : '#F5F6FC');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', theme === 'dark' ? '#191817' : '#F7F5F1');
 }
 async function untouched(page: Page) {
   expect(await page.evaluate(() => ({

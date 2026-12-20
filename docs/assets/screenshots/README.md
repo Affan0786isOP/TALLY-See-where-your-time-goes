@@ -1,6 +1,14 @@
 # TALLY screenshot gallery
 
-## v1.4.1 readiness captures
+## v1.5.0 paper and red pencil captures
+
+Local Chromium captures of the paper and red pencil theme, 20 December 2026, fictional sample data. Desktop 1280px (1280 × 900 viewport); phone 390px with height expanded to keep the fixed dock clear. Design record: [v1.5.0 paper and red pencil](../../planning/v1.5.0-paper-and-red-pencil.md).
+
+- [Desktop dashboard](v1.5.0/dashboard-desktop.jpg) · [Phone dashboard](v1.5.0/dashboard-phone.jpg) · [Dark dashboard](v1.5.0/dashboard-desktop-dark.jpg) · [First visit](v1.5.0/empty-desktop.jpg)
+- [Desktop Lumi](v1.5.0/lumi-desktop.jpg) · [Phone Lumi](v1.5.0/lumi-phone.jpg)
+- [Home](v1.5.0/home-desktop.jpg) · [History](v1.5.0/history-desktop.jpg) · [Study tools, dark phone](v1.5.0/study-tools-dark-phone.jpg)
+
+## v1.4.1 readiness captures (previous palette)
 
 Fresh local Chromium captures of the integrated runtime at d354711, 20 December 2026, fictional sample data. Desktop 1280px; phone 390px with the dashboard viewport height expanded so the fixed dock does not obscure the page. Lumi local topic mode was verified at both widths.
 

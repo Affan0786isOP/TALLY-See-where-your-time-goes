@@ -1,5 +1,9 @@
 # Tally version history
 
+## v1.5.0-paper-and-red-pencil (candidate)
+
+Re-theme to the approved paper and red pencil palette through semantic tokens, refresh the Dashboard cards and empty state, and move Lumi to a floating launcher. Design record: [v1.5.0 paper and red pencil](docs/planning/v1.5.0-paper-and-red-pencil.md). Base: v1.4.1 on `main`.
+
 ## v1.4.1-competition-readiness (candidate)
 
 Correct judge-facing README, screenshots and instructions; reconcile the npm inventory and Lumi disclosures; verify the integrated source and record outstanding release gates. Base: d354711 (PR #29). Draft PR #30; full Chromium run and subsequent targeted corrections are recorded in the readiness report. Normal-motion Chromium theme and full cross-browser gates remain open.

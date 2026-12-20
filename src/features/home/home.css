@@ -13,7 +13,7 @@
   --muted: var(--color-secondary);
   --accent: var(--color-primary);
   --contrast: var(--color-on-primary);
-  --berry: var(--color-annotation);
+  --pencil: var(--color-annotation);
   --track: var(--color-track);
   --note: var(--color-reminder);
   --note-ink: var(--color-on-reminder);
@@ -97,7 +97,7 @@
 .sample-week { margin: 0; min-width: 0; }
 .figure-label {
   font: 520 1.12em/1.2 Newsreader, Georgia, serif;
-  color: var(--berry);
+  color: var(--pencil);
   gap: .8em;
   margin: 0 .2em 1.1em;
 }
@@ -113,7 +113,7 @@
   border: 1px solid color-mix(in srgb, var(--accent) 23%, transparent);
   border-radius: .8em;
   padding: 1.25em 1.4em;
-  box-shadow: 0 .5em 1.25em -.6em #19193122;
+  box-shadow: 0 .5em 1.25em -.6em var(--color-shadow);
 }
 .week-sheet strong { font-size: 1.21em; letter-spacing: -.025em; }
 .sample-metric { justify-content: space-between; flex-wrap: wrap; gap: .25em; }
@@ -226,7 +226,7 @@
 .review-bar { height: 100%; background: var(--accent); border-radius: .5em .5em 0 0; transform-origin: bottom; }
 .review-pointer {
   position: absolute;
-  color: var(--berry);
+  color: var(--pencil);
   right: 100%;
   top: -1.9em;
   display: flex;
