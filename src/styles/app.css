@@ -125,7 +125,7 @@ h1 {
 :root[data-theme='dark'] .theme-moon,
 :root:not([data-theme='dark']) .theme-sun { display: none; }
 
-html:has(.tabs-sticky) { scroll-padding-top: 90px; }
+html:has(.tabs-sticky) { --sticky-nav-clearance: 90px; scroll-padding-top: var(--sticky-nav-clearance); }
 @media (max-width: 767.98px) {
   html:has(.dock) { scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 }

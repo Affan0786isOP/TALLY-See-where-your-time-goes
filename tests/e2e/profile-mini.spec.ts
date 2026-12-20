@@ -63,3 +63,21 @@ test('FT-16 timed mini indicator tracks elapsed time and stays fixed on pause', 
   await page.clock.fastForward(2 * 60_000);
   await expect(bar).toHaveAttribute('aria-valuenow', String(percent));
 });
+
+test('desktop mini timer stays below the sticky navigation while scrolling', async ({ page }) => {
+  test.skip(page.viewportSize()!.width < 768, 'Desktop sticky mini timer only.');
+  await selectSample(page);
+  const mini = page.getByRole('complementary', { name: 'Focus timer' });
+  const navigation = page.getByRole('banner');
+  const start = mini.getByRole('button', { name: 'Start focus' });
+  await expect(start).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 450));
+  await expect.poll(async () => {
+    const [miniBox, navBox] = await Promise.all([mini.boundingBox(), navigation.boundingBox()]);
+    return !!miniBox && !!navBox && miniBox.y >= navBox.y + navBox.height;
+  }).toBe(true);
+  await expect(start).toBeInViewport();
+  await expect(start).toBeEnabled();
+  // A visible button must also be clickable, not covered by sticky navigation.
+  await start.click({ trial: true });
+});

@@ -411,7 +411,7 @@
 
 .profile-mini {
   position: sticky;
-  top: 0;
+  top: var(--sticky-nav-clearance, 0px);
   z-index: 1;
   display: flex;
   flex-wrap: wrap;
