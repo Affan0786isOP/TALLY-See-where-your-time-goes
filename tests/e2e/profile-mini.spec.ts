@@ -24,6 +24,9 @@ test('FT-16 phone mini timer offers the waiting break and steps aside for editin
   expect(miniBox).not.toBeNull();
   expect(dockBox).not.toBeNull();
   expect(miniBox!.y + miniBox!.height).toBeLessThanOrEqual(dockBox!.y);
+  const lumiBox = await page.getByRole('button', { name: /Lumi ·/ }).boundingBox();
+  expect(lumiBox).not.toBeNull();
+  expect(lumiBox!.y + lumiBox!.height).toBeLessThanOrEqual(miniBox!.y);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
   await button(page, 'Edit goal').click();
