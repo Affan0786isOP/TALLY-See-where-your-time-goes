@@ -49,7 +49,7 @@ export async function checkInterruptedReset(recovered: Page, boundary: Boundary,
   await recovered.goto('/#/dashboard');
   await expect(recovered.getByRole('button', { name: /Local profiles .* Separate copy/ })).toBeVisible();
   const week = recovered.getByRole('region', { name: 'Your week' });
-  await expect(week).toContainText(boundary === 'before commit' ? '30%' : '10 hours short');
+  await expect(week).toContainText(boundary === 'before commit' ? '30%' : '0 h of 10 h');
   expect(await recovered.evaluate(() => localStorage.getItem('tally.data'))).toBe(raw);
   const state = await recovered.evaluate(async () => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
