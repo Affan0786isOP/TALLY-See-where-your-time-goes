@@ -126,6 +126,17 @@ describe('projectRestore', () => {
     expect(projectRestore(dest, incoming, next)).toBeNull();
   });
 
+  it('blocks a frozen ID collision visible only when Undo brings back a displaced review', () => {
+    const dest = withReview(destination(), 'run-1', 'Maths', entry(E1));
+    const prepared = withReview(initialProfile('device-b')!, 'run-1', 'Maths', entry(E2));
+    const credited = change(prepared, { kind: 'confirm-review', id: 'run-1', confirm: true });
+    const incoming = portable(withReview(credited, 'run-2', 'Science', entry(E1, { subject: 'Science' })));
+    expect(isPortableProjection(incoming)).toBe(true);
+    expect(incoming.credits).toEqual([{ runId: 'run-1', sessionIds: [E2] }]);
+    // Restore drops run-1 because of its credit. Undo would retain run-2 and restore run-1, both claiming E1.
+    expect(projectRestore(dest, incoming, next)).toBeNull();
+  });
+
   it('blocks a batch that would exceed the daily limit in the restored history', () => {
     const dest = withReview(destination(), 'run-1', 'Maths', entry(E1));
     const full = portable(change(initialProfile('device-b')!, { kind: 'add-session', session: session('33333333-3333-4333-8333-333333333333', { studyDate: '2026-12-19', minutes: 1430 }) }));

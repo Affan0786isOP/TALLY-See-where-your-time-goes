@@ -2,6 +2,7 @@
 
 ## Unreleased · roadmap completion
 
+- Refuse a restore if keeping imported reviews would make Undo impossible.
 - Pin built-in Pomodoro routines, choose when timing changes apply and discard a pending review without cancelling a different timer. Preserve the displayed pause time on a failed save.
 - Refresh the screenshot gallery with both themes, selected-profile tools and original-profile recovery screens.
 - Keep unfinished profile copies isolated until a fresh review verifies the same records.

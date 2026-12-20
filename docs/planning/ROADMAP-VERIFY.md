@@ -231,3 +231,9 @@ An experiment replacing five SVG circles per row with up to two paths passed 43 
 ### AF-08 after 3aa5b365c059d0a14bec6370e3054a583f604579
 
 Playwright QA profile-timing-break initially passed 3/6. A waiting phase shows Start break while retaining the completed phase label. Moved the Short break assertion after explicit start and checked the waiting control and round before it. Rerun passed 6/6 on chromium-1280, firefox-320 and webkit-320. Paused edits retain elapsed time, wait through reload and apply to the following focus round. Final-round override is unavailable with an accessible description.
+
+### Preflight Undo after 1d841c119b194037086efd3dee8eb583da888af0
+
+Windows with VITEST_MAX_WORKERS=2, npm run check passed 1,249 tests in 107 files, lint, typecheck, build, budgets, QA IDs and font checks. This checkpoint predates the new restore assertions and overlapped separate work. It is not release evidence.
+
+A new test reproduced a displaced review whose entry ID would conflict with an incoming pending review during Undo. It failed before the fix. After adding the reverse projection, Vitest restoreProjection, restoreTransaction, reviewRestoreCredit and timingBackup passed 37/37. Typecheck and targeted ESLint passed. The validation checks all retained reviews together before offering Restore and before commit.

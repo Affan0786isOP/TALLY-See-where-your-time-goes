@@ -3,7 +3,7 @@ import type { FocusPresets } from '../domain/focusPresets';
 import { isProfileFocus, type PendingReview, type ProfileFocus } from './profileFocus';
 import { isPortableProjection, isProfileState, type FocusSettings, type ProfileState } from './profileModel';
 import { generationFor } from './profileReview';
-import { isAuthorityStamp, sameAuthorityStamp, type AuthorityData, type AuthorityStamp } from './studyAuthorityModel';
+import { isAuthorityStamp, nextStamp, sameAuthorityStamp, type AuthorityData, type AuthorityStamp } from './studyAuthorityModel';
 
 export type RestoreProjection = {
   credits?: ProfileState['credits'];
@@ -39,6 +39,17 @@ export function projectRestore(current: ProfileState, incoming: ProfileState, ne
   if (!isProfileState(current) || !isPortableProjection(incoming) || !isAuthorityStamp(next)
     || next.profile !== current.stamp.profile || sameAuthorityStamp(next, current.stamp)
     || current.focus.run || incoming.focus.run) return null;
+  const result = projectContents(current, incoming, next, undo);
+  if (!result || undo) return result;
+
+  // Undo retains imported reviews as well as recovering any reviews displaced
+  // by incoming credits. Check their combined IDs before offering replacement.
+  const previous = nextStamp(next, 'undo-restore');
+  return previous && projectContents(result, current, previous, true) ? result : null;
+}
+
+function projectContents(current: RestoreProjection, incoming: RestoreProjection,
+  next: AuthorityStamp, undo: boolean): RestoreProjection | null {
   const { data } = incoming;
   const generation = generationFor(next);
   const kept = new Map(current.focus.pending.map(item => [item.review.runId, item]));
@@ -89,12 +100,6 @@ export function projectRestore(current: ProfileState, incoming: ProfileState, ne
     // Undo retains imported drafts. An over-cap draft remains uncredited and
     // can be corrected with Edit again. Confirmation still enforces the cap.
     if (plan.status !== 'ready-to-confirm' && !(undo && plan.reason === 'daily-limit')) return null;
-    if (!undo && !kept.has(item.review.runId)) {
-      // Never replace data if a retained imported review would collide with
-      // a different or partial set of entries when reverting the replacement.
-      const reverse = planFrozenFocusBatch(current.data.sessions, generation, batch);
-      if (reverse.status === 'blocked' && reverse.reason !== 'daily-limit') return null;
-    }
     for (const { id } of batch.entries) {
       if (reserved.has(id.toLowerCase())) return null;
       reserved.add(id.toLowerCase());

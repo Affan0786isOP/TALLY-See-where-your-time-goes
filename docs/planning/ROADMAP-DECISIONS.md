@@ -51,6 +51,10 @@ Read the selected profile for reports, planning, progress and preferences. Keep 
 
 Confirmed Focus runs carry an optional list of linked session IDs. Keep exact device evidence when replacing records and learn links from exact frozen batches. Never infer identity from dates, duration or subject. Pre-link backups without an exact match cannot establish prior credit. A partial deletion retains links to the remaining records. Reject competing ownership. The selected profile uses one atomic replacement, so there is no long-running split-store import that requires an expired slot.
 
+### Undo must be representable before replacement
+
+A displaced device review can share a frozen entry ID with a backup review even when both are individually valid against History. Simulate the reverse projection with the next Undo epoch before accepting a restore. Keep the existing exception for an over-limit uncredited draft during Undo. No sessions are added by this check.
+
 ### Interrupted adoption
 
 Write the initial snapshot inside a pendingCopy envelope. Ordinary readers, previous validators and profile mutations cannot consume it. Only explicit review of the same projected original can resume. Compare the complete staged row and recheck the original bytes inside the promotion transaction, then read back. A failed readback after promotion has an uncertain outcome. No automatic switch or deletion. A changed original blocks retry and both copies remain. Pre-existing unmarked profiles cannot be distinguished from previously interrupted copies. Focus IndexedDB and legacy localStorage have no shared transaction.
