@@ -4,6 +4,8 @@
 
 Affan requested replacing the small bottom-right icon with the actual Visi avatar. ChatGPT Codex used GitHub, Node.js/npm, TypeScript, Vite, Vitest and Playwright (temporary @sparticuz/chromium for local browser testing and fictional screenshots). The existing MIT-licensed `visi-react` 0.2.0 dependency is reused; no new app dependency, AI provider, user data transmission or deployment.
 
+The same branch also adds theme-aware CSS scrollbar styling and conceals Lumi’s scrollbar without disabling its overflow. A CSS-only sticky Focus timer clearance correction and regression test address the desktop navigation overlap identified during review. Regression checks use the contributor-pinned Node 24.18.0 and Playwright Chromium, Firefox and WebKit. The local Firefox headless runner suppresses native scrollbars, so its width checks inspect active authored CSS; scrolling and colour checks use the running browser. Browser downloads and screenshot tooling are development-only. No new app dependency or deployment.
+
 ## v1.5.1 weekly target alert
 
 Affan requested a visible weekly shortfall for the competition demonstration. ChatGPT Codex used GitHub, Node.js, Python, Vitest and Playwright to update the Dashboard, check the user-facing wording and capture fictional examples. The accompanying V3 video uses a local branch build, Canvas, the original synthesised score and FFmpeg. The app’s AI provider and data handling are unchanged.
