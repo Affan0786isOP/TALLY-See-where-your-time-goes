@@ -11,6 +11,8 @@ const Coach = lazy(() => import('./CoachPanel').catch(() => ({
   },
 })));
 
+const LauncherAvatar = lazy(() => import('./LauncherAvatar').catch(() => ({ default: () => 'Lumi' })));
+
 // A floating launcher and a non-modal panel: the page stays usable while Lumi is open.
 export function Lumi(props: Props) {
   const [open, setOpen] = useState(false);
@@ -19,7 +21,7 @@ export function Lumi(props: Props) {
   useEffect(() => { if (open) title.current?.focus(); }, [open]);
   const close = () => { setOpen(false); launcher.current?.focus(); };
   const onLog = (subject?: string) => { setOpen(false); props.onLog(subject); };
-  return <div className="lumi" data-open={open || undefined}>
+  return <div className="lumi">
     {open && <section id="lumi-panel" className="lumi-panel" role="dialog" aria-labelledby="lumi-title"
       onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } }}>
       <header className="lumi-head">
@@ -34,9 +36,8 @@ export function Lumi(props: Props) {
       </Suspense>
     </section>}
     <button type="button" id="lumi-entry" ref={launcher} className="lumi-launcher"
-      aria-expanded={open} aria-controls={open ? 'lumi-panel' : undefined} onClick={() => open ? close() : setOpen(true)}>
-      <span aria-hidden="true" className="lumi-face"><i /><i /></span>
-      <span className="sr-only">Lumi · What should I study next?</span>
+      aria-label="Lumi · What should I study next?" aria-expanded={open} aria-controls={open ? 'lumi-panel' : undefined} onClick={() => open ? close() : setOpen(true)}>
+      <Suspense fallback="Lumi"><LauncherAvatar open={open} /></Suspense>
     </button>
   </div>;
 }
