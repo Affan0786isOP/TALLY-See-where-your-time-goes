@@ -33,7 +33,7 @@ describe('revision logging affordance', () => {
     const request = vi.fn();
     vi.stubGlobal('fetch', request);
     render(<App storage={storage} now={now} />);
-    fireEvent.click(screen.getByText(/Lumi ·/));
+    fireEvent.click(screen.getByRole('button', { name: /Lumi ·/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Log Science' }, { timeout: 5000 }));
     expect(screen.getByLabelText('Subject')).toHaveValue('Science');
     expect(storage.saveSessions).not.toHaveBeenCalled();
@@ -44,7 +44,7 @@ describe('revision logging affordance', () => {
     const storage = fixture();
     render(<App storage={storage} now={now} />);
     expect(cta()).toBeVisible();
-    expect(screen.queryByText(/Lumi ·/)).toBeNull();
+    expect(screen.queryByRole('button', { name: /Lumi ·/ })).toBeNull();
     // useShell initializes and adopts its cached snapshot; the CTA adds no read.
     expect(storage.load).toHaveBeenCalledTimes(2);
     expect(storage.saveSessions).not.toHaveBeenCalled();

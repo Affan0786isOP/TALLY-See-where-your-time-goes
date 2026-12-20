@@ -8,7 +8,7 @@ const facts = { due: { subject: 'Science', date: '2026-12-03' }, studied: 105, g
 
 async function open() {
   const view = render(<Lumi {...facts} />);
-  fireEvent.click(screen.getByText(/Lumi ·/));
+  fireEvent.click(screen.getByRole('button', { name: /Lumi ·/ }));
   const input = await screen.findByLabelText('Ask Lumi');
   fireEvent.change(input, { target: { value: 'Affan Science what should I study in 45 minutes?' } });
   return view;

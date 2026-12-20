@@ -1,6 +1,7 @@
 /* Floating study coach: a launcher in the bottom-right corner, clear of the phone's Add session dock. */
 .lumi {
   --lumi-gap: 16px;
+  --lumi-launcher-size: 84px;
   --lumi-bottom: calc(var(--dock-h, 76px) + var(--lumi-gap) + env(safe-area-inset-bottom));
   position: fixed;
   right: calc(var(--lumi-gap) + env(safe-area-inset-right));
@@ -19,33 +20,36 @@
 .lumi-launcher {
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
+  width: var(--lumi-launcher-size);
+  height: var(--lumi-launcher-size);
+  grid-template-rows: 64px 16px;
+  gap: 0;
   padding: 0;
-  border: 0;
-  border-radius: 50%;
-  color: var(--color-on-primary);
-  background: var(--color-primary);
-  box-shadow: 0 6px 18px var(--color-shadow);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  box-shadow: 0 4px 16px var(--color-shadow);
   cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
 }
-.lumi-launcher:hover { filter: brightness(1.06); }
+.lumi-launcher:hover { border-color: var(--color-primary); }
 .lumi-launcher:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
-.lumi-face { display: flex; gap: 8px; }
-.lumi-face i { width: 7px; height: 9px; border-radius: 50%; background: currentColor; }
-.lumi[data-open] .lumi-face { transform: rotate(-12deg); }
+.lumi-launcher-avatar { display: block; width: 70px; height: 64px; pointer-events: none; }
+.lumi-launcher:not(:has(canvas)) { grid-template-rows: 1fr; }
+.lumi-launcher:not(:has(canvas)) .lumi-launcher-avatar { display: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .lumi-face { transition: transform .2s; }
-  .lumi-face i { animation: lumi-blink 5s infinite; }
-  @keyframes lumi-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.15); } }
   .lumi-panel { animation: sheet-in var(--motion-sheet-in) ease-out; }
 }
 
 .lumi-panel {
   box-sizing: border-box;
   width: min(380px, 100vw - 2 * var(--lumi-gap));
-  max-height: calc(100dvh - var(--lumi-bottom) - 56px - 12px - var(--lumi-gap));
+  max-height: calc(100dvh - var(--lumi-bottom) - var(--lumi-launcher-size) - 12px - var(--lumi-gap));
   overflow: auto;
+  scrollbar-width: none;
   overscroll-behavior: contain;
   padding: 18px 20px 4px;
   color: var(--color-ink);
@@ -55,6 +59,7 @@
   box-shadow: 0 18px 48px var(--color-shadow);
   overflow-wrap: anywhere;
 }
+.lumi-panel::-webkit-scrollbar { display: none; }
 .lumi-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; margin-bottom: 12px; }
 .lumi-head h2 { margin: 0; font-size: 18px; line-height: 26px; }
 .lumi-head h2:focus { outline: none; }
@@ -74,10 +79,13 @@
 
 @media (forced-colors: active) {
   .lumi-launcher, .lumi-panel { border: 2px solid CanvasText; }
-  .lumi-face i { background: CanvasText; }
+  .lumi-panel { scrollbar-width: auto; scrollbar-color: auto; }
+  .lumi-panel::-webkit-scrollbar { display: initial; }
+  .lumi-launcher-avatar:empty { display: none; }
+  .lumi-launcher { grid-template-rows: 1fr; }
 }
 /* Room at the end of the page so the launcher never sits on the last control. */
-.page:has(.lumi) { padding-bottom: 88px; }
+.page:has(.lumi) { padding-bottom: 116px; }
 /* On phones the Focus mini timer floats above the dock; Lumi sits above it, never on its controls. */
 @media (max-width: 767.98px) {
   body:has(aside.profile-mini:not([data-typing])) .lumi {

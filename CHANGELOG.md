@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — v1.5.2 Lumi avatar launcher
+
+- Replace the Dashboard's blinking-eye Lumi button with the existing animated Visi Visitor avatar, with an accessible Lumi name and a readable fallback when graphics are unavailable. Preserve the coach panel and keep the launcher clear of the mobile Add session dock and Focus mini timer.
+
+- Hide the scrollbar inside Lumi without blocking scroll gestures or keyboard navigation. Use a slim, theme-aware scrollbar elsewhere; retain native scrollbars in forced-colour mode.
+- Keep the desktop Focus mini timer below the sticky navigation when scrolling.
+
 ## Unreleased — v1.5.1 weekly target alert
 
 - The Dashboard now says how much study time is missing from this week’s target below the progress bar. It updates after logging, editing, deleting or changing the goal. Reached goals and empty weeks keep their existing guidance.

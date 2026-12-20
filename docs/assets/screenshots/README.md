@@ -1,5 +1,13 @@
 # TALLY screenshot gallery
 
+## v1.5.2 Lumi avatar launcher candidate
+
+Local Chromium captures with fictional sample data and system reduced motion enabled, at 1280 × 720 (light) and 320 × 640 (dark). The new face-framed Visi Visitor is visible in the bottom-right launcher. The existing panel is preserved and can scroll independently.
+
+- [Desktop dashboard](v1.5.2/lumi-desktop-light.jpg) · [Dark phone dashboard](v1.5.2/lumi-mobile-dark.jpg) · [Desktop coach panel](v1.5.2/lumi-panel-desktop.jpg)
+
+Additional captures with the page scrollbar visible and Lumi scrolled internally: [Desktop light](v1.5.2/scrollbars-desktop-light.jpg) · [Mobile dark](v1.5.2/scrollbars-mobile-dark.jpg). Both use fictional sample data; the panel retains independent scrolling without a visible thumb.
+
 ## v1.5.0 paper and red pencil captures
 
 Local Chromium captures of the paper and red pencil theme, 20 December 2026, fictional sample data. Desktop 1280px (1280 × 900 viewport); phone 390px with height expanded to keep the fixed dock clear. Design record: [v1.5.0 paper and red pencil](../../planning/v1.5.0-paper-and-red-pencil.md).
