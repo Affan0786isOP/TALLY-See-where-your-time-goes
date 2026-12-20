@@ -1,5 +1,9 @@
 # Tally tool disclosures
 
+## v1.5.1 weekly target alert
+
+Affan requested a visible weekly shortfall for the competition demonstration. ChatGPT Codex used GitHub, Node.js, Python, Vitest and Playwright to update the Dashboard, check the user-facing wording and capture fictional examples. The accompanying V3 video uses a local branch build, Canvas, the original synthesised score and FFmpeg. The app’s AI provider and data handling are unchanged.
+
 ## v1.5.0 paper and red pencil
 
 Claude Code (Anthropic) implemented the re-theme, the Dashboard and empty-state refresh and the floating Lumi launcher in a cloud session, following the Ponytail coding guidance (consulted). Verification used Git, Node.js/npm, ESLint, TypeScript, Vitest, Vite, Playwright with the preinstalled Chromium, axe and a Python WCAG contrast script. Screenshots use fictional sample data. No new runtime dependency or hosted service was added; the existing visi-react `colours.tint` option recolours the avatar.

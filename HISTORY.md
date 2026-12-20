@@ -1,5 +1,9 @@
 # Tally version history
 
+## v1.5.1-fix-weekly-alert (candidate)
+
+Based on main at 72875cd. The F5 and F6 tests now expect a visible sentence for the weekly shortfall. The goal card uses the existing reminder calculation, with the polite announcement still reserved for changes. No storage migration or deployment is involved.
+
 ## v1.5.0-paper-and-red-pencil (candidate)
 
 Re-theme to the approved paper and red pencil palette through semantic tokens, refresh the Dashboard cards and empty state, and move Lumi to a floating launcher. Design record: [v1.5.0 paper and red pencil](docs/planning/v1.5.0-paper-and-red-pencil.md). Base: v1.4.1 on `main`.
