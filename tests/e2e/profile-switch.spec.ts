@@ -5,17 +5,33 @@ import { followTab } from './fixtures';
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).first();
 const original = (page: Page) => page.evaluate(() => localStorage.getItem('tally.data'));
 const selection = (page: Page) => page.evaluate(() => localStorage.getItem('tally.profile.selected'));
+const databaseNames = (page: Page) => page.evaluate(async () => (await indexedDB.databases()).map(db => db.name));
+const resetMarker = JSON.stringify({ schemaVersion: 1, resetPending: { schemaVersion: 1, minWriter: '1.4' } });
+const setPendingReset = (page: Page) => page.evaluate(raw => localStorage.setItem('tally.focus', raw), resetMarker);
 
-async function prepare(page: Page) {
+async function openOriginalProfileControls(page: Page) {
   await page.goto('/#/dashboard');
   await button(page, 'Load sample data').click();
   await expect(page.getByRole('region', { name: 'Your week' })).toContainText('30%');
   const raw = await original(page);
   expect(raw).toBeTruthy();
   await page.getByText('Local profiles', { exact: true }).click();
+  return raw;
+}
+
+async function prepare(page: Page) {
+  const raw = await openOriginalProfileControls(page);
   await button(page, 'Review local copy').click();
   await expect(button(page, 'Create separate copy')).toBeVisible();
   return raw;
+}
+
+async function expectPendingResetPreserved(page: Page, raw: string | null) {
+  const notice = page.getByRole('region', { name: 'Local profiles', exact: true }).locator('[aria-live="polite"]');
+  await expect(notice).toHaveText(/reset|could not|not confirmed/i);
+  expect(await selection(page)).toBeNull();
+  expect(await original(page)).toBe(raw);
+  expect(await page.evaluate(() => localStorage.getItem('tally.focus'))).toBe(resetMarker);
 }
 
 test('expanded profile preview fits the viewport and passes accessibility checks', async ({ page }) => {
@@ -69,7 +85,59 @@ test('a changed source cannot be copied from an old preview', async ({ page, con
   await expect(page.getByText(/Copy not confirmed/)).toBeVisible();
   expect(await selection(page)).toBeNull();
   expect(await original(page)).toBe(raw + ' ');
-  expect(await page.evaluate(async () => (await indexedDB.databases()).map(db => db.name))).not.toContain('tally.profile.v2');
+  expect(await databaseNames(page)).not.toContain('tally.profile.v2');
+});
+
+test('a denied legacy timer read blocks copying without creating a profile', async ({ page }) => {
+  const raw = await openOriginalProfileControls(page);
+  await page.evaluate(() => {
+    const get = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (key) {
+      if (key === 'tally.focus') throw new DOMException('Denied', 'SecurityError');
+      return get.call(this, key);
+    };
+  });
+  await button(page, 'Review local copy').click();
+  await expect(page.getByText(/unfinished timer or reset/)).toBeVisible();
+  await expect(button(page, 'Create separate copy')).toHaveCount(0);
+  expect(await selection(page)).toBeNull();
+  expect(await original(page)).toBe(raw);
+  expect(await databaseNames(page)).not.toContain('tally.profile.v2');
+});
+
+test('a pending legacy reset blocks the first copy preview', async ({ page }) => {
+  const raw = await openOriginalProfileControls(page);
+  await setPendingReset(page);
+  await button(page, 'Review local copy').click();
+  await expectPendingResetPreserved(page, raw);
+  await expect(button(page, 'Create separate copy')).toHaveCount(0);
+  expect(await databaseNames(page)).not.toContain('tally.profile.v2');
+});
+
+test('a pending legacy reset arriving after preview blocks copy creation', async ({ page }) => {
+  const raw = await prepare(page);
+  await setPendingReset(page);
+  await button(page, 'Create separate copy').click();
+  await expectPendingResetPreserved(page, raw);
+  await expect(button(page, 'Use separate profile')).toHaveCount(0);
+  expect(await databaseNames(page)).not.toContain('tally.profile.v2');
+});
+
+test('a pending legacy reset arriving after copy creation blocks first activation', async ({ page }) => {
+  const raw = await prepare(page);
+  await button(page, 'Create separate copy').click();
+  await expect(button(page, 'Use separate profile')).toBeVisible();
+  expect(await selection(page)).toBeNull();
+  await setPendingReset(page);
+  await button(page, 'Use separate profile').click();
+  await expectPendingResetPreserved(page, raw);
+  expect(await databaseNames(page)).toContain('tally.profile.v2');
+
+  await page.reload();
+  await page.getByText('Local profiles', { exact: true }).click();
+  await button(page, 'Review local copy').click();
+  await expectPendingResetPreserved(page, raw);
+  await expect(button(page, 'Use separate profile')).toHaveCount(0);
 });
 
 test('a losing tab keeps its draft and cannot overwrite the winning profile', async ({ page, context }) => {

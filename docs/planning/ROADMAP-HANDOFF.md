@@ -32,3 +32,7 @@ Storage push 09ecebfa1e40efb93400a1dd2f6476de65f68d38 and reports push baf685baa
 ### Progress and privacy
 
 Last verified remote before this increment was 09089537b9739056540f0b8376aedd4c497b3070. V18-001 through 007 passed selected-profile review. GPT workers resumed. Check offline CSV, enlarged text, interaction timings and current S0 evidence next. The original profile still has legacy storage limits. Use the latest VERIFY entries over earlier checkpoint instructions.
+
+### Legacy reset guard
+
+Remote verified at 94e57ab471f91a78e2e3227b979758b73385627e. Guard both Focus storage locations. Next, isolate pending candidates until post-write checks pass. Previously created unmarked profiles have no provenance proof. Continue Q-020 and Q-022 evidence, then resume the S0 and migration gates.

@@ -2,6 +2,7 @@
 
 ## Unreleased · roadmap completion
 
+- Refuse a local copy or switch when the original timer key may contain a pending reset.
 - Hide private progress summaries when another tab changes the profile. Preserve unsaved choices and close sharing previews when preferences change.
 - Restore keyboard focus to the About heading after a slow first load.
 - Keep Focus run links with confirmed records across JSON restore and Undo. Check the Undo deadline on every profile launch and show recovery guidance if cleanup fails.

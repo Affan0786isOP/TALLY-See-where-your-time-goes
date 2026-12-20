@@ -1,12 +1,13 @@
 import { useRef, useState } from 'react';
 import { selectionKey } from '../../storage/profileSelection';
-import { prepareLegacyCopy } from '../../storage/legacyCopy';
+import { legacyFocusKeyClear, prepareLegacyCopy } from '../../storage/legacyCopy';
 import { createProfileDatabase } from '../../storage/profileDatabase';
 import type { ProfileState } from '../../storage/profileModel';
 import { sameAuthorityStamp } from '../../storage/studyAuthorityModel';
 import { ProfilePreview } from './ProfilePreview';
 
 type Preview = Extract<Awaited<ReturnType<ReturnType<typeof prepareLegacyCopy>['preview']>>, { status: 'preview' }>;
+const unfinished = 'Check the original profile for an unfinished timer or reset before switching.';
 const unavailable = 'The profile could not be verified. Reload to check the saved records.';
 
 export function ProfileChooser({ selected }: { selected: boolean }) {
@@ -27,6 +28,7 @@ export function ProfileChooser({ selected }: { selected: boolean }) {
 
   async function inspect() {
     const stored = await createProfileDatabase(indexedDB).read();
+    if (!legacyFocusKeyClear(localStorage)) return setMessage(unfinished);
     if (stored.status === 'committed') {
       setTarget(stored.value);
       return;
@@ -54,6 +56,7 @@ export function ProfileChooser({ selected }: { selected: boolean }) {
     const fresh = await createProfileDatabase(indexedDB).read();
     if (fresh.status !== 'committed' || fresh.value.stamp.profile !== result.destinationProfile
       || fresh.value.stamp.epoch !== 0 || fresh.value.stamp.revision !== 0) return setMessage(unavailable);
+    if (!legacyFocusKeyClear(localStorage)) return setMessage(unfinished);
     setTarget(fresh.value);
     setMessage('Copy verified. You are still using the original profile.');
   }
@@ -68,6 +71,10 @@ export function ProfileChooser({ selected }: { selected: boolean }) {
       if (fresh.status !== 'committed' || !sameAuthorityStamp(target.stamp, fresh.value.stamp)) {
         setTarget(undefined);
         return setMessage('The copy changed. Review it again before switching.');
+      }
+      if (!legacyFocusKeyClear(localStorage)) {
+        setTarget(undefined);
+        return setMessage(unfinished);
       }
       localStorage.setItem(selectionKey, target.stamp.profile);
       if (localStorage.getItem(selectionKey) !== target.stamp.profile) return setMessage(unavailable);
