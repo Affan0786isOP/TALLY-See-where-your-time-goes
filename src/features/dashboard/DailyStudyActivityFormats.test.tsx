@@ -7,7 +7,7 @@ const TODAY = '2026-12-16';
 const source = { kind: 'confirmed-sessions', sessions: [{ studyDate: TODAY, minutes: 90, id: '11111111-1111-4111-8111-111111111111', subject: 'Math', confidence: 3, createdAt: 1 }] } as PeriodComparisonSource;
 async function renderActivity(formats?: PreferencesData['formats']) {
   render(<DailyStudyActivity source={source} today={TODAY} formats={formats} />);
-  screen.getByText('View study time by day').click();
+  screen.getByText('Daily activity').click();
   await screen.findByRole('region', { name: 'Last 7 days' });
 }
 const body = () => document.body.textContent;
@@ -15,7 +15,7 @@ const body = () => document.body.textContent;
 describe('DailyStudyActivity formats', () => {
   it('keeps the built-in output with omitted and default formats', async () => {
     const { unmount } = render(<DailyStudyActivity source={source} today={TODAY} />);
-    screen.getByText('View study time by day').click();
+    screen.getByText('Daily activity').click();
     await screen.findByRole('region', { name: 'Last 7 days' });
     expect(screen.getByText('16 Dec')).toBeVisible();
     expect(screen.getByText('16 December 2026')).toBeInTheDocument();

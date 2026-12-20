@@ -52,9 +52,9 @@ test('V17-004 selected revision interval and mute survive reload without changin
   await expect(controls.threshold).toHaveValue('3');
   await controls.threshold.selectOption('4');
   await controls.save();
-  await expect(revision).toContainText('No revision due');
+  await expect(revision).toHaveCount(0);
   await page.reload();
-  await expect(revision).toContainText('No revision due');
+  await expect(revision).toHaveCount(0);
   await expect(logScience).toHaveCount(0);
 
   controls = await preferences(page);

@@ -52,7 +52,7 @@ describe('Revision exam context', () => {
     rerender(<Dashboard {...props} sessions={sessions} comparison={comparison} />);
     expect(revision().getByText(/Matching exam: Essay/)).toBeVisible();
     rerender(<Dashboard {...props} revisionDays={7} />);
-    expect(revision().getByText('No revision due')).toBeVisible();
-    expect(revision().queryByText(/Matching exam/)).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Time to revise' })).toBeNull();
+    expect(screen.queryByText(/Matching exam/)).toBeNull();
   });
 });
