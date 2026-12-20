@@ -3,7 +3,7 @@ import base, { getChromiumLaunchOptions } from './playwright.config';
 
 // Firefox supports narrow viewports but not Playwright's isMobile emulation.
 const chromiumLaunchOptions = getChromiumLaunchOptions();
-const browserRegressionSpecs = /(?:focus-acceptance|help|public|core-gate|extras|extras-integration|exam-exits|dialog-navigation|weekly-comparison|rescue-copies|history-filter-focus|exam-action-a11y|profile-(?:builtins|timing|review-discard|switch|pending-copy|sample|recovery|focus|focus-race|focus-queue|receipts|mini|reports|plan|appearance|progress|recap|zoom|offline|workspace-restore|temporary|backup|reminders|tools|tools-a11y|data-a11y|restore|undo-expiry|restore-fault))\.spec\.ts$/;
+const browserRegressionSpecs = /(?:focus-acceptance|help|public|core-gate|extras|extras-integration|exam-exits|dialog-navigation|weekly-comparison|rescue-copies|history-filter-focus|exam-action-a11y|profile-(?:builtins|timing|timing-break|review-discard|switch|pending-copy|sample|recovery|focus|focus-race|focus-queue|receipts|mini|reports|plan|appearance|progress|recap|zoom|offline|workspace-restore|temporary|backup|reminders|tools|tools-a11y|data-a11y|restore|undo-expiry|restore-fault))\.spec\.ts$/;
 const storageSpike = process.env.TALLY_S0_SPIKE === '1';
 const engines = ['chromium', 'firefox', 'webkit'] as const;
 export default defineConfig({

@@ -227,3 +227,7 @@ Windows, Node 24, production preview with one Playwright QA worker. Initial focu
 Run Playwright test -c tests/qa/profile-performance.config.ts --workers=1 after npm run build. Three engines each verified all 1,499 fictional History rows after navigation at 1280 and 320. The first local run took 484/393 ms in Chromium, 627/500 ms in Firefox and 701/634 ms in WebKit from click to the second animation frame. Chromium observed long tasks of 86 ms at desktop and 54 and 150 ms at phone width. The other engines did not expose Long Tasks. These are single samples, not INP or device measurements.
 
 An experiment replacing five SVG circles per row with up to two paths passed 43 History tests. A later sample with simultaneous Focus changes took 363/524, 540/408 and 869/482 ms respectively. Mixed results do not establish an improvement. The experiment was removed. The 16.6 ms goal remains unmet. Native Find and physical scroll checks remain prerequisites for the separate content-visibility candidate.
+
+### AF-08 after 3aa5b365c059d0a14bec6370e3054a583f604579
+
+Playwright QA profile-timing-break initially passed 3/6. A waiting phase shows Start break while retaining the completed phase label. Moved the Short break assertion after explicit start and checked the waiting control and round before it. Rerun passed 6/6 on chromium-1280, firefox-320 and webkit-320. Paused edits retain elapsed time, wait through reload and apply to the following focus round. Final-round override is unavailable with an accessible description.
