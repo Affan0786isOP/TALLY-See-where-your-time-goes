@@ -8,7 +8,7 @@ const databaseNames = (page: Page) => page.evaluate(async () => (await indexedDB
 
 async function prepareOriginal(page: Page) {
   await page.goto('/#/dashboard');
-  await button(page, 'Load sample data').click();
+  await button(page, 'Try sample data').click();
   await expect(page.getByRole('region', { name: 'Your week' })).toContainText('30%');
   const raw = await original(page);
   expect(raw).toBeTruthy();

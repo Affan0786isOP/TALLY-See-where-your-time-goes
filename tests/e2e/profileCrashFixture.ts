@@ -4,7 +4,7 @@ type Boundary = 'before commit' | 'before readback';
 
 export async function selectSample(page: Page) {
   await page.goto('/#/dashboard');
-  await page.getByRole('button', { name: 'Load sample data' }).click();
+  await page.getByRole('button', { name: 'Try sample data' }).click();
   const raw = await page.evaluate(() => localStorage.getItem('tally.data'));
   expect(raw).toBeTruthy();
   await page.getByRole('button', { name: 'Local profiles', exact: true }).click();

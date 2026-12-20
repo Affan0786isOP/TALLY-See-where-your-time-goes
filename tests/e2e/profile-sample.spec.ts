@@ -7,7 +7,7 @@ const selection = (page: Page) => page.evaluate(() => localStorage.getItem('tall
 
 async function prepareSelectedProfile(page: Page) {
   await page.goto('/#/dashboard');
-  await button(page, 'Load sample data').click();
+  await button(page, 'Try sample data').click();
   await expect(page.getByRole('region', { name: 'Your week' })).toContainText('30%');
   const raw = await original(page);
   expect(raw).toBeTruthy();
@@ -27,7 +27,7 @@ async function resetSelectedProfile(page: Page) {
   await expect(dialog).toContainText('3 sessions');
   await dialog.getByRole('button', { name: 'Clear all data' }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole('region', { name: 'Your week' })).toContainText('10 hours short');
+  await expect(page.getByRole('region', { name: 'Your week' })).toContainText('0 h');
 }
 
 test('selected profile loads exact sample records once after reset and survives reload', async ({ page }) => {

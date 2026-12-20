@@ -11,7 +11,7 @@ const setPendingReset = (page: Page) => page.evaluate(raw => localStorage.setIte
 
 async function openOriginalProfileControls(page: Page) {
   await page.goto('/#/dashboard');
-  await button(page, 'Load sample data').click();
+  await button(page, 'Try sample data').click();
   await expect(page.getByRole('region', { name: 'Your week' })).toContainText('30%');
   const raw = await original(page);
   expect(raw).toBeTruthy();
@@ -65,7 +65,7 @@ test('review, select, edit, reload, reset and return preserve the original data'
   await button(page, 'Clear all data').click();
   await expect(dialog).toContainText('3 sessions');
   await dialog.getByRole('button', { name: 'Clear all data' }).click();
-  await expect(week).toContainText('10 hours short');
+  await expect(week).toContainText('0 h');
   expect(await original(page)).toBe(raw);
   await button(page, 'Load sample data').click();
   await expect(week).toContainText('30%');

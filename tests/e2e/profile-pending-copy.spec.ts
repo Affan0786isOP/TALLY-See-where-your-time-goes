@@ -23,7 +23,7 @@ function candidate(page: Page) {
 
 async function interruptCopy(page: Page) {
   await page.goto('/#/dashboard');
-  await button(page, 'Load sample data').click();
+  await button(page, 'Try sample data').click();
   await expect(page.getByRole('region', { name: 'Your week' })).toContainText('30%');
   const raw = await original(page);
   if (!raw) throw new Error('Missing sample data');
@@ -84,7 +84,7 @@ test('an interrupted copy needs a fresh preview and explicit confirmation before
 
 test('a quota failure during promotion leaves the copy available for fresh verification', async ({ page }) => {
   await page.goto('/#/dashboard');
-  await button(page, 'Load sample data').click();
+  await button(page, 'Try sample data').click();
   await expect(page.getByRole('region', { name: 'Your week' })).toContainText('30%');
   const raw = await original(page);
   if (!raw) throw new Error('Missing sample data');
