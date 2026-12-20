@@ -203,3 +203,9 @@ Q-016. Playwright test -c tests/qa/offline-assurance.config.ts -g "already-open"
 Windows, Node 24.18.0, production preview. Playwright profile-switch passed 33/33 on chromium-1280, firefox-320 and webkit-320. Pending reset tests cover preview, creation and activation, including retry after reload. Vitest legacyCopy passed 5/5 including denied reads and a marker arriving during initialization. Enlarged text and the three marker tests passed 8/8 on Chromium and WebKit 320 and 8/8 on Chromium 1280 and Firefox 320, overlapping the above. The text test resizes to 320 and doubles authored text sizes. Manual zoom and spoken output still need review.
 
 TALLY_S0_SPIKE=1 Playwright QA focus-idb-spike, one worker, 1280 projects. Chromium, Firefox and WebKit each passed 21/21 on the prior build at 94e57ab, including 20 trials of 1,000 increments per engine. This tests the isolated IndexedDB fallback only. The Web Locks approach remains ineligible.
+
+### Staged adoption after 525be0f264f31d08ed1bc44ef2c15662a44efaac
+
+The preceding Windows npm run check passed lint, typecheck, 1,233 tests in 106 files, build, budgets, QA identifiers and fonts. The run overlapped development and is not a final integrated result. Staged copy implementation passed profile-switch and the first two profile-pending-copy cases on Chromium 1280 (13/13), Firefox 320 and WebKit 320 (26/26). Dedicated legacy-copy through tests/qa/profile-database.config.ts passed 9/9 across the three engines. After refining the recovery messages, targeted ESLint and typecheck passed, and Vitest legacyCopy passed 5/5.
+
+Final profile-pending-copy rerun on chromium-1280, firefox-320 and webkit-320 passed 9/9 including forced direct selection. Test groups overlap. No claim about legacy OS-suspended tabs.

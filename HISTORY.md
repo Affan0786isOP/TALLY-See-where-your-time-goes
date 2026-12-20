@@ -2,6 +2,8 @@
 
 ## v1.4.0-roadmap-completion (unreleased)
 
+New separate copies stay unavailable to ordinary readers until the source and staged records pass verification. An interrupted copy can be reviewed again if the original still matches.
+
 Progress now hides derived summaries when the profile cannot be verified and keeps unsaved choices available for review. Reset lists the affected planning and progress records.
 
 Selected profiles now retain links between confirmed Focus runs and History during backup, restore and Undo. Pomodoro settings persist with the timer.

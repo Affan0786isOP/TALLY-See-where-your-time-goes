@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { selectionKey } from '../../storage/profileSelection';
 import { legacyFocusKeyClear, prepareLegacyCopy } from '../../storage/legacyCopy';
+import { createCopyCandidate } from '../../storage/copyCandidate';
 import { createProfileDatabase } from '../../storage/profileDatabase';
 import type { ProfileState } from '../../storage/profileModel';
 import { sameAuthorityStamp } from '../../storage/studyAuthorityModel';
@@ -12,6 +13,7 @@ const unavailable = 'The profile could not be verified. Reload to check the save
 
 export function ProfileChooser({ selected }: { selected: boolean }) {
   const [preview, setPreview] = useState<Preview>();
+  const [unfinishedCopy, setUnfinishedCopy] = useState<ProfileState>();
   const [target, setTarget] = useState<ProfileState>();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -27,9 +29,13 @@ export function ProfileChooser({ selected }: { selected: boolean }) {
   }
 
   async function inspect() {
-    const stored = await createProfileDatabase(indexedDB).read();
+    const stored = await createCopyCandidate(indexedDB).inspect();
     if (!legacyFocusKeyClear(localStorage)) return setMessage(unfinished);
     if (stored.status === 'committed') {
+      if ('pendingCopy' in stored.value) {
+        setUnfinishedCopy(stored.value.pendingCopy);
+        return setMessage('An earlier copy was interrupted. Verify the original records again before switching.');
+      }
       setTarget(stored.value);
       return;
     }
@@ -37,10 +43,17 @@ export function ProfileChooser({ selected }: { selected: boolean }) {
     if (localStorage.getItem('tally.data') === null) {
       return setMessage('No saved study profile was found to copy. Check for recovery messages or unfinished timers before adding records.');
     }
-    copy.current = prepareLegacyCopy(indexedDB, localStorage, () => crypto.randomUUID());
+    await review();
+  }
+
+  async function review(resume?: ProfileState) {
+    setUnfinishedCopy(undefined);
+    copy.current = prepareLegacyCopy(indexedDB, localStorage, () => crypto.randomUUID(), resume);
     const result = await copy.current.preview();
     if (result.status === 'preview') setPreview(result);
-    else setMessage(result.reason === 'legacy-focus-unverified'
+    else if (resume && result.reason === 'source-changed') {
+      setMessage('The original records no longer match the unfinished copy. Both are preserved. Keep using the original profile.');
+    } else setMessage(result.reason === 'legacy-focus-unverified'
       ? 'A timer may still have unsaved work. Check your original timer before copying.'
       : 'TALLY could not verify all original records. Check for recovery messages before copying.');
   }
@@ -50,6 +63,9 @@ export function ProfileChooser({ selected }: { selected: boolean }) {
     const result = await copy.current.confirm(preview.id, 'COPY');
     setPreview(undefined);
     if (result.status !== 'copied') {
+      if (result.reason === 'seal-uncertain') {
+        return setMessage('The records matched, but the final save could not be checked. Your original profile is still selected. Review the local copy again.');
+      }
       setMessage('Copy not confirmed. Your original profile is still selected. Check both profiles before continuing.');
       return;
     }
@@ -86,7 +102,9 @@ export function ProfileChooser({ selected }: { selected: boolean }) {
     <p>{selected ? 'You are using the separate local profile.' : 'You are using your original profile.'}
       {' '}Switching reloads TALLY. Each profile keeps its own changes. Other open tabs may still show the earlier profile.</p>
     {message && <p aria-live="polite">{message}</p>}
-    {!selected && !preview && !target &&
+    {unfinishedCopy && <button type="button" className="text-button" disabled={busy}
+      onClick={() => perform(() => review(unfinishedCopy))}>Verify unfinished copy</button>}
+    {!selected && !preview && !target && !unfinishedCopy &&
       <button type="button" className="text-button" disabled={busy} onClick={() => perform(inspect)}>Review local copy</button>}
     {preview && <>
       <ProfilePreview snapshot={preview.snapshot} destination="New profile in this browser" />

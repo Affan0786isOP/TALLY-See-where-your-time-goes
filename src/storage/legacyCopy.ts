@@ -1,7 +1,8 @@
 import { createExplicitStudyAuthorityCopy, type CopySource } from './explicitStudyAuthorityCopy';
 import { SHARED_FOCUS_KEY } from './focusWriterGate';
 import { peekFocusDatabase } from './focusDatabasePeek';
-import { createProfileDatabase } from './profileDatabase';
+import { createCopyCandidate } from './copyCandidate';
+import type { ProfileState } from './profileModel';
 
 type LegacySource = Pick<Storage, 'getItem'>;
 
@@ -14,15 +15,17 @@ export function legacyFocusKeyClear(legacy: LegacySource): boolean {
 
 /** A prepared copy is not an active profile. The destination remains isolated
  * until a separate explicit selection, even if the source changes mid-copy. */
-export function prepareLegacyCopy(factory: IDBFactory | undefined, legacy: LegacySource, newId: () => string) {
-  const destination = createProfileDatabase(factory);
+export function prepareLegacyCopy(factory: IDBFactory | undefined, legacy: LegacySource, newId: () => string, resume?: ProfileState) {
+  const destination = createCopyCandidate(factory, resume);
+  let checkedRaw: string | undefined;
   function observe(): CopySource {
     const raw = legacy.getItem('tally.data');
     if (raw === null || !legacyFocusKeyClear(legacy)) return { kind: 'unavailable' };
+    checkedRaw = raw;
     return { kind: 'read', raw, recovery: legacy.getItem('tally.recovery') === null ? 'absent' : 'present' };
   }
 
-  const copy = createExplicitStudyAuthorityCopy(observe, destination, newId);
+  const copy = createExplicitStudyAuthorityCopy(observe, destination, () => resume?.stamp.profile ?? newId());
   let checking = false;
   let cancelled = false;
   async function noLegacyFocus() {
@@ -45,6 +48,10 @@ export function prepareLegacyCopy(factory: IDBFactory | undefined, legacy: Legac
       try {
         if (!await noLegacyFocus()) return blocked('legacy-focus-unverified');
         const result = await copy.preview();
+        if (result.status === 'preview' && resume && JSON.stringify(result.snapshot) !== JSON.stringify(resume.data)) {
+          copy.cancel();
+          return { status: 'refused' as const, reason: 'source-changed' as const };
+        }
         if (cancelled) {
           copy.cancel();
           return { status: 'refused' as const, reason: 'preview-required' as const };
@@ -62,7 +69,14 @@ export function prepareLegacyCopy(factory: IDBFactory | undefined, legacy: Legac
         }
         const result = await copy.confirm(id, consent);
         if (result.status !== 'copied') return result;
-        return await noLegacyFocus() ? result : blocked('focus-changed-after-write');
+        if (!await noLegacyFocus()) return blocked('focus-changed-after-write');
+        const expected = checkedRaw;
+        const sealed = await destination.seal(() => {
+          const fresh = observe();
+          return fresh.kind === 'read' && fresh.recovery === 'absent' && fresh.raw === expected;
+        });
+        if (sealed === 'uncertain') return { status: 'refused' as const, reason: 'seal-uncertain' as const };
+        return sealed === 'verified' ? result : { status: 'refused' as const, reason: 'copy-unconfirmed' as const };
       } finally { checking = false; }
     },
   };

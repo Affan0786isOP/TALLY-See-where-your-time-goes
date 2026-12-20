@@ -119,6 +119,8 @@ In a separate profile, open **Study tools** to compare weeks or months, check co
 
 Open **Help and walkthrough** below the study workspace to follow five steps or search the FAQ. Walkthrough checkmarks last until you leave that page. Help and About load on demand and may require a connection.
 
+If creating a separate profile is interrupted, open **Review local copy** and choose **Verify unfinished copy**. Check the preview before confirming. If the original records have changed, Tally keeps both copies and blocks the switch. Keep using your original profile.
+
 If you go offline with Tally already open, keep that tab open. You can still view study records and export CSV. An open separate profile also supports local session entry and navigation to Focus. Opening a new tab, reloading or restarting the browser may require a connection.
 
 Only starting a JSON backup updates its date. This date cannot tell you whether the file reached your downloads folder. The browser may decline a request to keep device storage persistent. Keep a separate copy of the file.

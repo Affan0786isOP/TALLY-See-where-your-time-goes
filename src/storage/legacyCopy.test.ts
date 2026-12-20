@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { peekFocusDatabase } from './focusDatabasePeek';
 import { prepareLegacyCopy } from './legacyCopy';
-import { createProfileDatabase } from './profileDatabase';
+import { createCopyCandidate } from './copyCandidate';
 import { initialProfile } from './profileModel';
 
 vi.mock('./focusDatabasePeek');
-vi.mock('./profileDatabase');
+vi.mock('./copyCandidate');
 
 function setup() {
   const profile = initialProfile('candidate')!;
@@ -23,10 +23,10 @@ function setup() {
     expect(legacy.removeItem).not.toHaveBeenCalled();
     expect(legacy.clear).not.toHaveBeenCalled();
   }
-  type Database = ReturnType<typeof createProfileDatabase>;
+  type Database = ReturnType<typeof createCopyCandidate>;
   const read = vi.fn<Database['read']>().mockResolvedValue({ status: 'uninitialized' });
   const initialize = vi.fn<Database['initialize']>();
-  vi.mocked(createProfileDatabase).mockReturnValue({ read, initialize, mutate: vi.fn() });
+  vi.mocked(createCopyCandidate).mockReturnValue({ read, initialize, inspect: vi.fn(), seal: vi.fn() });
   vi.mocked(peekFocusDatabase).mockResolvedValue({ status: 'absent' });
   const copy = prepareLegacyCopy(undefined, legacy, () => 'candidate');
   return { copy, source, legacy, read, initialize, profile, expectUntouched };
