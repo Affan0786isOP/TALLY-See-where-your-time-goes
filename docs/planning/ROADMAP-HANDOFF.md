@@ -48,3 +48,5 @@ Last verified push before this increment cee2549d4eab2aa29bcf3ef5c64964ba5570e1c
 Verified remote 97c782fbdcbef8c51c5e0eaf2d0cfcf06231055e. DP-24/36 browser checks passed on three engines. Next work covers DP-11 capacity and rollback faults, then DP-18 writer compatibility. Keep the original profile separate. Release gates remain open.
 
 At af30ff6d9b0dfd4f7cba7b679bc6cfeca2b7fa00 capacity tests passed. DP-18 protects the selected Undo row. Test actual older deployments separately. Next verify Undo write faults, navigation parity with main cad5b59 and appearance controls.
+
+Parent 515cf9606b89b32fcc82bffd9f5f048e029eab7f. V17-001 through V17-003 verified for selected profiles. Next finish local-midnight and matching exam regression evidence and V17-004 reminders. Navigation follows cad5b59 while release metadata stays unchanged.

@@ -247,3 +247,5 @@ Parent af30ff6d9b0dfd4f7cba7b679bc6cfeca2b7fa00 with writer protection. node scr
 B-015 on parent 782e9e2d8d7753f155524a47ecbde1beb629f01c. node scripts/check-qa-ids.mjs verifies DP-01 through DP-43 once per document alongside 229 original IDs and 20 Focus cases. Mapping does not imply execution. Capacity evidence is recorded under DP-11.
 
 Parent 22ac1ea3b7fcc07bec6d4d779b7bc6b4fd2992c0 plus main cad5b59 navigation changes. Vitest src/app src/ui src/features/home 96 passed. Playwright portfolio-navbar and shell.spec on chromium-desktop and chromium-mobile 52 passed, zero skips. Production entry 99.43 KiB gzip. Focus fixture expectations updated, separate fixture run outstanding.
+
+Parent 515cf9606b89b32fcc82bffd9f5f048e029eab7f. Playwright QA chromium-1280, firefox-320, webkit-320 with one worker. System, both density cases and profile-preferences-fault passed on all three. The expanded Reset appearance journey timed out on all three at Pomodoro setup before the required transition choice. Choosing Manual fixed the journey on chromium-1280. Enlarged text uses CSS simulation. No physical-device claim.

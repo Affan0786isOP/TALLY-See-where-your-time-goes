@@ -36,6 +36,7 @@ async function expectHistory(page: Page, today: string, row: string) {
 
 const studyRecords = (page: Page) => page.evaluate(() => new Promise<{
   sessions: unknown[]; exams: unknown[]; goalMinutes: number; original: string | null;
+  focus: { run: unknown }; settings: unknown;
 }>((resolve, reject) => {
   const open = indexedDB.open('tally.profile.v2');
   open.onerror = () => reject(open.error);
@@ -44,8 +45,8 @@ const studyRecords = (page: Page) => page.evaluate(() => new Promise<{
     const read = db.transaction('candidate').objectStore('candidate').get('current');
     read.onerror = () => reject(read.error);
     read.onsuccess = () => {
-      const { sessions, exams, goalMinutes } = read.result.data;
-      resolve({ sessions, exams, goalMinutes, original: localStorage.getItem('tally.data') });
+      const { data: { sessions, exams, goalMinutes }, focus, settings } = read.result;
+      resolve({ sessions, exams, goalMinutes, focus, settings, original: localStorage.getItem('tally.data') });
     };
     db.close();
   };
@@ -54,13 +55,30 @@ const studyRecords = (page: Page) => page.evaluate(() => new Promise<{
 test('theme, density and formats survive reload and reach History; Reset appearance keeps records and formats', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-19T12:00:00+05:30'));
   await selectSample(page);
+  await followTab(page, 'Study tools');
+  await page.getByRole('button', { name: 'Add exam', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Exam name').fill('Geometry exam');
+  await dialog.getByLabel('Subject').fill('Maths');
+  await dialog.locator('input[type=date]').fill('2027-01-22');
+  await dialog.getByRole('button', { name: 'Save exam' }).click();
+  await expect(dialog).toBeHidden();
+  await followTab(page, 'Focus');
+  await page.getByText('Pomodoro', { exact: true }).click();
+  await page.getByRole('radio', { name: /Manual/ }).click();
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await page.getByRole('button', { name: 'Pause', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Resume', exact: true })).toBeEnabled();
   const records = await studyRecords(page);
   expect(records.sessions).toHaveLength(3);
+  expect(records.exams).toHaveLength(1);
+  expect(records.focus.run).toBeTruthy();
   const html = page.locator('html');
 
   let preferences = await openPreferences(page);
   await preferences.getByRole('radio', { name: 'Dark', exact: true }).check();
   await preferences.getByRole('radio', { name: 'Compact', exact: true }).check();
+  await preferences.getByLabel('Subject is due after').selectOption('14');
   await preferences.getByLabel('Date', { exact: true }).selectOption('iso');
   await preferences.getByLabel('Time', { exact: true }).selectOption('24h');
   await preferences.getByLabel('Study time', { exact: true }).selectOption('clock');
@@ -76,6 +94,7 @@ test('theme, density and formats survive reload and reach History; Reset appeara
   await expect(html).toHaveAttribute('data-layout', 'compact');
   preferences = await openPreferences(page);
   await expectChoices(preferences, chosen);
+  await expect(preferences.getByLabel('Subject is due after')).toHaveValue('14');
   await expectHistory(page, '2026-12-19', '1:00');
   await expect(html).toHaveAttribute('data-theme', 'dark');
   await expect(html).toHaveAttribute('data-layout', 'compact');
@@ -89,11 +108,103 @@ test('theme, density and formats survive reload and reach History; Reset appeara
   await expect(html).toHaveAttribute('data-theme', 'light');
   await expect(html).toHaveAttribute('data-layout', 'standard');
   await expectChoices(preferences, { ...chosen, theme: 'System', layout: 'Standard' });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(html).toHaveAttribute('data-theme', 'light');
 
   await page.reload();
   await expect(html).toHaveAttribute('data-theme', 'light');
   await expect(html).toHaveAttribute('data-layout', 'standard');
-  await expectChoices(await openPreferences(page), { ...chosen, theme: 'System', layout: 'Standard' });
+  preferences = await openPreferences(page);
+  await expectChoices(preferences, { ...chosen, theme: 'System', layout: 'Standard' });
+  await expect(preferences.getByLabel('Subject is due after')).toHaveValue('14');
   await expectHistory(page, '2026-12-19', '1:00');
   expect(await studyRecords(page)).toEqual(records);
 });
+
+test('System sets the initial scheme before app startup and follows OS changes until Light is saved', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.addInitScript(() => {
+    // The parser has run the inline theme script, but deferred modules have not started.
+    document.addEventListener('readystatechange', () => {
+      if (document.readyState !== 'interactive') return;
+      const root = document.documentElement;
+      root.dataset.initialScheme = `${root.dataset.theme}/${root.style.colorScheme}`;
+    });
+  });
+  await selectSample(page);
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-initial-scheme', 'dark/dark');
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(html).toHaveAttribute('data-theme', 'light');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  const panel = await openPreferences(page);
+  await panel.getByRole('radio', { name: 'Light', exact: true }).check();
+  await panel.getByRole('button', { name: 'Save preferences' }).click();
+  await expect(panel.getByRole('status').filter({ hasText: 'Preferences saved.' })).toBeVisible();
+  await expect(html).toHaveAttribute('data-theme', 'light');
+  await page.reload();
+  const reopened = await openPreferences(page);
+  await expect(reopened.getByRole('radio', { name: 'Light', exact: true })).toBeChecked();
+  await expect(html).toHaveAttribute('data-theme', 'light');
+});
+
+async function dashboardMetrics(page: Page) {
+  await expect(page.locator('.dashboard #subjects-title')).toBeVisible();
+  return page.locator('.dashboard').evaluate(async dashboard => {
+    await document.fonts.ready;
+    const subjects = dashboard.querySelector('[aria-labelledby="subjects-title"]')!;
+    const buttons = Array.from(dashboard.querySelectorAll('button')).filter(button => button.offsetHeight);
+    return {
+      margin: parseFloat(getComputedStyle(subjects).marginBlockStart),
+      fonts: Array.from(dashboard.querySelectorAll('h2, p, button'))
+        .filter(node => node.getClientRects().length)
+        .map(node => getComputedStyle(node).fontSize),
+      targets: buttons.map(button => [button.offsetWidth, button.offsetHeight]),
+      overflow: document.documentElement.scrollWidth > innerWidth,
+    };
+  });
+}
+
+for (const enlarged of [false, true]) {
+  test(`Compact reduces Dashboard spacing without shrinking text or controls (${enlarged ? '320px, 200% text, forced colors, reduced motion' : 'desktop'})`, async ({ page }) => {
+    await page.setViewportSize({ width: enlarged ? 320 : 1280, height: 800 });
+    if (enlarged) await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+    await selectSample(page);
+    if (enlarged) {
+      // Include fixed-size typography in the same simulation as profile-zoom.spec.ts.
+      await page.evaluate(() => {
+        function scale(rules: CSSRuleList) {
+          for (const rule of Array.from(rules)) {
+            if (rule instanceof CSSGroupingRule) scale(rule.cssRules);
+            if (!(rule instanceof CSSStyleRule)) continue;
+            for (const property of ['font-size', 'line-height']) {
+              const value = rule.style.getPropertyValue(property);
+              if (/^[\d.]+px$/.test(value)) rule.style.setProperty(property, 2 * parseFloat(value) + 'px');
+            }
+          }
+        }
+        for (const sheet of Array.from(document.styleSheets)) scale(sheet.cssRules);
+        document.documentElement.style.fontSize = '200%';
+      });
+    }
+    const standard = await dashboardMetrics(page);
+    expect(standard.overflow).toBe(false);
+    expect(standard.targets.length).toBeGreaterThan(0);
+    const panel = await openPreferences(page);
+    await panel.getByRole('radio', { name: 'Standard' }).press('ArrowRight');
+    const compact = panel.getByRole('radio', { name: 'Compact' });
+    await expect(compact).toBeChecked();
+    await expect(compact).toBeFocused();
+    await panel.getByRole('button', { name: 'Save preferences' }).press('Enter');
+    await expect(panel.getByRole('status').filter({ hasText: 'Preferences saved.' })).toBeVisible();
+    await followTab(page, 'Dashboard');
+    const actual = await dashboardMetrics(page);
+    expect(actual.margin).toBeLessThan(standard.margin);
+    expect(actual.margin).toBeGreaterThan(0);
+    expect(actual).toEqual({ ...standard, margin: actual.margin });
+  });
+}
