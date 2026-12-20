@@ -72,6 +72,25 @@ describe('BackupReminder', () => {
     expect(screen.getByText(/10 new sessions and it has been at least 30 days since your last backup started/)).toBeInTheDocument();
   });
 
+  it('puts the saved snooze first, submits its exact duration and avoids duplicate options after a preference change', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(DUE_MS);
+    const user = userEvent.setup();
+    const props = { activity: makeActivity(), submit: vi.fn(async () => true), onBackUp: vi.fn() };
+    const { rerender } = render(<BackupReminder {...props} preferredSnooze={3} />);
+    const choices = () => screen.getAllByRole('button', { name: /^Snooze / });
+    expect(choices().map(button => button.textContent)).toEqual([
+      'Snooze 3 days', 'Snooze 1 day', 'Snooze 7 days', 'Snooze 30 days',
+    ]);
+    await user.click(screen.getByRole('button', { name: 'Snooze 3 days' }));
+    expect(props.submit).toHaveBeenCalledWith({ kind: 'backup-snooze', untilMs: DUE_MS + 3 * DAY_MS });
+
+    rerender(<BackupReminder {...props} preferredSnooze={7} />);
+    expect(choices().map(button => button.textContent)).toEqual([
+      'Snooze 7 days', 'Snooze 1 day', 'Snooze 30 days',
+    ]);
+    expect(props.submit).toHaveBeenCalledTimes(1);
+  });
+
   it('submits snooze for 1, 7, and 30 days and respects snooze across reload', async () => {
     let now = DUE_MS;
     vi.spyOn(Date, 'now').mockImplementation(() => now);
