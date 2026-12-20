@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — v1.5.1 weekly target alert
+
+- The Dashboard now says how much study time is missing from this week’s target below the progress bar. It updates after logging, editing, deleting or changing the goal. Reached goals and empty weeks keep their existing guidance.
+
 ## Unreleased — v1.5.0 paper and red pencil
 
 - Re-theme every page to warm paper, graphite and red pencil in light and dark modes. All colours come from semantic tokens; indigo, lavender and berry are gone. Destructive actions are outlined in a deeper error red so they never read as the brand's filled red.
