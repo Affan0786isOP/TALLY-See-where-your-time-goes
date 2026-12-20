@@ -158,9 +158,9 @@ describe('Dashboard after saved corrections', () => {
   });
 
   it.each([
-    ['F3-13', 'Maths', 210, '35%', '6 h 30 min remaining'],
-    ['F3-14', 'Science', 180, '30%', '7 h remaining'],
-    ['F3-15', 'Science', 120, '20%', '8 h remaining'],
+    ['F3-13', 'Maths', 210, '35%', "You're 6 h 30 min short of this week's target."],
+    ['F3-14', 'Science', 180, '30%', "You're 7 hours short of this week's target."],
+    ['F3-15', 'Science', 120, '20%', "You're 8 hours short of this week's target."],
     ['F3-10', 'Science', 0, '0%', '0 h'],
   ] as const)('%s recomputes the week and alerts', async (id, subject, total, percent, feedback) => {
     const { user } = setup(id === 'F3-10' ? [{ ...sampleS[2]!, minutes: 30 }] : sampleS);

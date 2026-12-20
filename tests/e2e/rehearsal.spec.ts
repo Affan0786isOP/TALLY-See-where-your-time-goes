@@ -39,7 +39,7 @@ test('8B keyboard rehearsal from sample load through refresh', async ({ page }) 
     await type('Hours', hours);
     await button('Save goal');
     await expect(week).toContainText(percent);
-    if (hours === '12') await expect(week).toContainText('9 h remaining');
+    if (hours === '12') await expect(week).toContainText("You're 9 hours short of this week's target.");
   }
   await button('Add session');
   await type('Subject', 'Science');
@@ -53,7 +53,7 @@ test('8B keyboard rehearsal from sample load through refresh', async ({ page }) 
   await type('Minutes studied', '30');
   await button('Save session');
   await expect(week).toContainText('35%');
-  await expect(week).toContainText('6 h 30 min remaining');
+  await expect(week).toContainText("You're 6 h 30 min short of this week's target.");
   await expect(reminder).toHaveCount(0);
   await go('History');
   await tabTo(page.getByRole('searchbox'));
@@ -67,7 +67,7 @@ test('8B keyboard rehearsal from sample load through refresh', async ({ page }) 
   await go('Dashboard');
   await expect(week).toContainText('3 h 45 min');
   await expect(week).toContainText('37%');
-  await expect(week).toContainText('6 h 15 min remaining');
+  await expect(week).toContainText("You're 6 h 15 min short of this week's target.");
   await expect(page.locator('details.subject-row > summary').filter({ hasText: 'Science' })).toContainText('1 h 45 min');
   await expect(page.locator('.weakest')).toContainText(/Science.*1\/5/);
   await expect(reminder).toHaveCount(0);

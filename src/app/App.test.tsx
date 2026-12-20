@@ -252,7 +252,7 @@ describe('First open: sample data and reset (SD2)', () => {
     expect(within(screen.getByRole('region', { name: 'Weakest subject' })).getByText('Science')).toBeInTheDocument();
     expect(screen.getByText('1/5 on 13 Dec 2026')).toBeInTheDocument();
     expect(screen.getByText("You haven't studied Science for 3 days. Time to revise it!")).toBeInTheDocument();
-    expect(screen.getByText("7 h remaining")).toBeInTheDocument();
+    expect(screen.getByText("You're 7 hours short of this week's target.")).toBeInTheDocument();
   });
 
   it('UX-06: one saved Maths 90 session disables the sample with the reason and leaves the data alone', async () => {
@@ -302,7 +302,7 @@ describe('First open: sample data and reset (SD2)', () => {
     await userEvent.click(within(dialog).getByRole('radio', { name: '3' }));
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save session' }));
     expect(store.load().sessions).toHaveLength(1);
-    expect(screen.getByText("9 h 15 min remaining")).toBeInTheDocument();
+    expect(screen.getByText("You're 9 h 15 min short of this week's target.")).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Time to revise' })).toBeNull();
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '45');
   });

@@ -42,7 +42,7 @@ describe('Dashboard goal progress (4.1 A, 5.7)', () => {
     expect(screen.getByText('3 h')).toBeInTheDocument();
     expect(screen.getByText('of 10 h')).toBeInTheDocument();
     expect(screen.getByText('30%')).toBeInTheDocument();
-    expect(screen.getByText("7 h remaining")).toBeInTheDocument();
+    expect(screen.getByText("You're 7 hours short of this week's target.")).toBeVisible();
   });
 
   it('exposes one accessible progressbar whose value is capped at the goal', () => {
@@ -57,7 +57,7 @@ describe('Dashboard goal progress (4.1 A, 5.7)', () => {
   it('floors 599 of 600 minutes to 99% and says 1 minute short (F5-15)', () => {
     show([session({ minutes: 599 })]);
     expect(screen.getByText('99%')).toBeInTheDocument();
-    expect(screen.getByText("1 min remaining")).toBeInTheDocument();
+    expect(screen.getByText("You're 1 minute short of this week's target.")).toBeVisible();
   });
 
   it('replaces the shortfall with Weekly goal reached! at exact completion', () => {
@@ -420,9 +420,9 @@ describe('Dashboard exact 1.5 scenarios (F5-03..09, F5-16..20, F5-25, F5-32)', (
   });
 
   it.each([
-    ['F5-06', 180, 600, '30%', '30%', "7 h remaining"],
-    ['F5-07', 450, 600, '75%', '75%', "2 h 30 min remaining"],
-    ['F5-25', 200, 600, '33%', '33.333333333333336%', "6 h 40 min remaining"],
+    ['F5-06', 180, 600, '30%', '30%', "You're 7 hours short of this week's target."],
+    ['F5-07', 450, 600, '75%', '75%', "You're 2 h 30 min short of this week's target."],
+    ['F5-25', 200, 600, '33%', '33.333333333333336%', "You're 6 h 40 min short of this week's target."],
     ['F5-08', 600, 600, '100%', '100%', 'Weekly goal reached!'],
     ['F5-09', 720, 600, '120%', '100%', 'Weekly goal reached! 2 hours over'],
   ])('%s: %i of %i minutes shows %s, bar %s and its message', (_id, minutes, goal, percent, width, text) => {

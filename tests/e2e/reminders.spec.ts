@@ -34,14 +34,14 @@ test('UX-03 / MOB-F6: sample S warns about Science; logging Science today clears
   const week = page.getByRole('region', { name: 'Your week' });
   await expect(main.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '180');
   await expect(week).toContainText('30%');
-  await expect(week).toContainText("7 h remaining");
+  await expect(week).toContainText("You're 7 hours short of this week's target.");
   await expect(main.getByRole('region', { name: 'Time to revise' })).toContainText(scienceDue);
   await expect(main.getByRole('region', { name: 'Weakest subject' })).toContainText(/Science.*1\/5/);
   expect(await noOverflow(page)).toBe(true);
 
   await addSession(page, 'Science', '30', '4');
   await expect(main.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '210');
-  await expect(week).toContainText("6 h 30 min remaining");
+  await expect(week).toContainText("You're 6 h 30 min short of this week's target.");
   await expect(main).not.toContainText(scienceDue);
   await expect(main.getByRole('region', { name: 'Time to revise' })).toHaveCount(0);
   expect(await noOverflow(page)).toBe(true);
@@ -52,7 +52,7 @@ test('UX-03 / MOB-F6: sample S warns about Science; logging Science today clears
   await page.getByRole('dialog', { name: 'Delete this session?' }).getByRole('button', { name: 'Delete session' }).click();
   await followTab(page, 'Dashboard');
   await expect(main).toContainText(scienceDue);
-  await expect(week).toContainText("7 h remaining");
+  await expect(week).toContainText("You're 7 hours short of this week's target.");
 });
 
 test('F6-11: four overdue subjects, longest gap first, all visible with no cap or dismissal', async ({ page }) => {
@@ -79,7 +79,7 @@ test('UX-19 / F5-23: fresh state invites a first session; 45 minutes leaves 9 h 
   await expect(main.getByRole('region', { name: 'Weakest subject' })).toHaveCount(0);
   await expect(main).not.toContainText("haven't studied");
   await addSession(page, 'Maths', '45', '3');
-  await expect(main).toContainText("9 h 15 min remaining");
+  await expect(main).toContainText("You're 9 h 15 min short of this week's target.");
   await expect(main).not.toContainText("haven't studied");
   await expect(main.getByRole('region', { name: 'Time to revise' })).toHaveCount(0);
 });
