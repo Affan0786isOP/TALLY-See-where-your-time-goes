@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { compareSubjectKeys, normalizeSubject, subjectKey } from '../../domain/entry';
 import { Field_ } from '../../ui/Field';
 
@@ -59,6 +59,11 @@ export function FocusSubjectPicker({
   const activeOptionId =
     clampedActiveIndex >= 0 ? `${baseId}-option-${clampedActiveIndex}` : undefined;
 
+  // aria-activedescendant keeps DOM focus on the input, so the browser won't scroll the list.
+  useEffect(() => {
+    if (activeOptionId) document.getElementById(activeOptionId)?.scrollIntoView?.({ block: 'nearest' });
+  }, [activeOptionId]);
+
   const error = validateOptionalSubject(value);
 
   const selectOption = (option: string) => {
@@ -78,7 +83,7 @@ export function FocusSubjectPicker({
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (disabled) return;
+    if (disabled || event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
 
     switch (event.key) {
       case 'ArrowDown': {

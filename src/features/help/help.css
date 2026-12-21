@@ -103,8 +103,10 @@
   transition: background-color var(--motion-feedback), border-color var(--motion-feedback);
 }
 
-.help-step-tab:hover {
-  background: var(--color-track);
+@media (hover: hover) and (pointer: fine) {
+  .help-step-tab:hover {
+    background: var(--color-track);
+  }
 }
 
 .help-step-tab[aria-current='step'] {
@@ -206,8 +208,10 @@
   transition: background-color var(--motion-feedback);
 }
 
-.help-route-link:hover {
-  background: var(--color-track);
+@media (hover: hover) and (pointer: fine) {
+  .help-route-link:hover {
+    background: var(--color-track);
+  }
 }
 
 .help-faq-controls {
@@ -271,8 +275,10 @@
   transition: background-color var(--motion-feedback), border-color var(--motion-feedback);
 }
 
-.help-filter-button:hover {
-  background: var(--color-track);
+@media (hover: hover) and (pointer: fine) {
+  .help-filter-button:hover {
+    background: var(--color-track);
+  }
 }
 
 .help-filter-button[aria-pressed='true'] {
@@ -311,8 +317,10 @@
   transition: background-color var(--motion-feedback);
 }
 
-.help-faq-trigger:hover {
-  background: var(--color-track);
+@media (hover: hover) and (pointer: fine) {
+  .help-faq-trigger:hover {
+    background: var(--color-track);
+  }
 }
 
 .help-faq-chevron {

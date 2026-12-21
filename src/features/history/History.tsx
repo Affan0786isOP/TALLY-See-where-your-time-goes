@@ -1,5 +1,6 @@
 import { type Ref, memo, useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
+import journal from './journal.svg?no-inline';
 import { subjectSuggestions } from '../../domain/entry';
 import type { PreferencesData } from '../../domain/preferences';
 import type { Session } from '../../domain/session';
@@ -259,17 +260,7 @@ export function History({ active, sessions, today, unavailable, partialSessionRe
   if (sessions.length === 0) {
     return (
       <section className="history-empty">
-        <svg className="journal-art" viewBox="0 0 160 110" fill="none" aria-hidden="true">
-          <ellipse cx="79" cy="97" rx="61" ry="7" fill="#8E2A23" />
-          <g stroke="#242220" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
-            <path fill="#EADAC6" d="M9 29h142v65H9z" />
-            <path fill="#FFFEFB" d="M80 25Q50 9 15 19v68q35-9 65 6 30-15 65-6V19q-35-10-65 6Z" />
-            <path d="M80 25v68M28 36q19-4 37 2m-37 12q19-4 37 2m-37 12q11-2 22 0" />
-            <path fill="#E8857A" d="m92 61 36-53q4-6 10-2l5 4q4 3 1 8L107 71l-20 8Z" />
-            <path fill="#FFFEFB" d="m92 61 15 10-20 8Z" />
-            <path d="m124 14 15 10" />
-          </g>
-        </svg>
+        <img className="journal-art" src={journal} alt="" />
         <h2>No sessions yet</h2>
         <p>Sessions you add will be listed here by day.</p>
         <button type="button" className="primary-button" onClick={onAdd}>Add your first session</button>
@@ -307,7 +298,7 @@ export function History({ active, sessions, today, unavailable, partialSessionRe
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
             </svg>
-            <input ref={searchRef} id="history-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
+            <input ref={searchRef} id="history-search" type="search" enterKeyHint="search" value={query} onChange={(e) => setQuery(e.target.value)} />
           </div>
         </div>
         {phone ? (
@@ -362,7 +353,7 @@ export function History({ active, sessions, today, unavailable, partialSessionRe
         />
       ))}
       {phone && draft && (
-        <Modal labelledBy="filters-title" className="confirm filters" containOutsideTab onEscape={() => setDraft(null)}>
+        <Modal labelledBy="filters-title" className="confirm filters" onEscape={() => setDraft(null)}>
           <div className="sheet-head">
             <h2 id="filters-title">Filters</h2>
             <button type="button" className="text-button" onClick={() => setDraft(null)}>Cancel</button>

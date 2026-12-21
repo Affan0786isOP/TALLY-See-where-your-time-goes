@@ -1,3 +1,4 @@
+import { Check } from '../../ui/Check';
 import weekArt from './week-art.svg?no-inline';
 import firstStudy from './first-study.svg?no-inline';
 import { Lumi } from '../lumi/Lumi';
@@ -105,12 +106,6 @@ function makeFormatters(date: DateFormat | undefined, duration: DurationFormat |
     total: customDuration ? minutes : DEFAULT_FORMATTERS.total,
   };
 }
-
-const Check = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M5 12.5l4.5 4.5L19 7.5" />
-  </svg>
-);
 
 // Decorative: every value is also written out as text.
 function Bar({ value, max }: { value: number; max: number }) {

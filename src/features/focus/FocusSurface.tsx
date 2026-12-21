@@ -118,7 +118,7 @@ export function FocusSurface({ controller, review, reviewIds, reviewDrafts, coun
   useEffect(() => {
     if (!expanded) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented) return;
       exitFullscreen();
     };
     document.addEventListener('keydown', onKeyDown);
@@ -386,7 +386,7 @@ export function FocusSurface({ controller, review, reviewIds, reviewDrafts, coun
       <ReviewDraftScope reviewIds={reviewIds} reviewDrafts={reviewDrafts}>
         {panel && <section ref={panelRef} className="focus-candidate-panel" tabIndex={-1}
           onKeyDown={event => {
-            if (event.key === 'Escape' && !event.defaultPrevented) {
+            if (event.key === 'Escape' && !event.nativeEvent.isComposing && !event.defaultPrevented) {
               event.preventDefault();
               event.stopPropagation();
               closePanel();

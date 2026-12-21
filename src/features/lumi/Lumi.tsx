@@ -23,7 +23,7 @@ export function Lumi(props: Props) {
   const onLog = (subject?: string) => { setOpen(false); props.onLog(subject); };
   return <div className="lumi">
     {open && <section id="lumi-panel" className="lumi-panel" role="dialog" aria-labelledby="lumi-title"
-      onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } }}>
+      onKeyDown={e => { if (e.key === 'Escape' && !e.nativeEvent.isComposing && !e.defaultPrevented) { e.stopPropagation(); close(); } }}>
       <header className="lumi-head">
         <h2 id="lumi-title" tabIndex={-1} ref={title}>Lumi</h2>
         <p className="muted">What should I study next?</p>

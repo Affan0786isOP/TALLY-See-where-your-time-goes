@@ -265,4 +265,6 @@
 }
 
 .home main .story-insights a { color: var(--accent); }
-.home main .story-insights a:hover, .home main .about-creator-links a:hover { color: var(--pencil); }
+@media (hover: hover) and (pointer: fine) {
+  .home main .story-insights a:hover, .home main .about-creator-links a:hover { color: var(--pencil); }
+}

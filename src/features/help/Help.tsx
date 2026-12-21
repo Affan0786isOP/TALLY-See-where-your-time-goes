@@ -67,6 +67,7 @@ export function Help({ separateProfile, embedded }: HelpProps) {
   };
 
   const onStepKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent.isComposing) return;
     let targetIndex: number | null = null;
     if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
       targetIndex = (index + 1) % steps.length;
@@ -153,6 +154,10 @@ export function Help({ separateProfile, embedded }: HelpProps) {
           Learn how Tally tracks your rolling seven-day goal, revision reminders, History, and Study tools.
         </p>
         <p className="help-profile-note">
+          Use arrow keys to move between walkthrough steps. In a session, goal or exam editor,
+          press Ctrl+Enter or ⌘+Enter to save. Escape closes the editor or asks about unsaved changes.
+        </p>
+        <p className="help-profile-note">
           {separateProfile
             ? 'Separate local profile active: Focus timers and JSON backups are available in this profile.'
             : 'Original local profile active: Switch to a separate local profile under Dashboard → Your data to use Focus timers and JSON backups.'}
@@ -184,6 +189,7 @@ export function Help({ separateProfile, embedded }: HelpProps) {
                     }}
                     type="button"
                     className="help-step-tab"
+                    tabIndex={active ? 0 : -1}
                     aria-current={active ? 'step' : undefined}
                     onClick={() => selectStep(index)}
                     onKeyDown={(event) => onStepKeyDown(event, index)}
@@ -271,7 +277,7 @@ export function Help({ separateProfile, embedded }: HelpProps) {
               <input
                 ref={searchInputRef}
                 id={searchInputId}
-                type="search"
+                type="search" enterKeyHint="search"
                 className="help-search-input"
                 placeholder="Search goals, revision, CSV, Focus…"
                 value={query}

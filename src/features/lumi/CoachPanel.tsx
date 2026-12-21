@@ -2,6 +2,7 @@ import { Component, type ReactNode, lazy, Suspense, useEffect, useRef, useState 
 import { formatDateLong } from '../../domain/calendar';
 import type { Exam } from '../../domain/exam';
 import { formatDuration } from '../../domain/week';
+import { canRenderAvatar } from './canRenderAvatar';
 import { localPlan } from './plan';
 import { blocks, duration, isTopic, prompts, studyWords, type Topic } from './coach';
 
@@ -28,8 +29,8 @@ export default function Coach({ minutes: displayMinutes = formatDuration, longDa
   const [status, setStatus] = useState('');
   const [animate, setAnimate] = useState(false);
   useEffect(() => {
-    if (!window.WebGL2RenderingContext || !window.matchMedia) return;
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!window.WebGL2RenderingContext || !window.matchMedia || !canRenderAvatar()) return;
+    const media = window.matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active), (max-height: 519.98px)');
     const update = () => setAnimate(!document.hidden && !media.matches);
     update();
     document.addEventListener('visibilitychange', update);
@@ -115,7 +116,7 @@ export default function Coach({ minutes: displayMinutes = formatDuration, longDa
       <button type="button" className="text-button" onClick={() => onLog()}>{suggestion ? 'Choose another subject' : 'Log a study session'}</button></div>
     <form onSubmit={event => { event.preventDefault(); void ask(); }}>
       <label>Ask Lumi
-        <input maxLength={160} value={question} placeholder="What should I study in 45 minutes?"
+        <input enterKeyHint="send" maxLength={160} value={question} placeholder="What should I study in 45 minutes?"
           onChange={event => { cancel(); setQuestion(event.target.value); setStatus(''); }} />
       </label>
       <p className="muted">{words ? 'Study words sent to Tally when you ask — ' + words : 'The topics above work offline. Your records stay on this device.'}</p>

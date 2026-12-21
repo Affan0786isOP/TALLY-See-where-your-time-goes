@@ -129,7 +129,7 @@ function ExamForm({ exam, exams, today, onSave, onGuardedAdd, onGuardedChange, o
             {...describe('examDate', 'exam-date')}
           />
         </Field_>
-        <button type="submit" className="primary-button" aria-disabled={saving || undefined}>{exam ? 'Save changes' : 'Save exam'}</button>
+        <button type="submit" aria-keyshortcuts="Control+Enter Meta+Enter" className="primary-button" aria-disabled={saving || undefined}>{exam ? 'Save changes' : 'Save exam'}</button>
       </form>
     </Modal>
   );

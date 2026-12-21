@@ -1,3 +1,4 @@
+import { canRenderAvatar } from './canRenderAvatar';
 import { type ReactNode, useEffect, useState } from 'react';
 import Avatar from './Avatar';
 
@@ -5,18 +6,15 @@ import Avatar from './Avatar';
 export default function LauncherAvatar({ open }: { open: boolean }): ReactNode {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
-    if (!window.WebGLRenderingContext || !window.matchMedia) return;
-    const gl = document.createElement('canvas').getContext('webgl');
-    if (!gl) return;
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    const forced = window.matchMedia('(forced-colors: active)');
-    const update = () => setVisible(!document.hidden && !forced.matches);
+    if (!window.matchMedia || !canRenderAvatar()) return;
+    const compactOrForced = window.matchMedia('(forced-colors: active), (max-height: 519.98px)');
+    const update = () => setVisible(!document.hidden && !compactOrForced.matches);
     update();
     document.addEventListener('visibilitychange', update);
-    forced.addEventListener('change', update);
+    compactOrForced.addEventListener('change', update);
     return () => {
       document.removeEventListener('visibilitychange', update);
-      forced.removeEventListener('change', update);
+      compactOrForced.removeEventListener('change', update);
     };
   }, []);
   return <>
