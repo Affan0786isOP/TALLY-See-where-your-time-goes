@@ -3,8 +3,8 @@ import { selectSample } from './profileCrashFixture';
 
 test('the first Tab skips navigation without changing the route or adding history', async ({ page }) => {
   for (const route of ['home', 'dashboard', 'history', 'study-tools', 'about']) {
-    await page.goto('/#/' + route);
-    await page.reload();
+    // Start a new document each time, without reload's saved focus or a hashchange.
+    await page.goto('/?entry=' + route + '#/' + route);
     const title = page.locator('main h1');
     await expect(title).toBeVisible();
     // The asynchronously loaded About heading may already have received focus.
@@ -87,13 +87,20 @@ test('Lumi keeps the question visible after a keyboard-sized resize and ignores 
   await field.press('Escape');
   await expect(launcher).toBeFocused();
   await expect(launcher).toBeInViewport();
+  const dock = page.locator('.dock button');
+  const [left, right] = await Promise.all([dock.boundingBox(), launcher.boundingBox()]);
+  expect(left!.x + left!.width).toBeLessThanOrEqual(right!.x);
+  expect(right!.height).toBeGreaterThanOrEqual(44);
 });
 
 test('short landscape entry keeps the selected field clear and the save action reachable', async ({ page }) => {
   await page.setViewportSize({ width: 667, height: 360 });
   await page.goto('/#/dashboard');
   const viewport = await page.locator('meta[name=viewport]').getAttribute('content');
-  expect(viewport).toContain('interactive-widget=resizes-content');
+  expect(viewport).toContain('viewport-fit=cover');
+  if (await page.evaluate(() => 'virtualKeyboard' in navigator)) {
+    expect(viewport).toContain('interactive-widget=resizes-content');
+  }
   expect(viewport).not.toMatch(/maximum-scale|user-scalable/);
   const add = page.getByRole('button', { name: 'Add session', exact: true });
   await expect(add).toHaveCSS('touch-action', 'manipulation');
@@ -120,4 +127,55 @@ test('phone Focus controls have full-sized editable fields and stay within the v
   expect((await topic.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   expect(await topic.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test('goal and exam shortcuts save validated values and restore the initiating control', async ({ page }) => {
+  await page.goto('/#/dashboard');
+  const edit = page.getByRole('button', { name: 'Edit goal' });
+  await edit.press('Enter');
+  await page.locator('#goal-hours').fill('4');
+  await page.locator('#goal-minutes').fill('30');
+  await page.locator('#goal-minutes').press('Control+Enter');
+  await expect(edit).toBeFocused();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tally.data')!).goalMinutes)).toBe(270);
+
+  await page.goto('/#/study-tools');
+  const add = page.getByRole('button', { name: 'Add exam', exact: true });
+  await add.press('Enter');
+  const name = page.locator('#exam-name');
+  await name.press('Meta+Enter');
+  await expect(name).toHaveAttribute('aria-invalid', 'true');
+  await name.fill('Geometry');
+  const date = page.locator('#exam-date');
+  await date.fill((await date.getAttribute('min'))!);
+  await name.press('Meta+Enter');
+  await expect(add).toBeFocused();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tally.data')!).exams)).toMatchObject([{ name: 'Geometry' }]);
+});
+
+test('an overlay keyboard can pan the visual viewport without resizing the layout', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 768 });
+  await page.goto('/#/dashboard');
+  await page.getByRole('button', { name: 'Add session', exact: true }).click();
+  const field = page.locator('#entry-minutes');
+  await field.focus();
+  // Model a 260px visible strip, scrolled down 60px, while layout height stays at 768.
+  await page.evaluate(() => {
+    const viewport = window.visualViewport!;
+    Object.defineProperties(viewport, {
+      offsetTop: { value: 60 }, height: { value: 260 }, scale: { value: 1, configurable: true },
+    });
+    viewport.dispatchEvent(new Event('resize'));
+  });
+  await expect.poll(() => field.evaluate(el => {
+    const box = el.getBoundingClientRect();
+    return box.top >= 60 && box.bottom <= 320;
+  })).toBe(true);
+  await expect(field).toBeFocused();
+  await page.evaluate(() => {
+    const viewport = window.visualViewport!;
+    Object.defineProperty(viewport, 'scale', { value: 2 });
+    viewport.dispatchEvent(new Event('resize'));
+  });
+  await expect(page.locator('.modal-backdrop')).toHaveCSS('padding-bottom', '0px');
 });
