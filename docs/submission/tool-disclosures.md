@@ -1,5 +1,11 @@
 # Tally tool disclosures
 
+## v1.5.3 keyboard and mobile
+
+Affan requested keyboard and mobile improvements using DevForge’s mobile-native guidance. ChatGPT Codex consulted the UIForge mobile-native guide, its fixes reference and AutoForge, then implemented and tested the changes. Tools included GitHub, Git, Node.js 24.18.0, npm, Vite, TypeScript, ESLint, Vitest and Playwright with Chromium, Firefox and WebKit on Linux. The new screenshots use fictional data and local Chromium. Short viewports and a simulated overlay exercise keyboard behavior. Physical-device keyboards and screen readers remain unverified.
+
+The patch reuses Tally’s own icon paths, History illustration and existing Visi dependency. It adds no app dependency, storage migration, network service or deployment.
+
 ## v1.5.2 Lumi avatar launcher
 
 Affan requested replacing the small bottom-right icon with the actual Visi avatar. ChatGPT Codex used GitHub, Node.js/npm, TypeScript, Vite, Vitest and Playwright (temporary @sparticuz/chromium for local browser testing and fictional screenshots). The existing MIT-licensed `visi-react` 0.2.0 dependency is reused; no new app dependency, AI provider, user data transmission or deployment.
