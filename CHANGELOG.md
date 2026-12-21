@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — v1.5.3 keyboard and mobile
+
+- Press Tab to reach **Skip to main content**. Use arrow keys in the Help walkthrough and Ctrl+Enter or ⌘+Enter to save a session, weekly goal or exam.
+- Keep focus inside open editors and return it to a visible navigation link when the drawer switches to desktop navigation. Let text composition finish before handling shortcuts.
+- Keep the active editor field and Lumi question in view as the phone keyboard opens. On short screens Lumi uses a compact label and the mini timer scrolls with the page.
+- Enlarge small Help and Focus controls, keep actions clear of screen cutouts and use touch feedback without sticky hover colours.
+
 ## Unreleased — v1.5.2 Lumi avatar launcher
 
 - Replace the Dashboard's blinking-eye Lumi button with the existing animated Visi Visitor avatar, with an accessible Lumi name and a readable fallback when graphics are unavailable. Preserve the coach panel and keep the launcher clear of the mobile Add session dock and Focus mini timer.

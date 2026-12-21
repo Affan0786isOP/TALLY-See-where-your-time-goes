@@ -1,5 +1,14 @@
 # TALLY screenshot gallery
 
+## v1.5.3 keyboard and mobile candidate
+
+Local Chromium, 21 December 2026, fictional records. The smaller heights simulate landscape and an open keyboard. The operating system keyboard itself is outside the capture.
+
+- [First Tab on Home, 1280 × 720](v1.5.3/skip-navigation.jpg)
+- [Add session in dark mode, 320 × 640](v1.5.3/session-dark.jpg)
+- [Landscape Dashboard, 667 × 320](v1.5.3/short-dashboard.jpg)
+- [Focused question in the scrolled Lumi panel, 360 × 365](v1.5.3/lumi-compact.jpg)
+
 ## v1.5.2 Lumi avatar launcher candidate
 
 Local Chromium captures with fictional sample data and system reduced motion enabled, at 1280 × 720 (light) and 320 × 640 (dark). The new face-framed Visi Visitor is visible in the bottom-right launcher. The existing panel is preserved and can scroll independently.

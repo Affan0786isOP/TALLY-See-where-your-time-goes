@@ -1,5 +1,15 @@
 # Tally version history
 
+## v1.5.3-keyboard-and-mobile (candidate)
+
+Based on v1.5.2 at `1852f1f`. The keyboard and mobile patch adds a skip control, walkthrough arrow navigation, focus recovery after rotating a phone, and Ctrl+Enter or ⌘+Enter in session, goal and exam editors. These shortcuts reuse form validation and pending-save guards. Short viewports get a smaller Lumi launcher and an in-flow mini timer. The layout respects safe areas, keeps pinch zoom and accounts for both resizing and overlay keyboards. [Local screenshots](docs/assets/screenshots/README.md#v153-keyboard-and-mobile-candidate) cover the skip control, dark session form, landscape dock and Lumi.
+
+Regression commits `5ef11b4` and `5341f7f` precede the implementation at `f09024b`. The original seven phone cases and the new Focus composition test reproduced issues on the base. Cross-engine runs exposed initial focus on Home in Firefox, unsupported viewport metadata in WebKit and WebGL availability without a usable context. These were addressed in the app. Shared SVG shapes and a separate History image keep the initial script within budget. No dependency, study-data format or production change.
+
+Verification on 21 December 2026 used Node 24.18.0 on Linux. Clean `npm ci` and `npm run check` passed, including 1,307 tests in 116 files, lint, TypeScript, the production build, QA mappings and fonts. Initial gzip sizes were 99.81/100 KiB JavaScript, 14.51/20 KiB CSS and 91.97/100 KiB fonts.
+
+The targeted Playwright QA matrix passed 54/54 cases across Chromium, Firefox and WebKit at configured widths of 320 and 1280 pixels. Several scenarios resize within the test. Run `npx playwright test -c playwright.qa.config.ts keyboard-mobile --workers=2 --timeout=60000` to repeat them. The first seven cases passed 42/42 on a stable build and the two extra editor and visual-viewport cases passed 12/12. Earlier runs included a missing asset during a concurrent rebuild and a Firefox timeout waiting for the sample profile. The repeat used an unchanged build, two workers and the same profile assertion.
+
 ## v1.5.2-lumi-avatar-launcher (candidate)
 
 Based on main at f012dd7 and tag v1.5.1. The floating launcher uses the existing Visi Visitor in face framing, with a still pose when the panel is open. A visible Lumi label remains available while the avatar loads or if graphics are unavailable. The avatar is lazy-loaded, follows the system's reduced-motion preference and is released when its tab is hidden. No new runtime dependency, study-data change or deployment. [Candidate screenshots](docs/assets/screenshots/v1.5.2/).

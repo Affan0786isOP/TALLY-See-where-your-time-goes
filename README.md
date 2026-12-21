@@ -65,10 +65,23 @@ Each entry includes a study date, subject, positive whole minutes and confidence
 | Streak | Consecutive distinct study dates ending today or yesterday. |
 | Exam countdown | Earliest upcoming exam, including today; exams don't contribute study minutes. |
 
+## Keyboard and phone controls
+
+| Action | How to use it |
+| --- | --- |
+| Jump past navigation | From the top of the page, press **Tab** to reveal **Skip to main content**, then **Enter** to focus the heading. |
+| Save in a session, goal or exam editor | **Ctrl+Enter** or **⌘+Enter** runs the same checks as the Save button. **Escape** closes the editor or asks about unsaved work. |
+| Move through Help | Tab to the selected walkthrough step. Use arrow keys to change steps, or Home and End to jump to the first and last. |
+| Use Lumi on a short phone screen | Tap **Lumi** beside **Add session**. Scroll within the panel to reach the question field. The avatar returns when there is room. |
+
+[Skip control](docs/assets/screenshots/v1.5.3/skip-navigation.jpg) · [Phone session editor](docs/assets/screenshots/v1.5.3/session-dark.jpg) · [Landscape controls](docs/assets/screenshots/v1.5.3/short-dashboard.jpg) · [Typing in Lumi](docs/assets/screenshots/v1.5.3/lumi-compact.jpg)
+
+*These v1.5.3 screenshots use fictional records in local Chromium on 21 December 2026. The short viewport simulates the space left by a phone keyboard.*
+
 ## Optional features
 
 - **Exam countdown and streaks:** add fictional exams in Study tools; review study dates, confidence and revision prompts.
-- **Lumi study coach:** open the floating Visi avatar (**Lumi · What should I study next?**) at the bottom-right of Dashboard. Its scrollbar is hidden, but you can still scroll by wheel, touch or keyboard; forced-colour settings keep native scrollbars. Close the non-modal panel using its close button or Escape; focus returns to the launcher. Choose a topic and time budget for recommendations based on the actual local dashboard facts (progress, due subjects, lowest confidence and exams). No study minutes are saved until the normal session form is confirmed.
+- **Lumi study coach:** open the floating Visi avatar or the compact Lumi button (**Lumi · What should I study next?**) at the bottom-right of Dashboard. Its scrollbar is hidden, but you can still scroll by wheel, touch or keyboard; forced-colour settings keep native scrollbars. Close the non-modal panel using its close button or Escape; focus returns to the launcher. Choose a topic and time budget for recommendations based on the actual local dashboard facts (progress, due subjects, lowest confidence and exams). No study minutes are saved until the normal session form is confirmed.
 - **Focus timer:** Countdown, Pomodoro and Stopwatch, presets, mini timer and review before crediting History.
 - **Study reports and plans:** compare periods, simulate goals, set subject targets and exam plans, and adjust revision preferences.
 - **Data protection:** CSV export, private JSON backup/restore, time-limited Undo, and separate local profiles.
@@ -116,14 +129,16 @@ The full check runs ESLint, TypeScript, Vitest, production build, asset budgets,
 
 **v1.5.2 verification (20 December, [PR #34](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/pull/34)):** On Node 24.18.0, `npm ci` and `npm run check` passed: 1,306 unit/component tests, lint, TypeScript, build, asset budgets, QA IDs and fonts (initial JavaScript 100.00 / 100 KiB gzip, passing the exact-byte budget check). The final targeted Chromium suite passed all 20 launcher, scrollbar, mini-timer and backup-accessibility cases; the desktop sticky-navigation regression passed separately. The final cross-engine suite passed 15 cases in Chromium, Firefox and WebKit (12 scrollbar cases at 320 and 1280px, three desktop sticky-timer cases; three intentional mobile skips). Headless Firefox overrides scrollbar widths, so author width rules are checked together with actual scrolling and computed colour. Before the sticky mini-timer correction, the time-bounded default suite passed 264 of 910, failed 2 selected-profile backup accessibility checks, skipped 5 and left 639 unrun; both failures passed on the corrected branch. The bounded separate cross-browser suite passed 93 of 1,296 and left 1,203 unrun. Full regression suites, physical-device review and deployed inference remain outstanding; this source update was not deployed.
 
+**v1.5.3 candidate (21 December).** On Node 24.18.0, all 1,307 unit and component tests passed along with lint, TypeScript, build, budget, QA mapping and font checks. Initial JavaScript measured 99.81 KiB gzip against a 100 KiB limit. The nine keyboard and mobile scenarios passed 54/54 checks in Chromium, Firefox and WebKit across the two configured widths. To repeat them, run `npx playwright test -c playwright.qa.config.ts keyboard-mobile --workers=2 --timeout=60000`. Full browser coverage, physical devices, assistive technology and live verification remain open.
+
 ## Tools and credits
 
 AI tools, app builders, libraries and other tools are disclosed here for judges, including tools from earlier development stages. TALLY is source code, not an app-builder export.
 
 | Category | Tools and actual use |
 | --- | --- |
-| AI assistance | OpenAI ChatGPT (Dot, GPT workers/subagents, Codex GPT-6.3 Astra and GPT-6.2 Sol, GPT-6 Luna and Terra), T3 Code, Claude Code (v1.5.0 theme, Dashboard and floating Lumi implementation), Claude Sonnet 5.5, Claude Opus 5.5, Gemini 4 Hydrogen via Antigravity — planning, implementation, debugging, reviews, testing and documentation. |
-| Engineering guidance | Codebase Memory MCP (0.13.0), Ponytail (5.3.3), DevForge, UIForge, AutoForge, QualityForge (partial reviews and documentation/verification guidance); Affan Portfolio V3 scroll reference and student-supplied references. Bundled skills are not all claimed as executed. |
+| AI assistance | OpenAI ChatGPT (Codex for v1.5.3 implementation and testing, Dot, GPT workers/subagents, Codex GPT-6.3 Astra and GPT-6.2 Sol, GPT-6 Luna and Terra), T3 Code, Claude Code (v1.5.0 theme, Dashboard and floating Lumi implementation), Claude Sonnet 5.5, Claude Opus 5.5, Gemini 4 Hydrogen via Antigravity — planning, implementation, debugging, reviews, testing and documentation. |
+| Engineering guidance | Codebase Memory MCP (0.13.0), Ponytail (5.3.3), DevForge (including UIForge’s mobile-native guidance for v1.5.3), UIForge, AutoForge, QualityForge (partial reviews and documentation/verification guidance); Affan Portfolio V3 scroll reference and student-supplied references. Bundled skills are not all claimed as executed. |
 | Source and development | Git, GitHub, GitHub CLI, GitHub connector, Composio, PowerShell, Bash, Node.js, npm, Python, web research. |
 | Browser application | HTML, CSS, SVG, JavaScript, TypeScript, React, React DOM, Scheduler, localStorage, IndexedDB, Web Audio and Fullscreen APIs. |
 | Optional Lumi | Visi / visi-react 0.2.0 (MIT avatar library), Python, NumPy 2.5.5, ONNX Runtime 1.32.0, Hugging Face Tokenizers 0.21.4 and the pinned Xenova/all-MiniLM-L6-v2 quantized model (Apache-2.0). Cloudflare Workers AI/GPT-OSS-20B and Hack Club AI were earlier investigated/implemented candidates retired from the final runtime. |
@@ -417,6 +432,6 @@ The optional Python function additionally pins NumPy, ONNX Runtime and Tokenizer
 
 ## Submission and version status
 
-The repository is public (GitHub metadata verified on 20 December), and the unauthenticated live URL returned HTTP 200 on that date. A fresh Firefox attempt stopped at a certificate-trust error in the test environment; no bypass was used. This does not certify the deployed revision, private-window interactivity or future uptime. The source documented here is v1.5.2 ([PR #34](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/pull/34)): the Visi avatar launcher, hidden Lumi scrollbar and themed site scrollbars. It builds on the v1.5.1 weekly shortfall alert, v1.5.0 paper-and-red-pencil theme, v1.4.1 competition readiness and integrated v1.4.0. This source version is not a claim that the live site has been redeployed. Earlier video candidates are historical and do not represent the final integrated app. The final explanation video must be 2–3 minutes, show all six mandatory features, explain one implementation challenge and describe a next improvement. The official brief requires an accessible Drive or unlisted YouTube link, a public GitHub repository and a login-free live app kept available through 27 December 2026. The submission deadline stated in the brief was 19 December 2026 at 11:59 PM IST; organizer acceptance of any later changes is not guaranteed.
+The repository is public (GitHub metadata verified on 20 December), and the unauthenticated live URL returned HTTP 200 on that date. A fresh Firefox attempt stopped at a certificate-trust error in the test environment; no bypass was used. This does not certify the deployed revision, private-window interactivity or future uptime. This source is the unreleased v1.5.3 keyboard and mobile candidate. Its base is v1.5.2 ([PR #34](https://github.com/Affan0786isOP/TALLY-See-where-your-time-goes/pull/34)): the Visi avatar launcher, hidden Lumi scrollbar and themed site scrollbars. It builds on the v1.5.1 weekly shortfall alert, v1.5.0 paper-and-red-pencil theme, v1.4.1 competition readiness and integrated v1.4.0. This source version is not a claim that the live site has been redeployed. Earlier video candidates are historical and do not represent the final integrated app. The final explanation video must be 2–3 minutes, show all six mandatory features, explain one implementation challenge and describe a next improvement. The official brief requires an accessible Drive or unlisted YouTube link, a public GitHub repository and a login-free live app kept available through 27 December 2026. The submission deadline stated in the brief was 19 December 2026 at 11:59 PM IST; organizer acceptance of any later changes is not guaranteed.
 
 Optional project records: [Changelog](CHANGELOG.md), [version history](HISTORY.md), [contributing](CONTRIBUTING.md), [detailed technical verification](docs/planning/ROADMAP-VERIFY.md). Everything required for a judge's product walkthrough, screenshots and tool disclosures is above.
