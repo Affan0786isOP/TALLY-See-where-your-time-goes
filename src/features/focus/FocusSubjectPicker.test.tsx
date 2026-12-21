@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { FocusSubjectPicker, type FocusSubjectPickerProps } from './FocusSubjectPicker';
@@ -25,6 +25,20 @@ function ControlledPicker(
 }
 
 describe('FocusSubjectPicker', () => {
+  it('leaves navigation and selection to the input method while composing', async () => {
+    const user = userEvent.setup();
+    render(<ControlledPicker subjects={['Biology', 'Maths']} disabled={false} />);
+    const input = screen.getByRole('combobox');
+    await user.click(input);
+    fireEvent.keyDown(input, { key: 'ArrowDown', isComposing: true });
+    expect(input).not.toHaveAttribute('aria-activedescendant');
+    await user.keyboard('{ArrowDown}');
+    fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+    fireEvent.keyDown(input, { key: 'Escape', isComposing: true });
+    expect(input).toHaveValue('');
+    expect(input).toHaveAttribute('aria-expanded', 'true');
+  });
+
   it('does not automatically select a subject on render, focus, or filtering', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
