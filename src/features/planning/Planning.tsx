@@ -144,7 +144,7 @@ export function Planning({ sessions, exams, today, plan = EMPTY_STUDY_PLAN, save
             return { ...plan, subjectGoals: replaceRow(plan.subjectGoals, row => sameSubject(row.subject, subject), { subject, minutes }) };
           }, true)}>
             <label className="field">Goal subject<input name="subject" list={subjectList} required /></label>
-            <label className="field">Weekly minutes<input name="minutes" type="number" min={1} max={10080} required /></label>
+            <label className="field">Weekly minutes<input name="minutes" type="number" inputMode="numeric" min={1} max={10080} required /></label>
             <button className="primary-button">Set subject goal</button>
           </form>
         </section>
@@ -174,7 +174,7 @@ export function Planning({ sessions, exams, today, plan = EMPTY_STUDY_PLAN, save
                           }),
                         }))}>
                           <label className="field">Preparation minutes<span className="sr-only"> for {exam.name}</span>
-                            <input name="minutes" type="number" min={1} max={525600} defaultValue={target?.minutes} required />
+                            <input name="minutes" type="number" inputMode="numeric" min={1} max={525600} defaultValue={target?.minutes} required />
                           </label>
                           <button className="primary-button">Set preparation target</button>
                           {target && <button type="button" className="text-button destructive" onClick={() => void persist({
@@ -204,7 +204,7 @@ export function Planning({ sessions, exams, today, plan = EMPTY_STUDY_PLAN, save
             <label className="field">Weekday<select name="weekday" defaultValue="1">
               {WEEKDAYS.map((day, weekday) => <option key={day} value={weekday}>{day}</option>)}
             </select></label>
-            <label className="field">Block minutes<input name="minutes" type="number" min={1} max={1440} required /></label>
+            <label className="field">Block minutes<input name="minutes" type="number" inputMode="numeric" min={1} max={1440} required /></label>
             <button className="primary-button">Set weekly block</button>
           </form>
           {plan.timetable.length > 0 && <details>

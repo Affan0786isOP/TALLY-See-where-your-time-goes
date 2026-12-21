@@ -12,6 +12,7 @@ import { historyFormatters, sessionLabel } from '../features/history/group';
 import { History } from '../features/history/History';
 import { type ExamChange, type ExamMode, StudyTools } from '../features/tools/StudyTools';
 import { SessionForm } from '../features/sessions/SessionForm';
+import { Check } from '../ui/Check';
 import { Modal } from '../ui/Modal';
 import { Navbar } from '../ui/Navbar';
 import { AVAILABLE_ROUTES, hrefFor, ROUTE_LABEL, type Route } from './route';
@@ -610,7 +611,7 @@ function StudyApp({ storage, now, route, guardRef, guardedAddSession, guardedCha
         ))}
         {saved && (
           <p className="notice notice-success">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+            <Check />
             {saved}
           </p>
         )}

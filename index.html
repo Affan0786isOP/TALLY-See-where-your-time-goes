@@ -12,6 +12,10 @@
     <script>
       // Pre-paint theme: read-only, same envelope as the app (5.10). Never writes or repairs storage.
       (function () {
+        // Opt in where virtual keyboard handling is exposed. Other engines use VisualViewport.
+        if ('virtualKeyboard' in navigator) {
+          document.querySelector('meta[name="viewport"]').content += ', interactive-widget=resizes-content';
+        }
         var pref = 'system';
         try {
           var raw = localStorage.getItem('tally.profile.selected') === null && localStorage.getItem('tally.data');
@@ -32,6 +36,22 @@
     </script>
   </head>
   <body>
+    <!-- Shared paths stay available offline without rendering the same shapes in every header. -->
+    <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+      <defs>
+        <g id="tally-wordmark" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 12V44 M20 86V100 M44 12V34.4 M44 76.4V100 M68 12V24.8 M68 66.8V100 M92 12V15.2 M92 57.2V100 M9 69.4L103 31.8" />
+          <path d="M128 28H176 M152 28V84 M216 47V84 M238 19V84 M260 19V84 M278 47L294 82 M311 47L285 103" />
+          <circle cx="197" cy="65.5" r="18.5" />
+        </g>
+        <g id="tally-sun">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+        </g>
+        <path id="tally-moon" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+        <path id="tally-check" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/>
+      </defs>
+    </svg>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

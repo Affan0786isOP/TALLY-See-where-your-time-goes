@@ -116,14 +116,14 @@ export function GoalEditor({ goalMinutes, studied, onSave, onCancel, onDirtyChan
           <div className="field">
             <label htmlFor="goal-minutes">Minutes</label>
             <input
-              id="goal-minutes" readOnly={saving} ref={minutesRef} value={minutes} inputMode="numeric" autoComplete="off"
+              id="goal-minutes" readOnly={saving} ref={minutesRef} value={minutes} inputMode="numeric" enterKeyHint="done" autoComplete="off"
               onChange={(e) => set({ minutes: e.target.value })} {...describe('minutes')}
             />
           </div>
         </div>
         {error && <p className="field-error"><span id={`goal-${error.field}-error`}>{error.message}</span></p>}
         {projection && <p className="projection">{projection}</p>}
-        <button type="submit" className="primary-button" aria-disabled={saving || undefined}>Save goal</button>
+        <button type="submit" aria-keyshortcuts="Control+Enter Meta+Enter" className="primary-button" aria-disabled={saving || undefined}>Save goal</button>
       </form>
     </Modal>
   );

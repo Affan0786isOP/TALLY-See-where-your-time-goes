@@ -22,6 +22,7 @@
   color: var(--ink);
   background: var(--paper);
   min-height: 100svh;
+  padding-bottom: env(safe-area-inset-bottom);
   display: grid;
   grid-template-rows: auto 1fr auto;
   grid-template-columns: minmax(0, 1fr);
@@ -44,16 +45,20 @@
   font-weight: 650;
   cursor: pointer;
 }
-.home main :is(a, button):hover { color: var(--accent); }
+@media (hover: hover) and (pointer: fine) {
+  .home main :is(a, button):hover { color: var(--accent); }
+}
 .home a.open-tally {
   background: var(--accent);
   color: var(--contrast);
   border-radius: .33em;
   padding: .62em 1em;
 }
-.home a.open-tally:hover {
-  color: var(--contrast);
-  background: color-mix(in srgb, var(--accent), var(--ink) 22%);
+@media (hover: hover) and (pointer: fine) {
+  .home a.open-tally:hover {
+    color: var(--contrast);
+    background: color-mix(in srgb, var(--accent), var(--ink) 22%);
+  }
 }
 .home a.open-tally:active { background: color-mix(in srgb, var(--accent), var(--ink) 35%); }
 .home-actions, .sample-metric, .week-note, .figure-label {
@@ -68,7 +73,7 @@
   grid-template-columns: minmax(0, 1.23fr) minmax(0, 1fr);
   gap: 7%;
   align-items: center;
-  padding-block: clamp(3rem, 7vh, 7rem);
+  padding-block: clamp(3rem, 7svh, 7rem);
 }
 .home h1 {
   font: 540 min(6vw, 5.375rem)/1.02 Newsreader, Georgia, serif;
@@ -343,7 +348,9 @@
   color: var(--color-ink);
 }
 .study-footer { margin-top: 2rem; text-align: center; font-size: .875rem; }
-.public-footer a:hover, .study-footer a:hover { color: var(--color-primary); }
+@media (hover: hover) and (pointer: fine) {
+  .public-footer a:hover, .study-footer a:hover { color: var(--color-primary); }
+}
 @media (max-width: 42rem) {
   .public-footer { grid-template-columns: minmax(0, 1fr) auto; width: var(--width); padding-inline: 0; }
   .public-footer .logo { max-width: 100%; }

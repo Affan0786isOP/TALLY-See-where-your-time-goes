@@ -15,6 +15,21 @@
   position: relative;
   z-index: 20;
 }
+/* Keep the first keyboard stop out of the header layout, including while compact. */
+.skip-main {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  left: max(8px, env(safe-area-inset-left));
+  z-index: 1;
+  min-height: var(--target-min);
+  padding: 0 1rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  font: inherit;
+  color: var(--nav-paper);
+  background: var(--nav-ink);
+}
+.skip-main:not(:focus) { clip-path: inset(50%); pointer-events: none; }
 .navbar.tabs-sticky { position: sticky; top: 0; }
 .navbar .app-header {
   display: grid;
@@ -61,7 +76,7 @@
   color: var(--nav-muted);
   cursor: pointer;
 }
-:is(.navbar,.nav-drawer) nav :is(a,button):is([aria-current],:hover) {
+:is(.navbar,.nav-drawer) nav :is(a,button)[aria-current] {
   color: var(--nav-ink);
   background: var(--nav-sheet);
 }
@@ -75,11 +90,20 @@
   gap: .4rem;
 }
 .navbar-tools > a.nav-action { display: none; }
-.navbar-tools > button:hover, .navbar .nav-action:hover { opacity: .82; }
+@media (hover: hover) and (pointer: fine) {
+  :is(.navbar,.nav-drawer) nav :is(a,button):hover {
+    color: var(--nav-ink);
+    background: var(--nav-sheet);
+  }
+  @media (forced-colors: none) {
+    .navbar-tools > button:hover, .navbar .nav-action:hover { opacity: .82; }
+  }
+}
 .navbar .dock {
   position: fixed;
   inset: auto 0 0;
-  padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom));
+  padding: 12px max(var(--gutter), env(safe-area-inset-right))
+    calc(12px + env(safe-area-inset-bottom, 0px)) max(var(--gutter), env(safe-area-inset-left));
   background: var(--nav-paper);
   border-top: 1px solid var(--nav-line);
 }
@@ -95,6 +119,7 @@
   border: 0;
   border-inline-start: 1px solid var(--nav-line);
   padding: max(1.5rem,env(safe-area-inset-top)) 1.5rem max(1.5rem,env(safe-area-inset-bottom));
+  padding-inline: max(1.5rem, env(safe-area-inset-left)) max(1.5rem, env(safe-area-inset-right));
   overflow-y: auto;
   overscroll-behavior: contain;
   box-shadow: -12px 0 40px var(--color-shadow);
@@ -110,7 +135,8 @@ html:has(.nav-drawer[open]) { overflow: hidden; }
 @media (min-width: 60rem) {
   .navbar .app-header {
     grid-template-columns: auto minmax(0,1fr) auto;
-    padding: .7rem 1.5rem;
+    padding: max(.7rem, env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-right))
+      .7rem max(1.5rem, env(safe-area-inset-left));
     gap: .75rem;
   }
   .navbar .tabs { display: flex; justify-content: center; flex-wrap: wrap; gap: .25rem; }
@@ -136,16 +162,17 @@ html:has(.nav-drawer[open]) { overflow: hidden; }
   }
   .nav-drawer[open] { animation: nav-slide-in .18s ease-out; }
   .nav-action span { transition: transform .16s ease-out; }
-  a.nav-action:is(:hover,:focus-visible) span { transform: translate(2px,-2px); }
+  a.nav-action:focus-visible span { transform: translate(2px,-2px); }
+  @media (hover: hover) and (pointer: fine) {
+    a.nav-action:hover span { transform: translate(2px,-2px); }
+  }
 }
 @keyframes nav-slide-in { from { transform: translateX(100%); } }
 
 @media (forced-colors: active) {
   /* Keep these custom actions on a paired system palette, including the mobile dock. */
   .navbar .nav-action,
-  .navbar .nav-action:hover,
-  .nav-drawer nav a.nav-action,
-  .nav-drawer nav a.nav-action:hover {
+  .nav-drawer nav a.nav-action {
     forced-color-adjust: none;
     color: ButtonText;
     background: ButtonFace;

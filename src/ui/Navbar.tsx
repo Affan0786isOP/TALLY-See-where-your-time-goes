@@ -51,7 +51,12 @@ export function Navbar({ route, resolved, onChoose, locked, onAdd, studyRoutes =
   useEffect(() => {
     if (typeof matchMedia !== 'function') return;
     const desktop = matchMedia('(min-width: 60rem)');
-    const close = () => { if (drawer.current?.open) drawer.current.close(); };
+    const close = () => {
+      if (!drawer.current?.open) return;
+      drawer.current.close();
+      // After rotation the menu trigger is hidden, so native restoration cannot find it.
+      if (desktop.matches) navbar.current?.querySelector<HTMLElement>('.tabs [aria-current]')?.focus();
+    };
     desktop.addEventListener('change', close);
     window.addEventListener('hashchange', close);
     return () => {
@@ -76,6 +81,8 @@ export function Navbar({ route, resolved, onChoose, locked, onAdd, studyRoutes =
   return (
     <>
       <header ref={navbar} className={stickyTabs ? 'navbar tabs-sticky' : 'navbar'} inert={locked}>
+        <button type="button" className="skip-main"
+          onClick={() => document.querySelector<HTMLElement>('main h1')?.focus()}>Skip to main content</button>
         <div className="app-header">
           <a className="brand" href={home ? '#/home' : hrefFor('dashboard')}
             aria-label={home ? 'Tally home' : 'Tally, go to Dashboard'}><Logo /></a>

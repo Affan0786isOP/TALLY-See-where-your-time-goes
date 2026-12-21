@@ -187,7 +187,7 @@ export function Home({ storage, route }: { storage: ShellStorage; route: PublicR
   }
 
   return (
-    <div className="home" id={`/${route}`}>
+    <div className="home" id={`/${route}`} tabIndex={-1}>
       <Navbar route={route} resolved={resolveTheme(pref, dark)} onChoose={choose} />
       {failed && <p role="status">{storage.saveProfileTheme
         ? 'Tally could not verify your theme change. Reload to check the saved theme.'

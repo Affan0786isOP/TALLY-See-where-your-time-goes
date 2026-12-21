@@ -1,3 +1,4 @@
+import { Check } from '../../ui/Check';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { type Draft, type Entry, type Field, FIELDS, subjectSuggestions, validateDraft } from '../../domain/entry';
@@ -26,12 +27,6 @@ type Props = {
   // Set when editing: prefills the form and excludes this record from daily and weekly totals.
   editing?: Session;
 };
-
-const Check = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M5 12.5l4.5 4.5L19 7.5" />
-  </svg>
-);
 
 export function SessionForm({ sessions, goalMinutes, today, refreshToday, onSave, onCancel, onDirtyChange, paused, editing, initialSubject = '', observedPeerChange = false }: Props) {
   const [initial] = useState<Draft>(() => editing
@@ -164,7 +159,7 @@ export function SessionForm({ sessions, goalMinutes, today, refreshToday, onSave
 
         <Field_ id="entry-minutes" label="Minutes studied" error={errors.minutes}>
           <input
-            id="entry-minutes" ref={(el) => { refs.current.minutes = el; }} value={draft.minutes} inputMode="numeric"
+            id="entry-minutes" ref={(el) => { refs.current.minutes = el; }} value={draft.minutes} inputMode="numeric" enterKeyHint="done"
             autoComplete="off" readOnly={saving} onChange={(e) => set({ minutes: e.target.value })} {...describe('minutes', 'entry-minutes')}
           />
           <div className="presets" role="group" aria-label="Quick durations">
@@ -212,7 +207,7 @@ export function SessionForm({ sessions, goalMinutes, today, refreshToday, onSave
         </fieldset>
 
         {projection && <p className="projection">After saving · {formatDuration(projection.minutes)} · {projection.percent}</p>}
-        <button type="submit" className="primary-button" aria-disabled={saving || undefined}>
+        <button type="submit" aria-keyshortcuts="Control+Enter Meta+Enter" className="primary-button" aria-disabled={saving || undefined}>
           {editing ? 'Save changes' : 'Save session'}
         </button>
       </form>
