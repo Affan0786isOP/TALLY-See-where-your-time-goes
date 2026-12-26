@@ -35,6 +35,7 @@ test('primary links stay in order across public and study pages', async ({ page 
     await expect(nav.locator('a:not(.nav-action)')).toHaveText(labels);
     await expect(nav.locator('a[aria-current=page]')).toHaveText(current);
     await nav.getByRole('link', { name: next, exact: true }).click();
+    // Only public pages link to /about. Inside the app About stays a hash, behind the unsaved-work guard.
     await expect(page).toHaveURL('/#/' + next.toLowerCase().replace(' ', '-'));
     if (mobile) await expect(page.getByRole('dialog', { name: 'Navigation' })).toBeHidden();
   }

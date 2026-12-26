@@ -8,7 +8,8 @@
     <title>Tally</title>
     <link rel="preload" href="/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <style>html { background: #F7F5F1; } html[data-theme='dark'] { background: #191817; }</style>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <style>.prerender { display: contents; } html[data-app] .prerender { display: none; } html { background: #F7F5F1; } html[data-theme='dark'] { background: #191817; }</style>
     <script>
       // Pre-paint theme: read-only, same envelope as the app (5.10). Never writes or repairs storage.
       (function () {
@@ -29,6 +30,12 @@
         }
         var resolved = dark ? 'dark' : 'light';
         var root = document.documentElement;
+        // Hide the prerendered page from visitors on their way into the app, using main.tsx's entry rules.
+        // `raw` is false when a profile is selected.
+        var hash = location.hash;
+        var about = /\/about$/.test(location.pathname);
+        var records = saved && ((saved.sessions || []).length || (saved.exams || []).length);
+        if (raw === false || (hash ? about || hash !== '#/home' : !about && records)) root.dataset.app = '';
         root.dataset.theme = resolved;
         root.style.colorScheme = resolved;
         document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#191817' : '#F7F5F1');

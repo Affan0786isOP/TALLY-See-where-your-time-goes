@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { hrefFor } from '../../app/route';
+import { aboutHref } from '../../app/route';
 import { formatDuration } from '../../domain/week';
 import { added, goal, lowest, progress, revised, science, total, updatedProgress, updatedTotal } from './example';
 import { Confidence, Lock, OpenTally } from './PublicParts';
@@ -82,7 +82,7 @@ export function Story() {
             </div>
           </div>
         </div>
-        <a href={hrefFor('about')}>How TALLY works</a>
+        <a href={aboutHref}>How TALLY works</a>
       </div>
     </section>
 
@@ -118,7 +118,7 @@ export function Story() {
       <h2 id="story-close-title">Make <span>time</span> count.</h2>
       <div className="story-cta">
         <OpenTally />
-        <a href={hrefFor('about')}>About Tally</a>
+        <a href={aboutHref}>About Tally</a>
       </div>
       <p><Lock />&nbsp;Clearing site data can erase your study records.</p>
     </section>

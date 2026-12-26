@@ -2,6 +2,8 @@ import { StrictMode, type ComponentProps } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import { ErrorBoundary } from './app/ErrorBoundary';
+import { aboutHref } from './app/route';
+import { loadAbout } from './features/home/loadAbout';
 import './styles/tokens.css';
 import './styles/app.css';
 import './ui/keyboardViewport';
@@ -11,16 +13,22 @@ import { selectionKey } from './storage/profileSelection';
 
 let selected: string | null = null;
 try { selected = localStorage.getItem(selectionKey); } catch { /* Existing storage-denial flow. */ }
-if (!location.hash) {
-  const destination = selected !== null || readEntry().hasRecords ? '#/dashboard' : '#/home';
-  history.replaceState(history.state, '', destination);
+const about = location.pathname === aboutHref;
+if (about ? location.hash : !location.hash) {
+  const destination = location.hash || (selected !== null || readEntry().hasRecords ? '#/dashboard' : '#/home');
+  // The app runs on the site root, where its unsaved-work guard covers every link.
+  history.replaceState(history.state, '', (about ? import.meta.env.BASE_URL : '') + destination);
 }
 
 const root = createRoot(document.getElementById('root')!);
 function mount(props: ComponentProps<typeof App>) {
   root.render(<StrictMode><ErrorBoundary><App {...props} /></ErrorBoundary></StrictMode>);
 }
-if (selected === null) mount({});
+if (selected === null) {
+  // Load About first so its prerendered page is not replaced by a loading message.
+  if (location.pathname === aboutHref) void loadAbout().catch(() => { /* Home shows the retry. */ }).then(() => mount({}));
+  else mount({});
+}
 else {
   const id = selected;
   root.render(<main className="page"><p role="status">Checking your local profile…</p></main>);

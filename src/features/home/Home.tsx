@@ -8,12 +8,13 @@ import { readEntry } from '../../storage/local';
 import { Navbar } from '../../ui/Navbar';
 import './home.css';
 import type { AboutProps } from './About';
+import { loadAbout, loadedAbout } from './loadAbout';
 import { Story } from './Story';
 import { OpenTally, PublicFooter } from './PublicParts';
 import { added, dayLabels, due, goal, progress, subjects, total } from './example';
 
-const About = lazy(() => import('./About')
-  .then(module => ({ default: module.About }))
+const LazyAbout = lazy(() => loadAbout()
+  .then(About => ({ default: About }))
   .catch(() => ({ default: ({ headingRef }: AboutProps) => (
     <section>
       <h1 ref={headingRef} tabIndex={-1}>About Tally</h1>
@@ -23,6 +24,7 @@ const About = lazy(() => import('./About')
   ) })));
 
 function AboutPage() {
+  const [About] = useState(() => loadedAbout ?? LazyAbout);
   const pendingFocus = useRef<Element | null>(null);
   const rememberFocus = useCallback((status: HTMLParagraphElement | null) => {
     if (status) pendingFocus.current = document.activeElement;
@@ -162,7 +164,7 @@ export function Home({ storage, route }: { storage: ShellStorage; route: PublicR
     return () => { mounted.current = false; };
   }, []);
   useEffect(() => {
-    document.title = route === 'about' ? 'About · Tally' : 'Tally · See where your time goes';
+    document.title = route === 'about' ? 'How Tally works · Study goals and revision reminders' : 'Tally · Study time tracker for students';
     const media = matchMedia('(prefers-color-scheme: dark)');
     const sync = () => setDark(media.matches);
     media.addEventListener('change', sync);

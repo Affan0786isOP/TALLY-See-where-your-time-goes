@@ -43,8 +43,8 @@ test('Home closing keeps the actions, privacy note and footer together', async (
     await expect(about).toBeFocused();
   }
   await about.press('Enter');
-  await expect(page).toHaveURL(/#\/about$/);
-  await expect(page.locator('h1')).toBeFocused();
+  await expect(page).toHaveURL('/about');
+  await expect(page.locator('h1')).toBeVisible();
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
 });
 
@@ -55,9 +55,10 @@ test('keyboard navigation focuses About after the first chunk finishes loading',
     await waitForRelease;
     await route.continue();
   });
-  await page.goto('/#/home');
+  // Public pages load /about in full. The app opens it in place, where the chunk can be late.
+  await page.goto('/#/dashboard');
   try {
-    const about = page.getByRole('region', { name: 'Make time count.' }).getByRole('link', { name: 'About Tally' });
+    const about = page.getByRole('link', { name: 'About TALLY' });
     await about.press('Enter');
     await expect(page).toHaveURL(/#\/about$/);
     await expect(page.getByRole('status').filter({ hasText: 'Loading About' })).toBeVisible();
@@ -100,8 +101,8 @@ test('empty entry, fictional week, About and Dashboard share navigation without 
   expect(gap).toBeGreaterThan(0);
   expect(gap).toBeLessThanOrEqual(64);
   await followTab(page, 'About');
-  await expect(page.locator('h1')).toBeFocused();
-  await expect(page).toHaveTitle(/About/);
+  await expect(page).toHaveURL('/about');
+  await expect(page).toHaveTitle(/How Tally works/);
   await expect(page.locator('.maths-equation')).toHaveText('210 \u00f7 600 \u00d7 100 = 35%');
   await expect(page.locator('.about-creator a')).toHaveCount(2);
   await expect(page.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/Affan0786isOP');
@@ -111,8 +112,11 @@ test('empty entry, fictional week, About and Dashboard share navigation without 
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
   await page.locator('main .open-tally').press('Enter');
   await expect(page.locator('h1')).toHaveText('Dashboard');
+  // Leaving for /about is a full navigation, which cancels anything still loading.
+  await page.waitForLoadState('networkidle');
   await page.goBack();
-  await expect(page).toHaveURL(/#\/about$/);
+  await expect(page).toHaveURL('/about');
+  await page.waitForLoadState('networkidle');
   await page.goForward();
   await expect(page.locator('h1')).toHaveText('Dashboard');
   await page.getByRole('link', { name: 'About TALLY' }).click();
@@ -224,7 +228,7 @@ test('Home and About reflow on a 320px viewport with doubled text', async ({ pag
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#/home');
   // Preserve the narrow CSS viewport and enlarge rem sizes, plus fixed-size controls.
-  await page.addStyleTag({ content: `
+  const enlarge = () => page.addStyleTag({ content: `
     html { font-size: 200%; }
     :root {
       --text-label-size: .875rem; --text-label-lh: 1.25rem;
@@ -232,6 +236,7 @@ test('Home and About reflow on a 320px viewport with doubled text', async ({ pag
     }
     body, .primary-button, .text-button, .icon-button { font-size: 1rem; }
   ` });
+  await enlarge();
   await page.evaluate(() => document.fonts.ready);
   const footer = page.getByRole('contentinfo');
   const about = footer.getByRole('link', { name: 'About', exact: true });
@@ -248,10 +253,14 @@ test('Home and About reflow on a 320px viewport with doubled text', async ({ pag
   await expect(review.getByRole('heading', { level: 2 })).toBeFocused();
   const firstRun = page.locator('.home-intro').getByRole('link', { name: 'Open TALLY' });
   await about.press('Enter');
-  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+  await expect(page).toHaveURL('/about');
+  await enlarge();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   expect(await fits()).toEqual({ width: 320, scroll: 320, content: [0, 0] });
   const home = footer.getByRole('link', { name: 'Home', exact: true });
   await home.press('Enter');
+  await expect(page).toHaveURL('/#/home');
+  await enlarge();
   await expect(firstRun).toBeVisible();
   await firstRun.press('Enter');
   await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeFocused();
