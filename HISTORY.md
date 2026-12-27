@@ -1,5 +1,11 @@
 # Tally version history
 
+## v1.5.4-technical-seo (candidate)
+
+Based on v1.5.3 at `83b7313`. Commit `3533214` renders Home and About at build time, adds search and sharing metadata, and preserves existing hash links. It also adds crawler files, a custom 404 page, cache rules and browser tests for the public routes. Study records stay in the browser.
+
+Local Lighthouse scored 100 for SEO on both public pages on mobile and desktop. The Chromium suite had 894 passes, 44 failures and six skips. Single-worker comparisons reproduced the five remaining failures on both the base and the candidate, covering phone editing and offline profile use. Production routing and headers still need verification after deployment.
+
 ## v1.5.3-keyboard-and-mobile (candidate)
 
 Based on v1.5.2 at `1852f1f`. The keyboard and mobile patch adds a skip control, walkthrough arrow navigation, focus recovery after rotating a phone, and Ctrl+Enter or ⌘+Enter in session, goal and exam editors. These shortcuts reuse form validation and pending-save guards. Short viewports get a smaller Lumi launcher and an in-flow mini timer. The layout respects safe areas, keeps pinch zoom and accounts for both resizing and overlay keyboards. [Local screenshots](docs/assets/screenshots/README.md#v153-keyboard-and-mobile-candidate) cover the skip control, dark session form, landscape dock and Lumi.

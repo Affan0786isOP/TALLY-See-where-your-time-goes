@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — v1.5.4 technical SEO
+
+- Read Home and About before JavaScript loads. Share About at `/about` and keep using existing `#/home` and `#/about` links.
+- Give each public page its own title, description and canonical URL. Add link previews, structured data for Home, a sitemap and a custom page for missing links.
+- Clarify that three days is the default revision reminder interval and students can change it.
+
 ## Unreleased — v1.5.3 keyboard and mobile
 
 - Press Tab to reach **Skip to main content**. Use arrow keys in the Help walkthrough and Ctrl+Enter or ⌘+Enter to save a session, weekly goal or exam.

@@ -1,5 +1,9 @@
 # Tally tool disclosures
 
+## v1.5.4 technical SEO
+
+Claude Code coordinated the RankForge audit and implemented prerendering and routing. Astra reviewed search visibility and page content. Helium prepared the static files and hosting configuration. Codex used AutoForge to prepare the version metadata and pull request. Local verification used Node.js, npm, Vite, TypeScript, ESLint, Vitest, Playwright and Lighthouse. The build reuses the existing React components and adds no dependency.
+
 ## v1.5.3 keyboard and mobile
 
 Affan requested keyboard and mobile improvements using DevForge’s mobile-native guidance. ChatGPT Codex consulted the UIForge mobile-native guide, its fixes reference and AutoForge, then implemented and tested the changes. Tools included GitHub, Git, Node.js 24.18.0, npm, Vite, TypeScript, ESLint, Vitest and Playwright with Chromium, Firefox and WebKit on Linux. The new screenshots use fictional data and local Chromium. Short viewports and a simulated overlay exercise keyboard behavior. Physical-device keyboards and screen readers remain unverified.
