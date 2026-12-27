@@ -1,6 +1,7 @@
 import { expect, SEED, test } from './fixtures';
 
 const site = 'https://tally.affan.co.in/';
+const indexable = process.env.TALLY_INDEXABLE === '1' && process.env.VERCEL_ENV === 'production' && process.env.SITE_URL === site;
 const pages = [
   { path: '/', url: site, h1: 'See where your time goes.' },
   { path: '/about', url: site + 'about', h1: 'What should I revise next?' },
@@ -13,8 +14,15 @@ for (const { path, url, h1 } of pages) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(h1);
     await expect(page.getByRole('contentinfo')).toBeVisible();
-    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', url);
-    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', url);
+    if (indexable) {
+      await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', url);
+      await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', url);
+      await expect(page.locator('meta[name=robots]')).toHaveCount(0);
+    } else {
+      await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex, follow');
+      await expect(page.locator('link[rel=canonical]')).toHaveCount(0);
+      await expect(page.locator('meta[property="og:url"]')).toHaveCount(0);
+    }
     const description = await page.locator('meta[name=description]').getAttribute('content');
     expect(description!.length).toBeGreaterThan(70);
     expect(description!.length).toBeLessThanOrEqual(160);
@@ -59,9 +67,16 @@ test('old hash links still open About and app links on /about return to the site
 });
 
 test('robots, sitemap and share images are published', async ({ request }) => {
-  expect(await (await request.get('/robots.txt')).text()).toContain(`Sitemap: ${site}sitemap.xml`);
+  const robots = await (await request.get('/robots.txt')).text();
+  expect(robots).toContain('Disallow: /api/');
   const sitemap = await (await request.get('/sitemap.xml')).text();
-  expect([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1])).toEqual(pages.map(page => page.url));
+  if (indexable) {
+    expect(robots).toContain(`Sitemap: ${site}sitemap.xml`);
+    expect([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1])).toEqual(pages.map(page => page.url));
+  } else {
+    expect(robots).not.toContain('Sitemap:');
+    expect(sitemap).not.toContain('<urlset');
+  }
   for (const image of ['/og.png', '/apple-touch-icon.png']) {
     expect((await request.get(image)).headers()['content-type']).toBe('image/png');
   }

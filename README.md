@@ -111,6 +111,10 @@ npm run dev
 
 Open the local URL printed by Vite. For a production preview use `npm run build` then `npm run preview`. The Vite server supports Lumi local topics; the optional matching endpoint needs a Python-capable same-origin deployment or local handler. To reproduce the real model tests, install `requirements.txt` in an isolated Python environment and run `python -m unittest discover -s tests -p test_lumi.py`.
 
+## Indexability release gate
+
+Only after the owner confirms lasting public hosting and approves production release, configure `TALLY_INDEXABLE=1` and `SITE_URL=https://tally.affan.co.in/` for the Vercel **production** environment. The production build emits canonical URLs and a sitemap for Home and About only. Local and preview builds remain `noindex, follow` and omit the sitemap and production canonicals, even if they inherit the flag. Preserve deployment protections; noindex is not access control. The hash-based study dashboard, history, tools and local records are not separate indexable pages. Do not submit the sitemap or request indexing until the approved public release is verified.
+
 ## Verify
 
 ```sh

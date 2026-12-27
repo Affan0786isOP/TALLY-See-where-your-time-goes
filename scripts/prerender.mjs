@@ -6,6 +6,13 @@ import { build } from 'vite';
 
 const site = 'https://tally.affan.co.in/';
 const base = process.env.VITE_BASE ?? '/';
+// Release is a separate owner decision after the competition freeze.
+const requestedIndexability = process.env.TALLY_INDEXABLE === '1';
+const production = process.env.VERCEL_ENV === 'production';
+if (requestedIndexability && production && process.env.SITE_URL !== site) {
+  throw new Error('Indexable Tally production requires explicit SITE_URL=https://tally.affan.co.in/');
+}
+const indexable = requestedIndexability && production;
 const dist = resolve('dist');
 const outDir = resolve('node_modules/.prerender');
 
@@ -38,12 +45,12 @@ const pages = [
 
 const escape = text => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 function head({ url, title, description, schema }) {
-  const property = { type: 'website', site_name: 'Tally', url, title, description, image: site + 'og.png',
+  const property = { type: 'website', site_name: 'Tally', ...(indexable ? { url } : {}), title, description, image: site + 'og.png',
     'image:width': '1200', 'image:height': '630', 'image:alt': 'Tally. See where your time goes.' };
   return [
     `<title>${escape(title)}</title>`,
     `<meta name="description" content="${escape(description)}" />`,
-    `<link rel="canonical" href="${url}" />`,
+    indexable ? `<link rel="canonical" href="${url}" />` : '<meta name="robots" content="noindex, follow" />',
     ...Object.entries(property).map(([key, value]) => `<meta property="og:${key}" content="${escape(value)}" />`),
     '<meta name="twitter:card" content="summary_large_image" />',
     ...(schema ? [`<script type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>`] : []),
@@ -76,4 +83,8 @@ try {
 } finally {
   await rm(outDir, { recursive: true, force: true });
 }
-console.log('Prerendered / and /about');
+if (!indexable) {
+  await rm(resolve(dist, 'sitemap.xml'), { force: true });
+  await writeFile(resolve(dist, 'robots.txt'), 'User-agent: *\nAllow: /\nDisallow: /api/\n');
+}
+console.log(`Prerendered / and /about (${indexable ? 'indexable' : 'noindex'})`);
