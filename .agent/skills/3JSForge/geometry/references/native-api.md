@@ -1,6 +1,6 @@
 # Geometry: native API and examples
 
-Adapted from [upstream source](https://github.com/cloudai-x/threejs-skills/blob/0e181866f095b5f06d005133876e926515390d95/skills/threejs-geometry/SKILL.md); see [provenance](../../PROVENANCE.md) and [license](../../LICENSE). Target version in source: Three.js r186. Validate against the installed version. Examples may share setup with earlier sections.
+Adapted from [upstream source](https://github.com/cloudai-x/threejs-skills/blob/208aaaf983468db1eb9d110ad3cb53afbd0039eb/skills/threejs-geometry/SKILL.md); see [provenance](../../PROVENANCE.md) and [license](../../LICENSE). Target version in source: Three.js r188. Validate against the installed version. Examples may share setup with earlier sections.
 
 ## Contents
 
@@ -20,7 +20,7 @@ Adapted from [upstream source](https://github.com/cloudai-x/threejs-skills/blob/
 
 # Three.js Geometry
 
-Targets three.js r186. Examples use WebGLRenderer; the WebGPU and TSL section uses WebGPURenderer.
+Targets three.js r188. Examples use WebGLRenderer; the WebGPU and TSL section uses WebGPURenderer.
 
 ## Quick Start
 
@@ -234,7 +234,7 @@ const points = new THREE.Points(geometry, material);
 scene.add(points);
 ```
 
-Under WebGPURenderer the WebGPU backend draws points at one pixel whatever the material size; see the WebGPU and TSL section for the instanced Sprite that restores sizes.
+WebGPURenderer draws points at one pixel on both of its backends, whatever the material size; see the WebGPU and TSL section for the instanced Sprite that restores sizes.
 
 ## Lines
 
@@ -326,7 +326,7 @@ geometry.setAttribute("offset", new THREE.InstancedBufferAttribute(offsets, 3));
 
 ## BatchedMesh
 
-Many different geometries sharing one material, each instance with its own transform. WebGLRenderer draws them with one multi-draw call where WEBGL_multi_draw is available; the WebGPU backend issues one draw per instance.
+Many different geometries sharing one material, each instance with its own transform. WebGLRenderer draws them with one multi-draw call where WEBGL_multi_draw is available. In r188, the WebGPU backend merges consecutive instances of the same geometry into one instanced draw, so with several geometries add the instances grouped by geometry and set `batchedMesh.sortObjects = false`; distance sorting interleaves them and splits the draws.
 
 ```javascript
 const material = new THREE.MeshNormalMaterial();
@@ -364,7 +364,8 @@ const welded = BufferGeometryUtils.mergeVertices(geo2);
 // Tangents for normal mapping - the core method needs an index plus position, normal and uv
 welded.computeTangents();
 
-// MikkTSpace tangents (the convention glTF normal maps use) come from the addon; this makes merged non-indexed in place
+// MikkTSpace tangents follow the glTF convention. Await MikkTSpace.ready before using the WASM addon.
+// This converts merged to non-indexed geometry in place.
 await MikkTSpace.ready;
 BufferGeometryUtils.computeMikkTSpaceTangents(merged, MikkTSpace);
 ```
@@ -423,5 +424,5 @@ mesh.geometry.dispose(); // frees the GPU buffers at once, even while another me
 mesh.material.dispose(); // its textures need their own texture.dispose()
 ```
 
-To free a whole subtree, traverse it as in Common Mistakes. InstancedMesh.dispose() additionally frees its morph texture.
+To free a whole subtree, use the [ownership-aware cleanup recipe](../../loaders/references/native-api.md#dispose-a-subtree). InstancedMesh.dispose() additionally frees its instance buffers and morph texture.
 

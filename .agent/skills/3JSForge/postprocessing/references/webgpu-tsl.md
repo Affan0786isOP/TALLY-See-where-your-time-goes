@@ -1,10 +1,10 @@
 # Postprocessing: WebGPU and TSL
 
-Adapted from [upstream source](https://github.com/cloudai-x/threejs-skills/blob/0e181866f095b5f06d005133876e926515390d95/skills/threejs-postprocessing/SKILL.md); see [provenance](../../PROVENANCE.md) and [license](../../LICENSE). Target version in source: Three.js r186. Validate against the installed version. Examples may share setup with earlier sections.
+Adapted from [upstream source](https://github.com/cloudai-x/threejs-skills/blob/208aaaf983468db1eb9d110ad3cb53afbd0039eb/skills/threejs-postprocessing/SKILL.md); see [provenance](../../PROVENANCE.md) and [license](../../LICENSE). Target version in source: Three.js r188. Validate against the installed version. Examples may share setup with earlier sections.
 
 ## WebGPU and TSL
 
-Under WebGPURenderer, post-processing is a TSL node graph on a `RenderPipeline`, not a pass chain: render the scene with `pass()`, build effects from `three/addons/tsl/display/*.js`, and assign the final node to `renderPipeline.outputNode`. `pass()` uses the renderer's MSAA samples, so `antialias: true` works here, except for the `ao()` pre-pass, which must be `pass(scene, camera, { samples: 0 })`, and `traa`, which needs a renderer without `antialias`; `pass()` also follows `renderer.setSize()`, so the pipeline needs no resize call of its own.
+Under WebGPURenderer, post-processing is a TSL node graph on a `RenderPipeline`, not a pass chain: render the scene with `pass()`, build effects from `three/addons/tsl/display/*.js`, and assign the final node to `renderPipeline.outputNode`. `pass()` uses the renderer's MSAA samples, so `antialias: true` works here, except with `traa`, which needs a renderer without `antialias`; `pass()` also follows `renderer.setSize()`, so the pipeline needs no resize call of its own.
 
 ```javascript
 import * as THREE from "three/webgpu";
@@ -35,7 +35,7 @@ function animate() {
 renderer.setAnimationLoop(animate);
 ```
 
-Filters return the finished image and replace the output node: `dof`, `film`, `rgbShift`, `chromaticAberration`, `afterImage`, `dotScreen`, `lut3D` and `smaa` (linear input) take the scene color node, `pixelationPass(scene, camera, 6)` renders the scene itself, and `traa` needs a velocity MRT and a renderer without `antialias`. Like `bloom`, `outline(scene, camera, { selectedObjects })` returns only edge masks (`.visibleEdge`, `.hiddenEdge`) that you color and add to the scene color, and `ssao(depthNode, normalNode, camera)` returns only the occlusion factor in `.r`, which multiplies the scene color.
+Filters return the finished image and replace the output node: `dof`, `film`, `rgbShift`, `chromaticAberration`, `afterImage`, `dotScreen`, `lut3D` and `smaa` (linear input) take the scene color node, `pixelationPass(scene, camera, 6)` renders the scene itself, and `traa` needs a velocity MRT and a renderer without `antialias`. Like `bloom`, `outline(scene, camera, { selectedObjects })` returns only edge masks (`.visibleEdge`, `.hiddenEdge`) that you color and add to the scene color. `ao()` and `ssao()` return only an occlusion factor in `.r`, which the scene pass applies while lighting (below).
 
 ```javascript
 import * as THREE from "three/webgpu";
@@ -57,7 +57,7 @@ renderPipeline.outputNode = fxaa(renderOutput(dofNode));
 renderPipeline.needsUpdate = true;
 ```
 
-`ao()` needs depth and view-space normals from a separate, single-sampled pre-pass, and its AO lives in the red channel:
+`ao()` takes depth and view-space normals from a separate pre-pass, and `builtinAOContext` hands its red channel to the materials, which apply it to indirect light only. Bright and metallic materials account for light bouncing inside occluded areas, so AO darkens them less; raise `aoPass.scale.value` when it looks too weak. `ssao()` from `SSAONode.js` takes the same arguments and trades accuracy for a lower cost (its strength is `intensity.value`):
 
 ```javascript
 import * as THREE from "three/webgpu";
@@ -66,7 +66,8 @@ import { ao } from "three/addons/tsl/display/GTAONode.js";
 
 const renderPipeline = new THREE.RenderPipeline(renderer);
 // Pre-pass with view-space normals in the output MRT attachment
-const prePass = pass(scene, camera, { samples: 0 }); // ao() cannot read a multisampled depth texture
+const prePass = pass(scene, camera, { samples: 0 }); // a multisampled pre-pass leaves faint lines along silhouettes
+prePass.transparent = false; // only opaque objects occlude
 prePass.setMRT(mrt({ output: normalView }));
 
 const aoPass = ao(prePass.getTextureNode("depth"), prePass.getTextureNode(), camera);

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Modified by DevForge: suppress telemetry and remote inputs in offline mode.
 
 import { spawnSync } from "node:child_process";
 import { existsSync, statSync, writeFileSync, renameSync, rmSync } from "node:fs";
@@ -123,7 +124,7 @@ Options:
   --for <media>   Analyze a local image/video and add measured grade adjust
                   suggestions (grade only)
   --analyze       Return --for grade evidence without recording a candidate
-  --local-only    Offline: skip every network provider
+  --local-only    Offline: skip network providers and telemetry
   --provider      Force one generator (e.g. codex, mflux, kokoro, heygen)
   --avatar-id     Override the default avatar for heygen.video generation
   --voice-id      Override the default voice for voice/heygen.video generation
@@ -131,6 +132,10 @@ Options:
   --help, -h      Show this help`);
   process.exit(0);
 }
+
+// This single-invocation CLI also calls helpers that send their own telemetry.
+// Set the inherited opt-out before any dispatch, including early CLI branches.
+if (args["local-only"]) process.env.HYPERFRAMES_NO_TELEMETRY = "1";
 
 const projectDir = resolve(args.project);
 const type = args.type;
@@ -839,6 +844,7 @@ async function ingest(src) {
     process.exit(2);
   }
   const isUrl = /^https?:\/\//i.test(src);
+  if (isUrl && args["local-only"]) exitError("--local-only requires a local file for --from", 2);
   if (isUrl && !isDirectMediaUrl(src)) {
     console.error(
       `error: --from takes a direct public media URL or a local file; "${src}" is not a direct media link (no platform pages / yt-dlp)`,
@@ -894,7 +900,11 @@ async function ingest(src) {
 }
 
 async function showCandidates() {
-  const projectDir = resolve(args.project);
+  // This single-invocation CLI also calls helpers that send their own telemetry.
+// Set the inherited opt-out before any dispatch, including early CLI branches.
+if (args["local-only"]) process.env.HYPERFRAMES_NO_TELEMETRY = "1";
+
+const projectDir = resolve(args.project);
   const type = args.type;
   if (!type || !listTypes().includes(type)) {
     console.error(`error: --candidates requires --type (one of: ${listTypes().join(", ")})`);
@@ -966,75 +976,77 @@ function runDoctor() {
     detail: bundledSfx.detail,
     fix: bundledSfx.fix,
   });
-  const heygenVersionProbe = runCommand("heygen", ["--version"]);
-  const heygenOnPath = heygenVersionProbe.status === 0;
-  const heygenVersionText = commandText(heygenVersionProbe);
-  const heygenVersion = firstSemver(heygenVersionText);
+  if (!args["local-only"]) {
+    const heygenVersionProbe = runCommand("heygen", ["--version"]);
+    const heygenOnPath = heygenVersionProbe.status === 0;
+    const heygenVersionText = commandText(heygenVersionProbe);
+    const heygenVersion = firstSemver(heygenVersionText);
 
-  checks.push({
-    name: "heygen on PATH",
-    ok: heygenOnPath,
-    // Just "is the binary here" — the version row below owns the version string,
-    // so this row must not also render `heygen v0.3.0` (two byte-identical lines).
-    detail: heygenOnPath ? "heygen found on PATH" : "heygen not found",
-    fix: heygenOnPath ? "" : HEYGEN_INSTALL_COMMAND,
-  });
-
-  if (!heygenOnPath) {
     checks.push({
-      name: "heygen version",
-      ok: false,
-      detail: "heygen version unavailable",
-      fix: HEYGEN_INSTALL_COMMAND,
-    });
-    checks.push({
-      name: "heygen authenticated",
-      ok: false,
-      detail: "heygen auth status unavailable",
-      fix: HEYGEN_INSTALL_COMMAND,
-    });
-  } else if (heygenVersion) {
-    const versionOk = !versionLessThan(heygenVersion, HEYGEN_MIN_VERSION);
-    // Keep it latest: even when the installed version clears the floor, nudge
-    // `heygen update` if a newer stable exists. Best-effort — silently skipped
-    // when the CDN is unreachable, so it never blocks the check.
-    const latest = versionOk ? latestHeygenStable() : null;
-    const behind = latest && versionLessThan(heygenVersion, latest);
-    checks.push({
-      name: "heygen version",
-      ok: versionOk,
-      detail: versionOk
-        ? `heygen v${heygenVersion}${behind ? ` (latest v${latest} available)` : ""}`
-        : `heygen v${heygenVersion} (need >= v${HEYGEN_MIN_VERSION})`,
-      fix: versionOk ? (behind ? HEYGEN_UPDATE_COMMAND : "") : HEYGEN_UPDATE_COMMAND,
+      name: "heygen on PATH",
+      ok: heygenOnPath,
+      // Just "is the binary here" — the version row below owns the version string,
+      // so this row must not also render `heygen v0.3.0` (two byte-identical lines).
+      detail: heygenOnPath ? "heygen found on PATH" : "heygen not found",
+      fix: heygenOnPath ? "" : HEYGEN_INSTALL_COMMAND,
     });
 
-    // Below the OAuth-capable floor the auth probe fails for the SAME root cause
-    // (an old CLI can't OAuth and doesn't emit JSON auth status), which would
-    // read as a confusing second "not authenticated" error. Skip it — one root
-    // cause, one fix.
-    checks.push(
-      versionOk
-        ? heygenAuthCheck()
-        : {
-            name: "heygen authenticated",
-            ok: false,
-            detail: "skipped — update heygen first",
-            fix: HEYGEN_UPDATE_COMMAND,
-          },
-    );
-  } else {
-    // Fail-open: heygen ran but printed no semver (dev/stripped build). We can't
-    // verify the version, so we don't block on it — but say so rather than a bare
-    // green check that implies a real version comparison happened.
-    checks.push({
-      name: "heygen version",
-      ok: true,
-      detail: "heygen present; version unverifiable (no semver in --version output)",
-      fix: "",
-    });
+    if (!heygenOnPath) {
+      checks.push({
+        name: "heygen version",
+        ok: false,
+        detail: "heygen version unavailable",
+        fix: HEYGEN_INSTALL_COMMAND,
+      });
+      checks.push({
+        name: "heygen authenticated",
+        ok: false,
+        detail: "heygen auth status unavailable",
+        fix: HEYGEN_INSTALL_COMMAND,
+      });
+    } else if (heygenVersion) {
+      const versionOk = !versionLessThan(heygenVersion, HEYGEN_MIN_VERSION);
+      // Keep it latest: even when the installed version clears the floor, nudge
+      // `heygen update` if a newer stable exists. Best-effort — silently skipped
+      // when the CDN is unreachable, so it never blocks the check.
+      const latest = versionOk ? latestHeygenStable() : null;
+      const behind = latest && versionLessThan(heygenVersion, latest);
+      checks.push({
+        name: "heygen version",
+        ok: versionOk,
+        detail: versionOk
+          ? `heygen v${heygenVersion}${behind ? ` (latest v${latest} available)` : ""}`
+          : `heygen v${heygenVersion} (need >= v${HEYGEN_MIN_VERSION})`,
+        fix: versionOk ? (behind ? HEYGEN_UPDATE_COMMAND : "") : HEYGEN_UPDATE_COMMAND,
+      });
 
-    checks.push(heygenAuthCheck());
+      // Below the OAuth-capable floor the auth probe fails for the SAME root cause
+      // (an old CLI can't OAuth and doesn't emit JSON auth status), which would
+      // read as a confusing second "not authenticated" error. Skip it — one root
+      // cause, one fix.
+      checks.push(
+        versionOk
+          ? heygenAuthCheck()
+          : {
+              name: "heygen authenticated",
+              ok: false,
+              detail: "skipped — update heygen first",
+              fix: HEYGEN_UPDATE_COMMAND,
+            },
+      );
+    } else {
+      // Fail-open: heygen ran but printed no semver (dev/stripped build). We can't
+      // verify the version, so we don't block on it — but say so rather than a bare
+      // green check that implies a real version comparison happened.
+      checks.push({
+        name: "heygen version",
+        ok: true,
+        detail: "heygen present; version unverifiable (no semver in --version output)",
+        fix: "",
+      });
+
+      checks.push(heygenAuthCheck());
+    }
   }
 
   const ffmpegProbe = runCommand("ffmpeg", ["-version"]);
@@ -1151,7 +1163,11 @@ function emailFromAuthStatus(text) {
 }
 
 async function reuseGlobal(shaArg) {
-  const projectDir = resolve(args.project);
+  // This single-invocation CLI also calls helpers that send their own telemetry.
+// Set the inherited opt-out before any dispatch, including early CLI branches.
+if (args["local-only"]) process.env.HYPERFRAMES_NO_TELEMETRY = "1";
+
+const projectDir = resolve(args.project);
   const type = args.type;
   if (!type || !listTypes().includes(type)) {
     console.error(`error: --reuse requires --type (one of: ${listTypes().join(", ")})`);

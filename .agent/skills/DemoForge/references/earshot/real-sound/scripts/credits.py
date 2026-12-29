@@ -11,7 +11,8 @@ and writes:
                     the manifest's "attribution" line (the form the author asked for) when there is one
   CREDITS_description.txt   plain text to paste into the video description (CC BY credits are REQUIRED there; CC0 /
                     Mixkit / Pixabay items are listed as a courtesy)
-The processing sentence (trimmed, equalised, pitch-shifted ...) and the music edit sentence come from the design when
+For HyperFrames composition mixes, --hyperframes-mix uses only recorded edits (--sfx-edits, --music-edits).
+In the Earshot workflow, the processing and music edit sentences come from the design when
 --design is given; the source names (Freesound.org, Mixkit ...) come from the manifests. With --audit, recordings the
 licence audit did not confirm are listed as problems. Both texts say that every work was modified (CC BY 4.0
 s.3(a)(1)(B)). Exit code 1 when anything needs fixing before publishing, 2 when the report or manifests are missing.
@@ -22,6 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import licences as L  # noqa: E402
 
 ORDER = ['by4', 'by3', 'by25', 'by2', 'cc0', 'pd', 'mixkit-sfx', 'mixkit-music', 'pixabay']
+BUNDLED_MUSIC_VOLUMES = (1, 9, 10, 11, 12)
 SHORT = {'cc0': 'CC0', 'pd': 'public domain', 'mixkit-sfx': 'Mixkit free licence', 'mixkit-music': 'Mixkit free licence',
          'pixabay': 'Pixabay licence'}
 
@@ -72,8 +74,16 @@ def processing(design_path, root):
 
 
 def credits(root='.', report='out/qa/mix_report.json', manifests='audio/assets/manifests', design=None, audit=None,
-            title=None):
+            title=None, *, hyperframes_mix=False, sfx_edits=None, bundled_music=None, music_edits=None):
     """build the CREDITS.md and description texts; returns {'summary', 'markdown', 'description', 'rows', 'problems'}"""
+    if hyperframes_mix and design:
+        raise ValueError("--hyperframes-mix credits the composition, so omit --design.")
+    if any((sfx_edits, bundled_music, music_edits)) and not hyperframes_mix:
+        raise ValueError("Edit descriptions and bundled music require --hyperframes-mix.")
+    if bundled_music is not None and (bundled_music not in BUNDLED_MUSIC_VOLUMES or not (music_edits or "").strip()):
+        raise ValueError("A bundled track requires its listed volume and --music-edits.")
+    if music_edits and bundled_music is None:
+        raise ValueError("--music-edits requires --bundled-music.")
     R = lambda p: p if os.path.isabs(p) else os.path.join(root, p)
     if not os.path.exists(R(report)):
         raise FileNotFoundError(f'mix report not found: {R(report)} (run mix.py first, or pass --report)')
@@ -109,11 +119,19 @@ def credits(root='.', report='out/qa/mix_report.json', manifests='audio/assets/m
         rows.append({'file': f, 'id': e.get('id'), 'title': e.get('title'), 'author': e.get('author'),
                      'url': e.get('page_url'), 'lic': lic, 'attribution': e.get('attribution'),
                      'category': e.get('category'), 'source': L.source_name(e)})
+    bundled_file = None
+    if bundled_music is not None:
+        bundled_file = f"assets/music/happy-beats-business-moves-vol-{bundled_music}-by-ende-dot-app.mp3"
+        rows.append({
+            'file': bundled_file, 'id': None, 'title': f"Happy Beats / Business Moves, Vol. {bundled_music}",
+            'author': 'Sascha Ende', 'url': 'https://ende.app/en', 'lic': L.classify('CC BY 4.0'),
+            'attribution': None, 'category': 'music', 'source': 'ende.app',
+        })
     music = [r for r in rows if r['category'] == 'music' or '/music/' in '/' + r['file'].lower()]
     sfx = [r for r in rows if r not in music]
     rank = lambda k: ORDER.index(k) if k in ORDER else len(ORDER)
     sfx.sort(key=lambda r: (rank(r['lic']['key']), (r['author'] or '').lower(), r['title'] or ''))
-    fx_did, mu_did, stretched = processing(design and R(design), root)
+    fx_did, mu_did, stretched = (None, None, False) if hyperframes_mix else processing(design and R(design), root)
 
     def line(r):
         """the author's requested credit (manifest "attribution") or a built one, completed with the source link and
@@ -150,13 +168,20 @@ def credits(root='.', report='out/qa/mix_report.json', manifests='audio/assets/m
         md += ['## Music', '']
         for r in music:
             md.append(f'- {line(r)}.')
-            if mu_did:
-                md.append(f'  {mu_did}')
+            edits = music_edits if r['file'] == bundled_file else mu_did
+            if edits:
+                md.append(f'  {edits}')
         md.append('')
     if sfx:
-        md += ['## Sound effects and ambience', '',
-               f'Real recordings from {src_txt or "the sources below"}, {fx_did}. Nothing in the soundtrack is '
-               'synthesized.', '']
+        md += ['## Sound effects and ambience', '']
+        if hyperframes_mix:
+            md += [f'The listed sound effects are real recordings from {src_txt or "the sources below"}.']
+            if sfx_edits:
+                md.append(sfx_edits)
+            md.append('')
+        else:
+            md += [f'Real recordings from {src_txt or "the sources below"}, {fx_did}. Nothing in the soundtrack is '
+                   'synthesized.', '']
         cur = None
         for r in sfx:
             if r['lic']['key'] != cur:
@@ -164,24 +189,34 @@ def credits(root='.', report='out/qa/mix_report.json', manifests='audio/assets/m
                 md += ['', f'### {r["lic"]["name"] or cur}', '']
             md.append(f'- {line(r)}')
     tools = 'ffmpeg, NumPy/SciPy, soxr, librosa and pyloudnorm' + (', Rubber Band (music tempo)' if stretched else '')
-    md += ['', '## Tools', '', f'Edited, mixed and mastered with the real-sound skill (mix.py, master.py) using {tools}.', '']
+    tool_credit = ('Sound effects placed and mixed in HyperFrames.' if hyperframes_mix else
+                   f'Edited, mixed and mastered with the real-sound skill (mix.py, master.py) using {tools}.')
+    md += ['', '## Tools', '', tool_credit, '']
     if problems:
         md += ['', '## PROBLEMS (fix before publishing)', ''] + [f'- {p}' for p in problems]
     d = []
     if music:  # CC BY 4.0 s.3(a)(1)(B): say that the work was modified
         d.append('Music:')
-        d += [line(r) for r in music] + ([mu_did] if mu_did else []) + ['']
+        for r in music:
+            d.append(line(r))
+            edits = music_edits if r['file'] == bundled_file else mu_did
+            if edits:
+                d.append(edits)
+        d.append('')
     by = [r for r in sfx if r['lic']['attribution']]
     if by:
         d.append('Sound effects (CC BY):')
         d += [line(r) for r in by]
-        d += [f'All sound effects and ambiences were modified: {fx_did}.', '']
+        if fx_did:
+            d += [f'All sound effects and ambiences were modified: {fx_did}.', '']
     rest = sorted({r['author'] for r in sfx if not r['lic']['attribution'] and r['author']}, key=str.lower)
     if rest:
         kinds = sorted({SHORT.get(r['lic']['key'], r['lic']['key']) for r in sfx if not r['lic']['attribution']})
         d.append(f'More sounds ({", ".join(kinds)}) by: ' + ', '.join(rest))
-    if sfx and not by:
+    if sfx and not by and fx_did:
         d.append(f'All sound effects and ambiences were {fx_did}.')
+    if sfx and sfx_edits:
+        d.append(sfx_edits)
     n_by = sum(1 for r in rows if r['lic']['attribution'])
     summary = (f'{len(rows)} recordings credited ({len(music)} music, {len(sfx)} sound effects / ambience; {n_by} CC BY '
                f'need the credit in the video description)' + (f'; {len(problems)} PROBLEM(S) to fix before publishing'
@@ -199,6 +234,10 @@ def main(argv=None):
     ap.add_argument('--report', default='out/qa/mix_report.json')
     ap.add_argument('--manifests', default='audio/assets/manifests')
     ap.add_argument('--design', help='the design file (derives the processing and music-edit sentences)')
+    ap.add_argument('--hyperframes-mix', action='store_true', help='Credit a HyperFrames mix using recorded edits')
+    ap.add_argument('--sfx-edits', help='Verified edits made to the credited effects')
+    ap.add_argument('--bundled-music', type=int, choices=BUNDLED_MUSIC_VOLUMES, metavar='VOLUME')
+    ap.add_argument('--music-edits', help='Actual edits made to the bundled track, or "No edits."')
     ap.add_argument('--audit', help='audit.json from audit.py: unconfirmed licences become problems')
     ap.add_argument('--out', default='CREDITS.md')
     ap.add_argument('--desc', default='out/CREDITS_description.txt')
@@ -206,8 +245,9 @@ def main(argv=None):
     a = ap.parse_args(argv)
     root = os.path.abspath(a.root)
     try:
-        res = credits(root, a.report, a.manifests, a.design, a.audit, a.title)
-    except FileNotFoundError as e:
+        res = credits(root, a.report, a.manifests, a.design, a.audit, a.title, hyperframes_mix=a.hyperframes_mix,
+                      sfx_edits=a.sfx_edits, bundled_music=a.bundled_music, music_edits=a.music_edits)
+    except (FileNotFoundError, ValueError) as e:
         say(f'credits.py: {e}')
         return 2
     for p, text in ((a.out, res['markdown']), (a.desc, res['description'])):

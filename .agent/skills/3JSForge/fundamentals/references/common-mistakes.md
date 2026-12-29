@@ -1,6 +1,6 @@
 # Fundamentals: common mistakes and related skills
 
-Adapted from [upstream source](https://github.com/cloudai-x/threejs-skills/blob/0e181866f095b5f06d005133876e926515390d95/skills/threejs-fundamentals/SKILL.md); see [provenance](../../PROVENANCE.md) and [license](../../LICENSE). Target version in source: Three.js r186. Validate against the installed version. Examples may share setup with earlier sections.
+Adapted from [upstream source](https://github.com/cloudai-x/threejs-skills/blob/208aaaf983468db1eb9d110ad3cb53afbd0039eb/skills/threejs-fundamentals/SKILL.md); see [provenance](../../PROVENANCE.md) and [license](../../LICENSE). Target version in source: Three.js r188. Validate against the installed version. Examples may share setup with earlier sections.
 
 ## Contents
 
@@ -37,3 +37,4 @@ Adapted from [upstream source](https://github.com/cloudai-x/threejs-skills/blob/
 - [3jsforge-shaders](../../shaders/SKILL.md) — ShaderMaterial and GLSL on WebGLRenderer, TSL node materials on WebGPURenderer.
 - [3jsforge-postprocessing](../../postprocessing/SKILL.md) — EffectComposer passes and the WebGPU render pipeline.
 - [3jsforge-performance](../../performance/SKILL.md) — measuring frame cost and cutting draw calls, memory and fill rate.
+- [WebXR](../../interaction/references/webxr.md), [Labels](../../interaction/references/labels.md), [Audio](../../fundamentals/references/audio.md), [Exporters](../../asset-pipeline/references/exporters.md) — headsets, HTML labels, sound and saving files.

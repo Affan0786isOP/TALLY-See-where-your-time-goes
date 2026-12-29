@@ -30,7 +30,7 @@ Choose the least destructive behavior for the meaning of the field. Do not apply
 - **Status text and badges:** keep the meaning visible. Let badges wrap or move to a secondary line before shrinking the primary content to nothing.
 - **Counts and numeric values:** use locale-aware formatting and tabular numerals where values update. Test zero, one, negative, very large, and fractional values.
 - **Optional fields:** define an intentional fallback or omit the slot without leaving unexplained separators, empty labels, or phantom spacing.
-- **Images and avatars:** reserve their dimensions, prevent unintended flex shrink, preserve aspect ratio, and provide a deliberate fallback for missing or failed media.
+- **Images and avatars:** reserve their dimensions, prevent unintended flex shrink, preserve aspect ratio, and provide a deliberate fallback for missing or failed media. For initials, segment graphemes, ignore name suffixes such as Jr. and III, and use the fallback icon when usable initials are missing.
 - **Actions:** keep essential actions reachable at narrow widths and keyboard focus visible. Do not solve text overflow by covering, clipping, or hiding an action.
 
 ## Structural checks

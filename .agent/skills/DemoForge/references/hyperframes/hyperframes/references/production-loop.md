@@ -1,4 +1,8 @@
+<!-- Modified by DevForge from heygen-com/hyperframes. -->
+
 # Production loop — from an approved plan to a delivered video
+
+> Historical HyperFrames v0.8.49 reference. For an active DemoForge video, use [DemoForge Steps 1–4](../../../../SKILL.md) and [Step 4 authorization](../../../step-4-deliver.md#preview-and-render-authorization).
 
 The stages between a plan the user has agreed to and a video in their hands, written as **dependencies, not numbered steps**: order between independent stages is free — audio renders in the background while frames build; that is the standard trick — order inside a dependency chain is not. Nothing in this file addresses the user: every user-facing pause lives in `review-loop.md`, and this file only marks where those passes attach. Some routes bring their own spine (a beat grid, existing footage) — the stages compose around it. A stage whose need is absent simply doesn't run: no narration, no audio stage; a single scene, no transitions. An edit request enters at the artifact it touches and re-runs verify.
 

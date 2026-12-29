@@ -15,6 +15,7 @@ Exit code 0 if density is below the threshold, 1 otherwise (CI-friendly).
 Python 3.8+, standard library only.
 """
 
+# Adapted for DevForge: read redirected stdin as UTF-8 and protect diagnostics from locale encoding errors.
 import argparse
 import json
 import re
@@ -310,7 +311,7 @@ def lint_text(text, name="<stdin>"):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("files", nargs="*", help="text files (default: stdin)")
+    ap.add_argument("files", nargs="*", help="UTF-8 text files (default: UTF-8 stdin)")
     ap.add_argument("--threshold", type=float, default=DEFAULT_THRESHOLD,
                     help="max hits per 1000 words (default %(default)s)")
     ap.add_argument("--json", action="store_true", dest="as_json",
@@ -325,7 +326,11 @@ def main(argv=None):
             all_hits.extend(hits)
             total_words += words
     else:
-        hits, words = lint_text(sys.stdin.read())
+        try:
+            text = sys.stdin.buffer.read().decode("utf-8")
+        except UnicodeDecodeError as exc:
+            ap.error(f"stdin must be UTF-8: {exc}")
+        hits, words = lint_text(text)
         all_hits.extend(hits)
         total_words += words
 
@@ -351,4 +356,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(errors="backslashreplace")
     sys.exit(main())

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Modified by DevForge from heygen-com/hyperframes.
 // contrast-report.mjs — HyperFrames contrast audit
 //
 // Reads a composition, seeks to N sample timestamps, walks the DOM for text
@@ -15,7 +16,7 @@
 // Env:
 //   HYPERFRAMES_SKILL_PKG_VERSION — pin the @hyperframes/producer version used
 //     when bootstrapping (global skill installs cannot infer it; falls back to
-//     @latest with a warning otherwise).
+//     the pinned DemoForge release otherwise).
 //
 // The composition directory must contain an index.html. Raw authoring HTML
 // works — the producer's file server auto-injects the runtime at serve time.

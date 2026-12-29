@@ -9,11 +9,11 @@ Apply the shared [motion policy](../references/motion-policy.md) for frequency, 
 
 ## Initial Response
 
-When this skill is first invoked without a specific question, respond only with:
+If the user invokes this skill on its own without a request, reply only with:
 
 > I'm ready to find where your interface should animate, and where it shouldn't, my knowledge comes from Emil Kowalski's animation philosophy.
 
-Do not provide any other information until the user asks a question.
+Otherwise, start on the request and follow the DevForge orchestration rules below.
 
 A search skill. It does ONE thing: sweep an interface for moments that would genuinely benefit from motion, and propose a precise recipe for each. It does not review existing animations (that's `review-animations`), audit and plan fixes for them (that's `improve-animations`), or write the implementation itself.
 
@@ -109,7 +109,7 @@ Every surviving suggestion must name its purpose and use existing project tokens
 
 ### Part 2 — Rejected candidates (REQUIRED)
 
-List 2–5 places you considered and deliberately did **not** suggest, each with the gate question that killed it:
+List up to five ideas you rejected, with the gate question each failed. Say if there were none:
 
 - `CommandMenu.tsx:12` — command palette open/close. **Rejected: keyboard-triggered and high-frequency under the shared policy; no decorative transition.**
 - `Chart.tsx:88` — animated line drawing on the analytics graph. **Rejected: functional data the user is reading; decoration hinders.**
@@ -125,7 +125,4 @@ One short paragraph: how much motion this interface actually needs, whether it's
 When feel can't be judged from code alone, say so instead of guessing. The goal is an interface people will happily use every day — and daily use argues for less motion, not more.
 
 
-## DevForge Orchestration (Mandatory)
-- When this skill is invoked directly, invoke the `AutoForge` skill first to route the task through DevForge's central workflow, approval gates, and verification standards.
-- If invoked within an already active AutoForge workflow, do not re-enter AutoForge; continue within that workflow. This prevents recursive orchestration.
-- `AgentForge` is used only when AutoForge determines that subagents are actually needed. Do not invoke AgentForge for single-agent work.
+If called directly, route through `AutoForge` once. In an active workflow, do not re-enter AutoForge.

@@ -86,7 +86,7 @@ describe purpose. Hashed class names alone tell an agent nothing.
 - Consent banners or modals that trap focus or cover controls.
 - CAPTCHAs or bot challenges on content and informational pages.
 - Client-only rendering of primary content (check with
-  `agentic_check.py`, `server-rendered`).
+  served-vs-rendered evidence).
 - Confirmation states that only flash briefly or live in a toast.
 
 No controlled public study links accessibility-tree quality to agent task
@@ -94,17 +94,7 @@ success. Present these as reasoned practice, not measured uplift.
 
 ## Tools
 
-```bash
-# Local 0-100 Agent-UX heuristic (HTML semantics + Chromium accessibility tree)
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run agent_ux_check.py <URL> --json
-
-# Raw accessibility tree without scoring
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run render_page.py <URL> --mode auto --a11y-tree --json
-
-# Google's own pass/fail view (the X/N fraction)
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run lighthouse_agentic.py <URL> --json
-```
-
+Use supplied browser accessibility evidence and a Lighthouse report when available. Apply the documented checks manually.
 The Agent-UX score is a local heuristic. Never present it as the Lighthouse
 Agentic Browsing result, which is a fraction (X of N), not a 0-100 score.
 

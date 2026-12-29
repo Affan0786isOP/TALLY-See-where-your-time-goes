@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Modified by DevForge from heygen-com/hyperframes.
 // animation-map.mjs — HyperFrames animation map for agents
 //
 // Reads every GSAP timeline registered in window.__timelines, enumerates
@@ -12,7 +13,7 @@
 // Env:
 //   HYPERFRAMES_SKILL_PKG_VERSION — pin the @hyperframes/producer version used
 //     when bootstrapping (global skill installs cannot infer it; falls back to
-//     @latest with a warning otherwise).
+//     the pinned DemoForge release otherwise).
 
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve, join } from "node:path";

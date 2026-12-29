@@ -282,18 +282,41 @@ def _refuse_not_media(path: str, stderr: str) -> "None":
            hint=hint, path=path)
 
 
-def probe(path: str, role: str = "input", *, required: bool = True, advise_deinterlace: bool = False) -> Dict[str, Any]:
+# ffprobe's answer for a file, kept while the file is the same one (#357 audit: fit.py read its
+# input 9 times, once per crop sample through seek_args()). Keyed by what a rewrite changes: the
+# inode, the size and the modification time in nanoseconds; a read that failed is never kept.
+_PROBE_READS: Dict[Tuple[str, int, int, int], Any] = {}
+
+
+def _probe_read(ffprobe: str, path: str) -> Any:
+    try:
+        st = os.stat(path)
+        key: "Optional[Tuple[str, int, int, int]]" = (os.path.realpath(path), st.st_ino, st.st_size, st.st_mtime_ns)
+    except OSError:
+        key = None
+    if key in _PROBE_READS:
+        return _PROBE_READS[key]
+    proc = run([ffprobe, "-v", "error", "-print_format", "json", "-show_format", "-show_streams", "-show_chapters", path],
+               quiet=True, check=False)
+    if key is not None and proc.returncode == 0 and (proc.stdout or "").strip():
+        _PROBE_READS[key] = proc
+    return proc
+
+
+def probe(path: str, role: str = "input", *, required: bool = True, advise_deinterlace: bool = False,
+          audio_stream: int = 0) -> Dict[str, Any]:
     """Return a compact, script-friendly description of a media file.
 
     role="output" marks a file this tool just wrote: a read failure is then reported as an
-    output-verification failure (kind "output") instead of an input problem.
+    output-verification failure (kind "output") instead of an input problem. role="inspect"
+    reads an input without recording it in the plan or its source-carry inventory.
     For an aggregate's evidence check, required=False returns {} on an unreadable file."""
     if not os.path.exists(path) or (role == "output" and STATE.dry_run):
         if not required:
             return {}
         if role == "output" and not STATE.dry_run:
             _output_failed(path, "not written")
-        if role == "input":
+        if role != "output":
             # a file behind a directory the user may not search is not "not found", and not an
             # earlier dry-run stage's output either (#558)
             refuse_denied_input(path)
@@ -313,17 +336,12 @@ def probe(path: str, role: str = "input", *, required: bool = True, advise_deint
                               "color_transfer": None, "color_primaries": None, "rotation": 0, "variable_frame_rate_suspected": False},
                     "audio": {"codec": None, "channels": 0, "sample_rate": 0}, "subtitle_streams": 0, "data_streams": 0}
         die(f"input not found: {path}")
-    if role == "input":
+    if role != "output":
         if not required and (os.path.isdir(path) or (os.path.isfile(path) and os.path.getsize(path) == 0)):
             return {}  # an optional probe reports "not usable" as {} (as a failed ffprobe did), never exits
         _refuse_unusable_input(path)
     ffprobe = require_tool("ffprobe")
-    proc = run(
-        [ffprobe, "-v", "error",
-         "-print_format", "json", "-show_format", "-show_streams", "-show_chapters", path],
-        quiet=True,
-        check=False,
-    )
+    proc = _probe_read(ffprobe, path)
     if proc.returncode != 0:
         if not required:
             return {}
@@ -359,9 +377,12 @@ def probe(path: str, role: str = "input", *, required: bool = True, advise_deint
     fmt = raw.get("format", {})
     streams = raw.get("streams", [])
     video = next((s for s in streams if s.get("codec_type") == "video" and s.get("disposition", {}).get("attached_pic", 0) == 0), None)
-    audio = next((s for s in streams if s.get("codec_type") == "audio"), None)
+    audios = [s for s in streams if s.get("codec_type") == "audio"]
+    audio = audios[audio_stream] if 0 <= audio_stream < len(audios) else None
     subs = [s for s in streams if s.get("codec_type") == "subtitle"]
     data_stream_count = sum(1 for s in streams if s.get("codec_type") in ("data", "attachment"))
+    if role == "output" and not (video or audios) and os.path.splitext(path)[1].lower() in MEDIA_EXT:
+        _output_failed(path, "no video or audio stream")  # verify_output()'s rule, before a tool's own line reads the probe
 
     duration = _to_float(fmt.get("duration"))
     if duration is None and video:
@@ -553,26 +574,27 @@ def probe(path: str, role: str = "input", *, required: bool = True, advise_deint
     # what a source carries besides its picture and sound, for emit()'s source_carry comparison:
     # kept beside the probe, not in it, so no probe document changes
     lang = (audio.get("tags") or {}).get("language") if audio else None
-    _CARRY[os.path.realpath(path)] = {
-        "subtitles": len(subs),
-        "chapters": len(raw.get("chapters") or []),
-        "cover_art": sum(1 for s in streams if s.get("codec_type") == "video" and s.get("disposition", {}).get("attached_pic", 0)),
-        # Matroska attachments (a subtitle track's fonts, A256) and the playable pictures beside
-        # the one probe() describes, which a tool that writes one picture leaves out (A258)
-        "attachments": sum(1 for s in streams if s.get("codec_type") == "attachment"),
-        "video_streams": sum(1 for s in streams if s.get("codec_type") == "video"
-                             and not s.get("disposition", {}).get("attached_pic", 0)),
-        "creation_time": 1 if any(k.lower() == "creation_time" for k in (fmt.get("tags") or {})) else 0,
-        "audio_language": 1 if lang and lang.lower() != "und" else 0,
-        "timecode": 1 if out["timecode"].get("value") else 0,
-        "timecode_value": out["timecode"].get("value"),
-        "audio_channels": (_to_int(audio.get("channels")) or 0) if audio else 0,
-        "has_video": bool(video), "has_audio": bool(audio),
-        # the guard on time-bearing items (emit.source_carry): the length, and where the chapters are
-        "duration": out.get("duration"),
-        "chapter_times": [(round(_to_float(c.get("start_time")) or 0.0, 2), round(_to_float(c.get("end_time")) or 0.0, 2))
-                          for c in (raw.get("chapters") or [])],
-    }
+    if role != "inspect":
+        _CARRY[os.path.realpath(path)] = {
+            "subtitles": len(subs),
+            "chapters": len(raw.get("chapters") or []),
+            "cover_art": sum(1 for s in streams if s.get("codec_type") == "video" and s.get("disposition", {}).get("attached_pic", 0)),
+            # Matroska attachments (a subtitle track's fonts, A256) and the playable pictures beside
+            # the one probe() describes, which a tool that writes one picture leaves out (A258)
+            "attachments": sum(1 for s in streams if s.get("codec_type") == "attachment"),
+            "video_streams": sum(1 for s in streams if s.get("codec_type") == "video"
+                                 and not s.get("disposition", {}).get("attached_pic", 0)),
+            "creation_time": 1 if any(k.lower() == "creation_time" for k in (fmt.get("tags") or {})) else 0,
+            "audio_language": 1 if lang and lang.lower() != "und" else 0,
+            "timecode": 1 if out["timecode"].get("value") else 0,
+            "timecode_value": out["timecode"].get("value"),
+            "audio_channels": (_to_int(audio.get("channels")) or 0) if audio else 0,
+            "has_video": bool(video), "has_audio": bool(audio),
+            # the guard on time-bearing items (emit.source_carry): the length, and where the chapters are
+            "duration": out.get("duration"),
+            "chapter_times": [(round(_to_float(c.get("start_time")) or 0.0, 2), round(_to_float(c.get("end_time")) or 0.0, 2))
+                              for c in (raw.get("chapters") or [])],
+        }
     return planned_input(path, out) if role == "input" else out
 
 

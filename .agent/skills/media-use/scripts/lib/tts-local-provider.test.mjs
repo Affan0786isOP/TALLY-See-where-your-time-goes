@@ -1,3 +1,5 @@
+// Modified by DevForge from heygen-com/hyperframes.
+import { normalize } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { localTtsGenerate } from "./tts-local-provider.mjs";
@@ -12,7 +14,7 @@ const envWithNpxCli = {
   npm_execpath: "C:/Program Files/nodejs/node_modules/npm/bin/npm-cli.js",
   npm_node_execpath: "C:/Program Files/nodejs/node.exe",
 };
-const npxCliPath = "C:/Program Files/nodejs/node_modules/npm/bin/npx-cli.js";
+const npxCliPath = normalize("C:/Program Files/nodejs/node_modules/npm/bin/npx-cli.js");
 const pathExists = (path) => path === npxCliPath;
 
 test("win32: routes the hyperframes tts call through node + npx-cli, never bare npx", async () => {

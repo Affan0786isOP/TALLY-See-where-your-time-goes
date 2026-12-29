@@ -1,6 +1,6 @@
 # Interaction: common mistakes and related skills
 
-Adapted from [upstream source](https://github.com/cloudai-x/threejs-skills/blob/0e181866f095b5f06d005133876e926515390d95/skills/threejs-interaction/SKILL.md); see [provenance](../../PROVENANCE.md) and [license](../../LICENSE). Target version in source: Three.js r186. Validate against the installed version. Examples may share setup with earlier sections.
+Adapted from [upstream source](https://github.com/cloudai-x/threejs-skills/blob/208aaaf983468db1eb9d110ad3cb53afbd0039eb/skills/threejs-interaction/SKILL.md); see [provenance](../../PROVENANCE.md) and [license](../../LICENSE). Target version in source: Three.js r188. Validate against the installed version. Examples may share setup with earlier sections.
 
 ## Contents
 
@@ -29,4 +29,4 @@ Adapted from [upstream source](https://github.com/cloudai-x/threejs-skills/blob/
 - [3jsforge-fundamentals](../../fundamentals/SKILL.md) - scenes, cameras, renderer setup and the animation loop
 - [3jsforge-animation](../../animation/SKILL.md) - animating objects in response to interaction
 - [3jsforge-postprocessing](../../postprocessing/SKILL.md) - outline and bloom effects for selection highlights
-- [3jsforge-loaders](../../loaders/SKILL.md) - loading the glTF models you make interactive
+- [3jsforge-loaders](../../loaders/SKILL.md), [Labels](../../interaction/references/labels.md), [WebXR](../../interaction/references/webxr.md) - the models you make interactive, labels for them, and headset input

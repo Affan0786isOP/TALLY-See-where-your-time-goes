@@ -3,6 +3,8 @@ name: hyperframes-creative
 description: Non-animation creative direction for HyperFrames videos. Use for design spec (frame.md / design.md) handling, palettes, typography, narration, beat planning, audio-reactive visuals, composition patterns, and brand / style decisions. For atomic motion patterns and scene blueprints, use `hyperframes-animation`.
 ---
 
+<!-- Modified by DevForge from heygen-com/hyperframes. -->
+
 # HyperFrames Creative
 
 Brand, pacing, style, narration, and composition direction. Use after the technical contract from `hyperframes-core` is in place.
@@ -71,7 +73,4 @@ Animation analysis (`animation-map.mjs`) lives in `hyperframes-animation/scripts
 - Keep recipe references task-specific; do not read every reference for simple edits.
 
 
-## DevForge Orchestration (Mandatory)
-- When this skill is invoked directly, invoke the `AutoForge` skill first to route the task through DevForge's central workflow, approval gates, and verification standards.
-- If invoked within an already active AutoForge workflow, do not re-enter AutoForge; continue within that workflow. This prevents recursive orchestration.
-- `AgentForge` is used only when AutoForge determines that subagents are actually needed. Do not invoke AgentForge for single-agent work.
+If called directly, route through `AutoForge` once. In an active workflow, do not re-enter AutoForge.

@@ -1,6 +1,6 @@
 # Visual direction references
 
-Optional creative references for Brag. These notes extend the existing HyperFrames creative and animation guidance; they do not replace it.
+Optional creative references for DemoForge. These notes extend the existing HyperFrames creative and animation guidance; they do not replace it.
 
 ## When to load
 Load a reference only when it solves a real creative problem:

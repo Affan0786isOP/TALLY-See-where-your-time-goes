@@ -1,4 +1,4 @@
-# Openverse audio sourcing for /brag
+# Openverse audio sourcing for DemoForge
 
 Openverse is a free, openly licensed media search API. Use it as a discovery
 index, not as the authority for a recording's licence. Anonymous access is
@@ -23,7 +23,7 @@ requests are subject to rate limits and restricted pagination depth; handle
 HTTP 429 with backoff and narrow the query rather than paging deeply or
 scraping. API registration and bearer-token authentication are optional for
 higher limits. Never commit API credentials; do not add an API key as a
-prerequisite to Brag.
+prerequisite to DemoForge.
 
 ## Verify every candidate at its source
 
@@ -51,7 +51,7 @@ for CC0/public-domain works. Do not invent a creator name to fill a blank.
 
 ## Licence policy
 
-For Brag's commercial launch videos, accept only:
+For commercial launch videos, accept only:
 
 - CC0 1.0 / Public Domain Mark or clearly documented public domain.
 - CC BY 2.0, 2.5, 3.0 or 4.0, with the required attribution.
@@ -104,7 +104,7 @@ also completes any missing fields in the final rendered credit line. Do not
 treat that completion as a substitute for a complete source manifest.
 
 Do not place downloaded third-party audio in the DevForge source tree or
-commit it. Keep it in the Brag run's output directory, retain the manifest and
+commit it. Keep it in the DemoForge run's output directory, retain the manifest and
 audit report, and include generated credits with the delivered video. The
 vendored `real-sound/scripts/licences.py` allow-list and `audit.py` are the
 final gate; do not relax them to admit other Openverse licence types.

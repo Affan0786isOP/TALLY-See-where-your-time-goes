@@ -1,9 +1,5 @@
 # Plan Execution Protocol (Task-by-Task Implementation)
 
-## Plan Execution Protocol (Task-by-Task Implementation)
-
-# Executing Plans
-
 Execute the plan yourself, task by task, in this session: no implementer
 subagent per task, no reviewer per task. One fresh-context review of the
 whole branch at the end.
@@ -19,6 +15,10 @@ the final reviewer is the second pair of eyes.
 **Core principle:** The plan already did the thinking. Execute it exactly,
 prove each step with a test you watched fail and then pass, and leave a
 record that survives your own forgetting.
+
+**Never on main:** if you are on `main` or `master`, your first action is
+to create a branch for this plan (see Setup). No commit of this plan lands
+on main unless your human partner explicitly asked for main.
 
 **Narration:** between tool calls, narrate at most one short line — the
 ledger and the tool results carry the record.
@@ -43,20 +43,17 @@ those, stop and ask.
 
 ## When to Use
 
-- You have a plan from superpowers:writing-plans and your human partner
+- You have a prepared AutoForge implementation plan and your human partner
   chose inline execution at the handoff.
-- Your harness has no subagent tool (see the per-platform references in
-  `../using-superpowers/references/`). Never fabricate a dispatch; run
-  the plan here.
+- Your harness supports inline work on the active plan.
 - Tasks are mostly independent — the same precondition as
-  superpowers:subagent-driven-development.
+  AgentForge/subagent-driven-development.
 
 A fully specified plan makes inline execution transcription plus testing:
 it runs well on a mid-tier session model, and the one place the most
-capable model earns its cost is the final review, which this skill
-dispatches separately. Tell your human partner so when they choose inline.
+capable model earns its cost is the final review, when the host and user authorize delegation.
 
-Prefer superpowers:subagent-driven-development when your human partner
+Prefer AgentForge/subagent-driven-development when your human partner
 wants a review gate on every task, or when the plan is long enough that
 its later tasks would run on a compacted context. Inline execution over a
 long plan still works — the ledger is what makes it recoverable — but the
@@ -84,7 +81,7 @@ digraph process {
     "Final whole-branch review (fresh reviewer if you have one)" [shape=box];
     "Re-grade, then: Critical/Important → ONE fix pass, each fix RED→GREEN + green suite; Minor → ledger" [shape=box];
     "Final review clean: delete this plan's workspace" [shape=box];
-    "Use superpowers:finishing-a-development-branch" [shape=box style=filled fillcolor=lightgreen];
+    "Use AutoForge/finishing-a-development-branch" [shape=box style=filled fillcolor=lightgreen];
 
     "Setup: worktree, workspace + ledger, read plan + spec, pre-flight scan" -> "task-start: brief + BASE; read the brief";
     "task-start: brief + BASE; read the brief" -> "Work the steps in order: TDD, run every verification, read every output";
@@ -100,16 +97,28 @@ digraph process {
     "More tasks remain?" -> "Final whole-branch review (fresh reviewer if you have one)" [label="no"];
     "Final whole-branch review (fresh reviewer if you have one)" -> "Re-grade, then: Critical/Important → ONE fix pass, each fix RED→GREEN + green suite; Minor → ledger";
     "Re-grade, then: Critical/Important → ONE fix pass, each fix RED→GREEN + green suite; Minor → ledger" -> "Final review clean: delete this plan's workspace";
-    "Final review clean: delete this plan's workspace" -> "Use superpowers:finishing-a-development-branch";
+    "Final review clean: delete this plan's workspace" -> "Use AutoForge/finishing-a-development-branch";
 }
 ```
 
 ## Setup
 
 Ensure the work happens in an isolated workspace: use
-superpowers:using-git-worktrees to create one or verify the existing one.
+AutoForge/using-git-worktrees to create one or verify the existing one.
 Never start implementation on a main/master branch without your human
 partner's explicit consent.
+
+**Branch before your first edit.** Run `git branch --show-current`. If it
+prints `main` or `master`, create a branch for this plan before touching
+any file (a worktree via AutoForge/using-git-worktrees, or at least
+`git switch -c <plan-file-basename>`), and make every commit there. This
+is not a stop: it needs no permission, so do it and keep going. Commit on
+main only when your human partner has said in so many words to work on
+main. "Execute the plan", "implement it" and "go ahead" are requests to do
+the work, not consent to put it on main. Name the branch in your final
+message.
+
+`<SDD_SCRIPTS>` is the installed AgentForge subagent-driven-development `scripts` directory. `<GRAVITAS_SCRIPTS>` is this skill's `scripts` directory. AgentForge owns the shared workspace and task helpers. Gravitas adapters call those helpers for inline execution.
 
 Conversation memory does not survive compaction. An inline executor that
 loses its place re-implements tasks whose commits already exist — the same
@@ -117,12 +126,13 @@ failure as a controller re-dispatching them, paid for in your own context.
 Track progress in a ledger file, not only in todos. Harness todos are a
 live view; the ledger is the record.
 
-The workspace and ledger are shared with superpowers:subagent-driven-development
+The workspace and ledger are shared with AgentForge/subagent-driven-development
 — same directory, same format — so a plan can change executors mid-flight
 and the new one resumes from the same ledger.
 
 - Each plan owns a workspace: at skill start, run
-  `../subagent-driven-development/scripts/sdd-workspace PLAN_FILE` — it
+  `bash <SDD_SCRIPTS>/sdd-workspace PLAN_FILE` by
+  its absolute path, from the working tree you're executing in — it
   prints the plan's git-ignored directory
   (`<repo-root>/.superpowers/sdd/<plan-basename>/`), home to every
   artifact for THIS plan: ledger, briefs, review packages. Another plan's
@@ -137,7 +147,8 @@ and the new one resumes from the same ledger.
 - Create the ledger with its identity as the first line:
   `# SDD ledger — plan: <plan file path>`.
 - `git clean -fdx` will destroy the workspace (it's git-ignored scratch);
-  if that happens, recover from `git log`.
+  if that happens, recover the completed tasks from `git log`. Rulings and
+  deferred minors are not in git: they are lost.
 
 Read the plan once, note its context and Global Constraints, and create a
 todo per task. If the plan names a Spec, read that too: the spec is the
@@ -145,7 +156,7 @@ authority the plan argues from, and conflicts inside the plan resolve
 against it. A plan with no reachable spec gets a ledger note saying so —
 rulings made without one are provisional.
 
-**REQUIRED SUB-SKILL:** load superpowers:test-driven-development now,
+**REQUIRED SUB-SKILL:** load AutoForge/test-driven-development now,
 before Task 1. It governs every step of every task below; a plan whose
 steps already say "write the failing test first" does not exempt you
 from reading it.
@@ -168,7 +179,8 @@ in the workspace and read its tail; read a brief, not the whole plan.
 
 ### 1. Take the task
 
-- Run this skill's `scripts/task-start PLAN_FILE N`. It prints the brief
+- Run this skill's `bash <GRAVITAS_SCRIPTS>/task-start PLAN_FILE N` by its absolute
+  path, from the working tree you're executing in. It prints the brief
   path and BASE (the commit the task's range is cut from) in one call.
   Read the brief for every task, including ones you remember from setup:
   what you remember is a summary, the brief has the exact values,
@@ -182,7 +194,7 @@ never in a call of its own.
 ### 2. Work the steps
 
 The plan's steps are already in RED-GREEN order; follow them in that
-order under superpowers:test-driven-development, loaded at setup. A test
+order under AutoForge/test-driven-development, loaded at setup. A test
 step's code is written first and run first. Watching it fail is a step,
 not a formality — a test that passes before the implementation exists is
 a finding about the test.
@@ -191,7 +203,7 @@ Every step that runs a command has an `Expected:` line. Run the command,
 read its output, and compare. Three outcomes:
 
 - **Matches.** Next step.
-- **The code is wrong.** Use superpowers:systematic-debugging. Find the
+- **The code is wrong.** Use the AutoForge debugging workflow. Find the
   cause; never patch the symptom to make the step's output match.
 - **The plan is wrong** — a step contradicts the spec, an interface from an
   earlier task doesn't match what this task consumes, a command that
@@ -211,35 +223,42 @@ in this session — not inferred from the diff looking right:
 - Every test the brief names exists and ran in this task, and you read
   the output.
 - The final test run for the task passed — `task-done` is that run, and
-  it writes the command and result into the ledger line.
+  it writes the command, exit status, summary line, and log filename into the ledger line.
 - Every `Expected:` line in the brief was compared against real output.
 - Every deviation from the brief has a `Ruling:` line in the ledger.
 
-**REQUIRED SUB-SKILL:** superpowers:verification-before-completion governs
+**Completion evidence:** AutoForge's verification gate governs
 the claim. If any item is missing, the task is not complete: finish it.
 
 ### 4. Complete the task
 
-Run this skill's `scripts/task-done PLAN_FILE N BASE -- <test command>`
-with the test command the brief names for the whole task. It runs the
+Run this skill's `bash <GRAVITAS_SCRIPTS>/task-done PLAN_FILE N BASE -- <test command>`
+by its absolute path, from the working tree you're executing in, with the test command the brief names for the whole task. It runs the
 tests, keeps the full output in the workspace, prints the tail, and — only
 if they pass — appends the completion line to the ledger:
 
-`Task <N>: complete (commits <base7>..<head7>, tests: <command> → <result>)`
+`Task <N>: complete (commits <base7>..<head7>, tests: <command> → exit 0 — <last line> (log: task-<N>-tests.log))`
 
 A failing run records nothing; the task is not complete. When it records,
 mark the todo complete and take the next task.
 
 ## Final Review
 
-Run `../subagent-driven-development/scripts/review-package PLAN_FILE MERGE_BASE HEAD`
-(MERGE_BASE = the commit the branch started from, e.g.
+Before the review package, finish the plan's closing sections. The last
+task's brief ends at the first plan-level heading after it (`task-brief`
+names it), so nothing from there on is in any brief. Read those sections
+and run every check they name, comparing each `Expected:` line; fix any
+failure like a failing step before building the package. Plan-authoring
+notes (self-review, execution handoff) are not steps.
+
+Run `bash <SDD_SCRIPTS>/review-package PLAN_FILE MERGE_BASE HEAD`
+by its absolute path, from the working tree you're executing in (MERGE_BASE = the commit the branch started from, e.g.
 `git merge-base main HEAD`) and review from the file it prints.
 
-**With a subagent tool:** dispatch the reviewer on the most capable
+**When delegation is authorized:** dispatch the reviewer on the most capable
 available model — the whole-branch review is a judgment task — using
-superpowers:code-review-workflow's
-[code-reviewer.md](../../QualityForge/code-review-workflow/references/code-reviewer.md), with the
+QualityForge/code-review-workflow's
+[review guidance](../../QualityForge/code-review-workflow/SKILL.md), with the
 package path, the plan and spec paths, the plan's Review Focus section
 verbatim if it has one (the input classes and failure modes the plan's
 tests do not exercise — the reviewer checks each deliberately), and a
@@ -249,9 +268,9 @@ explicitly; an omitted model inherits the session's, which may not be the
 most capable. This is the one fresh context the whole run buys. Do not
 skip it, and do not replace it with your own read of the diff.
 
-**Without a subagent tool:** read code-reviewer.md and perform that review
+**For single-agent execution:** read the code review workflow and perform that review
 yourself against the package, as a separate pass after the last task's
-ledger line. Write `Final review: self-review (no subagent tool)` to the
+ledger line. Write `Final review: self-review` to the
 ledger, and say so in your final message: a self-review by the author is
 weaker than a fresh reviewer, and your human partner decides whether that
 is enough before merge.
@@ -300,12 +319,13 @@ When the final review is clean and its fixes are committed, delete this
 plan's workspace directory — the git history is the record now. Sibling
 directories belong to other plans; leave them alone.
 
-Use superpowers:finishing-a-development-branch.
+Use AutoForge/finishing-a-development-branch.
 
 ## Common Rationalizations
 
 | Excuse | Reality |
 |--------|---------|
+| "They said implement it, and the repo is on main, so main is fine" | The request is to do the work, not where to put it. Branch first; they merge when they're ready. |
 | "I remember what Task N says" | You remember a summary. The brief has the exact values. Read it. |
 | "The plan's code is right, skip watching the test fail" | A test you never saw fail proves nothing. It is one step. Run it. |
 | "I'll run the full suite at the end instead of per step" | Per-step runs are how you learn which step broke it. The end-of-task run is the contract, not a substitute. |
@@ -353,7 +373,7 @@ Task 2: Recovery modes
 
 ...
 
-[After all tasks: review-package plan MERGE_BASE HEAD; dispatch code-reviewer, most capable model]
+[After all tasks: review-package plan MERGE_BASE HEAD; run the authorized final review]
 Reviewer: One Important finding — progress reporting interval hardcoded. Two Minor.
 [Re-grade: Important stands; minors → ledger as deferred]
 [Fix pass: test_progress_interval_configurable RED → extract PROGRESS_INTERVAL → GREEN; suite 12/12; commit]
@@ -368,5 +388,5 @@ Deferred minors:
 
 [Delete this plan's workspace — the record now lives in git]
 
-Using superpowers:finishing-a-development-branch.
+Using AutoForge/finishing-a-development-branch.
 ```

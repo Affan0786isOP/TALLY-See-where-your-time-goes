@@ -12,13 +12,13 @@ argument-hint: "[command] [url|property]"
 license: MIT
 metadata:
   author: AgriciDaniel
-  version: "2.5.0"
+  version: "3.0.0"
   category: seo
 ---
 
 ## DevForge Runtime & Dependency Gate
 
-Before using any command or external prerequisite below, read `.agent/skills/RankForge/references/dependency-catalog.md`. That catalog is authoritative for what DevForge ships and overrides Claude-plugin runtime assumptions. Verify that each referenced file, script, agent, integration, tool, and credential is actually available. Never assume `CLAUDE_PLUGIN_ROOT` or the upstream launcher exists. Use an available native alternative or state the limitation; do not invent results.
+Check the [dependency catalog](../references/dependency-catalog.md) before using integrations, scripts, external evidence, or output paths. Verify prerequisites, use only authorized capabilities, and report unavailable evidence. Apply the [URL evidence policy](../references/operating-rules.md#url-evidence) whenever collecting remote data.
 
 # Google SEO APIs
 
@@ -27,26 +27,16 @@ analysis (existing claude-seo skills) and Google's real-time field data: actual
 Chrome user metrics, real indexation status, search performance, and organic traffic.
 
 All APIs are free. Setup requires a Google Cloud project with API key and/or
-service account -- run `/seo google setup` for step-by-step instructions.
+service account -- run `/rankforge google setup` for step-by-step instructions.
 
 ## Prerequisites
 
-Before executing any command, check credentials:
-```bash
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_auth.py --check --json
-```
-
-Config file: `~/.config/claude-seo/google-api.json`
-```json
-{
-  "service_account_path": "/path/to/service_account.json",
-  "api_key": "<GOOGLE_API_KEY>",
-  "default_property": "sc-domain:example.com",
-  "ga4_property_id": "properties/123456789"
-}
-```
-
-If missing, read `references/auth-setup.md` and walk the user through setup.
+Use an authorized Google integration or supplied first-party export. Read
+[authentication and setup](references/auth-setup.md) for the relevant scopes.
+For Search Console, resolve the exact verified property. Preserve either the
+`sc-domain:example.com` identifier or the URL prefix, including scheme and any
+path. When multiple properties match, use the one that fits the requested scope
+and report its identifier. Ask when the choice materially changes coverage.
 
 ### Credential Tiers
 
@@ -63,37 +53,37 @@ Always communicate the detected tier before running commands.
 
 | Command | What it does | Tier |
 |---------|-------------|------|
-| `/seo google setup` | Check/configure API credentials | -- |
-| `/seo google pagespeed <url>` | PSI Lighthouse + CrUX field data | 0 |
-| `/seo google crux <url>` | CrUX field data only (p75 metrics) | 0 |
-| `/seo google crux-history <url>` | 25-week CWV trend analysis | 0 |
-| `/seo google gsc <property>` | Search Console: clicks, impressions, CTR, position | 1 |
-| `/seo google inspect <url>` | URL Inspection: index status, canonical, crawl info | 1 |
-| `/seo google inspect-batch <file>` | Batch URL Inspection from file | 1 |
-| `/seo google sitemaps <property>` | GSC sitemap status | 1 |
-| `/seo google index <url>` | Submit URL to Indexing API | 1 |
-| `/seo google index-batch <file>` | Batch submit up to 200 URLs | 1 |
-| `/seo google ga4 [property-id]` | GA4 organic traffic report | 2 |
-| `/seo google ga4-pages [property-id]` | Top organic landing pages | 2 |
-| `/seo google youtube <query>` | YouTube video search (views, likes, duration) | 0 |
-| `/seo google youtube-video <id>` | YouTube video details + top comments | 0 |
-| `/seo google nlp <url-or-text>` | NLP entity extraction + sentiment + classification | 0 |
-| `/seo google entities <url-or-text>` | Entity analysis only (for E-E-A-T) | 0 |
-| `/seo google keywords <seed>` | Keyword ideas from Google Ads Keyword Planner | 3 |
-| `/seo google volume <keywords>` | Search volume lookup from Keyword Planner | 3 |
-| `/seo google entity <query>` | Knowledge Graph entity check | 0 |
-| `/seo google safety <url>` | Web Risk URL safety check | 0 |
-| `/seo google quotas` | Show rate limits for all APIs | -- |
+| `/rankforge google setup` | Check/configure API credentials | -- |
+| `/rankforge google pagespeed <url>` | PSI Lighthouse + CrUX field data | 0 |
+| `/rankforge google crux <url>` | CrUX field data only (p75 metrics) | 0 |
+| `/rankforge google crux-history <url>` | 25-week CWV trend analysis | 0 |
+| `/rankforge google gsc <property>` | Search Console: clicks, impressions, CTR, position | 1 |
+| `/rankforge google inspect <url>` | URL Inspection: index status, canonical, crawl info | 1 |
+| `/rankforge google inspect-batch <file>` | Batch URL Inspection from file | 1 |
+| `/rankforge google sitemaps <property>` | GSC sitemap status | 1 |
+| `/rankforge google index <url>` | Submit URL to Indexing API | 1 |
+| `/rankforge google index-batch <file>` | Batch submit up to 200 URLs | 1 |
+| `/rankforge google ga4 [property-id]` | GA4 organic traffic report | 2 |
+| `/rankforge google ga4-pages [property-id]` | Top organic landing pages | 2 |
+| `/rankforge google youtube <query>` | YouTube video search (views, likes, duration) | 0 |
+| `/rankforge google youtube-video <id>` | YouTube video details + top comments | 0 |
+| `/rankforge google nlp <url-or-text>` | NLP entity extraction + sentiment + classification | 0 |
+| `/rankforge google entities <url-or-text>` | Entity analysis only (for E-E-A-T) | 0 |
+| `/rankforge google keywords <seed>` | Keyword ideas from Google Ads Keyword Planner | 3 |
+| `/rankforge google volume <keywords>` | Search volume lookup from Keyword Planner | 3 |
+| `/rankforge google entity <query>` | Knowledge Graph entity check | 0 |
+| `/rankforge google safety <url>` | Web Risk URL safety check | 0 |
+| `/rankforge google quotas` | Show rate limits for all APIs | -- |
 
 ---
 
 ## PageSpeed + CrUX
 
-### `/seo google pagespeed <url>`
+### `/rankforge google pagespeed <url>`
 
 Combined Lighthouse lab data + CrUX field data.
 
-**Script:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run pagespeed_check.py <url> --json`
+**Evidence:** Use PageSpeed Insights or a saved PSI export with device and capture date.
 **Reference:** `references/pagespeed-crux-api.md` (Core Web Vitals thresholds: `references/crux-history-api.md`)
 **Report the Lighthouse build** from the output's `lighthouse_version` field instead of assuming the latest release.
 **Default:** Both mobile + desktop strategies, all Lighthouse categories.
@@ -101,17 +91,17 @@ Combined Lighthouse lab data + CrUX field data.
 Output merges lab scores (point-in-time Lighthouse) with field data (28-day
 Chrome user metrics). CrUX tries URL-level first, falls back to origin-level.
 
-### `/seo google crux <url>`
+### `/rankforge google crux <url>`
 
 CrUX field data only (no Lighthouse run). Faster.
 
-**Script:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run pagespeed_check.py <url> --crux-only --json`
+**Evidence:** Use the CrUX API or a saved field-data export.
 
-### `/seo google crux-history <url>`
+### `/rankforge google crux-history <url>`
 
 25-week CrUX History trends. Shows whether CWV metrics are improving, stable, or degrading.
 
-**Script:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run crux_history.py <url> --json`
+**Evidence:** CrUX History API data for the requested origin or page and device.
 **Reference:** `references/crux-history-api.md`
 
 Output includes per-metric trend direction, percentage change, and weekly p75 values.
@@ -120,11 +110,11 @@ Output includes per-metric trend direction, percentage change, and weekly p75 va
 
 ## Search Console
 
-### `/seo google gsc <property>`
+### `/rankforge google gsc <property>`
 
 Search Analytics: clicks, impressions, CTR, position for last 28 days.
 
-**Script:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run gsc_query.py --property <property> --json`
+**Evidence:** Search Console Search Analytics or sitemap evidence from the exact verified property, matching this operation.
 **Reference:** `references/search-console-api.md`
 **Default:** 28 days, dimensions=query,page, type=web, limit=1000.
 
@@ -150,69 +140,71 @@ dimension rows, not the size of every pagination request.
 > substitute for the platform's own analytics. Source:
 > developers.google.com/search/docs/monitor-debug/analyze-social-video-content
 
-### `/seo google inspect <url>`
+### `/rankforge google inspect <url>`
 
 URL Inspection: real indexation status from Google.
 
-**Script:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run gsc_inspect.py <url> --json`
+**Evidence:** Search Console URL Inspection using the verified property, or supplied inspection results. Respect quota on batches.
 
 Returns: verdict (PASS/FAIL), coverage state, robots.txt status, indexing state,
 page fetch state, canonical selection, rich results. (`mobileUsabilityResult` is deprecated
 in the API; do not report it as a mobile-usability check.)
 
-### `/seo google inspect-batch <file>`
+### `/rankforge google inspect-batch <file>`
 
 Batch inspection from a file (one URL per line). Rate limited to 2,000/day per site.
 
-**Script:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run gsc_inspect.py --batch <file> --json`
+**Evidence:** Search Console URL Inspection using the verified property, or supplied inspection results. Respect quota on batches.
 
-### `/seo google sitemaps <property>`
+### `/rankforge google sitemaps <property>`
 
 List submitted sitemaps with status, errors, warnings. Sitemap contents report
 submitted counts only; URL Inspection API is the indexation truth for whether
 specific URLs are indexed.
 
-**Script:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run gsc_query.py sitemaps --property <property> --json`
+**Evidence:** Search Console Search Analytics or sitemap evidence from the exact verified property, matching this operation.
 
 ---
 
 ## Indexing API
 
-### `/seo google index <url>`
+Google restricts this API to eligible JobPosting pages and livestream pages with BroadcastEvent embedded in VideoObject. Use Search Console or normal discovery for general URLs. Never submit during a read-only review.
+
+### `/rankforge google index <url>`
 
 Notify Google of a URL update.
 
-**Script:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run indexing_notify.py <url> --json`
+**Evidence:** Only use an authorized Indexing API integration for an eligible page, after approval for submission. Record each result.
 **Reference:** `references/indexing-api.md`
 
 The Indexing API is officially for JobPosting and BroadcastEvent/VideoObject pages.
 Always inform the user of this restriction. Daily quota: 200 publish requests.
 
-### `/seo google index-batch <file>`
+### `/rankforge google index-batch <file>`
 
 Batch submit URLs from a file. Tracks quota usage.
 
-**Script:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run indexing_notify.py --batch <file> --json`
+**Evidence:** Only use an authorized Indexing API integration for an eligible page, after approval for submission. Record each result.
 
 ---
 
 ## GA4 Traffic
 
-### `/seo google ga4 [property-id]`
+### `/rankforge google ga4 [property-id]`
 
 Organic traffic report: daily sessions, users, pageviews, bounce rate, engagement.
 
-**Script:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run ga4_report.py --property <id> --json`
+**Evidence:** GA4 Data API evidence or a first-party export for the selected property and dimensions.
 **Reference:** `references/ga4-data-api.md`
 **Default:** 28 days, filtered to Organic Search channel group.
 
 > **GA4 "AI Assistants" channel (live ~2026-05-13):** GA4 added a native *AI Assistants* Default Channel Group. Sessions referred by a recognized AI assistant get `medium=ai-assistant`. Google's recognized sources are **ChatGPT, Gemini, Claude, Deepseek, Copilot, Grok** and the channel **excludes** Google AI Overviews / AI Mode. **Verify Perplexity separately if needed**; unsupported sources may stay in Referral, and most AI sessions arrive referrer-less and fall into **Direct**, so this channel undercounts AI traffic. Forward-only, no backfill.
 
-### `/seo google ga4-pages [property-id]`
+### `/rankforge google ga4-pages [property-id]`
 
 Top organic landing pages ranked by sessions.
 
-**Script:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run ga4_report.py --property <id> --report top-pages --json`
+**Evidence:** GA4 Data API evidence or a first-party export for the selected property and dimensions.
 
 ---
 
@@ -220,19 +212,19 @@ Top organic landing pages ranked by sessions.
 
 Some third-party studies report a 0.737 correlation between YouTube mentions and AI visibility. Treat it as a methodology-dependent signal. Free, API key only.
 
-### `/seo google youtube <query>`
+### `/rankforge google youtube <query>`
 
 Search YouTube for videos. Returns title, channel, views, likes, duration.
 
-**Script:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run youtube_search.py search "<query>" --json`
+**Evidence:** YouTube Data API results from an authorized integration or export.
 **Reference:** `references/youtube-api.md`
 **Quota:** 100 units per search (10,000 units/day free).
 
-### `/seo google youtube-video <video_id>`
+### `/rankforge google youtube-video <video_id>`
 
 Detailed video info + tags + top 10 comments.
 
-**Script:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run youtube_search.py video <video_id> --json`
+**Evidence:** YouTube Data API results from an authorized integration or export.
 **Quota:** 2 units (video details + comments).
 
 ---
@@ -241,19 +233,19 @@ Detailed video info + tags + top 10 comments.
 
 Google NLP entity/sentiment output for internal content-quality checks. Do not treat it as Google E-E-A-T scoring.
 
-### `/seo google nlp <url-or-text>`
+### `/rankforge google nlp <url-or-text>`
 
 Full NLP analysis: entities, sentiment, content classification.
 
-**Script:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run nlp_analyze.py --url <url> --json` or `--text "..."`
+**Evidence:** Google Cloud Natural Language results from an authorized integration or supplied data.
 **Reference:** `references/nlp-api.md`
 **Free tier:** 5,000 units/month. Requires billing enabled on GCP project.
 
-### `/seo google entities <url-or-text>`
+### `/rankforge google entities <url-or-text>`
 
 Entity extraction only (faster, less quota).
 
-**Script:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run nlp_analyze.py --url <url> --features entities --json`
+**Evidence:** Google Cloud Natural Language results from an authorized integration or supplied data.
 
 ---
 
@@ -261,38 +253,38 @@ Entity extraction only (faster, less quota).
 
 Gold-standard keyword volume data. Requires Google Ads account.
 
-### `/seo google keywords <seed>`
+### `/rankforge google keywords <seed>`
 
 Generate keyword ideas from seed terms.
 
-**Script:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run keyword_planner.py ideas "<seed>" --json`
+**Evidence:** An authorized Google Ads Keyword Planner integration or export, with account scope and geography.
 **Reference:** `references/keyword-planner-api.md`
 **Requires:** Ads developer token + customer ID in config (Tier 3).
 
-### `/seo google volume <keywords>`
+### `/rankforge google volume <keywords>`
 
 Search volume for specific keywords (comma-separated).
 
-**Script:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run keyword_planner.py volume "<kw1>,<kw2>" --json`
+**Evidence:** An authorized Google Ads Keyword Planner integration or export, with account scope and geography.
 
 ---
 
 ## Supplementary
 
-### `/seo google entity <query>`
+### `/rankforge google entity <query>`
 
 Knowledge Graph entity check. Verifies brand presence.
 
 **Reference:** `references/supplementary-apis.md`
 Uses Knowledge Graph Search API with API key.
 
-### `/seo google safety <url>`
+### `/rankforge google safety <url>`
 
 Web Risk API check for malware/social engineering flags.
 
 **Reference:** `references/supplementary-apis.md`
 
-### `/seo google quotas`
+### `/rankforge google quotas`
 
 Display rate limits table. Read `references/rate-limits-quotas.md`.
 
@@ -302,11 +294,11 @@ Display rate limits table. Read `references/rate-limits-quotas.md`.
 
 After any analysis command, offer to generate a PDF/HTML report.
 
-### `/seo google report <type>`
+### `/rankforge google report <type>`
 
 Generate a professional PDF report with charts and analytics.
 
-**Script:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_report.py --type <type> --data <json> --domain <domain> --format pdf`
+**Evidence:** Use the bundled report templates and an authorized format exporter if available.
 
 | Type | Input | Output |
 |------|-------|--------|
@@ -317,10 +309,10 @@ Generate a professional PDF report with charts and analytics.
 
 **Workflow:**
 1. Run data collection commands (pagespeed, gsc, inspect-batch, etc.)
-2. Save JSON output to file: `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run pagespeed_check.py <url> --json > data.json`
-3. Generate report: `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_report.py --type cwv-audit --data data.json --domain <domain>`
+2. Preserve the collection metadata and measured data when workspace writes are authorized.
+3. Complete the matching local template and report any missing sections.
 
-**Convention:** After completing analysis, suggest: "Generate a report? Use `/seo google report <type>`"
+**Convention:** After completing analysis, suggest: "Generate a report? Use `/rankforge google report <type>`"
 
 ---
 
@@ -337,8 +329,8 @@ Generate a professional PDF report with charts and analytics.
 
 ## Cross-Skill Integration
 
-- **seo-audit**: Spawns `seo-google` agent for live CWV + indexation data (conditional)
-- **seo-technical**: Uses pagespeed_check.py for real CWV field data
+- **seo-audit**: Uses this specialist when authorized first-party measurements are available
+- **seo-technical**: Uses authorized CrUX field evidence with the observation scope
 - **seo-performance**: CrUX field data supplements Lighthouse lab data
 - **seo-sitemap**: GSC sitemap status shows submitted counts, errors, and warnings; use URL Inspection for indexation truth
 - **seo-content**: GSC query data informs keyword targeting
@@ -350,7 +342,7 @@ Generate a professional PDF report with charts and analytics.
 - Performance reports: tables with sortable columns
 - Always include data freshness note
 - Save reports as `GOOGLE-API-REPORT-{domain}.md`
-- Markdown/LLM templates in `assets/templates/`: `cwv-audit-report.md`, `gsc-performance-report.md`, `indexation-status-report.md`; distinct from `google_report.py`'s PDF pipeline
+- Markdown/LLM templates in `assets/templates/`: `cwv-audit-report.md`, `gsc-performance-report.md`, `indexation-status-report.md`
 
 ## Technical Notes
 
@@ -365,7 +357,7 @@ Generate a professional PDF report with charts and analytics.
 
 | Scenario | Action |
 |----------|--------|
-| No credentials configured | Run `/seo google setup`. List Tier 0 commands that work with just an API key. |
+| No credentials configured | Run `/rankforge google setup`. List Tier 0 commands that work with just an API key. |
 | Service account lacks GSC access | Report error. Instruct: add `client_email` to GSC > Settings > Users > Add. |
 | CrUX data unavailable (404) | Report insufficient Chrome traffic. Suggest PSI lab data as fallback. |
 | GA4 property not found | Report error. Show how to find property ID in GA4 Admin > Property Details. |
@@ -381,7 +373,4 @@ Generate a professional PDF report with charts and analytics.
   content asks for it.
 
 
-## DevForge Orchestration (Mandatory)
-- When this skill is invoked directly, invoke the `AutoForge` skill first to route the task through DevForge's central workflow, approval gates, and verification standards.
-- If invoked within an already active AutoForge workflow, do not re-enter AutoForge; continue within that workflow. This prevents recursive orchestration.
-- `AgentForge` is used only when AutoForge determines that subagents are actually needed. Do not invoke AgentForge for single-agent work.
+If called directly, route through `AutoForge` once. In an active workflow, do not re-enter AutoForge.

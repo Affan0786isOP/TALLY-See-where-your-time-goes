@@ -6,13 +6,13 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 import unittest
-from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = json.loads((ROOT / "tests/fixtures/realistic-cases.json").read_text(encoding="utf-8"))
-NUMBER_RE = re.compile(r"(?<![A-Za-z])\d[\d,]*(?:\.\d+)?")
+PRESERVATION_CHECK = ROOT / "shir-validation/scripts/check_preservation.py"
 FORBIDDEN_IMPORTS = {"socket", "urllib", "http", "httpx", "requests", "aiohttp", "ftplib", "smtplib"}
 
 
@@ -29,6 +29,16 @@ class HumanizationContractTests(unittest.TestCase):
         self.assertIn("one focused correction brief", router.lower())
         self.assertIn("revalidate once", router.lower())
 
+    def test_blader_wrapper_preserves_pinned_prompt_overrides(self):
+        upstream = (ROOT / "blader-rewrite/UPSTREAM-SKILL.md").read_text(encoding="utf-8")
+        wrapper = (ROOT / "blader-rewrite/SKILL.md").read_text(encoding="utf-8")
+        audit = (ROOT / "references/source-audit.md").read_text(encoding="utf-8")
+        self.assertIn('version: "5.0.2"', upstream)
+        self.assertIn("772ddef05eaca885ea74a24eb3ff56c96a200a3b", audit)
+        for override in ("Add no facts", "inferred deadlines", "non-English", "review-only"):
+            with self.subTest(override=override):
+                self.assertIn(override, wrapper)
+
     def test_all_four_catalogue_counts_are_pinned(self):
         legacy = (ROOT / "legacy-humanizer/references/patterns.md").read_text(encoding="utf-8")
         blader = (ROOT / "blader-rewrite/UPSTREAM-SKILL.md").read_text(encoding="utf-8")
@@ -39,6 +49,49 @@ class HumanizationContractTests(unittest.TestCase):
         self.assertEqual(len(re.findall(r"^### P\d+\.", shir, re.M)), 39)
         self.assertEqual(len(re.findall(r"^### \d+\.", sloptrim, re.M)), 71)
 
+    def test_legacy_entrypoint_points_to_voiceforge(self):
+        entry = ROOT / "legacy-humanizer/SKILL.md"
+        text = entry.read_text(encoding="utf-8")
+        self.assertIn("name: humanizer", text)
+        self.assertIn("license: MIT", text)
+        self.assertIn("[VoiceForge](../SKILL.md)", text)
+        self.assertTrue((entry.parent / "../SKILL.md").is_file())
+        self.assertNotIn("Zero Em Dashes", text)
+
+    def run_preservation_check(self, before, after):
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp) / "source draft.md"
+            candidate = Path(temp) / "candidate draft.md"
+            source.write_bytes(before.encode("utf-8"))
+            candidate.write_bytes(after.encode("utf-8"))
+            return subprocess.run(
+                [sys.executable, str(PRESERVATION_CHECK), str(source), str(candidate)],
+                cwd=PRESERVATION_CHECK.parent.parent,
+                capture_output=True, check=False, timeout=15,
+            )
+
+    def test_preservation_checker_reports_additions_and_losses(self):
+        before = 'It rose 12% to ₹4,100. “Keep it.” https://example.org/a. {{name}} {{name}} `old()`'
+        after = 'It fell 18% to ₹4,100. “Drop it.” https://example.org/b. {{name}} ${name} `new()`'
+        result = self.run_preservation_check(before, after)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(json.loads(result.stdout), {
+            "added": {
+                "code": {"`new()`": 1},
+                "quote": {"“Drop it.”": 1},
+                "url": {"https://example.org/b": 1},
+                "placeholder": {"${name}": 1},
+                "number": {"18%": 1},
+            },
+            "removed": {
+                "code": {"`old()`": 1},
+                "quote": {"“Keep it.”": 1},
+                "url": {"https://example.org/a": 1},
+                "placeholder": {"{{name}}": 1},
+                "number": {"12%": 1},
+            },
+        })
+
     def test_realistic_examples_preserve_required_spans_and_numbers(self):
         for name, case in CASES.items():
             with self.subTest(case=name):
@@ -46,14 +99,36 @@ class HumanizationContractTests(unittest.TestCase):
                 for span in case["preserve"]:
                     self.assertIn(span, before)
                     self.assertIn(span, after)
-                self.assertFalse(
-                    Counter(NUMBER_RE.findall(after)) - Counter(NUMBER_RE.findall(before)),
-                    "candidate contains a new numeric token",
-                )
+                result = self.run_preservation_check(before, after)
+                self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
+                self.assertEqual(json.loads(result.stdout), {"added": {}, "removed": {}})
                 self.assertLessEqual(
                     len(after.split()), max(1, int(len(before.split()) * 1.25)) + 1,
                     "rewrite exceeded the 1.25x expansion ceiling",
                 )
+
+    def test_final_limit_cases(self):
+        words = CASES["exact_words"]
+        lint = ROOT / "shir-validation/scripts/ai_pattern_lint.py"
+        for version in ("before", "after"):
+            result = subprocess.run(
+                [sys.executable, str(lint), "--json"], input=words[version],
+                text=True, capture_output=True, timeout=15,
+            )
+            self.assertIn(result.returncode, (0, 1), result.stderr)
+            measured = json.loads(result.stdout)["words"]
+            self.assertEqual(measured == words["exact"], version == "after")
+
+        case = CASES["unicode_limit"]
+        final = case["after"]
+        self.assertEqual(len(final), case["max_codepoints"])
+        self.assertGreater(len(final + "."), case["max_codepoints"])
+        self.assertGreater(len(final.encode("utf-16-le")) // 2, case["max_codepoints"])
+        self.assertGreater(len(final.encode("utf-8")), case["max_codepoints"])
+        # A tighter byte limit cannot fit even the single protected URL.
+        self.assertGreater(len(case["preserve"][0].encode()), case["impossible_bytes"])
+        truncated = final.encode()[:case["impossible_bytes"]].decode("utf-8", "ignore")
+        self.assertEqual(self.run_preservation_check(final, truncated).returncode, 1)
 
     def test_already_natural_case_is_unchanged(self):
         case = CASES["already_natural"]

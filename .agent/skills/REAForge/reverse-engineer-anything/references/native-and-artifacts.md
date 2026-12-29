@@ -1,5 +1,23 @@
 # Native, managed, and packaged artifacts
 
+Use the contents to find the relevant heading and read to its next heading.
+For a more specific target, search the format name in the headings.
+
+## Contents
+
+- [Apple and desktop packages](#apple-app-resources)
+- [Managed and build metadata](#go-build-metadata)
+- [PE and ELF metadata](#pe-authenticode-certificate-tables)
+- [Offline ELF, WASM and APK](#offline-elf-layout)
+- [Native targets and provider procedures](#native-targets)
+- [Managed PE/CLI](#managed-pecli)
+- [Packages and extraction](#packages-and-extraction)
+- [PE resources](#offline-pe-resource-inventory)
+- [Godot PCK and nearby container formats](#godot-pck)
+- [ESP firmware](#esp-images)
+
+## Release comparison evidence
+
 For release comparisons on one MCP connection, retain `list_procedures` Evidence
 from each target and reuse its exact IDs after target switches or `close_binary`.
 For a handoff or new process, export the complete bundle and import it there,
@@ -1061,6 +1079,8 @@ not fresh filesystem checks. No decryption, Godot resource decoding, GDScript
 decompilation or target execution is provided. See
 [Godot PCK](https://github.com/morluto/rea/blob/9258370c14e8dd5ea11b4c9aa57843e65bd72dd9/docs/godot-pck.md).
 
+## UnityFS AssetBundles
+
 UnityFS AssetBundle containers (`.bundle`, `.ab`, YooAsset packages and other
 byte-identified files) list `CAB-*` SerializedFiles and `.resS` members with
 header and node facts; none/LZ4/LZ4HC member blocks stream on demand. Bundles
@@ -1071,12 +1091,16 @@ cache one decoded block and support retained filtered/paged views. No
 decryption or SerializedFile object decoding is provided. See
 [UnityFS](https://github.com/morluto/rea/blob/9258370c14e8dd5ea11b4c9aa57843e65bd72dd9/docs/unityfs.md).
 
+## WeChat mini-program packages
+
 WeChat mini-program packages (`.wxapkg` files with `0xBE`/`0xED` marks) list
 members with declared names and absolute carrier offsets; member bytes are
 stored verbatim. `V1MMWX` PC-client packages report `encrypted` directory
 status with unknown coverage and are refused on extraction; no decryption is
 attempted. See
 [wxapkg](https://github.com/morluto/rea/blob/9258370c14e8dd5ea11b4c9aa57843e65bd72dd9/docs/wxapkg.md).
+
+## macOS flat installer packages
 
 macOS flat installer packages (`.pkg` files beginning with `xar!`) use the
 same inspection/extraction workflows on every host. Prefer a retained summary
@@ -1088,12 +1112,16 @@ the stored member with an unsupported-compression refusal; Bom is presence
 and size only; installer JavaScript is never executed. See
 [macOS flat installer packages](https://github.com/morluto/rea/blob/9258370c14e8dd5ea11b4c9aa57843e65bd72dd9/docs/macos-pkg.md).
 
+## U-Boot uImages
+
 U-Boot legacy uImages use the same inspection/extraction workflows. Prefer a
 retained summary and selected inventory views for header facts or component
 IDs. Header addresses/CPU/OS are declarations; payloads remain as stored.
 Multi-file components retain their aligned physical ranges; the full payload
 is also materialized. Unknown name text retains its original 32 bytes. See
 [U-Boot uImage](https://github.com/morluto/rea/blob/9258370c14e8dd5ea11b4c9aa57843e65bd72dd9/docs/uimage.md).
+
+## Android boot images
 
 Android boot, init_boot, recovery, and vendor_boot images use the same
 inspection and extraction workflows. `ANDROID!` versions 0-4 and `VNDRBOOT`
@@ -1104,6 +1132,8 @@ stored. The v4 signature and any AVB footer are reported with sizes and are
 not verified. Extract `dtb` and pass that file to `inspect_devicetree`. See
 [Android boot images](https://github.com/morluto/rea/blob/9258370c14e8dd5ea11b4c9aa57843e65bd72dd9/docs/android-boot-image.md).
 
+## Android DTBO partition images
+
 Android DTBO partition table images (`0xd7b7ab1e`, table versions `0` and `1`)
 expose child `dtbo-<index>.dtbo` blobs with `id`, `rev`, version-1 compression
 flags (`none`, `zlib`, `gzip`, `unknown`), `custom` words, and leading
@@ -1112,6 +1142,8 @@ limitations; extract uncompressed `0xd00dfeed` entries and pass them to
 `inspect_devicetree`. Entry count and entry-table bytes are bounded via
 `artifact_limits.android_dtbo`. See
 [Android DTBO partition images](https://github.com/morluto/rea/blob/9258370c14e8dd5ea11b4c9aa57843e65bd72dd9/docs/android-dtbo.md).
+
+## ISO 9660 disc images
 
 ISO 9660 disc images (`CD001` at sector 16, any filename, even `.hop`) use
 the same inspection and extraction workflows on every host, without mounting.
@@ -1124,6 +1156,8 @@ unavailable hashes, so extract other files by `occurrence_ids`. Rock Ridge,
 UDF, and El Torito boot images are not decoded. See
 [ISO 9660 disc images](https://github.com/morluto/rea/blob/9258370c14e8dd5ea11b4c9aa57843e65bd72dd9/docs/guides/firmware/iso9660-images.md).
 
+## uClinux bFLT executables
+
 uClinux bFLT flat executables (`bFLT` magic, any filename) use the same
 inspection and extraction workflows. The header does not name a CPU, so the
 root architecture stays unknown. Header facts are big-endian declarations;
@@ -1132,6 +1166,8 @@ and `relocations.bin` are extractable. gzip and gzdata bodies are inflated
 under `artifact_limits.expanded_bytes`; revision 2 bodies are read as stored.
 Open `text.bin` as a raw binary with a chosen architecture. See
 [uClinux bFLT flat executables](https://github.com/morluto/rea/blob/9258370c14e8dd5ea11b4c9aa57843e65bd72dd9/docs/bflt-executables.md).
+
+## Nintendo DS ROMs
 
 Nintendo DS ROMs (`nds`) are detected from the header (logo CRC `0xCF56`,
 unit code, ARM9 offset, and a matching logo or header CRC), not the filename,
@@ -1142,6 +1178,8 @@ unnamed `fat/<id>.bin` files. A CRC mismatch, a partial table, or a range past
 the file end leaves coverage `unknown`. Secure-area encryption, compressed
 overlays, and NitroARC archives are not decoded. See
 [Nintendo DS ROMs](https://github.com/morluto/rea/blob/9258370c14e8dd5ea11b4c9aa57843e65bd72dd9/docs/guides/firmware/nds-roms.md).
+
+## Sega Mega Drive and Genesis ROMs
 
 Sega Mega Drive and Genesis ROMs (plain `.bin`, `.md`, `.gen`, or an
 interleaved `.smd` copier dump) use the same inspection and extraction
@@ -1163,6 +1201,8 @@ Windows Ghidra P0 does not admit `m68k`. The image ceiling is 8 MiB, and an
 SMD dump is at most 512 blocks; this release has no runtime override. See
 [Sega Mega Drive ROMs](https://github.com/morluto/rea/blob/9258370c14e8dd5ea11b4c9aa57843e65bd72dd9/docs/guides/firmware/mega-drive-roms.md).
 
+## Nintendo 64 ROMs
+
 Nintendo 64 ROMs (`n64-rom`) are detected from the first word in z64
 (`80 37 12 40`), v64 (`37 80 40 12`) or n64 (`40 12 37 80`) order, plus a
 plausible boot address, and use the same inspection and extraction workflows.
@@ -1177,6 +1217,8 @@ offset 0. The MIPS lane admits ELF, and `raw-binary` does not admit
 big-endian MIPS, so REA does not open this image as MIPS. See
 [Nintendo 64 ROMs](https://github.com/morluto/rea/blob/9258370c14e8dd5ea11b4c9aa57843e65bd72dd9/docs/guides/firmware/n64-roms.md).
 
+## Qualcomm MBN images
+
 Legacy Qualcomm MBN boot images (`sbl1.mbn`, `aboot.mbn`, `tz.mbn`) use the
 same inspection and extraction workflows. The header has no magic; REA claims
 it only when version 3, 5 or 6 sizes and pointers are self-consistent.
@@ -1189,6 +1231,8 @@ Signatures and certificates are located, not verified; hashes are not
 recomputed. See
 [Qualcomm MBN images](https://github.com/morluto/rea/blob/9258370c14e8dd5ea11b4c9aa57843e65bd72dd9/docs/guides/firmware/qualcomm-mbn-images.md).
 
+## Image4 firmware containers
+
 Image4 firmware containers (`IMG4`, `IM4P`, `IM4M`) use the same inspection
 and extraction workflows. Recognition is the DER SEQUENCE magic, not the
 filename. `payload` is the stored octet string. `manifest.der` and
@@ -1199,12 +1243,16 @@ checked. LZFSE (`bvx2`, `bvx1`, `bvxn`, `bvx-`) and `complzss` payloads stay com
 such as `BNCN` are listed and their values stay redacted. See
 [Image4 containers](https://github.com/morluto/rea/blob/9258370c14e8dd5ea11b4c9aa57843e65bd72dd9/docs/guides/apple/image4-containers.md).
 
+## Android OTA update payloads
+
 Android A/B OTA `payload.bin` files (CrAU v2) use the same
 inspection/extraction workflows. Prefer a retained summary for header,
 partition table, dynamic groups and signature counts. Signatures are not
 verified. Reconstruct REPLACE, ZERO and REPLACE_ZSTD images only; delta
 operations stay inventoried with unavailable content. See
 [Android OTA update payloads](https://github.com/morluto/rea/blob/9258370c14e8dd5ea11b4c9aa57843e65bd72dd9/docs/guides/firmware/android-ota-payload.md).
+
+## Android Verified Boot vbmeta images
 
 Standalone Android Verified Boot `vbmeta.img` files (`AVB0` at offset 0) use
 the same inspection and extraction workflows. The root records the header,
@@ -1217,12 +1265,16 @@ Signatures and digests are recorded and not verified. An `AVBf` footer is not
 this image. See
 [Android Verified Boot vbmeta images](https://github.com/morluto/rea/blob/9258370c14e8dd5ea11b4c9aa57843e65bd72dd9/docs/guides/firmware/android-vbmeta.md).
 
+## Android sparse images
+
 Android sparse images (`system.img`, `vendor.img`, `super.img` with magic
 `0xED26FF3A`) expand to one `image.raw` child without `simg2img`. Header,
 chunk counts and stored checksums are root facts; checksums are not verified
 and DONT_CARE blocks are written as zeros. The expanded child is classified
 again. See
 [Android sparse images](https://github.com/morluto/rea/blob/9258370c14e8dd5ea11b4c9aa57843e65bd72dd9/docs/guides/firmware/android-sparse-image.md).
+
+## UBI images
 
 UBI images (`UBI#` at offset 0, from `ubinize` or a NAND dump) use the same
 inspection/extraction workflows. Prefer a retained summary for eraseblock
@@ -1231,6 +1283,8 @@ reassembled from its LEBs by highest sqnum. A volume with a missing LEB
 stays inventoried with unavailable content. UBIFS inside a volume is not
 decoded. See
 [UBI images](https://github.com/morluto/rea/blob/9258370c14e8dd5ea11b4c9aa57843e65bd72dd9/docs/guides/firmware/ubi-images.md).
+
+## Nintendo Switch executables
 
 Nintendo Switch NSO modules (`NSO0`) and NRO executables (`NRO0` at `0x10`)
 use the same inspection and extraction workflows, without running or

@@ -1,3 +1,4 @@
+// Modified by DevForge from heygen-com/hyperframes.
 import { strict as assert } from "node:assert";
 import {
   mkdtempSync,
@@ -6,6 +7,7 @@ import {
   readFileSync,
   readdirSync,
   statSync,
+  linkSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -21,15 +23,34 @@ import {
 } from "./lut-preset-provider.mjs";
 import { buildCube } from "./cube-build.mjs";
 import { validateCube, validateCubeFile } from "./cube-validate.mjs";
+import { mediaTransport } from "./media-fetch.mjs";
 
-const REPO_ROOT = join(import.meta.dirname, "..", "..", "..", "..");
+// Downloads bypass globalThis.fetch by default; route them to this file's stubs.
+mediaTransport.fetch = (url, init) => globalThis.fetch(url, init);
 
-function corePresetIdsFromSource() {
-  const src = readFileSync(join(REPO_ROOT, "packages/core/src/colorGrading.ts"), "utf8");
-  const match = src.match(/export type HfColorGradingPresetId =([\s\S]*?);/);
-  assert.ok(match, "core preset union should be readable");
-  return [...match[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-}
+// DevForge snapshot of HfColorGradingPresetId from packages/core/src/colorGrading.ts
+// https://github.com/heygen-com/hyperframes/blob/3704863d966aa2bbee305e69b4f8dbfa0b93090b/packages/core/src/colorGrading.ts
+// Re-extract the union when updating the standalone engine.
+const corePresetIds = [
+  "neutral",
+  "warm-daylight",
+  "clean-studio",
+  "skin-soft",
+  "food-pop",
+  "night-lift",
+  "muted-editorial",
+  "vintage-wash",
+  "mono-clean",
+  "mono-fade",
+  "soft-boost",
+  "bright-pop",
+  "deep-contrast",
+  "creator-camcorder",
+  "vhs-playback",
+  "home-movie-8mm",
+  "editorial-halftone",
+  "two-ink-print"
+];
 
 test("warm daylight and warm natural light resolve to the core warm-daylight preset", () => {
   assert.deepEqual(matchColorLook("warm daylight"), {
@@ -74,8 +95,7 @@ test("library look freezes a validated cube from params offline (--local-only)",
   }
 });
 
-test("every resolver preset exists in packages/core/src/colorGrading.ts", () => {
-  const corePresetIds = corePresetIdsFromSource();
+test("every resolver preset exists in the pinned core preset union", () => {
   assert.deepEqual(
     RESOLVABLE_PRESET_IDS.filter((id) => !corePresetIds.includes(id)),
     [],
@@ -144,7 +164,15 @@ test("url library entries respect localOnly and freeze through fetch", async () 
       }
       const victim = join(projectDir, "victim.cube");
       writeFileSync(victim, "unchanged");
-      symlinkSync(victim, join(directory, "lut_001.cube.tmp"));
+      const trap = join(directory, "lut_001.cube.tmp");
+      try {
+        symlinkSync(victim, trap);
+      } catch (error) {
+        // Unprivileged Windows runners can still verify that a preexisting
+        // staging alias cannot overwrite the victim. POSIX keeps the symlink.
+        if (process.platform !== "win32" || error.code !== "EPERM") throw error;
+        linkSync(victim, trap);
+      }
       return {
         ok: true,
         headers: { get: () => String(body.length) },

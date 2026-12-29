@@ -4,6 +4,7 @@ This folder contains original summaries and workflow guidance informed by the up
 
 ## BangMotion Visual Director
 - Repository: https://github.com/kimmokdong/bangmotion-visual-director
+- Verified revision: `930c41bd85cebf567589fabc96a187c342ce438c`.
 - License reported in the repository: MIT.
 - Concepts adapted at a high level: distinct style / spatial representation / directing decisions; a broad visual-archetype vocabulary; storyboard and review workflow.
 - Not imported: scripts, runtime, player, preview/export implementation, assets, or substantial reference text.
@@ -11,6 +12,7 @@ This folder contains original summaries and workflow guidance informed by the up
 
 ## HuaShu Art Motion
 - Repository: https://github.com/alchaincyf/huashu-art-motion
+- Verified revision: `c781d1ab5357ff3e9031151f000c1cf9099262e1` (v1.3.2).
 - License reported in the repository: MIT; inspect the upstream repository for any file-specific notices before copying material in future changes.
 - Concepts adapted at a high level: diverse art-direction exploration, narration-led visual storytelling, and a multi-dimensional visual/motion QA gate.
 - Not imported: code, fonts, character artwork, sample assets, derived stroke data, or the upstream language-specific linter.

@@ -3,11 +3,13 @@
 Use after a reviewer has reported findings and the implementer has supplied a fix.
 
 ```text
+DevForge routing complete; owner: [OWNER]. You are a worker inside an active AutoForge workflow. Do not invoke AutoForge or AgentForge.
 Role: Independent re-reviewer
 Task: [TASK_ID]
+Task brief: [TASK_BRIEF]
 Previous findings: [FINDINGS]
 Implementer fix report: [REPORT]
-Fix diff: [FIX_BASE]..[HEAD]
+Fix diff and full commit messages: [FIX_BASE]..[HEAD] or [REVIEW ARTIFACT]
 
 Read-only review. Do not modify files or dispatch agents.
 

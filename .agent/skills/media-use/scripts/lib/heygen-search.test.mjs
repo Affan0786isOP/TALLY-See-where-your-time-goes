@@ -1,3 +1,5 @@
+// Modified by DevForge from heygen-com/hyperframes.
+import { shellFixture } from "./test-shell-fixture.mjs";
 import { strict as assert } from "node:assert";
 import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -22,6 +24,7 @@ printf '%s\\n' '{"data":[{"id":"x"}]}'
 `,
   );
   chmodSync(heygenPath, 0o755);
+  const restoreFixture = shellFixture("heygen", heygenPath);
   process.env.PATH = `${dir}:${previousPath ?? ""}`;
   process.env.HEYGEN_CAPTURE_PATH = capturePath;
 
@@ -32,6 +35,7 @@ printf '%s\\n' '{"data":[{"id":"x"}]}'
     assert.deepEqual(result, [{ id: "x" }]);
     assert.match(argv, /X-HeyGen-Client-Source: media-use/);
   } finally {
+    restoreFixture();
     if (previousPath === undefined) delete process.env.PATH;
     else process.env.PATH = previousPath;
     if (previousCapturePath === undefined) delete process.env.HEYGEN_CAPTURE_PATH;

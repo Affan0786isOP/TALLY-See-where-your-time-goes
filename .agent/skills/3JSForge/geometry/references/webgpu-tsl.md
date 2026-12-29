@@ -1,10 +1,10 @@
 # Geometry: WebGPU and TSL
 
-Adapted from [upstream source](https://github.com/cloudai-x/threejs-skills/blob/0e181866f095b5f06d005133876e926515390d95/skills/threejs-geometry/SKILL.md); see [provenance](../../PROVENANCE.md) and [license](../../LICENSE). Target version in source: Three.js r186. Validate against the installed version. Examples may share setup with earlier sections.
+Adapted from [upstream source](https://github.com/cloudai-x/threejs-skills/blob/208aaaf983468db1eb9d110ad3cb53afbd0039eb/skills/threejs-geometry/SKILL.md); see [provenance](../../PROVENANCE.md) and [license](../../LICENSE). Target version in source: Three.js r188. Validate against the installed version. Examples may share setup with earlier sections.
 
 ## WebGPU and TSL
 
-The geometry classes, InstancedMesh and BatchedMesh keep the API shown above under WebGPURenderer. What differs: the WebGPU backend draws Points at one pixel and issues one draw per BatchedMesh instance, LineLoop is skipped with an error, and per-instance shader data is a TSL node.
+The geometry classes, InstancedMesh and BatchedMesh keep the API shown above under WebGPURenderer. What differs: Points draw at one pixel, the WebGPU backend has no multi-draw for BatchedMesh, LineLoop is skipped with an error, and per-instance shader data is a TSL node.
 
 ```javascript
 import * as THREE from "three/webgpu";
@@ -26,7 +26,7 @@ function animate() {
 }
 ```
 
-The WebGPU backend draws points at one pixel whatever the material size. Larger points render as a single Sprite drawn once per position:
+WebGPURenderer draws points at one pixel whatever the material size. Larger points render as a single Sprite drawn once per position:
 
 ```javascript
 import * as THREE from "three/webgpu";

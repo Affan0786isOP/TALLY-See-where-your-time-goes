@@ -91,12 +91,11 @@ You MUST complete each phase before proceeding to the next.
 
    # Layer 2: Build script
    echo "=== Env vars in build script: ==="
-   env | grep IDENTITY || echo "IDENTITY not in environment"
+   echo "IDENTITY: ${IDENTITY:+SET}${IDENTITY:-UNSET}"
 
    # Layer 3: Signing script
    echo "=== Keychain state: ==="
    security list-keychains
-   security find-identity -v
 
    # Layer 4: Actual signing
    codesign --sign "$IDENTITY" --verbose=4 "$APP"
@@ -108,7 +107,7 @@ You MUST complete each phase before proceeding to the next.
 
    **WHEN error is deep in call stack:**
 
-   See `root-cause-tracing.md` in this directory for the complete backward tracing technique.
+   See [root cause tracing](../root-cause-tracing.md) for the complete backward tracing technique.
 
    **Quick version:**
    - Where does bad value originate?
@@ -173,7 +172,7 @@ You MUST complete each phase before proceeding to the next.
    - Automated test if possible
    - One-off test script if no framework
    - MUST have before fixing
-   - Use the `superpowers:test-driven-development` skill for writing proper failing tests
+   - Use the [DevForge test-driven development](../../../AutoForge/test-driven-development/SKILL.md) skill for writing proper failing tests
 
 2. **Implement Single Fix**
    - Address the root cause identified
@@ -185,7 +184,7 @@ You MUST complete each phase before proceeding to the next.
    - Test passes now?
    - No other tests broken?
    - Issue actually resolved?
-   - Use the `superpowers:verification-before-completion` skill before claiming success
+   - Use the [AutoForge verification workflow](../../../AutoForge/SKILL.md) before claiming success
 
 4. **If Fix Doesn't Work**
    - STOP
@@ -227,7 +226,7 @@ If you catch yourself thinking:
 
 **ALL of these mean: STOP. Return to Phase 1.**
 
-**If 3+ fixes failed:** Question the architecture (see Phase 4.5)
+**If 3+ fixes failed:** Question the architecture (see Phase 4, step 5)
 
 ## your human partner's Signals You're Doing It Wrong
 
@@ -275,8 +274,8 @@ If systematic investigation reveals issue is truly environmental, timing-depende
 
 ## Supporting Techniques
 
-These techniques are part of systematic debugging and available in this directory:
+Use the related guides from the bug-hunt directory:
 
-- **`root-cause-tracing.md`** - Trace bugs backward through call stack to find original trigger
-- **`defense-in-depth.md`** - Add validation at multiple layers after finding root cause
-- **`condition-based-waiting.md`** - Replace arbitrary timeouts with condition polling
+- [Root cause tracing](../root-cause-tracing.md) - Trace bugs backward through call stack to find original trigger
+- [Defense in depth](../defense-in-depth.md) - Add validation at multiple layers after finding root cause
+- [Condition-based waiting](../condition-based-waiting.md) - Replace arbitrary timeouts with condition polling

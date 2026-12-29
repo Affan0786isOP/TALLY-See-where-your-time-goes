@@ -12,7 +12,7 @@ def main():
     ap.add_argument("action", nargs="?", default="show", choices=["show", "add"])
     ap.add_argument("text", nargs="*")
     ap.add_argument("--last", type=int, default=12)
-    ap.add_argument("--history", help="opt in to an absolute project-local SQLite history path")
+    ap.add_argument("--history", help="opt in to an absolute, project-specific SQLite path outside the checkout")
     args = ap.parse_args()
     try:
         history.configure(args.history)

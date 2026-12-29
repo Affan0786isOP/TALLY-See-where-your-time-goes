@@ -9,11 +9,11 @@ This specialist is for **web/browser** rendering diagnosis. For React Native/Exp
 
 ## Initial Response
 
-When this skill is first invoked without a specific question, respond only with:
+If the user invokes this skill on its own without a request, reply only with:
 
 > I'm ready to find out why your animation drops frames and make it smooth, my knowledge comes from Emil Kowalski's design engineering philosophy.
 
-Do not provide any other information until the user asks a question.
+Otherwise, start on the request and follow the DevForge orchestration rules below.
 
 A diagnostic skill. It does ONE thing: diagnose browser frame delivery and rendering cost. It does not choose whether motion should exist or design its intended feel (use `animation-engineering` or `review-animations`), and it does not handle React Native threads (that's `animation-engineering`). The question here is never "does it look right?" but "does each frame finish in time?".
 
@@ -47,7 +47,7 @@ Start here. Match what the user is seeing, then read the matching section.
 | Animation stutters | Animate `transform`/`opacity`, not `width`/`height`/`top`/`margin` |
 | Shadow animation is choppy | Profile `box-shadow` and `filter: drop-shadow()`; neither is universally cheaper |
 | Jank only during navigation or loading | Profile the driver; consider CSS/WAAPI for predetermined motion on eligible properties, without assuming off-main-thread execution |
-| Motion shorthand drops frames | Check the installed Motion version and actual animated property, then profile before changing the implementation |
+| Motion shorthand drops frames | Motion 14.2+ can accelerate independent transforms. Check the installed version and profile before changing the implementation |
 | Hand-rolled animation drops frames in React | Write to `ref.current.style`, not state |
 | Drag gets laggier as the list grows | Stop animating an inherited CSS variable; set `transform` directly |
 | Blur transition lags (especially Safari) | Follow the shared localized blur range and profile the target effect |
@@ -80,7 +80,7 @@ Work down this list. It's ordered by how often each one is the cause:
 2. **Does the jank coincide with the page being busy?** Navigation, fetching, hydration, a long task. Consider CSS or WAAPI for predetermined motion when the animated properties are eligible for compositor handling; verify rather than assuming.
 3. **Is React re-rendering per frame?** State updates in rAF, pointer, or scroll handlers.
 4. **Does it get worse as content grows?** An inherited CSS variable, or too many nodes animating at once.
-5. **Is a CSS variable animated at all?** Or a version-specific Motion shorthand whose rendering path has not been verified?
+5. **Is a CSS variable animated at all?** Or a Motion shorthand whose rendering path has not been verified? Compare eligible independent transforms on Motion 14.2+ with the full transform path.
 6. **Does animated blur exceed or ignore the localized guidance in the shared motion policy?**
 7. **Still shifting or stuttering?** Now add `will-change: transform` to the animating element.
 
@@ -101,7 +101,4 @@ Verified: from code / needs a device recording
 Order findings by cost: layout before paint, busy-main-thread before idle. Then stop. Apply fixes when asked.
 
 
-## DevForge Orchestration (Mandatory)
-- When this skill is invoked directly, invoke the `AutoForge` skill first to route the task through DevForge's central workflow, approval gates, and verification standards.
-- If invoked within an already active AutoForge workflow, do not re-enter AutoForge; continue within that workflow. This prevents recursive orchestration.
-- `AgentForge` is used only when AutoForge determines that subagents are actually needed. Do not invoke AgentForge for single-agent work.
+If called directly, route through `AutoForge` once. In an active workflow, do not re-enter AutoForge.

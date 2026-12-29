@@ -6,7 +6,7 @@ argument-hint: "[url]"
 license: MIT
 metadata:
   author: AgriciDaniel
-  version: "2.5.0"
+  version: "3.0.0"
   category: seo
 ---
 
@@ -16,30 +16,32 @@ Read `.agent/skills/RankForge/references/dependency-catalog.md` before using any
 
 ## DevForge Lifecycle Contract
 
-This specialist produces the site-wide baseline and issue register only. It does not own the master roadmap, programme phase, or progress state; return its evidence and findings to `/seo`, which creates the single prioritized roadmap. Use only the installed specialist routes in `.agent/skills/RankForge/references/routing-matrix.md`. The upstream launcher and shell examples below are conditional: verify the exact runtime exists before attempting them, otherwise use available safe native tools and report what could not be measured.
+This specialist produces the site-wide baseline and issue register only. It does not own the master roadmap, programme phase, or progress state; return its evidence and findings to `/rankforge`, which creates the single prioritized roadmap. Use only the installed specialist routes in `.agent/skills/RankForge/references/routing-matrix.md`. Use an installed capability or supplied evidence and disclose which checks could not be measured.
 
 # Full Website SEO Audit
 
+Use the [audit deliverables](references/audit-deliverables.md) for the evidence and report contract. For complex synthesis, use the [thinking framework](../references/thinking-framework.md).
+
 ## Process
 
-1. **Render homepage**: use `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run render_page.py <url> --mode auto --json` to capture raw HTML, rendered HTML, extracted text, SPA status, and accessibility data when needed
-2. **Detect business type**: analyze homepage signals per seo orchestrator
+1. **Capture homepage evidence** using the [URL evidence policy](../references/operating-rules.md#url-evidence). Keep raw and rendered evidence separate and record unavailable captures.
+2. **Detect business type**: analyze homepage evidence under the RankForge discovery scope
 3. **Crawl site**: follow internal links up to 500 pages, respect robots.txt
-4. **Load installed specialist skills** as needed; use separate subagents only when the active runtime explicitly supports them:
+4. **Load installed specialist skills** as needed; use separate subagents only when AutoForge authorizes delegation and the active runtime supports them:
    - `seo-technical` -- robots.txt, sitemaps, canonicals, Core Web Vitals, security headers
    - `seo-content` -- E-E-A-T, readability, thin content, AI citation readiness
    - `seo-schema` -- detection, validation, generation recommendations
    - `seo-sitemap` -- structure analysis, quality gates, missing pages
    - `seo-geo` -- AI crawler access, llms.txt, citability, brand mention signals
    - `seo-agentic` -- Lighthouse Agentic Browsing fraction (X/N), accessibility tree for agents, AI agent access policy, Markdown and discovery files, WebMCP (always include in full audits; its findings feed AI Search Readiness)
-   - `seo-google` -- CWV field data (CrUX), URL indexation (GSC), organic traffic (GA4) (spawn when Google API credentials detected via `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_auth.py --check`)
-   - `seo-backlinks` -- Backlink profile data: DA/PA, referring domains, anchor text, toxic links (spawn when Moz or Bing API credentials detected via `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run backlinks_auth.py --check`, or always include Common Crawl domain-level metrics)
-   - `seo-cluster` -- Semantic clustering analysis (spawn when content strategy signals detected: blog, pillar pages, topic clusters)
+   - `seo-google` for available first-party CrUX, Search Console and GA4 evidence.
+   - `seo-backlinks` when the user supplies link data or authorizes a verified provider.
+   - `seo-cluster` -- Semantic clustering analysis when content strategy signals such as a blog, pillar pages, or topic clusters justify it
    - `seo-sxo` -- Search experience analysis: page-type mismatch, user stories, persona scoring (always include in full audits)
-   - `seo-drift` -- Drift analysis: compare against stored baseline (spawn when drift baseline exists for the URL via `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run drift_history.py <url>`)
+   - `seo-drift` when a comparable saved baseline is available.
 5. **Score** -- aggregate into SEO Health Score (0-100)
-6. **Persist audit artifacts** -- write all outputs under `{domain}-audit/`
-7. **Report** -- return the evidence-backed baseline and issue register. The /seo master owns the single prioritized roadmap; offer optional reports only when the required runtime is available.
+6. **Persist audit artifacts** -- when authorized, write outputs under `{domain}-audit/`
+7. **Report** -- return the evidence-backed baseline and issue register. The /rankforge master owns the single prioritized roadmap; offer optional reports only when the required runtime is available.
 
 ## Crawl Configuration
 
@@ -59,11 +61,11 @@ Delay between requests: 1 second
 - `{domain}-audit/audit-data.json`: Structured audit envelope for report generation
 - `{domain}-audit/findings/*.md`: Per-category specialist findings (`technical.md`, `content.md`, `schema.md`, `performance.md`, `visual.md`, etc.)
 - `{domain}-audit/screenshots/`: Desktop + mobile captures (if Playwright available)
-- **PDF Report** (recommended): Generate a professional A4 PDF using `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_report.py --type full --data {domain}-audit/audit-data.json --domain <domain> --output-dir {domain}-audit/`. This produces a white-cover enterprise report with TOC, executive summary, charts (Lighthouse gauges, query bars, index donut), metric cards, threshold tables, prioritized recommendations with effort estimates, and implementation roadmap. Always offer PDF generation after completing an audit.
+- **Optional report formats**: Export the measured audit with an available document tool only if requested. Follow the [audit deliverables](references/audit-deliverables.md).
 
 ## Structured Audit Data Envelope
 
-Write `{domain}-audit/audit-data.json` with this shape so `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_report.py --type full --data {domain}-audit/audit-data.json --domain <domain> --output-dir {domain}-audit/` can generate a report even when Google API data is unavailable:
+Write `{domain}-audit/audit-data.json` in this shape when workspace writes are authorized. Report source, coverage and unavailable measurements explicitly:
 
 ```json
 {
@@ -174,7 +176,7 @@ If DataForSEO MCP tools are available, load the installed `seo-dataforseo` speci
 
 ## Google API Integration (Optional)
 
-If Google API credentials are configured (`"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_auth.py --check`), spawn the `seo-google` agent to enrich the audit with real Google field data: CrUX Core Web Vitals (replaces lab-only estimates), GSC URL indexation status, search performance (clicks, impressions, CTR), and GA4 organic traffic trends. The Performance (CWV) category score benefits most from field data.
+Use `seo-google` with an authorized integration or export for CrUX field data, indexation, search performance and organic traffic trends. Keep lab and field results separate.
 
 ## Matomo Integration (Optional)
 
@@ -184,9 +186,7 @@ If Google API credentials are configured (`"${CLAUDE_PLUGIN_ROOT}/scripts/claude
 Before attributing a traffic or ranking change to anything, list the confirmed
 Google updates in that window from the primary-source ledger:
 
-```bash
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run seo_updates.py --since <yyyy-mm> --json
-```
+Use the dated [Google Search Status Dashboard](https://status.search.google.com/) and official Search Central announcements to corroborate update timing. Treat temporal overlap as correlation.
 
 Every entry cites a Google-owned URL. If `freshness.stale` is true, say the
 ledger may miss recent updates and check status.search.google.com before
@@ -211,7 +211,4 @@ drawing conclusions. A date overlap is a hypothesis, never proof of cause.
   content asks for it.
 
 
-## DevForge Orchestration (Mandatory)
-- When this skill is invoked directly, invoke the `AutoForge` skill first to route the task through DevForge's central workflow, approval gates, and verification standards.
-- If invoked within an already active AutoForge workflow, do not re-enter AutoForge; continue within that workflow. This prevents recursive orchestration.
-- `AgentForge` is used only when AutoForge determines that subagents are actually needed. Do not invoke AgentForge for single-agent work.
+If called directly, route through `AutoForge` once. In an active workflow, do not re-enter AutoForge.

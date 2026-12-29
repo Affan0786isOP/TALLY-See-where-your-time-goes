@@ -82,7 +82,7 @@ Do not ask the user to provide a storyboard, concept or transition list merely b
 - Keep scene/clip boundaries, keyframes, transitions, fonts, audio cues, source mapping, and render settings inspectable in the composition/project.
 - Avoid runtime network assets, unstable font loading, wall-clock state, unseeded randomness, and undeclared dependencies. Repeated runs with identical inputs and settings should produce consistent timing and composition; byte-identical MP4 output is not guaranteed across encoder/OS versions.
 - Run HyperFrames check and snapshot inspection before rendering. Test every transition boundary and representative midpoints, then inspect the exported MP4—not only the preview.
-- Validate the MP4 container and sole H.264 video stream, exact requested dimensions, average frame rate, decoded frame count and duration with FFprobe. Validate audio presence/absence against the declared mode and every enabled stream's codec, sample rate, channels and start/end timing against video. Validate a separately decodable JPEG poster at the requested dimensions, all declared/static local assets, and the absence of alternate root-level video deliverables. Fully decode the MP4 and poster with FFmpeg; missing FFprobe or FFmpeg is a failed production gate.
+- Validate the MP4 container and sole H.264/yuv420p video stream, exact requested dimensions, average frame rate, decoded frame count and duration with FFprobe. Validate audio presence/absence against the declared mode and every enabled stream's codec, sample rate, channels and start/end timing against video. Validate a separately decodable JPEG poster at the requested dimensions, all declared/static local assets, and the absence of alternate root-level video deliverables. Fully decode the MP4 and poster with FFmpeg; missing FFprobe or FFmpeg is a failed production gate.
 - HyperFrames remains the only composition, audio-mix, and final-render system. FFmpeg is optional for supplied-source preparation and read-only exported-MP4 inspection; never patch or re-encode the finished MP4 to hide a defect.
 - Deliver MP4 (H.264-compatible) only. Deliver the poster as a separate JPEG image; never bake it into frame zero or re-encode the video solely for thumbnail control.
 - Deliver the editable composition/project and a concise factual delivery/QA report with inspected timestamps, audio review status, defects fixed, and any unavailable checks.
@@ -98,6 +98,8 @@ A run is production-ready only when all applicable checks pass:
 - [ ] Every transition is motivated, seek-safe, and reviewed at its boundary and settle.
 - [ ] Screen direction, spatial anchors, project identity, rhythm, and pacing remain coherent.
 - [ ] Motion is purposeful, deterministic, and tested at arbitrary frame seeks.
+- [ ] The export stays within three flashes in any one-second window. Review high-contrast and saturated-red changes at transition boundaries.
+- [ ] Speech has accurate synchronized captions or an SRT/VTT sidecar. Record any explicit caption opt-out in the delivery report.
 - [ ] Fonts, copy, hierarchy, contrast, safe areas, wrapping, clipping, and reading time pass at final resolution.
 - [ ] Visuals are source-specific; genuine evidence is not faked or confused with illustration.
 - [ ] Audio opt-outs are honored; enabled audio is balanced, synced, licensed, and listened to—or its review limitation is disclosed.

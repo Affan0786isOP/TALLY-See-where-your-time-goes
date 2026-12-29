@@ -82,6 +82,8 @@ Pick by the character in the direction. All of these are free, and a partner can
 
 A display serif usually belongs to large headlines; use it in labels or buttons only when the brand and legibility clearly support that role.
 
+For Korean, Japanese and Chinese, the families, weights and line heights are in [cjk.md](cjk.md). The weights and line heights below are for Latin.
+
 ## Type scale
 
 | Use | Size | Line height | Weight |

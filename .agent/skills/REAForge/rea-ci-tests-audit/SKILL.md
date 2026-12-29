@@ -7,10 +7,7 @@ description: Audit REA CI and test suites for correctness, fixture drift, false 
 
 # REA CI and tests audit
 
-## DevForge Orchestration (Mandatory)
-- When this skill is invoked directly, invoke the `AutoForge` skill first to route the task through DevForge's central workflow, approval gates, and verification standards.
-- If invoked within an already active AutoForge workflow, do not re-enter AutoForge; continue within that workflow. This prevents recursive orchestration.
-- `AgentForge` is used only when AutoForge determines that subagents are actually needed. Do not invoke AgentForge for single-agent work.
+If called directly, route through `AutoForge` once. In an active workflow, do not re-enter AutoForge.
 
 Establish which checks still catch real regressions and which costs can be
 removed without losing that protection. The outcome may be a verified fix,
@@ -22,7 +19,7 @@ and pinned toolchain, rather than commands remembered from an earlier audit.
 Preserve the requested scope: investigation alone does not authorize edits;
 this skill does not grant permission to publish issues, push, or merge. Existing
 user authorization still applies. Keep audit notes and raw results outside the
-tracked tree, normally in a task-specific `/tmp` directory.
+tracked tree, normally in a task-specific directory under the host system temporary directory.
 
 ## Establish the executed baseline
 

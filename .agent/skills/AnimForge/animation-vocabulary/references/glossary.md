@@ -74,7 +74,7 @@ _A standalone curated reference for naming motion patterns. If the project later
 - **Damping** — How quickly a spring settles. Lower damping means more bounce and oscillation.
 - **Mass** — How heavy the animated element feels. More mass makes it slower and more sluggish.
 - **Bounce** — A spring that overshoots and settles, adding playfulness.
-- **Perceptual duration** — How long a spring feels finished, even though it keeps micro-settling underneath.
+- **Perceptual duration** — The time until a spring looks settled, even if small residual motion continues.
 - **Momentum** — Motion that carries velocity, especially after a drag or interruption.
 - **Velocity** — How fast and in which direction an element is moving. A spring carries it into the next animation when interrupted, so a flicked element keeps its speed.
 - **Interruptible animation** — An animation that can be smoothly redirected mid-flight instead of finishing first.
@@ -106,7 +106,7 @@ _A standalone curated reference for naming motion patterns. If the project later
 - **Dropped frame** — A frame the browser missed its deadline to draw, causing a tiny hitch in motion.
 - **Compositing** — Letting the GPU move or fade an element on its own layer without redoing layout or paint.
 - **will-change** — A CSS hint that an element is about to animate, so the browser can promote it to its own layer ahead of time.
-- **Layout thrashing** — Animating properties like width, height, top, or left that force the browser to recalculate layout every frame, causing jank.
+- **Layout thrashing** — Repeatedly forcing synchronous layout by interleaving DOM writes with geometry reads. Animating layout properties can also cause repeated layout work.
 
 ### Principles to Know — concepts that guide when and how to animate
 - **Purposeful animation** — Motion should serve a function — orient, give feedback, show relationships — not just decorate.

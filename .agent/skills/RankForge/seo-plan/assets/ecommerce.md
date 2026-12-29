@@ -54,7 +54,7 @@
 
 ### Additional E-commerce Schema (2025)
 
-- **ProductGroup**: Use for products with variants (size, color). Wraps individual Product entries with `variesBy` and `hasVariant` properties. See `schema/templates.json`.
+- **ProductGroup**: Use for products with variants (size, color). Wraps individual Product entries with `variesBy` and `hasVariant` properties. See [structured data guidance](../../seo-schema/SKILL.md).
 - **Certification**: For product certifications (Energy Star, safety, organic). Replaced EnergyConsumptionDetails (April 2025). Use `hasCertification` on Product.
 - **OfferShippingDetails**: Include shipping rate, handling time, and transit time. Critical for Merchant Center eligibility.
 
@@ -111,9 +111,11 @@
 ## Technical Considerations
 
 ### Pagination
-- Use rel="next"/rel="prev" or load-more
-- Ensure all products are crawlable
-- Canonical to main category page
+- Link pages with crawlable `<a href>` links (no `nofollow`), and link every page back to page 1
+- Give each paginated page a self-referencing canonical (do not canonicalize page 2+ to page 1)
+- Google no longer uses rel="next"/rel="prev" (fine to keep for other engines, not required)
+- Use a unique URL per page (e.g. `?page=2`), never `#` fragments; load-more and infinite scroll need paginated URLs behind them
+- Keep filter and sort variants out of the index (noindex or robots.txt), not the pagination itself
 
 ### Faceted Navigation
 - Noindex filter combinations that create duplicate content

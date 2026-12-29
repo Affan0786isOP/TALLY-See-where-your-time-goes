@@ -1,3 +1,4 @@
+// Modified by DevForge from heygen-com/hyperframes.
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -84,6 +85,7 @@ function sandbox() {
   writeFileSync(join(project, "frame.md"), "# Frame spec\nbackground: #101014\n");
   writeFileSync(join(project, "STORYBOARD.md"), STORYBOARD);
   process.env.HOME = home;
+  if (process.platform === "win32") process.env.USERPROFILE = home;
   return { root, home, project };
 }
 

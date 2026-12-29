@@ -11,7 +11,10 @@ class Integration(unittest.TestCase):
     def test_mirror(self):
         def files(folder):
             return {p.relative_to(folder):p.read_bytes() for p in folder.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
-        self.assertEqual(files(CANONICAL),files(MIRROR))
+        expected = files(CANONICAL)
+        expected[Path("SKILL.md")] = expected[Path("SKILL.md")].replace(
+            b"](../AutoForge/", b"](../autoforge/")
+        self.assertEqual(expected, files(MIRROR))
         text = (CANONICAL/"SKILL.md").read_text(encoding="utf-8")
         self.assertIn("name: creativeforge",text)
         for link in re.findall(r"\]\((references/[^)]+)\)",text):

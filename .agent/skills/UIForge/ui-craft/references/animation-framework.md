@@ -24,10 +24,12 @@ Springs are useful because they preserve continuity when a target changes during
 The following are illustrative Motion API configurations, not global tokens. Check the installed package and match its supported API before using them:
 
 ```jsx
-import { useSpring } from 'motion/react';
+import { useSpring, useTransform } from 'motion/react';
 
 // Decorative pointer-following value: soften the raw pointer input.
-const springRotation = useSpring(mouseX * 0.1, {
+// mouseX is a MotionValue updated by pointer input.
+const rotation = useTransform(mouseX, (x) => x * 0.1);
+const springRotation = useSpring(rotation, {
   stiffness: 100,
   damping: 10,
 });

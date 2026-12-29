@@ -16,7 +16,7 @@ After the targeted source inspection identifies the app entrypoint and package m
 4. Capture 2–3 meaningful product states, prioritizing the real happy path (entry → key action → result). Use Playwright browser video recording for a short, real interaction path when the app supports one; record only the browser viewport and avoid authenticated/private data. Prefer one concise recording over repetitive clips. If the app has no meaningful interaction, record a short browser walkthrough of its strongest real UI rather than simulating a nonexistent feature.
 5. Save screenshots under `evidence/screenshots/{desktop,laptop,mobile}/` and recordings under `evidence/recordings/`. Add `evidence/evidence-index.md` with route, viewport, state, filenames, capture date, start command/port, and any limitations. Never put secrets, tokens, personal data or private user content in the index.
 6. Open and inspect the captured images and recording. Check contrast, legibility, responsive wrapping, overflow, asset loading, loading/error states and whether the recorded flow actually completes. Do not claim visual inspection based only on successful command output.
-7. For an editable HyperFrames video project, also run `npx hyperframes capture <localhost-url> --json` after reading `references/hyperframes/hyperframes-cli/references/init-and-scaffold.md`. Use a fresh capture directory inside the output's evidence area. Require the current invocation's JSON `ok: true`, no `BLOCKED.md`, and usable artifacts. A non-zero exit, `ok: false` or `BLOCKED.md` is a hard stop for this capture output; do not build from partial/blocked artifacts. Keep Playwright screenshots/recordings as separate evidence. If HyperFrames capture is unavailable, use the verified Playwright evidence and document the limitation.
+7. For editable capture, follow the shared procedure below. Keep Playwright evidence separate. If editable capture is unavailable, use verified Playwright evidence and document the limitation.
 8. Stop the local server and browser cleanly. Do not alter application files, package manifests, lockfiles or configuration as part of DemoForge.
 
 If the repository contains no runnable UI, cannot be started safely, or requires unavailable dependencies/credentials, document the reason and continue with source-only evidence. Never fabricate a successful browser capture.
@@ -55,7 +55,7 @@ Read these in priority order:
 
 5. **Relevant routes/components** — open only files needed to understand the chosen user flow and 2–3 strongest product moments. Search filenames/symbols first; do not recursively read every route.
 
-6. **The user flow / happy path** — scan beyond marketing pages. The brag's strongest material is usually the product *in use*, not the product's marketing of itself. Look at:
+6. **The user flow / happy path** — scan beyond marketing pages. The strongest footage usually shows the product *in use*. Look at:
    - **Routes** (`app/`, `pages/`, route files) — the screens beyond the landing page.
    - **Key feature components** — the upload form, the editor, the result view, the dashboard.
    - **State machines, stores, or step components** — how a session progresses.
@@ -133,3 +133,16 @@ Everything read in this step can end up on screen in a video the user posts publ
 - Prefer concise notes with file paths and exact claims over copying source into the plan.
 - Do not load generated bundles, lockfiles, vendored dependencies or unrelated assets unless a specific question requires them.
 - Record uncertainty. Never infer a feature, customer, metric or capability from a filename alone.
+
+
+## Editable HyperFrames capture
+
+Use the same checked command for the verified public or localhost URL. Run with `DO_NOT_TRACK=1` and choose a fresh directory within this run's evidence directory.
+
+```bash
+npx hyperframes@0.10.63 capture "<url>" -o "<output-dir>/evidence/hyperframes-capture" --skip-vision --json
+```
+
+Keep `--skip-vision` unless the user explicitly approves optional image captioning and the specific images and provider involved. OpenRouter, Gemini, Google or Vertex credentials in the environment can activate external captioning when the flag is absent. A capture request alone does not authorize captioning or a transfer to that provider.
+
+Require exit zero, the current invocation's JSON `ok: true`, usable capture assets and no `BLOCKED.md`. Treat every other outcome as failed capture. Retry into a new evidence directory and keep the independent screenshots and recordings.

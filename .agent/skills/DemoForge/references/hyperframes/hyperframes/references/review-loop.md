@@ -1,4 +1,8 @@
+<!-- Modified by DevForge from heygen-com/hyperframes. -->
+
 # The review loop — plan, sketch, build
+
+> Historical HyperFrames v0.8.49 reference. For an active DemoForge video, use [DemoForge Steps 1–4](../../../../SKILL.md) and [Step 4 authorization](../../../step-4-deliver.md#preview-and-render-authorization).
 
 How a `storyboard: yes` run earns fidelity one pass at a time: the plan is reviewed as text on a live board, the layouts as wireframe sketches, and the finished piece as the assembled video. Collaborative mode waits at each checkpoint. Autonomous mode posts the same checkpoint summaries and continues, keeping exactly one question before render.
 

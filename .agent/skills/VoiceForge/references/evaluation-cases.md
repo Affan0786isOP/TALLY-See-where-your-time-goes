@@ -9,6 +9,9 @@ These cases define the behaviour expected from the composite. The examples are s
 | Research summary | Formal register, uncertainty, quoted evidence, references | Keep formal tone, technical terms, and the final meaningful hedge | Verify claims, citations, uncertainty, and quoted text | Significance, authority, vocabulary, and formatting patterns |
 | Product/marketing copy | Promotional adjectives and generic claims | Remove unsupported hype while preserving concrete product facts | Check each benefit remains supported and no new promise appears | Promotional-language and marketing-cliché families |
 | Already-natural prose | Specific details, intentional punctuation and structure | Leave it unchanged unless a real issue exists | Return PASS when no material issue exists; tolerate isolated patterns | Score may be nonzero; no changes solely to lower it |
+| Informal message | Lowercase, contractions, odd punctuation or fragments | Preserve the writer's voice and existing details | Accept intentional informal choices | Treat isolated patterns as weak evidence |
+| Review-only request | An existing draft and a request for findings | Leave Blader unloaded | Report concrete findings and leave the draft untouched | Scan only as needed |
+| Strict length | Exact word count or multilingual copy with emoji and a protected URL | Preserve the URL and meaning | Recount the final version in destination units. Flag an impossible limit as unresolved. For review only, report the excess without editing. | Use counts only where conventions agree |
 | Mixed-format document | Markdown, headings, inline code, URLs, placeholders, quote | Edit prose only | Check protected spans byte-for-byte | Scan without using `--clean`; do not mutate protected content |
 
 ## Required invariants

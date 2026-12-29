@@ -40,8 +40,7 @@ const result = getResult();
 expect(result).toBeDefined();
 
 // ✅ AFTER: Waiting for condition
-await waitFor(() => getResult() !== undefined);
-const result = getResult();
+const result = await waitFor(() => getResult());
 expect(result).toBeDefined();
 ```
 
@@ -50,25 +49,25 @@ expect(result).toBeDefined();
 | Scenario | Pattern |
 |----------|---------|
 | Wait for event | `waitFor(() => events.find(e => e.type === 'DONE'))` |
-| Wait for state | `waitFor(() => machine.state === 'ready')` |
-| Wait for count | `waitFor(() => items.length >= 5)` |
-| Wait for file | `waitFor(() => fs.existsSync(path))` |
-| Complex condition | `waitFor(() => obj.ready && obj.value > 10)` |
+| Wait for state | `waitFor(() => machine.state === 'ready' ? true : undefined)` |
+| Wait for count | `waitFor(() => items.length >= 5 ? items.length : undefined)` |
+| Wait for file | `waitFor(() => fs.existsSync(path) ? true : undefined)` |
+| Complex condition | `waitFor(() => obj.ready && obj.value > 10 ? obj.value : undefined)` |
 
 ## Implementation
 
-Generic polling function:
+Return `undefined` while the result is pending. Every other value is a completed result.
 ```typescript
 async function waitFor<T>(
-  condition: () => T | undefined | null | false,
-  description: string,
+  condition: () => T | undefined,
+  description = 'condition',
   timeoutMs = 5000
 ): Promise<T> {
   const startTime = Date.now();
 
   while (true) {
     const result = condition();
-    if (result) return result;
+    if (result !== undefined) return result;
 
     if (Date.now() - startTime > timeoutMs) {
       throw new Error(`Timeout waiting for ${description} after ${timeoutMs}ms`);
@@ -78,6 +77,8 @@ async function waitFor<T>(
   }
 }
 ```
+
+For example, `await waitFor(() => 0)` returns `0` and `await waitFor(() => '')` returns an empty string.
 
 See `condition-based-waiting-example.ts` in this directory for complete implementation with domain-specific helpers (`waitForEvent`, `waitForEventCount`, `waitForEventMatch`) from actual debugging session.
 

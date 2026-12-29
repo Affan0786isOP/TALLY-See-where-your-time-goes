@@ -32,7 +32,7 @@ Imports and constants every recipe below shares:
 import { useState, useEffect, useMemo } from 'react';
 import Animated, {
   useSharedValue, useAnimatedStyle, useAnimatedScrollHandler, useAnimatedReaction,
-  withSpring, withTiming, interpolate, Extrapolation, Easing,
+  withSpring, withTiming, cancelAnimation, interpolate, Extrapolation, Easing,
   FadeInDown, FadeOutDown, LinearTransition,
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -55,7 +55,10 @@ Three conventions, explained once here instead of in every recipe:
 ```jsx
 const pan = usePanGesture({
   activeOffsetY: [-10, 10],
-  onActivate: () => { context.set(translateY.get()); },
+  onActivate: () => {
+    cancelAnimation(translateY);
+    context.set(translateY.get());
+  },
   onUpdate: (e) => { translateY.set(context.get() + e.translationY); },
   onDeactivate: (e) => { /* settle with withSpring as below */ },
 });
@@ -133,6 +136,7 @@ const context = useSharedValue(0);
 const pan = useMemo(() => Gesture.Pan()
   .activeOffsetY([-10, 10])   // let a horizontal swipe win; require intent before committing
   .onStart(() => {
+    cancelAnimation(translateY);
     context.set(translateY.get());   // start from the current on-screen value, not from 0
   })
   .onUpdate((e) => {
@@ -157,7 +161,7 @@ const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: translate
 
 The four details that separate this from a bad drag:
 
-- **`onStart` captures the current value.** Without it, grabbing a sheet mid-animation teleports it — the animation must continue from where the eye last saw it.
+- **`onStart` cancels the in-flight animation and captures the current value.** Without it, grabbing a sheet mid-animation teleports it — the animation must continue from where the eye last saw it.
 - **Use the projected endpoint, not distance alone.** The threshold compares current position plus release-velocity projection, so a short fast flick can dismiss while a slow drag may need more travel.
 - **Velocity is handed to the spring**, so there's no seam between the finger releasing and the animation continuing. This is the single detail that most separates "fluid" from "fine".
 - **`overshootClamping` on dismissal** — otherwise the sheet springs past the bottom of the screen and flashes a gap.
@@ -182,7 +186,10 @@ const context = useSharedValue(0);
 
 const pan = useMemo(() => Gesture.Pan()
   .activeOffsetX([-10, 10])   // must declare the axis, or it fights the vertical scroll
-  .onStart(() => { context.set(x.get()); })   // grab mid-spring continues from where the row is, not from 0
+  .onStart(() => {
+    cancelAnimation(x);
+    context.set(x.get()); // continue from the visible position
+  })
   .onUpdate((e) => { x.set(Math.min(0, context.get() + e.translationX)); })
   .onEnd((e) => {
     const projected = x.get() + project(e.velocityX);
@@ -224,7 +231,7 @@ const titleStyle = useAnimatedStyle(() => ({
 
 **Never animate the header's `height` to collapse it.** That runs a layout pass on the header and everything below it on every scroll frame — the one animation guaranteed to stutter, because it's competing with the scroll itself. Give the container a fixed height and translate the content inside it, clipping with `overflow: 'hidden'`.
 
-`Extrapolation.CLAMP` is not optional: without it, scrolling past 60 keeps driving opacity negative and the header reappears inverted at the bottom of a long list.
+`Extrapolation.CLAMP` keeps the translation and opacity at their endpoint values beyond the input range.
 
 ---
 
@@ -312,7 +319,7 @@ Configure the native stack. Never rebuild a screen transition in JS: the native 
 
 ```jsx
 <Stack screenOptions={{ animation: reduced ? 'fade' : 'default' }}>
-  <Stack.Screen name="settings" options={{ animation: 'slide_from_right', animationMatchesGesture: true }} />
+  <Stack.Screen name="settings" options={{ animation: reduced ? 'fade' : 'slide_from_right', animationMatchesGesture: !reduced }} />
   <Stack.Screen name="compose" options={{ presentation: 'modal' }} />
   <Stack.Screen name="filter" options={{
     presentation: 'formSheet',
@@ -346,7 +353,7 @@ Configure the native stack. Never rebuild a screen transition in JS: the native 
 ```jsx
 // Module scope — layout-animation builders live outside the component.
 const TOAST_ENTER = FadeInDown.duration(240).easing(EASE_OUT);
-const TOAST_EXIT = FadeOutDown.duration(250).easing(EASE_OUT);
+const TOAST_EXIT = FadeOutDown.duration(190).easing(EASE_OUT);
 
 <Animated.View
   entering={TOAST_ENTER}
@@ -374,8 +381,9 @@ const armed = useSharedValue(false);
 useAnimatedReaction(
   () => pullDistance.get() > REFRESH_THRESHOLD,
   (isArmed, wasArmed) => {
-    if (isArmed !== wasArmed) {
-      armed.set(isArmed);
+    if (isArmed === wasArmed) return;
+    armed.set(isArmed);
+    if (wasArmed !== null) {
       scheduleOnRN(Haptics.impactAsync, Haptics.ImpactFeedbackStyle.Light);
     }
   }

@@ -11,7 +11,7 @@ A visual beat should add evidence, context, emotion, or a useful metaphor—not 
 Prefer source-traceable visuals. Label conceptual illustrations as illustrative when there is any risk they could be mistaken for captured product behavior. Never invent features, metrics, users, or outcomes.
 
 ## Storyboard shot notes
-For each scene, keep the existing Brag storyboard structure and add only what is useful:
+For each scene, keep the DemoForge treatment and storyboard structure and add only what is useful:
 - Subject and focal point.
 - Framing / spatial arrangement.
 - Intended action or transformation.

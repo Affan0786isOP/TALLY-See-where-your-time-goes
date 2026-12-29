@@ -43,8 +43,29 @@ const AI_HEX = ['7c3aed','8b5cf6','a855f7','9333ea','7e22ce','6d28d9','6366f1','
 const CHART_HEX = { '8884d8':'Recharts series 1','82ca9d':'Recharts series 2','1f77b4':'matplotlib C0','636efa':'Plotly colorway 1','ef553b':'Plotly colorway 2' };
 const FRAMEWORK_HEX = { '0d6efd':'Bootstrap 5 primary','1976d2':'Material UI primary','319795':'Chakra teal-500','1890ff':'Ant Design v4','1677ff':'Ant Design v5','00d1b2':'Bulma primary','646cff':'Vite starter' };
 const OVERUSED_FONTS = ['inter','roboto','open sans','lato','montserrat','fraunces','instrument sans','instrument serif','geist','geist sans','geist mono','mona sans','plus jakarta sans','space grotesk','recoleta'];
-// White-on-500 contrast, precomputed from Tailwind's palette.
-const FILL_500 = { indigo:4.47, violet:4.23, red:3.76, blue:3.68, green:2.28, emerald:3.17, cyan:2.36, teal:2.79, purple:4.99, fuchsia:4.10, pink:4.05, rose:4.05, orange:2.85, amber:2.15, yellow:1.87, lime:2.06, sky:2.85 };
+// Default -500 colors from Tailwind CSS v3.4.17.
+// https://github.com/tailwindlabs/tailwindcss/blob/v3.4.17/src/public/colors.js
+const FILL_500 = {
+  indigo: '#6366f1',
+  violet: '#8b5cf6',
+  red: '#ef4444',
+  blue: '#3b82f6',
+  green: '#22c55e',
+  emerald: '#10b981',
+  cyan: '#06b6d4',
+  teal: '#14b8a6',
+  purple: '#a855f7',
+  fuchsia: '#d946ef',
+  pink: '#ec4899',
+  rose: '#f43f5e',
+  orange: '#f97316',
+  amber: '#f59e0b',
+  yellow: '#eab308',
+  lime: '#84cc16',
+  sky: '#0ea5e9',
+};
+const WHITE = [255, 255, 255];
+const WHITE_ON_500 = Object.entries(FILL_500).map(([hue, hex]) => [hue, ratio(hex2rgb(hex), WHITE)]);
 const PLACEHOLDER_HOSTS = ['placehold.co','via.placeholder.com','placeholder.com','source.unsplash.com/random','i.pravatar.cc','api.dicebear.com','github.com/shadcn.png','picsum.photos/200','loremflickr.com'];
 const INVENTED_BRANDS = ['acme','techflow','cloudbase','datasync','innovatech','smartflow','cloudly','nexustech'];
 const TW_SIZE = { 'text-xs':12,'text-sm':14,'text-base':16,'text-lg':18,'text-xl':20,'text-2xl':24,'text-3xl':30,'text-4xl':36,'text-5xl':48,'text-6xl':60,'text-7xl':72,'text-8xl':96,'text-9xl':128 };
@@ -130,7 +151,7 @@ const groupTokens = cls => {
 };
 
 function scanFile(path, root) {
-  let src; try { src = readFileSync(path, 'utf8'); } catch { return; }
+  const src = readFileSync(path, 'utf8');
   const rel = relative(root, path) || path;
   const lines = src.split('\n');
   const ext = extname(path);
@@ -226,9 +247,9 @@ function scanFile(path, root) {
       F(i, 'colored-glow', 'accent-hued shadow (emission, not occlusion)');
 
     // white on -500
-    for (const [hue, r] of Object.entries(FILL_500)) {
+    for (const [hue, r] of WHITE_ON_500) {
       if (new RegExp(`bg-${hue}-500\\b`).test(L) && /text-white\b/.test(L) && r < 4.5)
-        F(i, 'contrast-500-white', `bg-${hue}-500 + text-white = ${r}:1 (needs 4.5)`);
+        F(i, 'contrast-500-white', `bg-${hue}-500 + text-white = ${r.toFixed(2)}:1 (needs 4.5)`);
     }
 
     // fonts
@@ -317,11 +338,11 @@ function scanFile(path, root) {
 }
 
 /* ---------- walk ---------- */
-function walk(p, root, out) {
-  let st; try { st = statSync(p); } catch { return; }
+function walk(p, out) {
+  const st = statSync(p);
   if (st.isDirectory()) {
-    for (const e of readdirSync(p)) { if (!SKIP.has(e) && !e.startsWith('.')) walk(join(p, e), root, out); }
-  } else if (EXT.has(extname(p))) out.push(p);
+    for (const e of readdirSync(p)) { if (!SKIP.has(e) && !e.startsWith('.')) walk(join(p, e), out); }
+  } else if (st.isFile() && EXT.has(extname(p))) out.push(p);
 }
 
 /* ---------- main ---------- */
@@ -345,15 +366,35 @@ if (!paths.length) {
 }
 
 const root = process.cwd();
-const files = [];
-for (const p of paths) walk(p, root, files);
-for (const f of files) scanFile(f, root);
+const errors = [];
+const candidates = [];
+for (const path of paths) {
+  const files = [];
+  try {
+    walk(path, files);
+    if (!files.length) errors.push(`No supported source files in ${path}`);
+    candidates.push(...files);
+  } catch (error) {
+    errors.push(`Cannot scan ${path}: ${error.message}`);
+  }
+}
 
-let out = findings;
-if (only.length) out = out.filter(f => only.includes(f.category));
+let scanned = 0;
+for (const file of candidates) {
+  try {
+    scanFile(file, root);
+    scanned++;
+  } catch (error) {
+    errors.push(`Cannot read ${file}: ${error.message}`);
+  }
+}
+
+const out = only.length ? findings.filter(f => only.includes(f.category)) : findings;
 
 if (flags.has('--json')) {
-  console.log(JSON.stringify({ files: files.length, findings: out }, null, 2));
+  const result = { files: scanned, findings: out };
+  if (errors.length) result.errors = errors;
+  console.log(JSON.stringify(result, null, 2));
 } else {
   const C = { error: '\x1b[31m', warn: '\x1b[33m', advisory: '\x1b[90m', dim: '\x1b[90m', b: '\x1b[1m', r: '\x1b[0m' };
   const byFile = {};
@@ -367,11 +408,12 @@ if (flags.has('--json')) {
     }
   }
   const n = s => out.filter(f => f.severity === s).length;
-  console.log(`\n${C.b}${files.length} files${C.r}  ${C.error}${n('error')} error${C.r}  ${C.warn}${n('warn')} warn${C.r}  ${C.advisory}${n('advisory')} advisory${C.r}`);
-  if (!out.length) console.log(`${C.dim}No inherited defaults detected. This checks source text only — it cannot see rendering, spacing rhythm, or whether your choices suit the subject.${C.r}`);
+  console.log(`\n${C.b}${scanned} files${C.r}  ${C.error}${n('error')} error${C.r}  ${C.warn}${n('warn')} warn${C.r}  ${C.advisory}${n('advisory')} advisory${C.r}`);
+  for (const error of errors) console.error(error);
+  if (!out.length && !errors.length) console.log(`${C.dim}No inherited defaults detected. This checks source text only — it cannot see rendering, spacing rhythm, or whether your choices suit the subject.${C.r}`);
   else console.log(`${C.dim}Static source checks only. Absence of findings is not evidence of good design.${C.r}`);
 }
 
 const strict = flags.has('--strict');
 const fail = out.some(f => f.severity === 'error') || (strict && out.length > 0);
-process.exit(fail ? 1 : 0);
+process.exit(errors.length || !scanned ? 2 : fail ? 1 : 0);

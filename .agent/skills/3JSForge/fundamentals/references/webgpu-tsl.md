@@ -1,6 +1,6 @@
 # Fundamentals: WebGPU and TSL
 
-Adapted from [upstream source](https://github.com/cloudai-x/threejs-skills/blob/0e181866f095b5f06d005133876e926515390d95/skills/threejs-fundamentals/SKILL.md); see [provenance](../../PROVENANCE.md) and [license](../../LICENSE). Target version in source: Three.js r186. Validate against the installed version. Examples may share setup with earlier sections.
+Adapted from [upstream source](https://github.com/cloudai-x/threejs-skills/blob/208aaaf983468db1eb9d110ad3cb53afbd0039eb/skills/threejs-fundamentals/SKILL.md); see [provenance](../../PROVENANCE.md) and [license](../../LICENSE). Target version in source: Three.js r188. Validate against the installed version. Examples may share setup with earlier sections.
 
 ## WebGPU and TSL
 
@@ -18,6 +18,7 @@ scene.background = new THREE.Color(0x111318); // the WebGPU canvas is transparen
 
 const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
 camera.position.set(0, 1.5, 5);
+camera.lookAt(0, 0, 0);
 
 const cube = new THREE.Mesh(
   new THREE.BoxGeometry(1, 1, 1),
@@ -45,4 +46,5 @@ renderer.setAnimationLoop(animate);
 - Node materials and TSL target WebGPURenderer (either backend). WebGLRenderer renders them only through the `WebGLNodesHandler` addon (`three/addons/tsl/WebGLNodesHandler.js`, passed to `renderer.setNodesHandler()`), a migration aid without VSM shadows, MRT, transmission or the WebGPU post-processing stack. ShaderMaterial and `onBeforeCompile` are WebGLRenderer-only. Custom shading starts in threejs-shaders.
 - Built-in materials such as `MeshStandardMaterial` are converted to their node versions automatically; use the `*NodeMaterial` classes when you set node slots.
 - There is no `renderer.capabilities` object here: anisotropy comes from `renderer.getMaxAnisotropy()`.
+- In r188+, `renderer.dithering = true` dithers the final image, which hides banding in dark gradients; `material.dithering` works only under WebGLRenderer.
 - GPU readback stays asynchronous: `await renderer.getArrayBufferAsync(attribute)`.

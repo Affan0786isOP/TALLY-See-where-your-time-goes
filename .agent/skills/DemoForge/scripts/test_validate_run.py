@@ -21,7 +21,7 @@ BRIEF = """# Production brief
 """
 VIDEO = {
     "streams": [
-        {"index": 0, "codec_type": "video", "codec_name": "h264", "width": 1920, "height": 1080,
+        {"index": 0, "codec_type": "video", "codec_name": "h264", "pix_fmt": "yuv420p", "width": 1920, "height": 1080,
          "avg_frame_rate": "30/1", "r_frame_rate": "30/1", "nb_read_frames": "540",
          "start_time": "0.000000", "duration": "18.000000"},
         {"index": 1, "codec_type": "audio", "codec_name": "aac", "sample_rate": "48000",
@@ -114,7 +114,7 @@ class DeliveryTests(unittest.TestCase):
         with (
             patch("validate_run.shutil.which", side_effect=lambda name: f"/usr/bin/{name}"),
             patch("validate_run.probe", side_effect=fake_probe),
-            patch("validate_run._decode_media"),
+            patch("validate_run._decode_media", return_value="max_volume: -12.0 dB"),
         ):
             return validate_delivery(root, brief, True)
 
@@ -250,6 +250,14 @@ class DeliveryTests(unittest.TestCase):
 
 
 class AssetTests(unittest.TestCase):
+    def symlink_or_skip(self, link, target):
+        try:
+            link.symlink_to(target)
+        except (NotImplementedError, OSError) as exc:
+            if isinstance(exc, NotImplementedError) or getattr(exc, "winerror", None) == 1314:
+                self.skipTest("Creating test symlinks requires Windows Developer Mode or symlink privileges")
+            raise
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -408,7 +416,7 @@ class AssetTests(unittest.TestCase):
         self.write("composition/scenes/hero.html", '<template><img src="assets/logo.svg"></template>')
         outside = self.write("outside.svg", "<svg/>")
         (self.composition / "assets").mkdir()
-        (self.composition / "assets/logo.svg").symlink_to(outside)
+        self.symlink_or_skip(self.composition / "assets/logo.svg", outside)
         result = self.validate()
         self.assertTrue(any("escapes its project directory" in error for error in result["errors"]))
 
@@ -444,7 +452,7 @@ class AssetTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as outside:
             external = Path(outside) / "outside.png"
             external.write_bytes(b"outside")
-            (self.composition / "linked.png").symlink_to(external)
+            self.symlink_or_skip(self.composition / "linked.png", external)
             self.write("composition/index.html", '<img src="linked.png">')
             result = self.validate(["../outside.png", str(external)])
         self.assertEqual(sum("Unsafe Required asset path" in error for error in result["errors"]), 2)

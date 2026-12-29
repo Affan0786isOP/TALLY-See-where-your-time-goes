@@ -33,9 +33,9 @@ Every property enters this pipeline at one of three points, and the cost differs
 
 | Instead of | Animate |
 | --- | --- |
-| `width` / `height` / `padding` to grow or shrink | `scale()` |
+| `width` / `height` / `padding` to grow or shrink | `scale()` if scaling children and preserving the original layout space is appropriate |
 | `top` / `left` / `margin` to move | `translate()` (percentages are relative to the element's own size) |
-| `display` / `visibility` swaps | `opacity` |
+| Discrete hide after a fade | Animate `opacity`, then apply `visibility: hidden` once the fade completes so the hidden element stops receiving input |
 | `box-shadow` | Consider `filter: drop-shadow(…)` only after profiling; neither technique is universally cheaper |
 
 The last one is the one people miss. An animated shadow looks harmless but repaints the element every frame.
@@ -61,7 +61,7 @@ Most dependable candidates: `transform` and `opacity`. Acceleration of `filter` 
 
 **The pattern to watch for is motion that runs while the page is doing heavy work**: page transitions, tab indicators during navigation, anything that fires alongside data fetching or hydration. Vercel's dashboard animated its active tab indicator with a Framer Motion shared layout animation. The browser was loading the next page at exactly that moment, so it dropped frames. Moving it to a CSS animation fixed it.
 
-Motion's rendering behavior depends on the installed version, animated property, and browser. Check the current package documentation and profile the exact implementation rather than relying on a hard-coded version rule.
+Motion 14.2+ can run eligible independent transforms (such as `x`, `y`, `scale` and `rotate`) on its accelerated path. Older versions may require a full `transform` string for that path. Check the installed version and profile the exact properties and browser before choosing.
 
 Do not assume a shorthand such as `x`, `y`, `scale`, or `rotate` uses the same rendering path across Motion versions. Likewise, layout animations, update callbacks, inertia, and continuously driven motion values may still require main-thread or JavaScript work. Profile the actual interaction under representative load.
 

@@ -1,6 +1,6 @@
 # Tone reference
 
-Seven tones. Each changes scripting energy, pacing, typography personality, and transition style.
+Seven tones guide scripting energy, pacing, typography, and transition rhythm. Examples use fictional placeholders. Replace claims and metrics with verified evidence. Choose the transition technique for the neighboring shots and the production craft standard.
 
 ---
 
@@ -31,7 +31,7 @@ Horse Tinder.
 Find your perfect stablemate.
 ```
 
-**Transitions:** Crossfade or clean slide.
+**Transition energy:** Clear and brisk, with enough time to register the next focal point.
 
 **When to use:** Most absurd consumer apps. Projects that have personality without trying too hard.
 
@@ -57,7 +57,7 @@ upon completion.
 
 **Outro style:** Product name. Tagline. Silence.
 
-**Transitions:** Slow crossfade (0.6-0.8s).
+**Transition energy:** Measured and restrained.
 
 **When to use:** Projects that aren't jokes. Products that want to feel premium. Anytime the user says "clean" or "elegant."
 
@@ -92,7 +92,7 @@ The ride-hailing app for ride-hailing assets.
 taxifortaxis.com
 ```
 
-**Transitions:** Hard cut or minimal crossfade (0.2s).
+**Transition energy:** Plain, quick and easy to follow.
 
 **When to use:** Any recursive or absurd concept that benefits from being played straight. "Psychologists for Chatbots", "Taxi for Taxis", "Briefcase for Baby."
 
@@ -126,7 +126,7 @@ UBER FOR WILD BOARS
 On-demand chaos, now with routing.
 ```
 
-**Transitions:** Hard cut. Flash cut (brief white/black frame). Zoom cut (scale 1.2→1.0 on entrance).
+**Transition energy:** Punchy and varied. Keep the export within three flashes in any one-second window.
 
 **When to use:** Chaotic concepts, logistics parodies, anything that can be played as a hype reel. "Uber for Wild Boars", anything with urgency or speed.
 
@@ -157,7 +157,7 @@ Now I fear birds, weather, and gravity.
 Fish Flight School.
 ```
 
-**Transitions:** Very slow crossfade (0.8-1.0s). Or long hold before the next scene.
+**Transition energy:** Patient, with deliberate pauses when the timing serves the line.
 
 **When to use:** Projects that have a quote as the strongest thing on the site. "Psychologists for Chatbots" testimonial-forward approach. Anything where restraint makes the joke land harder.
 
@@ -192,7 +192,7 @@ FISH FLIGHT SCHOOL
 The sky was never the limit.
 ```
 
-**Transitions:** Dramatic wipe or slow crossfade with scale (scene enters at 0.95, reaches 1.0).
+**Transition energy:** Build and release with the story.
 
 **When to use:** Anything with natural epic quality. "Fish Flight School" maps perfectly. Anything involving scale, nature, or grand claims.
 
@@ -226,6 +226,6 @@ Available now.
 All chatbot models welcome.
 ```
 
-**Transitions:** Clean slide or wipe (0.35-0.45s). Nothing dramatic.
+**Transition energy:** Steady and clear through each product demonstration.
 
 **When to use:** Products that benefit from being taken seriously as a product, even if absurd. Good for anything B2B-parody or therapy/wellness adjacent.

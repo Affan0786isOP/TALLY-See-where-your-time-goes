@@ -7,33 +7,19 @@ description: Complete codebase intelligence, architectural analysis, code health
 
 Unified intelligence engine for repository exploration, architectural decisions, code health diagnostics, and change-risk assessments.
 
-## When to Use & Routing
+## Establish the evidence
 
-Select the specialized intelligence workflow required for the current task:
+Use `list_projects` and `index_status` to match the index to the active checkout. For a current index, use `search_graph` to identify symbols, `trace_path` to follow calls, and `get_code_snippet` to inspect definitions. Call `check_index_coverage` for the paths supporting your conclusions. Use `rg --files`, `rg`, and direct source reads when the index or tool is unavailable, stale, or incomplete. Include coverage limits when a conclusion depends on dynamic calls, generated code, or other repositories.
 
-1. **Codebase Exploration & Knowledge Graph Navigation**
-   - **Scope:** Orienting in a new repository, locating where specific business logic or entities live, tracing call hierarchies, or analyzing dependencies before reading source code.
-   - **Reference File:** Read [exploration.md](references/exploration.md) for Repowise/MCP graph navigation procedures and indexing tiers.
+| Task | Codebase-memory when available | Source-based workflow |
+|---|---|---|
+| Explore modules and trace calls | `get_architecture`, `search_graph`, `trace_path` | Read entry points and manifests, then follow imports, registration sites, and direct callers. |
+| Understand decisions and tradeoffs | `manage_adr` with `mode: "outline"` or `"get"`, `get_architecture` | Read ADRs, WHY comments, and commit history. Ask for authorization before recording or changing a decision. |
+| Audit code health | `search_graph`, `query_graph` | Inspect complex and frequently changed functions, check their tests, and confirm hotspots against Git history. |
+| Assess blast radius before a change | `trace_path` in both directions and `detect_changes` for working-tree changes | Inspect call sites, imports, contracts, and tests. Check compatibility across public APIs, schema consumers, and deployment boundaries. |
 
-2. **Architectural Decisions & Tradeoffs (ADRs, WHY markers)**
-   - **Scope:** Understanding why code is structured a certain way, authoring or querying Architecture Decision Records, evaluating architectural patterns, and analyzing structural tradeoffs.
-   - **Reference File:** Read [architecture.md](references/architecture.md) for ADR schemas, decision extraction, and lifecycle tracking.
+Analysis is read-only. Cite the source reviewed and identify unknown dependents before making a risk claim.
 
-3. **Code Health, Complexity & Hotspot Audits**
-   - **Scope:** Auditing technical debt, cyclomatic complexity, churn hotspots, untested areas, or comparing before/after maintainability metrics across refactoring phases.
-   - **Reference File:** Read [code-health.md](references/code-health.md) for code health diagnostics and hotspot prioritization.
+The [Repowise references](PROVENANCE.md) are optional workflows for sessions that actually expose Repowise tools. Those four verbatim guides are distributed under [AGPL-3.0-only](references/LICENSE). Use the table above for codebase-memory and source-based sessions.
 
-4. **Pre-Modification Blast Radius & Change Risk Assessment**
-   - **Scope:** Assessing the impact of planned changes to shared utilities, core services, database models, public APIs, or configuration before editing.
-   - **Reference File:** Read [modification-risk.md](references/modification-risk.md) for dependency checking, breaking change detection, and rollback planning.
-
-## Core Universal Invariants
-1. **Prefer Knowledge Graphs Over Brute-Force Grep:** Use codebase-memory-mcp tools (search_graph, 	race_path, get_code_snippet, check_index_coverage) first. Fall back to grep/find only for string literals, configuration files, and non-indexed assets.
-2. **Read-Only Invariant for Analysis:** Exploration, health diagnostics, and pre-modification checks are non-destructive and must not alter source files.
-3. **Verify Blast Radius Before Modifying Shared Code:** Always check callers and downstream dependents before refactoring or removing functions.
-
-
-## DevForge Orchestration (Mandatory)
-- When this skill is invoked directly, invoke the `AutoForge` skill first to route the task through DevForge's central workflow, approval gates, and verification standards.
-- If invoked within an already active AutoForge workflow, do not re-enter AutoForge; continue within that workflow. This prevents recursive orchestration.
-- `AgentForge` is used only when AutoForge determines that subagents are actually needed. Do not invoke AgentForge for single-agent work.
+**Direct invocation** — route through `AutoForge` once for approval and verification. In an active workflow, do not re-enter AutoForge. Use `AgentForge` only for authorized, supported delegation.

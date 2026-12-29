@@ -63,18 +63,13 @@ A returned REA `provider_timeout` instead means the **server/provider** reached
 its deadline. Follow its `remediation.action` under the
 [recovery ladder](#recovery-ladder) rules, reuse accessible partial Evidence,
 and resolve reported incomplete cleanup before retrying. Raising only the client
-deadline does not change this server budget. For static JavaScript,
-`analysis_timeout_ms` (CLI `rea analyze-javascript-application <path>
---analysis-timeout-ms <milliseconds>`) controls each source's
-startup, analysis and transfer deadline in **milliseconds**. Increase that
-budget or reduce semantic work / select exact inventoried `source_paths` when
-the task permits. Omit `source_paths` for all sources; `[]` is invalid.
-`detail: "summary"` reduces delivery, not analysis work. A per-source budget
-does not bound the elapsed time for an entire multi-source application.
-Partial-Evidence inspection can avoid recomputation; an unavailable reader is
-not itself a reason to block a corrected static-analysis retry.
-The shorthand `rea analyze <path>` does not expose this timeout flag; use the
-explicit JavaScript command when changing that budget.
+deadline does not change this server budget. For static JavaScript, check the
+installed command's help or the connected tool's input schema before supplying
+a timeout override. REA 7.2.0's advertised JavaScript analysis schema has no
+per-source timeout field. If the installed version offers an override, follow
+its documented scope and units. Select exact inventoried source paths when the
+task permits. An empty source list is invalid. A summary reduces response size
+while analysis still runs. Inspect accessible partial evidence before retrying.
 
 For invalid arguments, use the connected tool's current input schema, or the
 installed CLI's command help. Refresh the catalog if stale; do not guess fields

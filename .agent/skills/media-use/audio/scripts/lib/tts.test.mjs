@@ -1,3 +1,6 @@
+// Modified by DevForge from heygen-com/hyperframes.
+import dns from "node:dns";
+import { shellFixture } from "../../../scripts/lib/test-shell-fixture.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync, chmodSync, rmSync, existsSync } from "node:fs";
@@ -49,11 +52,13 @@ test("ffprobeDuration falls back to ffmpeg when the ffprobe binary itself is mis
     "#!/bin/sh\necho 'Duration: 00:00:02.50, start: 0.000000, bitrate: 128 kb/s' 1>&2\nexit 1\n",
   );
   chmodSync(fakeFfmpeg, 0o755);
+  const restoreFixture = shellFixture("ffmpeg", fakeFfmpeg, "spawnSync");
   const originalPath = process.env.PATH;
   try {
     process.env.PATH = dir; // only the fake ffmpeg resolves; no real ffprobe on this PATH
     assert.equal(ffprobeDuration("/does/not/matter.wav"), 2.5);
   } finally {
+    restoreFixture();
     process.env.PATH = originalPath;
     rmSync(dir, { recursive: true, force: true });
   }
@@ -154,4 +159,24 @@ test("synthResult names a non-zero subprocess exit", () => {
   const res = synthResult({ status: 2 }, "/tmp/none.wav", "kokoro (npx hyperframes tts)");
   assert.equal(res.ok, false);
   assert.match(res.error, /kokoro .* exited with status 2/);
+});
+
+test("synthesizeHeygen downloads audio through the checked transport by default", async (t) => {
+  const realLookup = dns.lookup;
+  t.mock.method(dns, "lookup", (host, options, callback) =>
+    host === "media.example"
+      ? callback(null, [{ address: "127.0.0.1", family: 4 }])
+      : realLookup(host, options, callback),
+  );
+  const globalFetch = t.mock.method(globalThis, "fetch", async () => new Response("unchecked"));
+  const res = await synthesizeHeygen(
+    { text: "hi", voiceId: "v1", lang: "en", speed: 1, wavAbs: "unused.mp3" },
+    {
+      heygenAuthHeaders: () => ({}),
+      heygenJSON: async () => ({ data: { audio_url: "http://media.example/a.mp3" } }),
+    },
+  );
+  assert.equal(res.ok, false);
+  assert.match(res.error, /non-public address/);
+  assert.equal(globalFetch.mock.callCount(), 0);
 });

@@ -179,17 +179,18 @@ async function scrollTo(page, y) {
     const from = window.scrollY;
     const steps = Math.max(1, Math.min(60, Math.ceil(Math.abs(to - from) / (innerHeight * 0.5))));
     for (let i = 1; i <= steps; i++) {
-      window.scrollTo(0, from + ((to - from) * i) / steps);
+      window.scrollTo({ left: 0, top: from + ((to - from) * i) / steps, behavior: 'instant' });
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     }
   }, y);
 }
 
 const PROBE_SIDEWAYS = () => {
-  const y = window.scrollY;
-  window.scrollTo(99999, y);
-  const canScrollX = window.scrollX > 0;
-  window.scrollTo(0, y);
+  const { scrollX: x, scrollY: y } = window;
+  window.scrollTo({ left: 99999, top: y, behavior: 'instant' });
+  if (window.scrollX === x) window.scrollTo({ left: -99999, top: y, behavior: 'instant' });
+  const canScrollX = window.scrollX !== x;
+  window.scrollTo({ left: x, top: y, behavior: 'instant' });
   if (!canScrollX) return { sideways: false, culprits: [] };
   const vw = document.documentElement.clientWidth;
   const clips = (el) => {
@@ -217,6 +218,16 @@ const PROBE_PAGE = () => {
   const h1 = document.querySelector('h1');
   const h1Font = h1 ? getComputedStyle(h1).fontFamily.split(',')[0].replace(/["']/g, '').trim() : null;
   const generic = ['serif', 'sans-serif', 'monospace', 'system-ui', 'cursive', 'fantasy', 'ui-sans-serif', 'ui-serif', 'ui-monospace', '-apple-system', 'BlinkMacSystemFont'];
+  function hasReducedMotionRules(container) {
+    try {
+      return Array.from(container.cssRules ?? []).some((rule) =>
+        /prefers-reduced-motion/.test(rule.media?.mediaText ?? '') ||
+        hasReducedMotionRules(rule.styleSheet ?? rule)
+      );
+    } catch {
+      return false; // Cross-origin stylesheets may be unreadable.
+    }
+  }
   return {
     title: document.title,
     screens: +(document.documentElement.scrollHeight / innerHeight).toFixed(1),
@@ -231,15 +242,16 @@ const PROBE_PAGE = () => {
           fontLoaded: generic.includes(h1Font) || loadedFonts.includes(h1Font),
         }
       : null,
-    videos: [...document.querySelectorAll('video')].map((v) => ({ src: (v.currentSrc || v.src || '').slice(-90), readyState: v.readyState, paused: v.paused, error: v.error ? v.error.code : null })),
+    videos: [...document.querySelectorAll('video')].map((v) => ({
+      src: (v.currentSrc || v.getAttribute('src') || v.querySelector('source[src]')?.getAttribute('src') || '').slice(-90),
+      readyState: v.readyState,
+      paused: v.paused,
+      error: v.error ? v.error.code : null,
+      deferred: v.preload === 'none' && !v.autoplay && v.paused && v.networkState === HTMLMediaElement.NETWORK_IDLE,
+      unsupported: v.networkState === HTMLMediaElement.NETWORK_NO_SOURCE,
+    })),
     brokenImages: [...document.images].filter((i) => i.complete && i.naturalWidth === 0 && (i.currentSrc || i.src)).map((i) => (i.currentSrc || i.src).slice(-120)),
-    reducedMotionRules: [...document.styleSheets].some((s) => {
-      try {
-        return [...s.cssRules].some((r) => r.media && /prefers-reduced-motion/.test(r.media.mediaText));
-      } catch {
-        return false;
-      }
-    }),
+    reducedMotionRules: [...document.styleSheets].some(hasReducedMotionRules),
   };
 };
 
@@ -266,7 +278,11 @@ async function run(browser, url, view, { stopsFor, motion, label }) {
   page.on('request', (r) => log.requests.push({ url: r.url(), type: r.resourceType() }));
 
   const shots = [];
-  await page.goto(url, { waitUntil: 'commit', timeout: 45000 });
+  try {
+    await page.goto(url, { waitUntil: 'commit', timeout: 45000 });
+  } catch (error) {
+    throw new Error('Could not open the target: ' + String(error.message).split('\n')[0]);
+  }
   if (view.name === 'desktop' && motion === 'no-preference') {
     await pause(350);
     const file = join(outDir, 'desktop-first-paint.png');
@@ -343,10 +359,14 @@ const report = { target, url, at: new Date().toISOString(), engine, stops, rever
 try {
   for (const view of VIEWS) report.views[view.name] = await run(browser, url, view, { stopsFor: stops, motion: 'no-preference', label: view.name });
   if (reduced) for (const view of VIEWS) report.views['reduced-' + view.name] = await run(browser, url, view, { stopsFor: stops, motion: 'reduce', label: 'reduced-' + view.name });
+} catch (error) {
+  console.error(String(error.message).split('\n')[0]);
+  process.exitCode = 2;
 } finally {
   await browser.close();
   server?.close();
 }
+if (process.exitCode) process.exit(process.exitCode);
 
 
 /* ------------------------------------------------------------ summary */
@@ -361,7 +381,13 @@ for (const [name, v] of Object.entries(report.views)) {
   if (v.httpErrors.length) blocking.push(`${tag} ${v.httpErrors.length} HTTP error(s): ${v.httpErrors[0]}`);
   if (v.brokenImages.length) blocking.push(`${tag} ${v.brokenImages.length} broken image(s): ${v.brokenImages[0]}`);
   if (v.sideways.sideways) blocking.push(`${tag} the page scrolls sideways; widest: ${v.sideways.culprits.join('; ') || 'unknown'}`);
-  for (const vid of v.videos) if (vid.error !== null || vid.readyState < 2) blocking.push(`${tag} video not playable (readyState ${vid.readyState}, error ${vid.error}): ${vid.src}`);
+  for (const vid of v.videos) {
+    if (!vid.src || vid.error !== null || vid.unsupported || (vid.readyState < 2 && !vid.deferred)) {
+      blocking.push(`${tag} video not playable (readyState ${vid.readyState}, error ${vid.error}): ${vid.src || 'missing source'}`);
+    } else if (vid.readyState < 2) {
+      notes.push(`${tag} video defers loading (preload=none); verify playback separately: ${vid.src}`);
+    }
+  }
   if (v.h1 && !v.h1.fontLoaded && v.h1.fontDeclared) blocking.push(`${tag} h1's web font "${v.h1.font}" never loaded; it's showing a fallback`);
   else if (v.h1 && !v.h1.fontLoaded) notes.push(`${tag} h1 asks for "${v.h1.font}", which isn't a loaded web font: fine if it's a system font, a missing font link if not`);
   if (!v.h1) notes.push(`${tag} no <h1> on the page`);

@@ -34,8 +34,4 @@ Exploratory work may precede tests when needed to understand a system, but keep 
 
 Do not weaken, delete, or rewrite a failing test simply to obtain a green result. Report pre-existing failures separately from regressions. AutoForge owns the final evidence-backed completion report.
 
-## DevForge Orchestration (Mandatory)
-
-- When invoked directly, route through `AutoForge` once for shared lifecycle and authorization policy.
-- When invoked inside an active AutoForge workflow, continue without re-entering AutoForge.
-- Use `AgentForge` only after actual subagent dispatch has been selected.
+If called directly, route through `AutoForge` once. In an active workflow, do not re-enter AutoForge.

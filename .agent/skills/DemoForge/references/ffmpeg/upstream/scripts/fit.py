@@ -66,10 +66,10 @@ from fractions import Fraction
 from typing import Any, List, Optional
 
 from _common.runner import require_tool, run_analysis, with_mapped_chapters, read_json, JsonTooDeep, absent_word, refuse_output_is_input
-from _common.decision import seek_margin, enlarge_args, warn_mostly_cropped, atempo_chain_with_lead, line_matrix_filter, delivered_rate, frame_durations, frame_rate, grid_at_or_after, length_output_t, ntsc_rate, stream_starts
+from _common.decision import seek_margin, enlarge_args, warn_mostly_cropped, atempo_chain, line_matrix_filter, delivered_rate, frame_durations, frame_rate, grid_at_or_after, length_output_t, ntsc_rate, stream_starts
 from _common.placement import bbox
 from _common.timeline import exact_rate, output_timecode_args
-from _common import escape_filter_path, video_args, STATE, add_common, apply_common, emit, aac_args, aspect_ratio, cfr_args, cfr_filter, default_output, die, ffmpeg_base, info, probe, run, run_keeping_subtitles, validate_color, pad_filters, add_pad_fill_args, X264_PRESETS, time_arg, fmt_secs, frame_size, display_size, square_pixels, square_pixels_note, note, with_cfr
+from _common import escape_filter_path, video_args, STATE, add_common, apply_common, refuse_unread, emit, aac_args, aspect_ratio, cfr_args, cfr_filter, default_output, die, ffmpeg_base, info, probe, run, run_keeping_subtitles, validate_color, pad_filters, add_pad_fill_args, X264_PRESETS, time_arg, fmt_secs, frame_size, display_size, square_pixels, square_pixels_note, note, with_cfr, fps_value, rate_text
 from _common.emit import input_length, own_length, refuse, refuse_still, warn
 from _common.probe import fingerprint, presentation_times, probed_maps, seek_args
 BLUR_DARKEN = 0.15  # how much --fit blur dims the blurred background copy (eq brightness)
@@ -96,23 +96,6 @@ def parse_aspect(value: str) -> Fraction:
     if ratio is None:
         die(f"bad aspect '{value}', use W:H like 16:9")
     return ratio
-
-
-def atempo_chain(factor: float, sample_rate: Any = 0) -> str:
-    """atempo accepts 0.5..100 per instance; chain for extreme factors. The chain is led by the
-    samples atempo leaves out (atempo_chain_with_lead, at the track's `sample_rate`), so the
-    retimed sound keeps its timing against the retimed picture (#523: about 21 ms early in input
-    time without them)."""
-    parts: List[str] = []
-    remaining = factor
-    while remaining < 0.5:
-        parts.append("0.5")
-        remaining /= 0.5
-    while remaining > 100.0:
-        parts.append("100.0")
-        remaining /= 100.0
-    parts.append(f"{remaining:.6f}")
-    return atempo_chain_with_lead(parts, sample_rate)
 
 
 def picture_output_t(target: float, meta: dict) -> str:
@@ -419,10 +402,6 @@ def crop_rect(args, w: int, h: int, x: "Optional[int]", y: "Optional[int]", suff
     with its own option names, #683). x/y None: the box is centred. Width and height must be even
     (4:2:0 chroma) and the box inside the frame: refused, never rounded. An odd x/y is taken as
     given (exact=1), not moved to the chroma grid."""
-    if args.fps is not None and args.fps <= 0:
-        die(f"--fps must be positive, got {args.fps:g}")
-    if (x or 0) < 0 or (y or 0) < 0:
-        die(f"--x/--y must be >= 0, got x={x} y={y}")
     if w <= 0 or h <= 0:
         die(f"--width/--height must be > 0, got width={w} height={h}")
     if w % 2 or h % 2:
@@ -553,7 +532,7 @@ def main() -> int:
     d.add_argument("--method", choices=["speed", "trim"],
                    help="how to reach the duration (small retimes default to speed; larger changes need an explicit choice)")
     d.add_argument("--from-center", action="store_true", help="with --method trim, keep the middle instead of the start")
-    d.add_argument("--max-speed", type=float, default=4.0, help="refuse speed factors above this (default 4x)")
+    d.add_argument("--max-speed", type=float, default=4.0, help="refuse speed factors above this, > 0 (default 4x)")
     d.add_argument("--smooth", choices=["none", "blend", "interpolate"], default="none",
                    help="slow-motion quality: blend (frame blending) or interpolate (motion-compensated, slow but fluid). default none = duplicate frames")
     a = ap.add_argument_group("aspect")
@@ -587,7 +566,7 @@ def main() -> int:
     e = ap.add_argument_group("encoding")
     e.set_defaults(crf=18)  # --quality's default (the --crf alias was removed in 2.0)
     e.add_argument("--preset", default="medium", choices=X264_PRESETS, help="x264 preset")
-    e.add_argument("--fps", type=float, help="force a constant output frame rate (recommended for VFR sources)")
+    e.add_argument("--fps", type=fps_value, help="force a constant output frame rate (recommended for VFR sources)")
     add_common(ap)
     # the anchors start unset so --crop-path can refuse them when given, 0.5 included (#803)
     args = ap.parse_args(namespace=argparse.Namespace(crop_x=None, crop_y=None))
@@ -598,21 +577,24 @@ def main() -> int:
         others = [f"--{k.replace('_', '-')}" for k in ("duration", "method", "from_center", "smooth", "aspect", "fit", "width", "height",
                                                        "crop_x", "crop_y", "zoom", "fade_in", "fade_out", "rotate", "flip", "audio_stream",
                                                        "max_speed", "pad_color", "pad_fill", "pad_blur", "crop_path", "crop_path_interp")
-                  if getattr(args, k) not in (ap.get_default(k), "crop")]
+                  if getattr(args, k) != ap.get_default(k) and (k, getattr(args, k)) != ("fit", "crop")]  # --fit crop is what --rect does
         if others:
             die(f"--rect cuts the box and nothing else; run {others[0]} as a second fit.py step")
         if not re.fullmatch(r"\d+:\d+(:\d+:\d+)?", args.rect):
             die(f"give the box as --rect W:H:X:Y or W:H (centred), whole pixels, got {args.rect!r}")
         w, h, *xy = (int(n) for n in args.rect.split(":"))
         return crop_rect(args, w, h, *(xy or (None, None)), "fit")
+    sized, speed, trim = bool(args.aspect or args.width or args.height), args.duration and args.method != "trim", args.method == "trim"
+    pad, crop = sized and args.fit != "crop", (sized and args.fit == "crop") or args.zoom or args.crop_path
+    refuse_unread(ap, args, [("method", args.duration, "with --duration"), ("from_center", args.duration and trim, "with --duration --method trim"),
+                             ("fit", sized, "with --aspect or --width/--height"), ("pad_color", pad, "with --fit pad or blur and a new size"),
+                             ("pad_fill", pad and args.fit == "pad", "with --fit pad and a new size"), ("crop_path_interp", args.crop_path, "with --crop-path"),
+                             ("pad_blur", pad and "blur" in (args.fit, args.pad_fill), "with --fit blur, or --pad-fill blur, and a new size")]
+                  + [(d, speed, "with --duration (--method speed)") for d in ("max_speed", "smooth")] + [(f"crop_{k}", crop, "with --fit crop and a new size, or --zoom") for k in "xy"]
+                  + [(f"zoom_{k}", args.zoom, "with --zoom in|out") for k in ("amount", "start", "duration")])
     method_given = args.method is not None
     args.method = args.method or "speed"
 
-    if args.fps is not None and args.fps <= 0:
-        die(f"--fps must be positive, got {args.fps:g}")
-    zoom_given = [f for f in ("amount", "start", "duration") if getattr(args, f"zoom_{f}") is not None]
-    if zoom_given and not args.zoom:
-        die(f"--zoom-{zoom_given[0]} needs --zoom in|out")
     if not args.duration and not args.aspect and not args.width and not args.height and not args.fps and not args.rotate and not args.flip and not (args.fade_in or args.fade_out) and not args.zoom:
         die("nothing to do: give --duration, --aspect, --width/--height, --rotate/--flip, --zoom and/or --fps")
     if args.zoom_amount is not None and args.zoom_amount <= 1.0:  # a negative --zoom-start is refused in apply_common
@@ -624,8 +606,6 @@ def main() -> int:
     if not 0.0 <= args.crop_y <= 1.0:
         die(f"--crop-y must be 0..1, got {args.crop_y}")
     validate_color(args.pad_color, "--pad-color")
-    if args.crop_path_interp and not args.crop_path:
-        die("--crop-path-interp needs --crop-path")
     if args.crop_path:
         if args.fit != "crop" or not args.aspect:
             die("--crop-path moves the window of --fit crop for an --aspect: give --fit crop and --aspect (the window's shape)")
@@ -789,7 +769,7 @@ def main() -> int:
     # last frame's start, so an fps filter after it lost the last frame (#512's placement).
     # A speed change without --fps has already been put on the delivered grid above
     if args.fps:
-        vf.append(f"fps={args.fps:g}")
+        vf.append(f"fps={rate_text(args.fps)}")
     elif meta["video"].get("variable_frame_rate_suspected"):
         # said whichever filter conforms it: a speed change's regrid above is that conform, and the
         # line was missing there (#527)

@@ -1,12 +1,12 @@
 # SEO Specialist Routing Matrix
 
-The /seo skill owns the programme. Specialist skills own bounded analysis or execution. Load the smallest relevant set and use their detailed instructions; do not invoke every specialist for every site.
+The /rankforge skill owns the programme. Specialist skills own bounded analysis or execution. Load the smallest relevant set and use their detailed instructions; do not invoke every specialist for every site.
 
 ## Phase routing
 
 | Lifecycle phase | Specialist skills | Use them for |
 |---|---|---|
-| 0 — Discovery | seo-plan | Optional business/industry framing when it materially helps; /seo owns intake and scope |
+| 0 — Discovery | seo-plan | Optional business/industry framing when it materially helps; /rankforge owns intake and scope |
 | 1 — Baseline audit | seo-audit, seo-page, seo-technical, seo-content, seo-schema, seo-sitemap, seo-images, seo-backlinks, seo-geo, seo-agentic, seo-sxo, seo-google, seo-dataforseo | Full-site baseline and only the relevant specialist dimensions; first-party and third-party data remain distinct |
 | 2 — Strategy | seo-plan, seo-cluster, seo-content-brief, seo-competitor-pages | Roadmap, architecture, topic opportunities, individual page briefs, and fair competitor comparisons |
 | 3 — Technical foundation | seo-technical, seo-schema, seo-sitemap, seo-google, seo-page | Crawl/index/render, technical fixes, structured data, sitemap, and first-party validation |
@@ -29,7 +29,7 @@ The /seo skill owns the programme. Specialist skills own bounded analysis or exe
 - **seo-images:** audit and optimise existing image assets. **seo-image-gen:** create new image assets; use only when the required image-generation integration is actually available.
 - **seo-backlinks:** link profile and authority evidence. It must label each data source and must not score metrics it did not measure.
 - **seo-drift:** compare against an available, dated baseline. It cannot invent historical state.
-- **seo-flow:** optional Find, Leverage, Optimise, Win framework. It is an auxiliary method, not the owner of the /seo lifecycle.
+- **seo-flow:** optional Find, Leverage, Optimise, Win framework. It is an auxiliary method, not the owner of the /rankforge lifecycle.
 - **seo-programmatic:** evaluates scale opportunities and quality risks; it does not authorise mass page generation.
 
 ## Installed routes

@@ -9,6 +9,8 @@ Directs section-by-section frontend image prompts for web references.
 
 ## When to Use & Phase Routing
 
+For a new brief, read [Brief and doctrine](references/brief-and-doctrine.md) before choosing a visual direction. Preserve consent and privacy limits throughout.
+
 Identify the art direction phase and load specialized references on demand:
 
 1. **Combinatorial Art Direction Engine (Phase 2)**
@@ -33,7 +35,4 @@ Identify the art direction phase and load specialized references on demand:
 
 CreativeForge may contribute art direction for open visual decisions; this specialist retains image-generation constraints, approved references, rights and verification. Do not use it to change an explicitly requested reference or design.
 
-## DevForge Orchestration (Mandatory)
-- When this skill is invoked directly, invoke the `AutoForge` skill first to route the task through DevForge's central workflow, approval gates, and verification standards.
-- If invoked within an already active AutoForge workflow, do not re-enter AutoForge; continue within that workflow. This prevents recursive orchestration.
-- `AgentForge` is used only when AutoForge determines that subagents are actually needed. Do not invoke AgentForge for single-agent work.
+**Direct invocation** — route through `AutoForge` once for approval and verification. In an active workflow, do not re-enter AutoForge. Use `AgentForge` only for authorized, supported delegation.

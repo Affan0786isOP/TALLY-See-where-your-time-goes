@@ -1,4 +1,8 @@
+<!-- Modified by DevForge from heygen-com/hyperframes. -->
+
 # The intent layer — one conversation, before any workflow runs
+
+> Historical HyperFrames v0.8.49 reference. For an active DemoForge video, use [DemoForge Steps 1–4](../../../../SKILL.md) and [Step 4 authorization](../../../step-4-deliver.md#preview-and-render-authorization).
 
 Fresh creation only — the SKILL.md state table already decides whether this layer runs at all (edits, project operations, briefed and resumable projects, and explicit Remotion ports never enter it). One conversation at the front door turns "make me a video" into a confirmed brief — the route, the must-have answers, the run's shape, and everything else in the user's head — handed to whichever workflow executes and made durable as `BRIEF.md`. Workflows own execution; this layer owns understanding. Every workflow's opening rule points back here, so the questions are asked once no matter which door the user came through.
 

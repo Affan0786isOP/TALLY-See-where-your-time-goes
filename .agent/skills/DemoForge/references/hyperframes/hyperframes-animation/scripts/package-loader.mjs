@@ -1,3 +1,4 @@
+// Modified by DevForge from heygen-com/hyperframes.
 // package-loader — bootstrap optional helper packages only when missing, with
 // defense-in-depth so a malicious or typo'd dependency can't run on install:
 //   • specs are version-pinned (assertPinnedPackageSpecs) — no floating "latest"
@@ -145,18 +146,8 @@ export function hyperframesPackageSpec(packageName) {
   const version = readBundledHyperframesVersion();
   if (version) return `${packageName}@${version}`;
 
-  // Global skill installs have no hyperframes package.json
-  // in their ancestor chain, so the bundled version is unknowable. Fall back to
-  // @latest instead of throwing: already-installed packages still import, and a
-  // bootstrap install can still proceed (@latest satisfies the pinned-spec guard).
-  process.stderr.write(
-    [
-      `hyperframes: could not determine the bundled version for ${packageName}; using @latest.`,
-      `Set ${VERSION_OVERRIDE_ENV}=<version> to pin it.`,
-      "",
-    ].join("\n"),
-  );
-  return `${packageName}@latest`;
+  // Standalone skill installs use the pinned DemoForge runtime.
+  return `${packageName}@0.10.63`;
 }
 
 function resolvePackageEntry(packageName) {

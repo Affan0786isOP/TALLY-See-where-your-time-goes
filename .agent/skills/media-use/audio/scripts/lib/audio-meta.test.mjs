@@ -1,3 +1,4 @@
+// Modified by DevForge from heygen-com/hyperframes.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -54,7 +55,12 @@ test("existing symlink outputs retain their original target even after retargeti
   const victim = join(dir, "victim.json");
   writeFileSync(target, "{}");
   writeFileSync(victim, "untouched");
-  symlinkSync(target, path);
+  try {
+    symlinkSync(target, path);
+  } catch (e) {
+    if (process.platform === "win32" && e.code === "EPERM") return t.skip("Cannot create symlinks");
+    throw e;
+  }
   const handle = openAudioMeta(path);
   rmSync(path);
   symlinkSync(victim, path);
@@ -79,7 +85,14 @@ for (const replacement of ["file", "symlink"]) {
     const victim = join(dir, "victim.json");
     const handle = openAudioMeta(path);
     writeFileSync(victim, "untouched");
-    if (replacement === "symlink") symlinkSync(victim, path);
+    if (replacement === "symlink") {
+      try {
+        symlinkSync(victim, path);
+      } catch (e) {
+        if (process.platform === "win32" && e.code === "EPERM") return t.skip("Cannot create symlinks");
+        throw e;
+      }
+    }
     else writeFileSync(path, "untouched");
     assert.throws(() => handle.write({}), { code: "EEXIST" });
     assert.equal(readFileSync(path, "utf8"), "untouched");

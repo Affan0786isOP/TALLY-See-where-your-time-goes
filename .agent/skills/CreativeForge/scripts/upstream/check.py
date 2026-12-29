@@ -572,10 +572,11 @@ def check(args, tmp):
             solid[:ih, :iw] &= inner[:ih, :iw, 3] > 200
         cover = (np.abs(base - own).mean(axis=2)[solid] > 60).mean() if solid.sum() >= 4 else 0.0
         ring = np.zeros_like(mask)
-        r = max(2, int(3 * sx))
+        r = max(2, min(int(3 * sx), min(rows, cols) // 4))
+        padded = np.pad(mask, r)
         for dy in (-r, 0, r):
             for dx in (-r, 0, r):
-                ring |= np.roll(np.roll(mask, dy, 0), dx, 1)
+                ring |= padded[r - dy:r - dy + rows, r - dx:r - dx + cols]
         ring[:ih, :iw] &= inner[:ih, :iw, 3] == 0
         ring &= ~mask
         contrast = math.inf

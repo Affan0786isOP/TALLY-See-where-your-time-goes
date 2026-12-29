@@ -15,11 +15,11 @@ H2 sections that each hold a list of `[name](url)` links with optional
 `: notes`. An `## Optional` section marks links an agent may skip. The file
 may live at `/llms.txt` or on a subpath.
 
-Lighthouse `llms-txt` rules: 4xx is N/A; 5xx or fetch error fails; otherwise
-an H1, one Markdown link, and 50+ characters. A soft 404 (HTML with 200)
-is not a Lighthouse rule, but it almost never has a `# ` line, so it fails in
-practice; `agentic_check.py` also notes it separately. Draft one with
-`agentic_fix.py llms <url>`, then edit the TODOs.
+Lighthouse `llms-txt` rules (13.8.0): 4xx other than 429 is N/A; 429, 5xx or
+fetch error fails; an HTML page fails (a soft 404 or a bot challenge: a body
+that starts like an HTML document, or an HTML start tag served as
+`text/html`); otherwise an H1, one Markdown link, and 50+ characters, each
+matched within one line. Draft from the observed public pages and run the text checks above.
 
 The `llms-txt` evidence also carries `format_notes`: line-level checks against
 the llmstxt.org proposal (read 2026-11-10), each with `id`, `level`, `line`
@@ -84,13 +84,15 @@ curl -sI -H "Accept: text/markdown" https://example.com/pricing | grep -iE "cont
 curl -sI https://example.com/pricing | grep -i vary
 ```
 
-## Agentic Resource Discovery: ai-catalog.json
+## Agentic Resource Discovery: ard.json
 
-ARD 1.0 (agenticresourcediscovery.org/spec; ards-project/ard-spec) lists a
+ARD (agenticresourcediscovery.org/spec; ards-project/ard-spec) lists a
 site's agent-facing resources: MCP server cards, A2A agent cards, agent skills,
-nested catalogs. Lighthouse 13.5 validates it (`ard-schema`). Discovery order:
-robots.txt `Agentmap: <url>`, `<link rel="ai-catalog">`, HTTP
-`Link ...; rel="ai-catalog"`, then `/.well-known/ai-catalog.json`.
+nested catalogs. Lighthouse 13.8.0 validates it against ARD 0.91
+(`ard-schema`) and fetches only the first link of each kind. Serve the
+manifest at `/.well-known/ard.json` or link it with `<link rel="ard">` / `Link
+...; rel="ard"`; robots.txt `Agentmap: <url>` also works. The predecessor
+`/.well-known/ai-catalog.json` and `rel="ai-catalog"` are also read. ARD 1.0 asks consumers to check both and prefers ai-catalog.json for new publishers. Lighthouse treatment depends on the tested version.
 
 ```json
 {
@@ -107,11 +109,12 @@ robots.txt `Agentmap: <url>`, `<link rel="ai-catalog">`, HTTP
 }
 ```
 
-Rules: `identifier` matches `urn:air:<publisher>[:<namespace>]:<name>`;
-exactly one of `url` or `data`; 2 to 5 `representativeQueries`; no top-level
-`collections`. Publish only when there is a real resource to list. An
+Rules: only `entries` is required (`specVersion` is ignored); `identifier`
+matches `urn:air:<publisher>:<name>[:<kind>]`; exactly one of `url` or
+`data`; 2 to 5 `representativeQueries`; a top-level `collections` is a
+warning. Publish only when there is a real resource to list. An
 invalid or unreachable signalled catalog adds a **counted failure** to the
-Lighthouse fraction. Draft with `agentic_fix.py ai-catalog`.
+Lighthouse fraction. Draft from verified public resources and review placement against ARD 1.0.
 
 ## /.well-known documents (only if you run the service)
 
@@ -121,7 +124,7 @@ Lighthouse fraction. Draft with `agentic_fix.py ai-catalog`.
 | `/.well-known/oauth-protected-resource` | RFC 9728 (published) | JSON | Your API or MCP server takes OAuth tokens; pair with `WWW-Authenticate: Bearer resource_metadata=...` |
 | `/.well-known/oauth-authorization-server` | RFC 8414 (published) | JSON | You run the authorization server |
 | `/.well-known/agent-card.json` | A2A protocol | JSON | You run an A2A agent |
-| `/.well-known/ucp` | UCP (Google + Shopify) | JSON | Agentic checkout; audit with `ucp_check.py` via `seo-ecommerce` |
+| `/.well-known/ucp` | UCP (Google + Shopify) | JSON | Agentic checkout; record presence and observed response |
 
 MCP Server Cards (SEP-2127) are still an unmerged proposal: a card at
 `<mcp-endpoint>/server-card`, discovered through `ai-catalog.json`. The older
@@ -139,4 +142,4 @@ discovery clients; return a real 404.
 | ACP | OpenAI + Stripe | Stripe Agentic Commerce Suite, or implement the checkout endpoints |
 | x402 | Coinbase-originated consortium | Only for pay-per-request APIs or content |
 
-Commerce audits belong to `seo-ecommerce`; this skill only flags presence.
+Record the endpoints observed here and refer implementation to the commerce integration owner.

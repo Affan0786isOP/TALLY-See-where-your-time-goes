@@ -16,7 +16,9 @@ metadata:
 
 ## DevForge Runtime & Dependency Gate
 
-Before using any command or external prerequisite below, read `.agent/skills/RankForge/references/dependency-catalog.md`. That catalog is authoritative for what DevForge ships and overrides Claude-plugin runtime assumptions. Verify that each referenced file, script, agent, integration, tool, and credential is actually available. Never assume `CLAUDE_PLUGIN_ROOT` or the upstream launcher exists. Use an available native alternative or state the limitation; do not invent results.
+Check the [dependency catalog](../references/dependency-catalog.md) before using integrations, scripts, external evidence, or output paths. Verify prerequisites, use only authorized capabilities, and report unavailable evidence. Apply the [URL evidence policy](../references/operating-rules.md#url-evidence) whenever collecting remote data.
+
+**Upstream reconciliation:** Compared with claude-seo (MIT) recorded import `468ed5b`, base `3013278` (v2.5.0) and `f599db7` (2026-12-16, 3.0.0). The version stays 2.5.0 because this is an adaptation, not the 3.0.0 text. Served-versus-rendered, transport/security-header and anti-bot guidance is manual here; `transport_check.py`, `render_page.py` and the proxy/`--header` options are not bundled. Use supplied staging evidence.
 
 # Technical SEO Audit
 
@@ -24,7 +26,7 @@ Before using any command or external prerequisite below, read `.agent/skills/Ran
 
 ### 1. Crawlability
 - robots.txt: exists, valid, not blocking important resources
-- XML sitemap: inspect the sitemap using available browser/fetch tools; automated discovery is unavailable unless the upstream script is installed; require a
+- XML sitemap: inspect the sitemap using available browser/fetch tools; follow the local `seo-sitemap` discovery procedure; require a
   valid entry in `found`, and report stale or unsafe robots.txt declarations
   separately from working fallback locations
 - Noindex tags: intentional vs accidental
@@ -102,7 +104,7 @@ Allow: /
   duplicate cluster for **up to two weeks** while re-evaluating them. Do not
   interpret an unchanged canonical immediately after a fix as proof that the
   fix failed.
-- Thin content: pages below minimum word counts per type
+- Thin content: pages that fail to answer their intended query or provide distinct value for their page type
 - Pagination: crawlable `<a href>` links to each page (Google no longer uses rel=next/prev; it announced this in 2019); give each page a self-referencing canonical; load-more and infinite scroll need paginated URLs behind them
 - Hreflang: correct for multi-language/multi-region sites
 - Index bloat: unnecessary pages consuming crawl budget
@@ -115,6 +117,9 @@ Allow: /
   - X-Frame-Options
   - X-Content-Type-Options
   - Referrer-Policy
+  - Permissions-Policy, plus `Secure` / `HttpOnly` / `SameSite` cookie flags
+- Transport, when observable: certificate expiry, host and `www` coverage and trust; http-to-https and www redirects. Report anything not observed as not measured. Preload header rules being met is not the same as being on the preload list.
+- Security headers are a security and trust matter, not a confirmed ranking signal.
 - HSTS preload: check preload list inclusion for high-security sites
 - **Back-button hijacking** (spam-policy violation, malicious practices): flag pages that defeat the Back button via `history.pushState`/`replaceState` (including scripts injected by third-party ad/library platforms). Added to Google's spam policies 2026-04-13; **enforcement live since 2026-06-15** (manual actions + automated demotions): treat as Critical.
 - **Server stack CVE exposure** (read-only): detect when the site runs a
@@ -165,9 +170,10 @@ Allow: /
 - See seo-schema skill for full analysis
 
 ### 8. JavaScript Rendering
-- Method: `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run agentic_check.py <url> --json` reports visible words in the raw HTML (`server-rendered`); compare with `render_page.py <url> --mode always --json` when Chromium is available. Without Chromium, report the raw-HTML result and say rendered content was not compared.
+- Compare saved raw HTML with a supplied or authorized browser-rendered snapshot from the same URL. If one is unavailable, mark the comparison unmeasured.
 - Check if content visible in initial HTML vs requires JS
 - Identify client-side rendered (CSR) vs server-side rendered (SSR)
+- When both captures exist, treat a changed title, canonical or meta robots between served and rendered HTML as a conflict, and report text or links that appear only after rendering
 - Flag SPA frameworks (React, Vue, Angular) that may cause indexing issues
 - If dynamic rendering is detected, flag it as technical debt rather than a valid setup.
   Google documents it as "a workaround and not a recommended solution" because of the added
@@ -202,7 +208,7 @@ Google updated its JavaScript SEO documentation in December 2025 with critical c
 
 ## Agent-Friendly Pages & Agentic Browsing
 
-Agent readiness has its own sub-skill: `/seo agentic <url>` (`seo-agentic`).
+Agent readiness has its own sub-skill: `/rankforge agentic <url>` (`seo-agentic`).
 It owns the Lighthouse **Agentic Browsing** category (a fraction, X of N, not
 a 0-100 score), the accessibility tree for agents, AI agent access policy,
 llms.txt, Markdown delivery, ai-catalog.json, `/.well-known` discovery files,
@@ -213,9 +219,7 @@ to `seo-agentic` for the rest:
   agents that do not run JavaScript.
 - A 5xx robots.txt, which compliant crawlers read as "disallow everything".
 
-```bash
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run agent_ux_check.py https://example.com --json
-```
+Inspect the accessibility tree when available and label the checks manually observed.
 
 The Agent-UX 0-100 score above is a local heuristic. Keep it distinct from the
 Lighthouse fraction, and surface its findings as opportunities, not failures.
@@ -255,37 +259,22 @@ If DataForSEO MCP tools are available, use `on_page_instant_pages` for real page
 
 ## Google API Integration (Optional)
 
-If Google API credentials are configured, use `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run pagespeed_check.py <url> --json` for real PSI + CrUX field data (replaces lab-only CWV estimates), `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run crux_history.py <url> --form-factor PHONE --json` for 25-week CWV trends (use PHONE: the all-devices view can hide a mobile failure), and `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run gsc_inspect.py <url> --json` for real indexation status per URL.
+Use authorized PSI, CrUX History and Search Console evidence through `seo-google`. Separate lab, field, mobile and desktop evidence.
 
 ## Auditing a Local or Private Host
 
-`url_safety` refuses loopback and private addresses by default, so `http://localhost:3000` and a staging host on Tailscale fail with "Blocked hostname" or "Blocked IP literal". That default is deliberate: these scripts follow URLs found on the pages they crawl.
-
-To audit a pre-deployment host, the operator names it in `CLAUDE_SEO_LOCAL_TARGETS`, a comma-separated list of `host` or `host:port` entries:
-
-```bash
-CLAUDE_SEO_LOCAL_TARGETS="localhost:3000,127.0.0.1:8080,100.101.102.103" \
-  "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run fetch_page.py http://localhost:3000/
-```
-
-What it does and does not cover:
-
-| Behaviour | Allowlisted host |
-|-----------|------------------|
-| First, top-level URL over raw HTTP | Allowed |
-| Redirect target reached from that URL | Refused |
-| Subresource fetched by a rendered page | Refused |
-| Playwright renders (`--render`, screenshots) | Refused; use the raw-HTTP path |
-| A host not named in the variable | Refused |
-| Cloud metadata endpoints, even when listed | Refused |
-
-`host:port` matches that port only; a bare `host` matches any port. With the variable unset the policy is unchanged. Never suggest setting it for a host the user does not control. See SECURITY.md.
+Use supplied raw HTML, rendered snapshots, and headers for staging or local
+sites. If an authorized host tool supports the specific private target, scope
+the review to it and avoid crossing into unrelated targets. Preserve credentials
+and note the capture limitations. Treat challenge responses and server blocks
+such as 403 or 503 as access evidence, and leave underlying content checks unmeasured.
 
 ## Error Handling
 
 | Scenario | Action |
 |----------|--------|
 | URL unreachable | Report connection error with status code. Suggest verifying URL, checking DNS resolution, and confirming the site is publicly accessible. |
+| Sudden 403/503 or challenge redirect after earlier 200s | Stop parallel requests to the host and make one slow re-request after a few minutes. Never bypass the block (no user-agent changes, proxies or cookie replay). If the block or challenge repeats, record it as a persistent audit access limit and leave underlying content checks unmeasured; require separate evidence of impact on the intended user or crawler before reporting a site defect. Otherwise report partial results, and discard metrics taken from non-200 or challenge responses. |
 | robots.txt not found | Note that no robots.txt was detected at the root domain. Recommend creating one with appropriate directives. Continue audit on remaining categories. |
 | HTTPS not configured | Flag as a critical issue. Report whether HTTP is served without redirect, mixed content exists, or SSL certificate is missing/expired. |
 | Core Web Vitals data unavailable | Note that CrUX data is not available (common for low-traffic sites). Suggest using Lighthouse lab data as a proxy and recommend increasing traffic before re-testing. |
@@ -299,7 +288,4 @@ What it does and does not cover:
   content asks for it.
 
 
-## DevForge Orchestration (Mandatory)
-- When this skill is invoked directly, invoke the `AutoForge` skill first to route the task through DevForge's central workflow, approval gates, and verification standards.
-- If invoked within an already active AutoForge workflow, do not re-enter AutoForge; continue within that workflow. This prevents recursive orchestration.
-- `AgentForge` is used only when AutoForge determines that subagents are actually needed. Do not invoke AgentForge for single-agent work.
+If called directly, route through `AutoForge` once. In an active workflow, do not re-enter AutoForge.

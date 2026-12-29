@@ -5,10 +5,7 @@ description: Use when a task requires REA to inspect shipped binaries, packaged 
 
 # REAForge
 
-## DevForge Orchestration (Mandatory)
-- When this skill is invoked directly, invoke the `AutoForge` skill first to route the task through DevForge's central workflow, approval gates, and verification standards.
-- If invoked within an already active AutoForge workflow, do not re-enter AutoForge; continue within that workflow. This prevents recursive orchestration.
-- `AgentForge` is used only when AutoForge determines that subagents are actually needed. Do not invoke AgentForge for single-agent work.
+**Direct invocation** — route through `AutoForge` once for approval and verification. In an active workflow, do not re-enter AutoForge. Use `AgentForge` only for authorized, supported delegation.
 
 REAForge is DevForge's domain router for **REA — Reverse Engineer Anything**. It connects REA's target-investigation workflow with its focused engineering and maintenance specialists. It does not duplicate REA's tool catalog, install the REA runtime, or replace AutoForge's lifecycle and approval ownership.
 
@@ -25,7 +22,7 @@ A skill invocation is not permission to execute or modify a target. Confirm the 
 - Inspect the active agent's actual connected REA tool list and schemas. Do not assume the REA MCP server is registered, that a CLI exists, or that Hopper, Ghidra, IDA, Kuna, Frida, JADX, Binwalk, or other providers are installed.
 - When the REA connection is already available and not known to be stale, proceed to the target instead of running setup or diagnostics by habit. Use only capabilities advertised by the current server; upstream skill instructions can be newer than an installed package.
 - If MCP is unavailable, diagnose the observed blocker and load the primary skill's [connection and recovery guide](reverse-engineer-anything/references/connection-and-recovery.md). Use an existing `rea` CLI when appropriate; the upstream skill documents a JavaScript-analysis `npx` fallback that does not require MCP or a native analysis engine.
-- Skill installation does not register the REA MCP server or install its analysis engines. Do not install packages, repair registrations, or change client configuration without user authorization. For setup-owned registrations, show the read-only setup plan and obtain approval before applying it. Plugin-managed registrations have their own recovery path; do not overwrite them with `rea setup`.
+- Skill installation does not register the REA MCP server or install its analysis engines. Confirm authorization before installing packages, repairing registrations or changing client configuration. If `npx` would fetch REA, obtain the same authorization as for an installation. For setup-owned registrations, show the read-only setup plan and obtain approval before applying it. Plugin-managed registrations have their own recovery path; do not overwrite them with `rea setup`.
 - Do not install unrelated prerequisites to fix a connection. REA setup does not install Node.js, npm, Homebrew, Java, Ghidra, IDA, JADX, Kuna, Binwalk, or Unblob. Commercial tools require a valid user-held license; REA does not grant keys, activation, or usage rights.
 
 ## Specialist routing
@@ -72,6 +69,6 @@ The five engineering specialists are specific to REA's own codebase and release 
 
 ## Source and loading model
 
-The six upstream skill entrypoints and their referenced documents are preserved under this composite. Local relative references stay within the REAForge tree; links to additional REA documentation and source are pinned to the source commit. REA runtime code, npm packages, provider binaries, vendor executables, and host-specific `agents/openai.yaml` metadata are not vendored or installed.
+The six upstream skill entrypoints and their referenced documents are preserved under this composite. Local relative references stay within the REAForge tree. The main skill snapshot and its references use the baseline upstream pin. The release-note maintenance guide includes selected changes from the REA 7.2.0 release and links to that release’s documentation. REA runtime code, npm packages, provider binaries, vendor executables, and host-specific `agents/openai.yaml` metadata are not vendored or installed.
 
 Upstream: [morluto/rea](https://github.com/morluto/rea), commit `9258370c14e8dd5ea11b4c9aa57843e65bd72dd9`, skill snapshot version `63`. License: MIT; see [LICENSE](LICENSE) and [third-party notice](../../../docs/third-party-notices.md#reaforge--rea-mit).

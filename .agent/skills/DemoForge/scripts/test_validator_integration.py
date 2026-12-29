@@ -48,11 +48,13 @@ class RealMediaValidatorTests(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 0, f"FFmpeg fixture failed ({proc.returncode}):\n{proc.stderr[-3000:]}")
 
-    def _generate_video(self):
+    def _generate_video(self, *, black=False, silent=False, pixel_format="yuv420p"):
+        video = "color=c=black:" if black else "testsrc2="
+        audio = "anullsrc=r=48000:cl=stereo" if silent else "sine=frequency=880:sample_rate=48000"
         self.run_ffmpeg([
-            "-f", "lavfi", "-i", f"testsrc2=size={WIDTH}x{HEIGHT}:rate={FPS}:duration={DURATION}",
-            "-f", "lavfi", "-i", f"sine=frequency=880:sample_rate=48000:duration={DURATION}",
-            "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p",
+            "-y", "-f", "lavfi", "-i", f"{video}size={WIDTH}x{HEIGHT}:rate={FPS}:duration={DURATION}",
+            "-f", "lavfi", "-i", f"{audio}:duration={DURATION}",
+            "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", pixel_format,
             "-r", str(FPS), "-frames:v", str(FRAMES),
             "-c:a", "aac", "-ar", "48000", "-ac", "2",
             "-t", str(DURATION), "-movflags", "+faststart", self.video,
@@ -77,6 +79,23 @@ class RealMediaValidatorTests(unittest.TestCase):
         self.assertEqual(next(s for s in streams if s["codec_type"] == "video")["codec_name"], "h264")
         self.assertEqual(next(s for s in streams if s["codec_type"] == "audio")["codec_name"], "aac")
         self.assertEqual(result["poster_metadata"]["streams"][0]["codec_name"], "mjpeg")
+
+    def test_black_and_silent_export_requires_explicit_exceptions(self):
+        self._generate_video(black=True, silent=True)
+        _, result = self.validate()
+        self.assertTrue(any("all black" in error for error in result["errors"]), result)
+        self.assertTrue(any("effectively silent" in error for error in result["errors"]), result)
+        self.brief_path.write_text(
+            BRIEF + "## Intentional black: artistic opening test\n## Intentional silence: silent export test\n",
+            encoding="utf-8",
+        )
+        _, result = self.validate()
+        self.assertEqual(result["errors"], [])
+
+    def test_yuv444p_export_fails_despite_audible_nonblack_media(self):
+        self._generate_video(pixel_format="yuv444p")
+        _, result = self.validate()
+        self.assertEqual(result["errors"], ["Expected yuv420p pixel format, got 'yuv444p'."])
 
     def test_reachable_modular_assets_and_unused_dependency_examples(self):
         composition = self.root / "composition"

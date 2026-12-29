@@ -1,6 +1,6 @@
 # Materials: native API and examples
 
-Adapted from [upstream source](https://github.com/cloudai-x/threejs-skills/blob/0e181866f095b5f06d005133876e926515390d95/skills/threejs-materials/SKILL.md); see [provenance](../../PROVENANCE.md) and [license](../../LICENSE). Target version in source: Three.js r186. Validate against the installed version. Examples may share setup with earlier sections.
+Adapted from [upstream source](https://github.com/cloudai-x/threejs-skills/blob/208aaaf983468db1eb9d110ad3cb53afbd0039eb/skills/threejs-materials/SKILL.md); see [provenance](../../PROVENANCE.md) and [license](../../LICENSE). Target version in source: Three.js r188. Validate against the installed version. Examples may share setup with earlier sections.
 
 ## Contents
 
@@ -23,7 +23,7 @@ Adapted from [upstream source](https://github.com/cloudai-x/threejs-skills/blob/
 
 # Three.js Materials
 
-Targets three.js r186. Examples use WebGLRenderer; the WebGPU and TSL section uses WebGPURenderer.
+Targets three.js r188. Examples use WebGLRenderer; the WebGPU and TSL section uses WebGPURenderer.
 
 ## Quick Start
 
@@ -135,17 +135,16 @@ const material = new THREE.MeshStandardMaterial({
   roughnessMap: ormMap,
   metalnessMap: ormMap,
   normalMap: null, // surface detail; scale with normalScale (a Vector2)
-  aoMap: ormMap, // ambient occlusion (red); intensity with aoMapIntensity
+  aoMap: ormMap, // ambient occlusion (red); aoMapIntensity fades it, from 0 to 1
   displacementMap: null, // vertex displacement; scale with displacementScale, offset with displacementBias
   emissive: 0x000000,
   emissiveIntensity: 1,
   emissiveMap: null, // sRGB
   envMap: null, // or rely on scene.environment (see below)
-  fog: true,
 });
 ```
 
-`lightMap` (with `lightMapIntensity`) bakes indirect light the same way aoMap bakes occlusion; an HDR or EXR lightMap is `LinearSRGBColorSpace`, which the loaders set.
+`lightMap` (with `lightMapIntensity`) bakes indirect light the same way aoMap bakes occlusion; an HDR or EXR lightMap is `LinearSRGBColorSpace`, which the loaders set. MeshStandardMaterial and MeshPhysicalMaterial account for light bouncing inside occluded areas, so an aoMap darkens bright and metallic surfaces less than its raw values suggest; if it looks weak, darken the map, because an `aoMapIntensity` above 1 produces artifacts.
 
 ### UV channels: aoMap and lightMap read the channel you pick
 
@@ -163,7 +162,7 @@ aoMap.channel = 1; // this material now samples uv1 instead of uv
 
 ## MeshPhysicalMaterial (Advanced PBR)
 
-Extends MeshStandardMaterial with layer and volume features. Texture variants exist for most of them: `clearcoatMap`, `clearcoatRoughnessMap`, `clearcoatNormalMap`, `transmissionMap`, `thicknessMap`, `iridescenceMap`, `iridescenceThicknessMap`, `sheenColorMap`, `sheenRoughnessMap`, `anisotropyMap`, `specularIntensityMap`, `specularColorMap`.
+Extends MeshStandardMaterial with layer and volume features. Texture variants exist for most of them: `clearcoatMap`, `clearcoatRoughnessMap`, `clearcoatNormalMap`, `transmissionMap`, `thicknessMap`, `iridescenceMap`, `iridescenceThicknessMap`, `diffuseRoughnessMap`, `sheenColorMap`, `sheenRoughnessMap`, `anisotropyMap`, `specularIntensityMap`, `specularColorMap`.
 
 ```javascript
 const material = new THREE.MeshPhysicalMaterial({
@@ -183,12 +182,16 @@ const material = new THREE.MeshPhysicalMaterial({
   // Iridescence (soap bubbles, oil slicks)
   iridescence: 1.0,
   iridescenceIOR: 1.3,
-  iridescenceThicknessRange: [100, 400], // nanometers
+  // Thickness limits are used with iridescenceThicknessMap. r186 uses the range array.
+  ...(Number(THREE.REVISION) >= 187
+    ? { iridescenceThicknessMinimum: 100, iridescenceThicknessMaximum: 400 }
+    : { iridescenceThicknessRange: [100, 400] }), // the film thickness when there is no map
   // Anisotropy (brushed metal); direction with anisotropyRotation
   anisotropy: 1.0,
   // Dispersion (prismatic glass); retroreflectivity (road signs, safety gear)
   dispersion: 0.0,
   retroreflectivity: 0.0,
+  diffuseRoughness: 0.0, // 0 = Lambert; above 0 = the flatter falloff of clay, concrete and other unpolished materials
   // Specular overrides: specularIntensity, specularColor (plus their maps)
 });
 ```
@@ -336,7 +339,6 @@ const material = new THREE.RawShaderMaterial({
 ```javascript
 const material = new THREE.MeshBasicMaterial({ color: 0xff0000 });
 
-material.visible = true;
 material.transparent = false; // true for opacity below 1; toggling it after the first render needs needsUpdate
 material.opacity = 1.0;
 material.alphaTest = 0; // discard fragments with alpha below the value
@@ -344,11 +346,10 @@ material.side = THREE.FrontSide; // FrontSide, BackSide, DoubleSide
 material.depthTest = true;
 material.depthWrite = true;
 material.blending = THREE.NormalBlending; // or AdditiveBlending, CustomBlending
-material.polygonOffset = false; // with the two values below, fixes z-fighting
-material.polygonOffsetFactor = 0;
-material.polygonOffsetUnits = 0;
+material.polygonOffset = false; // true, with the two values below, fixes z-fighting
+material.polygonOffsetFactor = 0; material.polygonOffsetUnits = 0;
 material.toneMapped = true; // false keeps exact colors (UI overlays)
-material.dithering = false; // true reduces banding in gradients
+material.dithering = false; // true reduces banding in gradients (WebGLRenderer; under WebGPURenderer set renderer.dithering = true)
 material.vertexColors = false;
 ```
 

@@ -66,123 +66,23 @@ The JSON file has `"type": "service_account"`, a `project_id`, a `private_key` a
 4. Set role: **Viewer** (minimum for read-only reporting)
 5. Note the numeric property ID from **Admin > Property Details** (e.g., `123456789`)
 
-## Step 7: Create Config File
+## Step 7: Connect or export with the active host
 
-```bash
-mkdir -p ~/.config/claude-seo
-```
+Use the host's established Google integration and keep credentials in its
+authorized secret store. Choose the exact Search Console property (domain
+`sc-domain:example.com` or URL prefix `https://www.example.com/`). Keep GA4
+property identifiers separate. Ask for a scoped export when an integration is
+unavailable.
 
-Save to `google-api.json` in the directory that `google_auth.py --check` prints
-(`~/.config/claude-seo/` by default, see Per-Project Profiles):
+Use read-only scopes for analytics and Search Console evidence. Ask before any
+mutating operation. Only an approved integration for eligible pages may use
+the Indexing API scope `https://www.googleapis.com/auth/indexing`.
 
-```json
-{
-  "service_account_path": "~/.config/claude-seo/service_account.json",
-  "api_key": "<GOOGLE_API_KEY>",
-  "default_property": "sc-domain:example.com",
-  "ga4_property_id": "properties/123456789",
-  "sites": {
-    "example.com": {"gsc_property": "sc-domain:example.com", "ga4_property_id": "properties/123456789"},
-    "client.example": {"gsc_property": "sc-domain:client.example", "ga4_property_id": "properties/987654321"}
-  }
-}
-```
+## Step 8: Verify setup
 
-For site audits, pass `--domain <audited-domain>` (a host or site URL, never a property) to
-`gsc_query.py` and `ga4_report.py`; `gsc_inspect.py` accepts the same flag (or derives the host from
-a single inspected URL). `sites` keys are hostnames and map to that site's properties. A key matches
-its host with or without `www.`, and an entry whose `gsc_property` is `sc-domain:D` also covers
-subdomains of D (`shop.example.com`, never `notexample.com`). If no entry matches, a legacy global
-property is usable only when its GSC domain matches the requested domain; otherwise the script fails
-closed rather than querying another site's data. Keep explicit `--property` / `--site-url` for
-intentional direct property queries outside a domain-specific audit.
-
-With neither flag, `gsc_query.py` and `ga4_report.py` use the global default
-and name it on stderr and in the JSON `property` field. Once a `sites` mapping
-exists they exit instead and ask for `--domain` or `--property`. An empty flag
-value (`--domain ""`) is always an error.
-
-### Property URL Formats
-
-| Format | Example | When to Use |
-|--------|---------|-------------|
-| Domain property | `sc-domain:example.com` | Covers all URLs on the domain (recommended) |
-| URL-prefix property | `https://example.com/` | Covers only that specific prefix |
-
-## Step 8: Verify Setup
-
-```bash
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_auth.py --check
-```
-
-Expected output at Tier 2 (full):
-```
-Credential Tier: 2 -- Full (API key + Service Account + GA4)
-
-  [OK] PageSpeed Insights v5
-  [OK] Chrome UX Report (CrUX) API
-  [OK] CrUX History API
-  [OK] Google Search Console API
-       Service account: configured
-  [OK] Google Indexing API v3
-  [OK] GA4 Data API v1beta
-```
-
-## Per-Project Profiles
-
-To give a project its own Google account and properties, set
-`CLAUDE_SEO_PROFILE_DIR` in its `.claude/settings.local.json`:
-
-```json
-{"env": {"CLAUDE_SEO_PROFILE_DIR": "~/.config/claude-seo/profiles/project-xyz"}}
-```
-
-The scripts then read and write `google-api.json`, `oauth-token.json`, `backlinks-api.json` and
-`matomo.json` only there, with no fallback to `~/.config/claude-seo/`, so copy the shared `api_key`
-or set `GOOGLE_API_KEY`. The path must be absolute or start with `~/`, and must not be `/` or the
-home directory. Keep it outside any git repository, because it holds API keys and the OAuth token.
-The scripts warn on stderr when it is inside a git work tree.
-
-The gcloud sign-in lives outside the profile. For a per-project gcloud account,
-also set `CLOUDSDK_CONFIG` in the same `env` block.
-
-## Environment Variable Alternatives
-
-Instead of (or in addition to) the config file:
-
-| Variable | Purpose |
-|----------|---------|
-| `GOOGLE_API_KEY` | API key for PSI/CrUX |
-| `GOOGLE_APPLICATION_CREDENTIALS` | Path to service account JSON |
-| `GA4_PROPERTY_ID` | GA4 property (e.g., `properties/123456789`) |
-| `GSC_PROPERTY` | Default GSC property (e.g., `sc-domain:example.com`) |
-
-## OAuth Scopes Used
-
-The OAuth sign-in is read-only by default. The Indexing API scope is granted
-only when you ask for it.
-
-| Scope | APIs | Requested by |
-|-------|------|--------------|
-| `https://www.googleapis.com/auth/webmasters.readonly` | GSC (read) | `--auth` (default) |
-| `https://www.googleapis.com/auth/analytics.readonly` | GA4 (read) | `--auth` (default) |
-| `https://www.googleapis.com/auth/indexing` | Indexing API | `--auth --indexing` only |
-
-The full `https://www.googleapis.com/auth/webmasters` (read/write) scope is
-not requested: no script calls a Search Console write method.
-
-```bash
-# Read-only sign-in (Search Console and GA4 reports)
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_auth.py --auth --creds /path/to/client_secret.json
-
-# Read-only plus the Indexing API (needed only by indexing_notify.py)
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_auth.py --auth --indexing --creds /path/to/client_secret.json
-```
-
-A token saved by an earlier version keeps the scopes it was granted and keeps
-working; sign in again without `--indexing` to narrow it. If `indexing_notify.py`
-reports that the Indexing scope is missing, run the second command. A service
-account asks only for the scope of the API being called.
+Check the active identity with a minimal read against the selected property.
+Record property, data type, date range, and any authorization or quota failure.
+Never print secrets, credentials, or complete token-bearing requests.
 
 ## Troubleshooting
 
@@ -192,6 +92,6 @@ account asks only for the scope of the API being called.
 | `403 Forbidden` on GA4 | Service account email not added to GA4 property as Viewer |
 | `404 Not Found` on GSC | Wrong property URL format. Use `sc-domain:` or include trailing slash for URL-prefix |
 | `404 Not Found` on CrUX | Site has insufficient Chrome traffic. Not a credentials issue. |
-| Indexing scope missing | The sign-in is read-only. Run `google_auth.py --auth --indexing --creds /path/to/client_secret.json` |
+| Indexing scope missing | The sign-in is read-only. Use an authorized eligible-page integration with explicit approval and the Indexing API scope |
 | `429 Rate Limit` | Wait and retry. See rate-limits-quotas.md for per-API limits |
 | `API not enabled` | Enable the specific API in GCP Console > APIs & Services > Library |

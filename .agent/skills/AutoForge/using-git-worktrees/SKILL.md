@@ -19,7 +19,7 @@ Do not assume a native command, slash command, or tool exists. Check the active 
 
 ## Preflight
 
-Inspect the repository root, current branch, worktree state, and all tracked, untracked, and ignored changes before switching directories or creating another workspace.
+Inspect the repository root, current branch, starting commit, worktree state, and all tracked, untracked, and ignored changes before switching directories or creating another workspace.
 
 For Git-based detection, distinguish a linked worktree from a submodule. A differing Git directory alone is not sufficient: check whether the current repository belongs to a superproject before classifying it as a worktree.
 
@@ -29,15 +29,15 @@ Before creating isolation, check for a user-declared preference. Ask for consent
 
 ## Native-first creation and Git fallback
 
-When using a native capability, let the harness manage its workspace placement, branch association, and lifecycle. Do not create a parallel manual worktree behind its back.
+When using a native capability, let the harness manage its workspace placement, branch association, and lifecycle. Do not create a parallel manual worktree behind its back. Pass the agreed base revision if the tool accepts one. Run setup and subsequent work in the returned workspace path. Verify it contains the agreed base commit. If the workspace is behind, fast-forward only with `git merge --ff-only` once the base and workspace ownership are confirmed. If it diverged or the fast-forward fails, preserve it and clarify the intended base before proceeding.
 
 For a Git fallback:
 
 - Use the project's declared worktree location when present; otherwise prefer an existing `.worktrees/` or `worktrees/` directory, then a project-appropriate external location.
-- Verify that the exact directory selected for use is ignored by Git. Do not test one candidate directory and then create the other.
+- Verify that the exact project-local directory selected for use is ignored by Git with its trailing slash, for example `git check-ignore -q -- .worktrees/`. For an external directory, this check does not apply.
 - If the selected project-local directory is not ignored, do not modify `.gitignore` or commit that change automatically. Ask for authorization or choose a safe external location.
 - Use a collision-safe worktree path and branch name. Confirm the intended base branch; do not assume it is `main`.
-- Create the worktree from the correct base and verify the resulting path, branch, and Git registration.
+- Create the worktree from the correct base and verify the resulting path, branch, and Git registration. When a plan spans repositories, use matching branch names for its worktrees where permitted and verify the base independently in each repository.
 
 If native or Git isolation fails, do not silently continue in a shared workspace when isolation is important. Explain the blocker and obtain authorization for a safe fallback.
 
@@ -58,8 +58,4 @@ Record which mechanism created the workspace and which branch/path it owns. A di
 - Preserve any workspace containing uncommitted or untracked work until the user decides how to handle it.
 - Keep branch integration and cleanup decisions under `finishing-a-development-branch`.
 
-## DevForge Orchestration (Mandatory)
-
-- When invoked directly, route through `AutoForge` once for shared lifecycle and authorization policy.
-- When invoked inside an active AutoForge workflow, continue without re-entering AutoForge.
-- Use `AgentForge` only after actual subagent dispatch has been selected.
+If called directly, route through `AutoForge` once. In an active workflow, do not re-enter AutoForge.

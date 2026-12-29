@@ -6,30 +6,17 @@
 #   highest-signal first, and prints a stable finding ID (BAAS-01, SECRET-01, ...)
 #   next to every hit so the skill can route straight to the catalog entry.
 #
-# GUARANTEES
-#   * Read-only. It never writes to, modifies, deletes or stages anything inside the
-#     target repository. Its only writes are to a private mktemp directory it removes
-#     on exit.
-#   * No network. No curl, no fetch, no `git fetch`, no package installs.
-#   * No execution of anything in the target repo.
-#   It is safe to run against a stranger's repository.
+# USAGE (Bash, Python 3, and standard Unix text tools required)
+#   bash audit-repo.sh [path]         # defaults to .
+#   bash audit-repo.sh --all [path]   # show up to 100000 locations per finding
+#   bash audit-repo.sh --brief [path] # show one line per finding
 #
-# USAGE
-#   audit-repo.sh [path]         # defaults to .
-#   audit-repo.sh --all [path]   # show every hit instead of the first 8 per finding
-#   audit-repo.sh --brief [path] # ONE LINE PER FINDING. Same checks, same finding
-#                                # IDs, same counts — nothing is skipped. The
-#                                # false-positive test on each finding collapses to
-#                                # "(fp: ...)", section prose and the long-form
-#                                # NOTVULN / gap explanations collapse to one line.
-#                                # Re-run the same command WITHOUT --brief to get
-#                                # every word back. Use this when output budget,
-#                                # not accuracy, is the constraint.
-#
-# EXIT CODE
-#   Always 0. This is an informational tool, not a gate.
+# Reads a stationary, local working tree. Scans a bounded, private copy of
+# eligible source files outside the target. Never runs Git or target code and
+# makes no network requests. Reports finding IDs and locations without source text.
+# Exit codes: 0 for a completed scan, 2 for invalid arguments or failed setup.
 
-VERSION="1.0"
+VERSION="1.1"
 MAXHITS=8
 BRIEF=0
 
@@ -42,26 +29,43 @@ for arg in "$@"; do
     --all)   MAXHITS=100000 ;;
     --brief) BRIEF=1 ;;
     -h|--help)
-      sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'
+      sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
       exit 0 ;;
-    -*) printf 'audit-repo.sh: unknown option %s (try --help)\n' "$arg" >&2; exit 0 ;;
+    -*) printf 'audit-repo.sh: unknown option %s (try --help)\n' "$arg" >&2; exit 2 ;;
     *)  ROOT="$arg" ;;
   esac
 done
 [ -n "$ROOT" ] || ROOT="."
 
-if [ ! -d "$ROOT" ]; then
-  printf 'audit-repo.sh: %s is not a directory. Nothing audited.\n' "$ROOT" >&2
-  exit 0
-fi
+fail() { printf 'audit-repo.sh: %s\n' "$1" >&2; exit 2; }
 
-cd "$ROOT" 2>/dev/null || { printf 'audit-repo.sh: cannot enter %s\n' "$ROOT" >&2; exit 0; }
-ABSROOT=$(pwd)
+# Drop relative tool search paths before changing directories.
+IFS=: read -r -a path_entries <<< "$PATH"
+tool_path=()
+for entry in "${path_entries[@]}"; do
+  case "$entry" in /*) tool_path+=("$entry") ;; esac
+done
+export PATH=$(IFS=:; printf '%s' "${tool_path[*]}")
+[ -n "$PATH" ] || fail "PATH must contain trusted absolute tool directories."
+unset CDPATH RIPGREP_CONFIG_PATH GREP_OPTIONS
+SCRIPTDIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P) || fail "Cannot locate the scanner."
+ABSROOT=$(cd -- "$ROOT" && pwd -P) || fail "Cannot enter the selected directory."
+TMPBASE=$(cd -- "${TMPDIR:-/tmp}" && pwd -P) || fail "Cannot enter the temporary directory."
+case "$TMPBASE/" in
+  "${ABSROOT%/}/"*) fail "Choose a temporary directory outside the audit target." ;;
+esac
 
-TMPD=$(mktemp -d 2>/dev/null || mktemp -d -t ngh)
-[ -n "$TMPD" ] || { printf 'audit-repo.sh: cannot create a temp dir\n' >&2; exit 0; }
-trap 'rm -rf "$TMPD"' EXIT INT TERM HUP
+TMPD=$(mktemp -d "$TMPBASE/devforge-audit.XXXXXXXX") || fail "Cannot create audit scratch."
+trap 'rm -rf -- "$TMPD"' EXIT
+trap 'exit 2' INT TERM HUP
+cd -- "$TMPD" || fail "Cannot enter audit scratch."
+PYTHON=$(command -v python || command -v python3) || fail "Python 3 is required."
+mkdir -- source || fail "Cannot create source scratch."
+SKIPPED=$("$PYTHON" -I -S -B "$SCRIPTDIR/snapshot-source.py" "$ABSROOT" "$TMPD/source") \
+  || fail "Cannot prepare the source snapshot."
+cd -- source || fail "Cannot enter the source snapshot."
 FILELIST="$TMPD/files"
+DISPLAY_ROOT=$(printf '%s' "$ABSROOT" | tr -d '[:cntrl:]')
 
 # ---------------------------------------------------------------------------
 # colour (only on a tty, and honour NO_COLOR)
@@ -77,7 +81,6 @@ N_CRIT=0; N_HIGH=0; N_MED=0; N_NOTE=0
 # ---------------------------------------------------------------------------
 # file inventory  (prefer rg for the listing/matching, fall back to find + grep)
 # ---------------------------------------------------------------------------
-PRUNE_DIRS=".git node_modules .next dist build out .venv venv __pycache__ .turbo .cache vendor coverage .svelte-kit .nuxt .output target Pods .terraform"
 
 build_filelist() {
   # NUL-separated, paths relative to the repo root, prefixed ./
@@ -98,16 +101,6 @@ build_filelist
 NFILES=$(tr -dc '\0' < "$FILELIST" 2>/dev/null | wc -c | tr -d ' ')
 [ -n "$NFILES" ] || NFILES=0
 
-# A repository is thousands of files; a home directory is hundreds of thousands.
-# Cap rather than run for twenty minutes, and say so out loud in both the banner
-# and the "did not check" list, because a silent cap is a silent gap.
-FILECAP=8000
-TRUNCATED=0
-if [ "$NFILES" -gt "$FILECAP" ]; then
-  tr '\0' '\n' < "$FILELIST" | head -n "$FILECAP" | tr '\n' '\0' > "$FILELIST.cap" 2>/dev/null \
-    && mv "$FILELIST.cap" "$FILELIST" 2>/dev/null && TRUNCATED=1
-fi
-
 # rg is preferred when present, but only if it accepts the exact flag set and the
 # exact regex dialect used below. A silently-rejected pattern would be a false
 # negative in a security tool, so rg has to pass a probe first.
@@ -116,9 +109,9 @@ MATCHER="grep"
 if command -v rg >/dev/null 2>&1; then
   printf 'const x = await prisma.$queryRaw("select 1"); postMessage(d, "*"); using ( true )\n' > "$TMPD/probe"
   PROBE_PAT='\$queryRaw\(|[\"'"'"']\*[\"'"'"']|using *\( *true *\)'
-  if rg --no-heading --with-filename --line-number --color never --no-messages \
+  if rg --no-config --no-heading --with-filename --line-number --color never --no-messages \
        -e "$PROBE_PAT" "$TMPD/probe" 2>/dev/null | grep -q 'queryRaw' \
-     && rg --files-with-matches --color never --no-messages -i -e 'PRISMA' "$TMPD/probe" >/dev/null 2>&1; then
+     && rg --no-config --files-with-matches --color never --no-messages -i -e 'PRISMA' "$TMPD/probe" >/dev/null 2>&1; then
     HAVE_RG=1
     MATCHER="rg"
   else
@@ -131,7 +124,7 @@ scan() {
   _pat=$1; shift
   [ -s "$FILELIST" ] || return 0
   if [ "$HAVE_RG" = 1 ]; then
-    xargs -0 rg --no-heading --with-filename --line-number --color never --no-messages \
+    xargs -0 rg --no-config --no-heading --with-filename --line-number --color never --no-messages \
       "$@" -e "$_pat" < "$FILELIST" 2>/dev/null
   else
     xargs -0 grep -I -H -n -E "$@" -e "$_pat" /dev/null < "$FILELIST" 2>/dev/null
@@ -143,7 +136,7 @@ scanl() {
   _pat=$1; shift
   [ -s "$FILELIST" ] || return 0
   if [ "$HAVE_RG" = 1 ]; then
-    xargs -0 rg --files-with-matches --color never --no-messages "$@" -e "$_pat" < "$FILELIST" 2>/dev/null
+    xargs -0 rg --no-config --files-with-matches --color never --no-messages "$@" -e "$_pat" < "$FILELIST" 2>/dev/null
   else
     xargs -0 grep -I -l -E "$@" -e "$_pat" /dev/null < "$FILELIST" 2>/dev/null
   fi
@@ -193,6 +186,25 @@ bump() {
   esac
 }
 
+hit_locations() {
+  local hit path tail line
+  while IFS= read -r hit; do
+    path=${hit%%:*}
+    path=./${path#./}
+    if [[ "$path" == *../* || "$path" == */.. ]] || [ ! -e "$path" ]; then
+      continue
+    fi
+    if [[ "$hit" == *:* ]]; then
+      tail=${hit#*:}
+      line=${tail%%[!0-9]*}
+      [ -n "$line" ] || continue
+      printf '%s:%s\n' "$path" "$line"
+    else
+      printf '%s\n' "$path"
+    fi
+  done
+}
+
 # finding <SEV> <ID> <title> <hits> [caveat]
 finding() {
   _sev=$1; _id=$2; _title=$3; _hits=$4; _cav=$5
@@ -202,9 +214,8 @@ finding() {
   if [ "$BRIEF" = 1 ]; then
     # one line: severity, stable ID, title, then file:line for each hit.
     # The matched source text is dropped; the LOCATIONS are not.
-    _locs=$(printf '%s\n' "$_hits" | grep -v '^[[:space:]]*$' | head -n "$MAXHITS" \
-            | sed 's/^\([^:]*:[0-9][0-9]*\):.*$/\1/' \
-            | tr '\n' ' ' | sed 's/  */ /g; s/ *$//' | cut -c1-240)
+    _locs=$(printf '%s\n' "$_hits" | head -n "$MAXHITS" | hit_locations | tr '\n' ' ' | cut -c1-240)
+    [ -n "$_locs" ] || _locs="$_n hit(s); details withheld"
     if [ "$_n" -gt "$MAXHITS" ]; then
       _locs="$_locs +$((_n - MAXHITS)) more (--all)"
     fi
@@ -217,7 +228,8 @@ finding() {
   fi
   printf '\n  %s[%s]%s %s%s%s  %s\n' \
     "$(sev_colour "$_sev")" "$_sev" "$C_RST" "$C_BLD" "$_id" "$C_RST" "$_title"
-  { printf '%s\n' "$_hits" | grep -v '^[[:space:]]*$' | head -n "$MAXHITS" | cut -c1-200 | sed 's/^/        /'; } 2>/dev/null
+  printf '        %s hit(s); matched text withheld\n' "$_n"
+  { printf '%s\n' "$_hits" | head -n "$MAXHITS" | hit_locations | sed 's/^/        /'; } 2>/dev/null
   if [ "$_n" -gt "$MAXHITS" ]; then
     printf '        %s... and %s more (run with --all)%s\n' "$C_DIM" "$((_n - MAXHITS))" "$C_RST"
   fi
@@ -264,23 +276,19 @@ b64url_decode() {
 # ---------------------------------------------------------------------------
 if [ "$BRIEF" = 1 ]; then
   printf '%snever-get-hacked :: audit-repo.sh v%s (--brief)%s\n' "$C_BLD" "$VERSION" "$C_RST"
-  printf 'target   : %s  |  %s files  |  matcher %s  |  READ-ONLY, no network\n' "$ABSROOT" "$NFILES" "$MATCHER"
-  if [ "$TRUNCATED" = 1 ]; then
-    printf '%sWARNING  : %s files found — only the first %s scanned. Point this at the project dir.%s\n' "$C_YEL" "$NFILES" "$FILECAP" "$C_RST"
-  fi
+  printf 'target   : %s  |  %s files  |  matcher %s  |  READ-ONLY, no network\n' "$DISPLAY_ROOT" "$NFILES" "$MATCHER"
 else
 printf '%s\n' "$C_BLD"
 printf 'never-get-hacked :: audit-repo.sh v%s\n' "$VERSION"
 printf '%s' "$C_RST"
-printf 'target   : %s\n' "$ABSROOT"
+printf 'target   : %s\n' "$DISPLAY_ROOT"
 printf 'files    : %s scanned (node_modules, build output, venv and .git pruned;\n' "$NFILES"
 printf '           files over 2MB skipped — minified bundles and data dumps are not source)\n'
 printf 'matcher  : %s\n' "$MATCHER"
 printf 'mode     : READ-ONLY. no writes to the target, no network, nothing executed.\n'
-if [ "$TRUNCATED" = 1 ]; then
-  printf '%sWARNING  : %s files found — that is not one app repo. Only the first %s were\n' "$C_YEL" "$NFILES" "$FILECAP"
-  printf '           scanned. Point this at the project directory instead.%s\n' "$C_RST"
 fi
+if [ "$SKIPPED" -gt 0 ]; then
+  printf 'coverage : %s entries skipped (links, unsafe names, size limits, or file access)\n' "$SKIPPED"
 fi
 
 # ===========================================================================
@@ -319,7 +327,7 @@ dep_present "openai"               && STACK="$STACK openai"
 dep_present "@anthropic-ai/sdk"    && STACK="$STACK anthropic"
 dep_present "socket.io"            && STACK="$STACK socket.io"
 if [ "$HAS_PY" = 1 ]; then
-  grep -rqiE '^[[:space:]]*(fastapi|django|flask)' requirements.txt pyproject.toml Pipfile 2>/dev/null && STACK="$STACK python"
+  grep -qiE '^[[:space:]]*(fastapi|django|flask)' requirements.txt pyproject.toml Pipfile 2>/dev/null && STACK="$STACK python"
   [ -f manage.py ] && STACK="$STACK django"
 fi
 [ -n "$STACK" ] || STACK=" (no package.json / requirements.txt found — static site or unknown)"
@@ -357,9 +365,7 @@ case "$LANE" in
   C) printf '  lane         : %sC%s — Python backend:%s\n' "$C_BLD" "$C_RST" "$SERVER_TIER" ;;
 esac
 
-IS_GIT=0
-if [ -d .git ] || git rev-parse --git-dir >/dev/null 2>&1; then IS_GIT=1; fi
-printf '  git          : %s\n' "$([ "$IS_GIT" = 1 ] && echo 'yes (history checks enabled)' || echo 'no repo — SECRET-05 history checks skipped')"
+printf '  git          : working tree only; Git index, ignore status and history not inspected\n'
 
 # ===========================================================================
 # TIER 0 — the fifteen-minute triage (repo-observable subset)
@@ -406,35 +412,16 @@ if [ -n "$ANON_JWT" ]; then
 This key is designed to be public (Supabase docs: safe on 'web page, mobile or
 desktop app, GitHub actions, CLIs, source code'). Do NOT report it as a leak and
 do NOT rotate it as remediation.
-THE CONTROL THAT MUST THEREFORE EXIST: RLS enabled on every table in an exposed
-schema, plus least-privilege grants. Verify with the live probe, not by guessing:
-  curl \"https://<ref>.supabase.co/rest/v1/<table>?select=*&limit=3\" -H \"apikey: <publishable_key>\"
-If rows come back the finding is BAAS-01 (missing RLS), never 'leaked key'." \
+Inspect RLS and grants in trusted source for each exposed schema." \
 "$(printf '%s' "$ANON_JWT")
-NOT A LEAK: Supabase designs this key to be public (safe in source, CLIs, apps).
-Do not report it and do not rotate it as remediation.
-REQUIRED CONTROL: RLS on every table in an exposed schema + least-privilege
-grants — verify by curl; if rows come back the finding is BAAS-01, not 'leaked
-key'. (curl one-liner + full wording: re-run without --brief)"
+Public key by design. Inspect RLS and least-privilege grants in trusted source."
 fi
 
-# --- T0.4 / SECRET-03 + SECRET-05 : .env in the repo and in git -----------
-ENVFILES=$(find . -maxdepth 3 \( -name node_modules -o -name .git \) -prune -o \
-  -type f -name '.env*' ! -name '.env.example' ! -name '.env.sample' ! -name '.env.template' -print 2>/dev/null | sort)
-if [ "$IS_GIT" = 1 ]; then
-  TRACKED_ENV=$(git ls-files 2>/dev/null | grep -E '(^|/)\.env' | grep -vE '\.(example|sample|template)$')
-  finding CRIT "SECRET-05" "A .env file is TRACKED IN GIT — it is in the history for good" "$TRACKED_ENV" \
-    "Only if the file holds nothing real. Deleting the commit is not remediation: forks share an object pool, so the blob stays reachable at /commit/<hash>. GitHub's own wording: removing the secret, pushing a new commit, or deleting the repo 'do not prevent the secret from being exploited.' Rotate at the provider first."
-  UNIGNORED=""
-  for f in $ENVFILES; do
-    if ! git check-ignore -q "$f" 2>/dev/null; then
-      git ls-files --error-unmatch "$f" >/dev/null 2>&1 || UNIGNORED="$UNIGNORED$f (present, not gitignored, not yet committed)
-"
-    fi
-  done
-  finding HIGH "SECRET-03" ".env present and NOT covered by .gitignore — one 'git add .' from exposure" "$UNIGNORED" \
-    "None worth arguing with. Add a .gitignore line before the next commit."
-fi
+# --- T0.4 / SECRET-03: local environment files
+ENVFILES=$(find . -maxdepth 3 -type f -name '.env*' \
+  ! -name '*.example' ! -name '*.sample' ! -name '*.template' -print 2>/dev/null | sort)
+finding MED "SECRET-03" "Local environment file present" "$ENVFILES" \
+  "Confirm expected ignore rules and tracking state in a trusted checkout. Review credential handling without displaying values."
 
 # --- deployed-artifact leakage of dotfiles (repo-side signal only) --------
 PUBENV=$(find . -maxdepth 4 \( -name node_modules -o -name .git \) -prune -o \
@@ -481,7 +468,7 @@ if [ -s "$SQLLIST" ]; then
   for t in $TABLES; do
     if ! grep -qiE "alter +table +(only +)?(\"?public\"?\.)?\"?${t}\"? +enable +row +level +security" "$ALLSQL" 2>/dev/null; then
       loc=$(tr '\n' '\0' < "$SQLLIST" | xargs -0 grep -liE "create +table +(if +not +exists +)?(\"?public\"?\.)?\"?${t}\"?" /dev/null 2>/dev/null | head -1)
-      NORLS="$NORLS${t}   (declared in ${loc:-a migration}, never 'enable row level security')
+      NORLS="$NORLS${loc:-migration location unavailable}
 "
     fi
   done
@@ -515,12 +502,13 @@ ROUTES=$(find app pages src/app src/pages supabase/functions netlify/functions a
   | grep -iE '(chat|complet|generate|llm|/ai/|agent|prompt|embed|summar|transcri|image|mail|email|send|sms|otp|invite|upload|admin|webhook)' \
   | grep -vE 'node_modules|\.test\.|\.spec\.' | sort -u)
 UNAUTH=""
-for r in $ROUTES; do
+while IFS= read -r r; do
+  [ -n "$r" ] || continue
   if ! grep -qiE 'auth|session|getUser|currentUser|clerk|requireUser|verifyJwt|verify_jwt|jwt|signature|constructEvent|rateLimit|ratelimit' "$r" 2>/dev/null; then
     UNAUTH="$UNAUTH$r
 "
   fi
-done
+done <<< "$ROUTES"
 finding CRIT "AI-01" "Cost-bearing or privileged route with no auth/verification token anywhere in the file" "$UNAUTH" \
   "A route guarded by middleware.ts, or one whose auth lives in an imported wrapper, will show up here. Open it. But note AUTHZ-03: a middleware-only guard is itself a finding — CVE-2025-29927 was exactly a middleware bypass, and every Next.js route must re-check inside the handler. The default AI-SDK scaffold ships POST /api/chat with no auth, no size cap and no quota; Sysdig documented the LLMjacking resale economy for exactly that (up to ~\$46k/day of victim spend)."
 
@@ -556,7 +544,7 @@ finding HIGH "SECRET-04" "Production source maps enabled in the build config" "$
   "A dev-only conditional (mode === 'development') on the same line is fine — read it. Otherwise sourcesContent holds your verbatim original files: Sentry Security's worked example recovered an unreferenced updateUserData() taking email/password/accessToken and chained it to account takeover. 'hidden' only strips the trailing comment — you must also delete the .map files from the deployed artifact."
 MAPS=$(find . -maxdepth 5 \( -name node_modules -o -name .git \) -prune -o -type f -name '*.js.map' -print 2>/dev/null | head -20)
 finding MED "SECRET-04" "Built .js.map files present on disk — check they are not in the deploy artifact" "$MAPS" \
-  "A local build directory that is gitignored and never uploaded is not a finding. Confirm with: curl -sI \"\$APP/_next/static/chunks/main.js.map\" — you want a 404."
+  "A local build directory that is gitignored and never uploaded is not a finding. Inspect an approved local deployment artifact to confirm."
 
 # --- 2.4 / SECRET-07 + AGENT-01 : secrets in agent context files ---------
 AGENTPATHS=""
@@ -572,16 +560,13 @@ if [ -n "$AGENTPATHS" ]; then
   finding HIGH "SECRET-07" "Credential material inside an AI agent config file" "$H" \
     "A documented placeholder is fine; a real value is not. .claude/settings.local.json stores previously-approved shell commands verbatim, so a token you once typed inline in a curl persists in a file no default ignore list covers. GitGuardian measured a 3.2% secret-leak rate on Claude Code-assisted commits vs a 1.5% baseline, and 24,008 unique secrets in MCP config files (2,117 valid, 8.8%)."
 
-  if [ "$IS_GIT" = 1 ]; then
-    NOTIG=""
-    for p in .claude/settings.local.json .mcp.json .cursor; do
-      [ -e "$p" ] || continue
-      git check-ignore -q "$p" 2>/dev/null || NOTIG="$NOTIG$p (not gitignored)
+  LOCAL_AGENT_CONFIG=""
+  for p in .claude/settings.local.json .mcp.json .cursor; do
+    [ -e "$p" ] && LOCAL_AGENT_CONFIG="$LOCAL_AGENT_CONFIG$p
 "
-    done
-    finding MED "AGENT-01" "Agent config not gitignored — treat these files as executable code, not documentation" "$NOTIG" \
-      ".mcp.json is meant to be committed when it is deliberately shared; the point is that whoever can write it can steer your agent. settings.local.json holding approved commands should not be shared."
-  fi
+  done
+  finding MED "AGENT-01" "Local agent configuration present" "$LOCAL_AGENT_CONFIG" \
+    "Confirm which files are deliberately shared in a trusted checkout. Keep credentials and private approvals out of shared configuration."
 fi
 
 # --- 2.5 / AGENT-02 : invisible-Unicode instructions ---------------------
@@ -621,17 +606,14 @@ finding MED "SECRET-06" "A CI step echoes a secret-named variable" "$H" \
 PUBKEYS=""
 PUBKEYS_BRIEF=""
 if [ -n "$SAFE_SEEN" ]; then
-  SAFE_LIST=$(printf '%s\n' "$SAFE_SEEN" | grep -oE '(NEXT_PUBLIC_|VITE_|REACT_APP_|EXPO_PUBLIC_|NUXT_PUBLIC_|GATSBY_|PUBLIC_)[A-Z0-9_]+' | sort -u | tr '\n' ' ')
-  PUBKEYS="${PUBKEYS}Public-prefixed env vars   -> $SAFE_LIST
-                              (excluded from the SECRET-01 hit list above on purpose)
-"
-  PUBKEYS_BRIEF="${PUBKEYS_BRIEF}Public-prefixed env vars -> $SAFE_LIST(excluded from SECRET-01 on purpose)
-"
+  PUBKEYS="$PUBKEYS
+Recognized public environment variable names are excluded from SECRET-01."
+  PUBKEYS_BRIEF="$PUBKEYS_BRIEF Recognized public environment names excluded."
 fi
 if [ -n "$(scan 'sb_publishable_[A-Za-z0-9_-]{10,}')" ]; then
-  PUBKEYS="${PUBKEYS}Supabase publishable key   -> control that must exist: RLS on every table in an exposed schema + least-privilege grants (verify by curl, see BAAS-01)
+  PUBKEYS="${PUBKEYS}Supabase publishable key   -> control that must exist: RLS on every table in an exposed schema + least-privilege grants (review local policy definitions)
 "
-  PUBKEYS_BRIEF="${PUBKEYS_BRIEF}Supabase publishable key -> CONTROL: RLS on every table in an exposed schema + least-privilege grants (verify by curl; BAAS-01).
+  PUBKEYS_BRIEF="${PUBKEYS_BRIEF}Supabase publishable key -> CONTROL: RLS on every table in an exposed schema + least-privilege grants (review local policy definitions).
 "
 fi
 if [ -n "$(scan 'pk_(test|live)_[A-Za-z0-9]{10,}')" ]; then
@@ -844,11 +826,12 @@ WEBHOOKFILES=$( { scan 'webhook' -l -i 2>/dev/null
                   | grep -vE '\.test\.|\.spec\.|\.d\.ts$' | sort -u)
 if [ -n "$WEBHOOKFILES" ]; then
   NOVERIFY=""
-  for f in $WEBHOOKFILES; do
+  while IFS= read -r f; do
+    [ -n "$f" ] || continue
     grep -qiE 'constructEvent|verifyHeader|Webhook\(|svix|verify.*signature|createHmac|timingSafeEqual' "$f" 2>/dev/null \
       || NOVERIFY="$NOVERIFY$f
 "
-  done
+  done <<< "$WEBHOOKFILES"
   finding CRIT "PAY-01" "A file named for webhooks with no signature verification in it" "$NOVERIFY" \
     "A client-side file that merely mentions the word, or a type definition, is noise — check it is really the receiving handler. Stripe states the risk verbatim: without verification 'an attacker could send fake webhook events... to trigger actions like fulfilling orders, granting account access'."
 fi
@@ -934,10 +917,11 @@ H=$(scan '^ *[\"'"'"']use server[\"'"'"']')
 if [ -n "$H" ]; then
   SAFILES=$(printf '%s\n' "$H" | cut -d: -f1 | sort -u)
   NOAUTH=""
-  for f in $SAFILES; do
+  while IFS= read -r f; do
+    [ -n "$f" ] || continue
     grep -qiE 'auth|session|getUser|currentUser|clerk|requireUser' "$f" 2>/dev/null || NOAUTH="$NOAUTH$f
 "
-  done
+  done <<< "$SAFILES"
   finding CRIT "AUTHZ-04" "'use server' file with no identity check — Server Actions are public POST endpoints" "$NOAUTH" \
     "A file whose actions are all genuinely public (a newsletter signup) is a real case, and it still needs rate limiting. Otherwise: every exported Server Action gets a stable public id in the bundle and is callable by anyone with curl. Not importing it into a component does not make it unreachable."
 fi
@@ -1006,7 +990,7 @@ if [ "$HAS_NODE" = 1 ]; then
   fi
 
   # --- SUPPLY-06 : install cooldown ------------------------------------
-  COOLDOWN=$(grep -rlE 'minimumReleaseAge|min-release-age|cooldown:|minimumReleaseAgeStrict' \
+  COOLDOWN=$(grep -lE 'minimumReleaseAge|min-release-age|cooldown:|minimumReleaseAgeStrict' \
     .npmrc package.json pnpm-workspace.yaml renovate.json .github/dependabot.yml .renovaterc* 2>/dev/null)
   if [ -z "$COOLDOWN" ]; then
     finding HIGH "SUPPLY-06" "No install cooldown configured — you will install a compromised version within minutes of its publication" \
@@ -1023,13 +1007,13 @@ if [ "$HAS_NODE" = 1 ]; then
       "A library published to npm may deliberately not commit one; an application always should. Without it, CI installs a different tree than your machine did."
   fi
   if [ -f package-lock.json ]; then
-    H=$(grep -oE '"resolved": *"[^"]*"' package-lock.json 2>/dev/null | grep -v 'registry.npmjs.org' | sort -u)
+    H=$(grep -nHoE '"resolved": *"[^"]*"' package-lock.json 2>/dev/null | grep -v 'registry.npmjs.org' | sort -u)
     finding MED "SUPPLY-07" "Lockfile resolves packages from a non-npmjs source" "$H" \
       "A deliberate private registry or a git dependency you chose is fine. An unexpected host is dependency confusion or a substituted tarball."
   fi
   H=$(scan '\"overrides\"' | grep -E '^\./package\.json:')
   if [ -n "$H" ]; then
-    ALIAS=$(grep -A20 '"overrides"' package.json 2>/dev/null | grep 'npm:')
+    ALIAS=$(grep -nH -A20 '"overrides"' package.json 2>/dev/null | grep 'npm:')
     finding MED "SUPPLY-07" "An 'overrides' block aliases a package name to a different package" "$ALIAS" \
       "Overrides are a legitimate way to force a patched transitive version. The finding is an 'npm:' alias silently redirecting a trusted name to something else."
   fi
@@ -1098,7 +1082,7 @@ finding HIGH "AGENT-05" "An unattended-permissions agent flag is committed to th
   "A documented one-off in a README is different from a CI job that runs it. The Nx s1ngularity payload invoked the victim's locally installed AI CLIs with exactly these flags (claude --dangerously-skip-permissions -p, gemini --yolo -p, q chat --trust-all-tools --no-interactive) to enumerate secrets."
 
 if [ "$HAS_PY" = 1 ]; then
-  H=$(grep -rlE 'exclude-newer|uploaded-prior-to|--require-hashes' pyproject.toml requirements*.txt uv.toml pip.conf 2>/dev/null)
+  H=$(grep -lE 'exclude-newer|uploaded-prior-to|--require-hashes' pyproject.toml requirements*.txt uv.toml pip.conf 2>/dev/null)
   if [ -z "$H" ]; then
     finding HIGH "PY-02" "No PyPI install cooldown or hash pinning — and there is no --ignore-scripts equivalent for pip" \
 "checked: pyproject.toml, requirements*.txt, uv.toml, pip.conf" \
@@ -1137,11 +1121,11 @@ section "WHAT THIS SCRIPT DID NOT CHECK" "a silent gap reads as a clean bill of 
 if [ "$BRIEF" = 1 ]; then
 cat <<'GAPSBRIEF'
   1. AUTHORIZATION — static analysis structurally cannot find broken access control (AUTHZ-10); OWASP Top 10:2025 A01: some form of it in 100% of apps tested, 1,839,701 occurrences. THE #1 FAILURE CLASS AND THIS SCRIPT IS BLIND TO IT. -> references/authz-verification.md
-  2. THE LIVE DEPLOYMENT — no network request was made: anon-key reads, /.env and /.git over HTTP, public previews, source maps, stale deployments, headers, unauthenticated LLM endpoints. -> scripts/probe-live.sh <url> --i-own-this
-  3. THE SHIPPED BUNDLE — build output pruned and >2MB files skipped; a secret absent from source can be inlined into the build. -> scripts/audit-bundle.sh
+  2. THE LIVE DEPLOYMENT — no network request was made: anon-key reads, /.env and /.git over HTTP, public previews, source maps, stale deployments, headers, unauthenticated LLM endpoints.; owner-supplied evidence required
+  3. THE SHIPPED BUNDLE — build output pruned and >2MB files skipped; a secret absent from source can be inlined into the build.; inspect a local artifact
   4. BUSINESS LOGIC — prices, quotas, refunds, trials, referrals, role transitions. No grep expresses "the user should not be able to do this."
   5. THE DATABASE ITSELF — RLS state, policy predicates, grants, views and bucket visibility live in Postgres; migrations only show intent. -> toolkit section 3.1 SQL + Supabase Dashboard > Advisors > Security lint
-  6. GIT HISTORY — working tree only. A secret removed in a later commit is still in history and reachable through forks (SECRET-05). -> gitleaks git -v .  |  trufflehog git file://. --results=verified
+  6. GIT HISTORY — working tree only. A secret removed in a later commit is still in history and reachable through forks (SECRET-05); inspect history separately in a trusted environment
   7. DEPENDENCY VULNERABILITIES — no CVE database consulted, nothing installed. "0 vulnerabilities" from npm audit is a filtered view (SUPPLY-05); Dependabot auto-dismisses dev-scoped alerts on public repos.
   8. ACCOUNTS AND BILLING — MFA, session/token inventory, spend caps with an automatic ACTION not an alert (ABUSE-04 / OPS-08), backup restore tests. Dashboard checks; no script can do them.
   (each item's full text: re-run this command without --brief)
@@ -1167,13 +1151,13 @@ cat <<'GAPS'
      (SECRET-04), whether old deployments still serve the vulnerable build
      (INFRA-07), security headers (INFRA-09), or whether an LLM endpoint
      answers a cookie-less POST (AI-01).
-     -> scripts/probe-live.sh <url> --i-own-this   (only against what you own)
+    ; owner-supplied evidence required   (only against what you own)
 
   3. THE SHIPPED BUNDLE.  Build output was pruned and files over 2MB were
      skipped, so nothing here read your actual deployed JavaScript. Source is
      not the artifact: a secret can be absent from the repo and present in the
      build output because the build inlined it.
-     -> scripts/audit-bundle.sh
+    ; inspect a local artifact
 
   4. BUSINESS LOGIC.  Whether prices, quotas, refunds, trials, referrals and
      role transitions can be driven to a state you did not intend. No grep
@@ -1184,10 +1168,8 @@ cat <<'GAPS'
      3.1 of the toolkit (and the Supabase Dashboard > Advisors > Security lint
      set) is the authority; migrations only show what was intended.
 
-  6. GIT HISTORY.  Only the working tree and the tracked-file list were read.
-     A secret removed in a later commit is still in the history and still
-     reachable through forks (SECRET-05). Run: gitleaks git -v . and
-     trufflehog git file://. --results=verified
+  6. GIT HISTORY AND INDEX. This scan checks the working tree only. Review
+     history and tracking status separately using a trusted checkout.
 
   7. DEPENDENCY VULNERABILITIES.  No CVE database was consulted and nothing
      was installed. Note that "0 vulnerabilities" from npm audit is a filtered

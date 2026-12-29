@@ -84,11 +84,13 @@ A dependency-free static checker ships with this skill. It reads source, not ren
 honest about its limits.
 
 ```bash
-.agent/skills/visual-redesign/scripts/check.mjs <paths...>          # files or directories
-.agent/skills/visual-redesign/scripts/check.mjs src/ --json         # machine-readable
-.agent/skills/visual-redesign/scripts/check.mjs src/ --only=color   # one category
-.agent/skills/visual-redesign/scripts/check.mjs src/ --strict       # advisory findings count as failures
+node .agent/skills/UIForge/visual-redesign/scripts/check.mjs <paths...>          # files or directories
+node .agent/skills/UIForge/visual-redesign/scripts/check.mjs src/ --json         # machine-readable
+node .agent/skills/UIForge/visual-redesign/scripts/check.mjs src/ --only=color   # one category
+node .agent/skills/UIForge/visual-redesign/scripts/check.mjs src/ --strict       # advisory findings count as failures
 ```
+
+Exit 2 means the scan could not cover an input path, including missing paths and paths with no supported source files. JSON output includes the input errors and the number of files actually scanned.
 
 Findings are `error`, `warn`, or `advisory`. Advisory never fails a run without `--strict`,
 because those rules have real false-positive rates. Suppress a checked-and-accepted finding with

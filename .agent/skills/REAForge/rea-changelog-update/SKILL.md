@@ -7,15 +7,13 @@ description: Prepare or rewrite REA release changelogs and GitHub release notes 
 
 # REA changelog update
 
-## DevForge Orchestration (Mandatory)
-- When this skill is invoked directly, invoke the `AutoForge` skill first to route the task through DevForge's central workflow, approval gates, and verification standards.
-- If invoked within an already active AutoForge workflow, do not re-enter AutoForge; continue within that workflow. This prevents recursive orchestration.
-- `AgentForge` is used only when AutoForge determines that subagents are actually needed. Do not invoke AgentForge for single-agent work.
+If called directly, route through `AutoForge` once. In an active workflow, do not re-enter AutoForge.
 
 Use this for release-note preparation and contributor attribution. Read
-[docs/development/releasing.md](https://github.com/morluto/rea/blob/9258370c14e8dd5ea11b4c9aa57843e65bd72dd9/docs/development/releasing.md) from the repository root for
-publication authority and the existing checkpoint checks. This skill prepares
+[the contributor-aware release guide](https://github.com/morluto/rea/blob/b945c9c83362fc49e12082378d09f77b2a386544/docs/development/releasing.md#contributor-aware-release-notes) for publication authority and checkpoint checks. This skill prepares
 notes; it does not authorize merging, tagging, or publishing.
+
+For REA 7.2.0, `npm run release:notes -- SUBCOMMAND` invokes the release-notes script. `inventory` requires an authorized, authenticated GitHub CLI. `record`, `check` and `render` can read a saved inventory and complete local Git history offline. Check the release branch’s package scripts when working on another version.
 
 ## Inventory before prose
 
@@ -25,15 +23,18 @@ branch's exact SHA as the editorial target. REA tags are `rea-agents-VERSION`.
 Use the proposed version, including its prerelease suffix; do not change the
 `always-bump-minor` strategy to imitate OpenClaw's calendar versions.
 
+Use a task-specific directory under the system temporary directory for scratch files. The Bash example obtains the host path through Node and reuses it for each output. Use a new scratch path when regenerating an existing output.
+
 ```bash
-node scripts/release-notes.mjs inventory \
+scratch=$(node --input-type=module -e 'import { mkdtempSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path"; console.log(mkdtempSync(join(tmpdir(), "rea-release-")))')
+npm run release:notes -- inventory \
   --repository morluto/rea --base rea-agents-PREVIOUS \
   --target FULL_BASE_BRANCH_SHA --version VERSION \
-  --manifest /tmp/rea-VERSION.contributions.json
-node scripts/release-notes.mjs record \
-  --manifest /tmp/rea-VERSION.contributions.json \
+  --manifest "$scratch/rea-VERSION.contributions.json"
+npm run release:notes -- record \
+  --manifest "$scratch/rea-VERSION.contributions.json" \
   --summary \
-  --output /tmp/rea-VERSION.record.md
+  --output "$scratch/rea-VERSION.record.md"
 ```
 
 Read the inventory, not just the existing bot draft. It includes side-branch
@@ -109,11 +110,11 @@ Local preparation and validation can proceed independently.
 3. Run the existing checkpoint validator and the new checker:
 
    ```bash
-   node scripts/release-notes.mjs check \
+   npm run release:notes -- check \
      --manifest docs/releases/VERSION.contributions.json
-   node scripts/release-notes.mjs render \
+   npm run release:notes -- render \
      --manifest docs/releases/VERSION.contributions.json \
-     --output /tmp/rea-VERSION.notes.md
+     --output "$scratch/rea-VERSION.notes.md"
    ```
 
    The checker supports inline PR bodies, including their surrounding metadata,

@@ -19,7 +19,7 @@ For the output, before ffmpeg runs: `output_extension_missing` and
 `output_extension_unknown` (an extension the installed FFmpeg has no muxer for, such as
 `out.xyz`; a command that names its format with `-f` is exempt).
 
-## Time grammar (every time-taking flag, 1.9)
+## Time grammar (time-taking flags except audio bed starts, 1.9)
 
 One parser, `time_arg()`, behind every `--start`, `--end`, `--at`, `--from`,
 `--duration`, `--segments`, cue file and project field: seconds (`12.5`),
@@ -28,8 +28,10 @@ as in SRT). A four-part `hh:mm:ss:ff` is SMPTE non-drop-frame timecode at the
 source's frame rate; append `@fps` (`00:01:02:15@29.97`) to name the rate
 yourself, which is the only way for a tool with no input file (`caption.py
 --text` without a video, and `--fps` there). A four-part value with no fps
-anywhere is `kind: input` naming the flag. Nothing else about times differs
-between tools.
+anywhere is `kind: input` naming the flag, as is a field that is not a plain
+number (`1:-30`, `0:1e1`) or minutes or seconds of 60 or more (`1:90`; the first
+field is not bounded, so `90:00` is 90 minutes; an `.srt` file's own times are
+read as FFmpeg reads them). Nothing else about times differs between tools. `audio.py --music-start` and `--effects-start` instead take numeric seconds only.
 
 ## Verdict thresholds (what passes)
 
@@ -1034,7 +1036,8 @@ join.py --list parts.txt [--on-missing fail|skip] [--on-silent warn|fail|skip] [
 The default is `--transition none` (after 4.17.0, #681): the clips play end to end and the join is their
 summed length (`expected_duration`). A crossfade is asked for by name, `--transition fade` (or
 `dissolve`, `fadeblack`, ...), with `--duration` its length (default 0.5 s); `--duration` with no
-transition is refused (`kind: input`) rather than ignored. Up to 4.17.0 the default was a 0.5 s
+`--transition` is refused (`kind: input`) rather than ignored, and with `--transition none`
+named it is ignored, a non-zero value named in the result's `notes`. Up to 4.17.0 the default was a 0.5 s
 `fade`, so a call with no `--transition` now writes a longer file: pass `--transition fade` for
 the old output.
 A still picture among the clips is refused (`kind: input`), with any `--transition` and `--copy`:
@@ -1110,7 +1113,7 @@ render.py --init project.json                # starter file
 render.py project.json [--fast] [--dry-run] [--stop-after STAGE] [--work DIR --keep]
 render.py project.json --cache DIR [--from STAGE]    # reuse identical stages from a previous run
 render.py plan.json [--audit-log FILE]       # execute a plan written by <tool> --plan plan.json
-render.py project.json --export-timeline edit.fcpxml|edit.edl|edit.otio   # the cut for an editor, nothing rendered
+render.py project.json --export-timeline edit.xml|edit.fcpxml|edit.edl|edit.otio   # the cut for an editor, nothing rendered
 render.py project.json --intermediate-preset medium   # the stages' own encoder preset instead of superfast
 render.py v2.json --compare-project v1.json   # check the render changed only what the project edit changed
 render.py project.json --staged               # every stage writes its own file (the default before #357)
@@ -1177,21 +1180,31 @@ overlays, audiogram; x265 on the HDR path) encode with this preset instead of `m
 preset sets the delivered quality, so the earlier `medium` passes cost time the file does not
 keep: a 30 s 1080p reels render took 41.7 s instead of 51.8 s on FFmpeg 8.0.1 (SSIM 0.997
 between the two deliveries); `superfast` (2.16) took it to 30 s from veryfast's 33 s on 8.0.1, the
-same time on 6.1, at the same quality. `medium` restores the stages' default; `--fast` still overrides
+same time on 6.1, at the same quality. Without an export, a project of two or more clips still re-encodes
+every clip in the join, so the clip cuts alone take this preset (the join keeps `medium`): two 4 s 1080p
+clips rendered in 25.0 s instead of 37.4 s at the same quality. `medium` restores the stages' default; `--fast` still overrides
 everything; a stage given its own `--preset` keeps it. The result names it as
 `intermediate_preset` (`null` when not applied, and on a one-encode render, which has no intermediate).
 `--export-timeline FILE` (2.1) writes the project's cut as an editor timeline instead of
-rendering it: `.fcpxml` (FCPXML 1.10: Final Cut Pro, DaVinci Resolve), `.edl` (CMX 3600:
-Premiere, Resolve, Avid) or `.otio` (OpenTimelineIO JSON: Resolve natively, others through
-OTIO's adapters). Clips keep their in/out and speed (an M2 line, a `timeMap`, a
-`LinearTimeWarp`); `transition` becomes a cross dissolve centred on each cut, trimmed so the
+rendering it: `.xml` (Final Cut Pro 7 XML / XMEML v5: Premiere Pro and Resolve natively),
+`.fcpxml` (FCPXML 1.10: Final Cut Pro, DaVinci Resolve), `.edl` (CMX 3600: Premiere, Resolve,
+Avid) or `.otio` (OpenTimelineIO JSON: Resolve natively, others through
+OTIO's adapters). Clips keep their in/out and speed (an M2 line, a `timeMap`, or a
+`LinearTimeWarp`). XMEML writes a `Time Remap`; a retimed clip's start sits on its speed-adjusted grid, and
+`timeline.notes` says when that moves it by more than half a source frame. It refuses speeds above 100x; `.fcpxml` and
+`.otio` keep the exact source range. `transition` becomes a cross dissolve centred on each cut. XMEML's clips
+abut at that cut and use their trimmed source handles under the transition, so its span and cut match FCPXML and OTIO; the clips are trimmed so the
 timeline is exactly as long as `join.py`'s crossfade would render it; `audio.music` is its own
 track; inline `chapters` are markers. Times take the render's own grammar (`"0:05"`,
 `hh:mm:ss:ff` at the source's fps; an `out` past a source's end ends at it, as the render
 cuts it, with a note; a chapter metadata.py would refuse is refused). Source positions count
-from each source's start timecode at its own frame rate (EDL source timecodes, drop-frame
-where the source's is; the FCPXML asset's `start`; OTIO's `available_range`), so a conform
-finds the frames (3.1.6). The sequence is the project's `frame` sized by
+from each source's start timecode (EDL source timecodes at the source rate, drop-frame where the source's is;
+the FCPXML asset's `start`; OTIO's `available_range`), so a conform
+finds the frames (3.1.6). XMEML can state only an integer timebase plus an NTSC flag, so `.xml`
+keeps the sequence rate strict: each `<file>` uses the source rate labelled as the nearest whole rate or, for the
+24/30/48/60/120 family only, the nearest NTSC rate, in either case strictly within 0.1%,
+while clipitem in/out are counted at the sequence rate; otherwise it refuses the source by name with `.fcpxml` and
+`.otio` instead. The sequence is the project's `frame` sized by
 fit.py's rule (`{aspect 16:9, width 1920}` is 1920x1080; an aspect alone takes the export
 preset's size when the preset has that aspect; an aspect fit.py refuses, such as `16/9`, is
 refused unless the project's own `fit.aspect` replaces it in the render), with the project's
@@ -1200,8 +1213,19 @@ the render's fit stage takes them, for one clip or several (#526). A multi-clip
 project with an effective `fit: crop` crops each source into the delivery canvas
 at the join, so a clip of another aspect fills the frame without padding (#552).
 A clip of another aspect gets its spatial conform in FCPXML (`adjust-conform`: `fill` for `frame.fit: crop`,
-`fit` for pad); EDL and OTIO cannot state one. Everything else in the project -- captions,
-graphics, overlays, the silence cut, fit, a reframe the format cannot state (and `blur`'s
+`fit` for pad); XMEML has no conform field that Premiere and Resolve both honour, so XMEML,
+EDL and OTIO leave it to the editor and name it in `not_exported`. XMEML writes a retimed clip's
+in/out/duration in the speed-adjusted sequence timebase, so `out - in` equals `end - start`; the
+video and linked A1 clipitems carry the matching constant Time Remap effect (`mediatype` video
+and audio respectively). A1 gets the matching Cross Fade (+3dB) under a
+video dissolve when both clips have sound; in XMEML, when only one has, the sound is cut, not faded, and
+`timeline.notes` says so. XMEML also places `image`, `logo` and `video` entries from `overlays[]` on
+their own video tracks above V1 with their `start`/`end` in sequence frames, `Basic Motion` (`scale`
+and `center` from `position`/`margin`/`platform`/`brand.safe_margin`), and `Opacity`; `text` overlays
+and unexported overlay options (`chromakey`, `fade`, or geometry when a layer's dimensions are unknown)
+stay in `timeline.not_exported`, while FCPXML, EDL and OTIO keep listing overlays in `not_exported`
+unchanged. The music bed stays on its own track. Everything else in the project -- captions,
+graphics, unexported overlays, the silence cut, fit, a reframe the format cannot state (and `blur`'s
 background), audio processing, loudness, export -- is listed in the result's
 `timeline.not_exported` and on stderr, never dropped silently. Media paths are absolute file URLs to the sources, nothing is
 copied or encoded, and the existing-output rule applies (`--overwrite` to replace). The
@@ -2519,9 +2543,9 @@ completing with the old tags.
 ### audio.py — clean-up, music, ducking, layout
 ```
 audio.py INPUT [--voice [light|medium|strong]] [--denoise [--denoise-strength 25]] [--gain dB]
-         [--music FILE [--music-volume -14] [--duck [--duck-amount 12] [--duck-threshold -26.02]
+         [--music FILE [--music-start S] [--music-volume -14] [--duck [--duck-amount 12] [--duck-threshold -26.02]
           [--duck-attack 20] [--duck-release 400]] [--music-loop]]
-         [--effects FILE [--effects-volume -14]] [--stereo-widen 0..1]
+         [--effects FILE [--effects-start S] [--effects-volume -14]] [--stereo-widen 0..1]
          [--pan P] [--music-pan P] [--effects-pan P] [--pan-law -3|-4.5|-6|0]
          [--fade-in S] [--fade-out S] [--stereo | --mono | --downmix] [--replace FILE]
          [--tempo FACTOR] [--length-samples N] [--channel N] [--sample-rate HZ] [-o OUT]
@@ -2555,7 +2579,8 @@ highpass, and `medium`/`strong` run their own denoise stage at that strength
 (25 by default, the chain they have without `--denoise`). A parameter of a switch
 that is off is refused, as the `--duck-*` flags are: `--denoise-strength` without
 `--denoise`, `--music-volume`, `--music-fade-out` or `--music-loop` without `--music`,
-`--effects-volume` without `--effects` (a value equal to the default is not seen as given).
+`--effects-volume`, `--music-start` or `--effects-start` without its bed (a value equal to the
+default is not seen as given).
 `--duck` lowers the music by `--duck-amount` dB (0..60, default 12) while the speech is above
 `--duck-threshold`, and leaves it at its level in the pauses: a sidechain gate keyed by the
 speech passes the bed under speech, and that part, scaled by `-(1 - 10^(-amount/20))`, is added
@@ -2566,6 +2591,20 @@ ratio was `amount/3` (at least 2), so the depth followed the speech's level, not
 `--duck-attack MS` (20) and `--duck-release MS` (400) move each one; a lower
 threshold ducks on quieter speech, a shorter release brings the bed back faster.
 `--json`'s `audio` block reports the settings the run actually used.
+`--music-start SECONDS` and `--effects-start SECONDS` (finite, 0..100000; default 0) place a bed on
+the output timeline. A bed is mixed sample by sample with the main sound, so bed sound mixed after a gap in the main
+sound's timestamps plays later on the file timeline by the gap, with or without a start. For a non-zero start and known mix rate, the bed is resampled to that rate before
+a sample-unit `adelay` of `round((start - lead) * rate)` samples, where `lead` is a late main sound's
+start offset beside a copied picture (0 otherwise), however small. A zero start leaves the bed where it is without the option and adds neither filter;
+a dry run with an unknown rate plans an integer-millisecond `adelay`. The delayed bed's timestamps are then set from its sample count
+(`asetpts=N/SR/TB`), because on FFmpeg 7.1 and 8.0 `adelay` padding can have unset timestamps that the bed's trim drops. The delayed music is what loops, fades and is ducked;
+effects remain outside ducking. A non-zero start before a copied picture's late main sound is
+refused with the sound's start time. A start whose rounded sample is at or after the earliest
+known of the processed main sound's end, the output end and the input length the bed is cut to is
+also refused: `--length-samples` can shorten that bound but does not extend it. An end that is not
+known is left out; with none known (a pending input under `--dry-run`) there is no such check. Beside
+a copied picture, a non-zero start is refused when an MPEG-TS/PS `--replace` has its own picture and
+a positive sound offset; extract its sound to WAV or FLAC first. A non-zero start option without its bed, and either start beside `--track`, is refused.
 `--effects FILE` mixes a third track (sound effects, atmos) at
 `--effects-volume` and is never ducked — effects are cut to the picture.
 Every `--music` / `--effects` / `--replace` file is checked before ffmpeg runs (under
@@ -2636,10 +2675,11 @@ expression of the sample's own time (a balanced `if(lt(t,T),..,..)` tree, so a s
 one argument goes to ffmpeg in a file as every long graph does), not `volume=eval=frame`, which steps once per frame
 (1024 samples). `--gain` is added to it (it runs first), `--fade-in`/`--fade-out` come after it, `--duck` is independent
 (an envelope on `--gain-envelope-target music` is applied to the bed before it is ducked and mixed; `effects` likewise;
-`main` is the default). Refused before ffmpeg runs, kind `input`: `gain_envelope_invalid` (an unreadable or malformed file,
-no points or over 10000, a `--gain-point` that is not `T=DB`, an unknown interpolation), `gain_envelope_order`,
-`gain_envelope_range`, `gain_envelope_past_end` (a point later than the media, 10 ms of slack), `gain_envelope_conflict`
-(`--gain-envelope` with `--gain-point` or `--gain-interpolation`, `--tempo`, or a target bed that was not given) and, beside
+`main` is the default). A bed target without a start keeps #808's output-length bound; with a start, `t` is the bed's own time from where its
+sound begins and points are bounded by how far the bed is heard (one pass unless music loops, and never past the output's end). Refused before ffmpeg runs, kind `input`: `gain_envelope_invalid`
+(an unreadable or malformed file, no points or over 10000, a `--gain-point` that is not `T=DB`, an unknown interpolation),
+`gain_envelope_order`, `gain_envelope_range`, `gain_envelope_past_end` (a point later than the target media, 10 ms of slack),
+`gain_envelope_conflict` (`--gain-envelope` with `--gain-point` or `--gain-interpolation`, `--tempo`, or a target bed that was not given) and, beside
 `--track`, `track_rebuilds_sound`. The result's `gain_envelope` is `{points, interpolation, target, first_t, last_t, measured}`;
 where the envelope is all that changes the main track's level (no `--voice`, `--denoise`, dynamics, bed, fade, channel
 change or `--replace`) a real run adds a `gain_envelope` step that measures the source's and the written file's RMS in up to
@@ -2705,8 +2745,10 @@ input's picture (stream-copied; an audio input writes no picture). Each track is
 (no filter runs): its own channel layout, sample rate and length (nothing is padded or trimmed), as
 PCM 24-bit in `.mov` and `.mkv` and AAC (`--bitrate`, default 192k) in `.mp4`. `--track-name NAME`
 (alias `--track-title`, as caption.py's) and `--track-lang CODE` (alias `--track-language`) are repeated in the same
-order, the input's own sound first; an empty value leaves that track as its source has it. A
-language is an ISO 639-2 code of three lowercase letters. `.mov` keeps only the languages QuickTime
+order, the input's own sound first; an empty value leaves that track as its source has it. Either
+label may also be given with no `--track` at all (#807): it then names the input's own sound alone,
+written by the same path, and the refusals beside the labels alone name the label flags, not `--track`.
+A language is an ISO 639-2 code of three lowercase letters. `.mov` keeps only the languages QuickTime
 has a code for (`eng`, `jpn`, `fra`, `ger`, `chi` ...; `deu` and `zho` read back as none), `.mp4` and `.mkv` keep
 any; a name is the title tag in `.mkv` and the handler name in `.mov` and `.mp4`. The result's `tracks`
 lists each stream of the written file: `index`, `file` (its source), `title`, `language`,
@@ -2894,4 +2936,3 @@ x264/x265 preset, keeps the source's own dynamic range (HDR stays HDR;
 run `color.py --to-sdr` first if SDR is wanted) and keeps a subtitle/data
 track when the container can hold it (`dropped_non_av_streams`). Only executes the spec
 given — does not decide which asset to proxy or what for.
-

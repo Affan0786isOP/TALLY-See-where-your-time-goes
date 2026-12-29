@@ -1,6 +1,7 @@
 ---
 name: brandkit-gen
-description: Generate premium brand kits, logo concepts, visual identity systems, brand boards, and brand-guidelines presentations. Use when the user requests identity-studio-quality brand imagery or identity-system visuals. Follow the eight-phase workflow: acquire visual references; set brand strategy and identity architecture; compose panels; engineer prompts; review visual output; repair individual panels; and check logo originality. Extract broad texture, layout, and visual direction from references without cloning existing names, logos, symbols, or palettes. Choose from 14 visual modes and six board layouts, including large multi-panel systems. Enforce logo geometry, favicon legibility, mockup quality, and the 25-point pre-flight checklist. Image generation only; does not write code.
+description: >-
+  Generate premium brand kits, logo concepts, visual identity systems, brand boards, and brand-guidelines presentations. Use when the user requests identity-studio-quality brand imagery or identity-system visuals. Follow the eight-phase workflow: acquire visual references; set brand strategy and identity architecture; compose panels; engineer prompts; review visual output; repair individual panels; and check logo originality. Extract broad texture, layout, and visual direction from references without cloning existing names, logos, symbols, or palettes. Choose from 14 visual modes and six board layouts, including large multi-panel systems. Enforce logo geometry, favicon legibility, mockup quality, and the 25-point pre-flight checklist. Image generation only; does not write code.
 ---
 
 # Brand-Kit Image Generation
@@ -8,6 +9,8 @@ description: Generate premium brand kits, logo concepts, visual identity systems
 Studio-grade identity system and visual brand board generation pipeline.
 
 ## When to Use & Phase Routing
+
+For a new brief, read [Foundations and strategy](references/foundations-and-strategy.md) before choosing a visual direction. Preserve consent and privacy limits throughout.
 
 Identify the current design phase and load specialized references on demand:
 
@@ -37,7 +40,4 @@ Identify the current design phase and load specialized references on demand:
 
 CreativeForge may help generate open identity concepts rooted in the actual brand, without overriding approved marks, constraints, reference rights, originality checks or favicon legibility. This specialist retains its image-generation and QA workflow.
 
-## DevForge Orchestration (Mandatory)
-- When this skill is invoked directly, invoke the `AutoForge` skill first to route the task through DevForge's central workflow, approval gates, and verification standards.
-- If invoked within an already active AutoForge workflow, do not re-enter AutoForge; continue within that workflow. This prevents recursive orchestration.
-- `AgentForge` is used only when AutoForge determines that subagents are actually needed. Do not invoke AgentForge for single-agent work.
+**Direct invocation** — route through `AutoForge` once for approval and verification. In an active workflow, do not re-enter AutoForge. Use `AgentForge` only for authorized, supported delegation.

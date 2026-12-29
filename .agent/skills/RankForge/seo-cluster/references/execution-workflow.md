@@ -117,8 +117,10 @@ Execution can be interrupted and resumed. The resume algorithm:
 
 - If the pillar is missing but spokes exist, write the pillar first and then
   inject backward links into existing spokes
-- If a spoke file exists but is incomplete (under 50% of target word count),
-  treat it as unwritten and recreate
+- If a post file exists but lacks evidence of completion (truncated, unfinished
+  sections or placeholders, or fails the content-adequacy gate under Quality
+  Gates), treat it as incomplete and finish or recreate it. Word count alone
+  never decides this
 - If `cluster-plan.json` has been modified since last execution, re-validate
   the plan before resuming
 
@@ -139,7 +141,7 @@ After execution completes (or on demand), generate `cluster-scorecard.md`:
 | Cannibalization | Count of posts sharing a primary keyword | 0 |
 | Image Count | Posts with at least one image / total posts | >= 90% |
 | Content Gaps | Planned posts not yet written | 0 |
-| Avg Word Count | Mean word count across all written posts | Within 10% of targets |
+| Avg Word Count | Mean word count across all written posts | Descriptive only (no PASS/WARN/FAIL) |
 
 ### Scorecard Output Format
 
@@ -174,7 +176,7 @@ Before marking execution as complete, verify:
 3. No post has fewer than 3 incoming internal links
 4. No two posts share the same primary keyword
 5. No orphan pages exist
-6. All posts meet minimum word count (80% of target)
+6. All posts show evidence that the content is adequate for the page's purpose (covers target intent, facts, and tasks; word counts are planning heuristics only, not pass/fail gates)
 
 If any gate fails, flag it in the scorecard and provide specific remediation
 instructions. Do NOT silently pass a failing cluster.

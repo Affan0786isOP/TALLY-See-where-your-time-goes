@@ -25,7 +25,7 @@ Do not repeat the same transition merely because it is convenient. Reuse a motio
 
 ## HyperFrames implementation
 
-Load existing HyperFrames modules as needed: core composition contract; animation/keyframes for deterministic, seek-safe motion; creative for visual implementation; audio when mixing; CLI for lint/check/render; registry before hand-building reusable blocks. Keep HyperFrames as the only composition and final-render system.
+Load existing HyperFrames modules as needed: the [HyperFrames contract](hyperframes/hyperframes/SKILL.md) and its linked format; optional core recipes; animation/keyframes for deterministic, seek-safe motion; creative for visual implementation; audio when mixing; CLI for lint/check/render; registry before hand-building reusable blocks. Keep HyperFrames as the only composition and final-render system.
 
 Implementation principles:
 - Make the composition express the treatment's premise; do not let a default scaffold dictate the idea.
@@ -49,7 +49,7 @@ Apply [production-craft-standard.md](production-craft-standard.md) during implem
 - **Audio:** treat opt-outs as hard boundaries. Balance enabled music/effects/voice, sync effects to visual events and review the final mix.
 - **Reliability:** preserve originals, use verified local assets and avoid runtime network dependencies. HyperFrames remains the sole composition and final renderer.
 
-Gate: `npx hyperframes check --snapshots` passes with zero errors. Inspect overview PNGs and relevant finding crops; command success alone is not visual approval. Fix findings and rerun.
+Gate: `npx hyperframes@0.10.63 check --snapshots` passes with zero errors. Inspect overview PNGs and relevant finding crops; command success alone is not visual approval. Fix findings and rerun.
 
 ## Audio asset preparation
 
@@ -60,7 +60,7 @@ mkdir -p <output-dir>/composition/assets/music
 cp <skill-dir>/assets/music/<track>.mp3 <output-dir>/composition/assets/music/
 ```
 
-`<skill-dir>` is this skill's own directory (see "Skill directory" in `SKILL.md`).
+`<skill-dir>` is this skill's own directory (the directory containing DemoForge's top-level `SKILL.md`).
 
 Hyperframes copies any SFX it selects into the same `assets/` tree after choosing exact files.
 
@@ -95,20 +95,29 @@ video. The normal video export must remain entirely voice-agnostic.
 When voice is enabled, use only user-supplied narration or a supplied voiceover file. Do not write narration. Generate audio from the exact approved text through Kokoro:
 
 ```bash
-npx hyperframes tts "<narration text or path to script>" \
+npx hyperframes@0.10.63 tts "<narration text or path to script>" \
   --voice af_heart \
   --output <output-dir>/composition/assets/voiceover.wav
 ```
 
-If the user wants a different Kokoro voice, run `npx hyperframes tts --list`
+If the user wants a different Kokoro voice, run `npx hyperframes@0.10.63 tts --list`
 to see the available options. The command above is the voice implementation
 for this PR and should be used directly.
 
 Wire it into the composition on its own track. Music ducks to 0.12–0.15 for the duration of the voiceover, then returns to its normal level:
 
 ```html
-<audio id="vo" data-start="0" data-track-index="3" data-volume="1" src="assets/voiceover.wav"></audio>
+<audio id="vo" data-start="2" data-track-index="3" data-volume="1" src="assets/voiceover.wav"></audio>
 ```
+
+Duck the music with a volume lane. The lane multiplies `data-volume`, so set the music element to `data-volume="1"` and put the actual levels in the lane. Keeping `0.35` there makes the music far too quiet, and no check reports it. For a voice from 2 s to 8 s:
+
+```html
+<audio id="bg-music" data-start="0" data-duration="12" data-track-index="10" data-volume="1" src="assets/music/<track>.mp3"
+  data-automation='{"version":1,"lanes":[{"target":"volume","points":[{"t":0,"v":0.35},{"t":1.8,"v":0.35},{"t":2,"v":0.13},{"t":8,"v":0.13},{"t":8.3,"v":0.35}]}]}'></audio>
+```
+
+`t` counts from the start of the music clip.
 
 Scene durations must flex to match the generated audio — check the WAV duration after generation and adjust `data-duration` values accordingly. Do not hardcode scene lengths when voiceover is present; let the voice set the pace.
 
@@ -126,7 +135,7 @@ If extraction is unavailable (no helper, or ffmpeg missing), note it in the brie
 
 ## Beat sync (when a cue source is available)
 
-Get a cue source first (see `audio.md` → "Beat and cue sources"): a bundled preset, `analyze_music_cues.py` on any track (needs Python; run via `uv`), or `npx hyperframes beats` (no Python; needs Hyperframes ≥ 0.6.99). The rich sources (preset / `analyze_music_cues.py`) give two arrays; `hyperframes beats` gives one.
+Get a cue source first (see `audio.md` → "Beat and cue sources"): a bundled preset, `analyze_music_cues.py` on any track (needs Python; run via `uv`), or `npx hyperframes@0.10.63 beats` (no Python; needs Hyperframes ≥ 0.6.99). The rich sources (preset / `analyze_music_cues.py`) give two arrays; `hyperframes beats` gives one.
 
 - **`strongCues`** — high-intensity beats (drops, swells, accents). Use for **major moments**: scene transitions, hero reveals, match payoff, logo landing. Lock 1–3 per video. With `hyperframes beats` (no `strongCues`), take the highest-`strength` beats instead.
 - **`beats`** — the full beat grid. Use to **snap small sequential events** into the music's pulse: cards arriving one by one, stats popping in, sequenced SFX hits.
@@ -168,7 +177,7 @@ Translate the plan into HyperFrames-native composition:
 - Keep all motion deterministic and arbitrary-frame seekable under the `hyperframes-core` contract. No wall-clock animation, timers, unseeded randomness, or render-time network dependencies.
 - Prefer existing HyperFrames primitives and runtimes. Do not import BangMotion's standalone player, preview/export scripts, custom render loop, or a second rendering engine.
 
-Visual QA supplement: after the normal HyperFrames check and snapshot review, use [story-and-visual-qa.md](visual-direction/story-and-visual-qa.md) to assess composition, motion purpose, rhythm, continuity, and anti-slideshow quality. This supplements—not replaces—`npx hyperframes check --snapshots` and exported-MP4 review.
+Visual QA supplement: after the normal HyperFrames check and snapshot review, use [story-and-visual-qa.md](visual-direction/story-and-visual-qa.md) to assess composition, motion purpose, rhythm, continuity, and anti-slideshow quality. This supplements—not replaces—`npx hyperframes@0.10.63 check --snapshots` and exported-MP4 review.
 
 ## Call Hyperframes
 

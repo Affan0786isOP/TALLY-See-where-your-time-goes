@@ -42,7 +42,7 @@ Look for:
 - Paint-sensitive effects covering large regions.
 - React state updates or inherited custom-property writes on every frame.
 - Work that overlaps navigation, hydration, or other long main-thread tasks.
-- Unsupported claims that an animation is “GPU accelerated” without evidence.
+- Unsupported acceleration claims. Motion 14.2+ can accelerate eligible independent transforms. Verify the installed version and trace the actual interaction under load.
 
 ## 6. Accessibility
 

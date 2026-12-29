@@ -1,3 +1,4 @@
+// Modified by DevForge from heygen-com/hyperframes.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -74,26 +75,19 @@ test("hyperframesPackageSpec: env override wins", async () => {
   }
 });
 
-// (b) resolvable version (in-repo) pins the bundled hyperframes/@hyperframes/cli version.
-test("hyperframesPackageSpec: resolvable in-repo version pins it", async () => {
-  const prev = process.env[ENV];
-  delete process.env[ENV];
-  try {
-    const { hyperframesPackageSpec } = await import("./package-loader.mjs");
-    const spec = hyperframesPackageSpec("@hyperframes/producer");
-    assert.match(spec, /^@hyperframes\/producer@\d+\.\d+\.\d+/);
-  } finally {
-    if (prev !== undefined) process.env[ENV] = prev;
-  }
+test("hyperframesPackageSpec: uses a bundled HyperFrames manifest", () => {
+  probePackageSpec("0.7.55", { name: "hyperframes", version: "0.7.55" });
 });
 
-// (c) unresolvable + no override -> @latest fallback, no throw (global-install case).
-// Copy the loader into an isolated temp dir whose ancestor chain has no hyperframes
-// package.json, and run node from there so cwd cannot resolve one either.
-test("hyperframesPackageSpec: unresolvable falls back to @latest without throwing", () => {
+test("hyperframesPackageSpec: standalone install uses the pinned DemoForge runtime", () => {
+  probePackageSpec("0.10.63");
+});
+
+function probePackageSpec(version, manifest) {
   const dir = mkdtempSync(join(tmpdir(), "hf-pkgloader-"));
   try {
     copyFileSync(join(HERE, "package-loader.mjs"), join(dir, "package-loader.mjs"));
+    if (manifest) writeFileSync(join(dir, "package.json"), JSON.stringify(manifest));
     const probe = join(dir, "probe.mjs");
     writeFileSync(
       probe,
@@ -103,12 +97,13 @@ test("hyperframesPackageSpec: unresolvable falls back to @latest without throwin
         "",
       ].join("\n"),
     );
-    const res = spawnSync(process.execPath, [probe], { cwd: dir, encoding: "utf8" });
+    const env = { ...process.env };
+    delete env[ENV];
+    const res = spawnSync(process.execPath, [probe], { cwd: dir, env, encoding: "utf8" });
     assert.equal(res.status, 0, res.stderr);
-    assert.equal(res.stdout.trim(), "@hyperframes/producer@latest");
-    assert.match(res.stderr, /using @latest/);
-    assert.match(res.stderr, new RegExp(ENV));
+    assert.equal(res.stdout.trim(), `@hyperframes/producer@${version}`);
+    assert.equal(res.stderr.trim(), "");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-});
+}

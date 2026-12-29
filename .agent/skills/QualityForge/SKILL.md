@@ -11,8 +11,8 @@ Use this entrypoint to identify the smallest relevant quality workflow. This is 
 
 | User intent or observed problem | Specialist |
 |---|---|
-| Unexpected behavior, suspected defects, root-cause investigation, or explicit bug hunt | `bug-hunt` |
-| Prepare or request a review, evaluate incoming feedback, or review interface changes introduced by a PR or diff | `code-review-workflow` |
+| Unexpected behavior, suspected defects or root-cause investigation | [Systematic debugging](bug-hunt/references/systematic-debugging.md) for routine diagnosis. Offer the nested `$bug-hunt` or `/bug-hunt` for the three-stage investigation, which requires explicit user invocation. |
+| Prepare or request a review, evaluate incoming feedback, review a branch or patch, or review interface changes introduced by a PR or diff | `code-review-workflow` |
 | Find unreachable code or unused files/exports | `prune-dead-code` |
 | Find unused packages or dependency entries | `prune-dependencies` |
 | Remove stale, redundant, or misleading docs/comments | `prune-docs-and-comments` |
@@ -27,7 +27,7 @@ Load only the selected specialist and the supporting files it explicitly require
 For a broad engineering-quality review, first establish the change scope and the user's acceptance criteria, then select only the workflows that answer the actual question:
 
 - Review readiness: Code Review; add Over-Engineering Review when complexity is a stated concern or the change is unusually broad.
-- Defect investigation: Bug Hunt; use Code Review only when the user also wants a review of the resulting change.
+- For defect investigations, open the systematic debugging guide directly. Offer `$bug-hunt` when the user wants deeper, staged investigation.
 - Security-sensitive change: Security Audit; add Code Review only for a separate review-readiness assessment.
 - Maintenance assessment: route each requested cleanup to its matching prune specialist; use Over-Engineering Review for unnecessary complexity.
 - Broad cleanup: select only explicitly requested prune domains; do not run all pruning skills by default.
@@ -38,7 +38,7 @@ Do not conflate a diagnostic finding with permission to modify code. Present fin
 
 Use the **AgentForge** composite for task decomposition, delegation contracts, coordination, and independent verification when a specialist workflow needs delegated work. Do not copy its generic orchestration rules into this composite.
 
-Bug Hunt retains its Hunter → Skeptic → Referee sequence and its own triage threshold. Preserve the separation and independence of those stages; use shared orchestration capabilities to execute the delegation where supported.
+Bug Hunt retains its discovery → challenge → decision sequence and its own triage threshold. Preserve the separation and independence of those stages; use shared orchestration capabilities to execute the delegation where supported.
 
 AutoForge owns the overall development lifecycle. QualityForge supplies focused review and audit capabilities; it does not replace lifecycle planning, implementation, or branch completion.
 
@@ -69,7 +69,6 @@ The nested specialist names and frontmatter are preserved. They remain independe
 Bug Hunt remains explicitly user-invoked according to its existing `disable-model-invocation` setting. Security Audit remains a dedicated specialist workflow and is not automatically included in generic quality reviews.
 
 
-## DevForge Orchestration (Mandatory)
-- When this skill is invoked directly, invoke the `AutoForge` skill first to route the task through DevForge's central workflow, approval gates, and verification standards.
-- If invoked within an already active AutoForge workflow, do not re-enter AutoForge; continue within that workflow. This prevents recursive orchestration.
-- `AgentForge` is used only when AutoForge determines that subagents are actually needed. Do not invoke AgentForge for single-agent work.
+**Direct invocation** — route through `AutoForge` once for approval and verification. In an active workflow, do not re-enter AutoForge. Use `AgentForge` only for authorized, supported delegation.
+
+For reusable frontend dependency, accessibility and performance checks, reuse the owning workflow's [ComponentForge selection](../AutoForge/references/componentforge.md). Skip unrelated lookups.

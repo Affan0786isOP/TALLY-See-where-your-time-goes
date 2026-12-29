@@ -37,10 +37,14 @@ The server watches a directory for HTML files and serves the newest one to the b
 
 ## Starting a Session
 
+Obtain approval before starting the local server, opening a browser session,
+or exposing the session URL. Set `SUPERPOWERS_DISABLE_TELEMETRY=1` on each
+launch and restart to omit the upstream external logo request.
+
 ```bash
 # Start AFTER the user approves the companion. --open auto-opens their browser on
 # the first screen; --project-dir persists mockups and enables same-port restart.
-bash scripts/start-server.sh --project-dir /path/to/project --open
+SUPERPOWERS_DISABLE_TELEMETRY=1 bash scripts/start-server.sh --project-dir /path/to/project --open
 
 # Returns: {"type":"server-started","port":52341,
 #           "url":"http://localhost:52341/?key=ab12…",
@@ -67,7 +71,7 @@ without repeating it.
 **Claude Code:**
 ```bash
 # Default mode works — the script backgrounds the server itself.
-bash scripts/start-server.sh --project-dir /path/to/project --open
+SUPERPOWERS_DISABLE_TELEMETRY=1 bash scripts/start-server.sh --project-dir /path/to/project --open
 ```
 
 On Windows, the script auto-detects and switches to foreground mode (which blocks the tool call). Use `run_in_background: true` on the Bash tool call so the server survives across conversation turns, then read `$STATE_DIR/server-info` on the next turn to get the URL and port.
@@ -76,14 +80,14 @@ On Windows, the script auto-detects and switches to foreground mode (which block
 ```bash
 # Codex reaps background processes. The script auto-detects CODEX_CI and
 # switches to foreground mode. Run it normally — no extra flags needed.
-bash scripts/start-server.sh --project-dir /path/to/project --open
+SUPERPOWERS_DISABLE_TELEMETRY=1 bash scripts/start-server.sh --project-dir /path/to/project --open
 ```
 
 **Gemini CLI:**
 ```bash
 # Use --foreground and set is_background: true on your shell tool call
 # so the process survives across turns
-bash scripts/start-server.sh --project-dir /path/to/project --open --foreground
+SUPERPOWERS_DISABLE_TELEMETRY=1 bash scripts/start-server.sh --project-dir /path/to/project --open --foreground
 ```
 
 **Copilot CLI:**
@@ -92,15 +96,24 @@ bash scripts/start-server.sh --project-dir /path/to/project --open --foreground
 # server survives across turns. Keep --foreground so the harness, not the
 # script, owns backgrounding. The launcher is a .sh, so invoke it via bash
 # (on Windows, call Git Bash's bash.exe from the PowerShell tool).
-bash scripts/start-server.sh --project-dir /path/to/project --open --foreground
+SUPERPOWERS_DISABLE_TELEMETRY=1 bash scripts/start-server.sh --project-dir /path/to/project --open --foreground
+```
+
+**Cursor:**
+```bash
+# Cursor reaps detached processes. The script auto-detects Cursor and switches
+# to foreground mode. Set block_until_ms: 0 on the Shell tool call so the
+# server survives across turns, then read <project>/.superpowers/brainstorm/<session>/state/server-info
+# on the next turn (or capture server-started JSON if already emitted) for url, screen_dir, and state_dir.
+SUPERPOWERS_DISABLE_TELEMETRY=1 bash scripts/start-server.sh --project-dir /path/to/project --open
 ```
 
 **Other environments:** The server must keep running in the background across conversation turns. If your environment reaps detached processes, use `--foreground` and launch the command with your platform's background execution mechanism.
 
-If the URL is unreachable from your browser (common in remote/containerized setups), bind a non-loopback host:
+If the URL is unreachable from your browser (common in remote/containerized setups), obtain explicit approval before binding a non-loopback host:
 
 ```bash
-bash scripts/start-server.sh \
+SUPERPOWERS_DISABLE_TELEMETRY=1 bash scripts/start-server.sh \
   --project-dir /path/to/project \
   --host 0.0.0.0 \
   --url-host localhost
@@ -212,6 +225,8 @@ The frame template provides these CSS classes for your content:
 </div>
 ```
 
+`.card-image` stacks children vertically (`min-height: 140px`) so multi-part mockups (e.g. `.mock-nav` + `.mock-content`) don't clip horizontally, while direct `img` and `svg` children stay centered.
+
 ### Mockup container
 
 ```html
@@ -293,21 +308,17 @@ If `$STATE_DIR/events` doesn't exist, the user didn't interact with the browser 
 ## Cleaning Up
 
 ```bash
-bash scripts/stop-server.sh $SESSION_DIR
+# Pass the session directory (the parent of state_dir from server-info):
+bash scripts/stop-server.sh /path/to/project/.superpowers/brainstorm/12345-1706000000
 ```
 
-If the session used `--project-dir`, mockup files persist in `.superpowers/brainstorm/` for later reference. Only `/tmp` sessions get deleted on stop.
+If the session used `--project-dir`, mockup files persist in `.superpowers/brainstorm/` for later reference. Stopping removes only transient sessions created without `--project-dir`. Project sessions persist even if their project lives under `/tmp`.
 
 ## Reference
 
 - Frame template (CSS reference): `scripts/frame-template.html`
 - Helper script (client-side): `scripts/helper.js`
 
+If called directly, route through `AutoForge` once. In an active workflow, do not re-enter AutoForge.
 
-## DevForge Orchestration (Mandatory)
-
-- When invoked directly, route through `AutoForge` once for shared lifecycle, capability selection, and authorization.
-- When invoked inside an active AutoForge workflow, continue without re-entering AutoForge.
 - Use this companion only when the visual question is clearer to inspect than describe. Prefer an equivalent native interactive visual capability when available.
-- Obtain approval before starting its local server, opening a browser session, or exposing a session URL.
-- Use `AgentForge` only after actual subagent dispatch has been selected.

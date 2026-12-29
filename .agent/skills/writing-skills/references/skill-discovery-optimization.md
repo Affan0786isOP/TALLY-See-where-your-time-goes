@@ -75,12 +75,7 @@ Use words an agent would search for:
 
 ### 4. Token Efficiency (Critical)
 
-**Problem:** getting-started and frequently-referenced skills load into EVERY conversation. Every token counts.
-
-**Target word counts:**
-- getting-started workflows: <150 words each
-- Frequently-loaded skills: <200 words total
-- Other skills: <500 words (still be concise)
+Loading depends on the host and task. Keep required decisions in the entrypoint and load optional examples only when relevant.
 
 **Techniques:**
 
@@ -121,12 +116,7 @@ You: Searching...
 - Don't explain what's obvious from command
 - Don't include multiple examples of same pattern
 
-**Verification:**
-```bash
-wc -w skills/path/SKILL.md
-# getting-started workflows: aim for <150 each
-# Other frequently-loaded: aim for <200 total
-```
+**Verification:** Compare the text loaded on representative routes before and after editing. Include discovery metadata, required references and repeat reads. Check both successful activation and near misses.
 
 **Name by what you DO or core insight:**
 - ✅ `condition-based-waiting` > `async-test-helpers`
@@ -148,7 +138,7 @@ Use skill name only, with explicit requirement markers:
 - ❌ Bad: `See skills/testing/test-driven-development` (unclear if required)
 - ❌ Bad: `@skills/testing/test-driven-development/SKILL.md` (force-loads, burns context)
 
-**Why no @ links:** `@` syntax force-loads files immediately, consuming 200k+ context before you need them.
+Use ordinary relative Markdown links for progressive disclosure. In Claude Code, `@path` references in applicable instruction files load the referenced content. Loaded descriptions, instructions, and tool output contribute to context use. Measure the files and output your workflow actually loads. [Claude Code skills reference](https://code.claude.com/docs/en/skills)
 
 ## Flowchart Usage
 

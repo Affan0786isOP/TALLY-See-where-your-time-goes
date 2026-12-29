@@ -17,14 +17,40 @@ fi
 plan=$1
 n=$2
 base=$3
+if [[ ! "$n" =~ ^[1-9][0-9]*$ ]]; then
+  echo "Task number must be a positive integer" >&2
+  exit 2
+fi
 shift 4
-sdd="$(cd "$(dirname "$0")/../../subagent-driven-development/scripts" && pwd)"
+skills_dir=$(cd -- "$(dirname -- "$0")/../.." && pwd)
+sdd=""
+for forge in AgentForge agentforge; do
+  candidate="$skills_dir/$forge/subagent-driven-development/scripts"
+  if [ -f "$candidate/task-brief" ] && [ -f "$candidate/sdd-workspace" ]; then
+    sdd=$candidate
+    break
+  fi
+done
+if [ -z "$sdd" ]; then
+  echo "AgentForge subagent-driven-development scripts are unavailable" >&2
+  exit 1
+fi
 
-git rev-parse --verify --quiet "$base" >/dev/null || { echo "bad BASE: $base" >&2; exit 2; }
+# The repository the workspace and ledger belong to (see sdd-repo); BASE and
+# HEAD are read there, not in the bare cwd.
+if [ -f "$sdd/sdd-repo" ]; then
+  repo=$("${BASH:-bash}" "$sdd/sdd-repo" --with-commit)
+else
+  repo=$(git rev-parse --show-toplevel)
+fi
+git -C "$repo" rev-parse --verify --quiet --end-of-options "${base}^{commit}" >/dev/null || { echo "bad BASE: $base" >&2; exit 2; }
 
-dir=$("$sdd/sdd-workspace" "$plan")
+# Invoke via bash rather than direct exec: some extractors (Python zipfile)
+# strip Unix exec bits when unpacking marketplace packages (#2040, #2642).
+dir=$("${BASH:-bash}" "$sdd/sdd-workspace" "$plan")
 log="$dir/task-${n}-tests.log"
 ledger="$dir/progress.md"
+[ -f "$dir/task-${n}-brief.md" ] || { echo "task-done: no brief for Task $n; run task-start first" >&2; exit 2; }
 
 # Render the command the way a person would type it, for the ledger line.
 cmd=""
@@ -45,8 +71,13 @@ if [ "$rc" -ne 0 ]; then
   exit "$rc"
 fi
 
-last=$(grep -v '^[[:space:]]*$' "$log" | tail -n 1)
+last=$(grep -v '^[[:space:]]*$' "$log" | tail -n 1 | tr -d '\r' || true)
+if [ -n "$last" ]; then
+  result="exit 0 — $last (log: task-${n}-tests.log)"
+else
+  result="exit 0 (no output), log: task-${n}-tests.log"
+fi
 [ -f "$ledger" ] || printf '# SDD ledger — plan: %s\n' "$plan" > "$ledger"
-line="Task $n: complete (commits $(git rev-parse --short=7 "$base")..$(git rev-parse --short=7 HEAD), tests: $cmd → $last)"
+line="Task $n: complete (commits $(git -C "$repo" rev-parse --short=7 "$base")..$(git -C "$repo" rev-parse --short=7 HEAD), tests: $cmd → $result)"
 printf '%s\n' "$line" >> "$ledger"
 echo "ledger: $line"

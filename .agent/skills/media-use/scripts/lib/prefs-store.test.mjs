@@ -1,3 +1,4 @@
+// Modified by DevForge from heygen-com/hyperframes.
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -20,6 +21,7 @@ function sandbox() {
   mkdirSync(projectA, { recursive: true });
   mkdirSync(projectB, { recursive: true });
   process.env.HOME = home;
+  if (process.platform === "win32") process.env.USERPROFILE = home;
   return { root, home, projectA, projectB };
 }
 

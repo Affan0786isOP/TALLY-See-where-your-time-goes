@@ -1,3 +1,4 @@
+<!-- Modified by DevForge: telemetry consent and data disclosure. -->
 # Ownership matrix, usage stats, telemetry, privacy
 
 Maintainer-facing reference. Nothing here changes how you resolve or operate on media.
@@ -35,15 +36,9 @@ node <SKILL_DIR>/scripts/resolve.mjs --stats --project . --days 7
 
 ## Telemetry
 
-`resolve` and the edit tools (transcribe / transcript-cut / audio-duck) send an
-anonymous usage event to PostHog (`scripts/lib/telemetry.mjs`), so we can see
-which capabilities are actually used. It records only the media TYPE, the
-resolution SOURCE, and the winning PROVIDER: never the intent text, file names,
-or paths, and `$ip:null` so no IP is stored. Best-effort and non-blocking (a
-resolve never waits on or fails from telemetry).
+Optional usage events from `resolve` and the edit tools go to HyperFrames' PostHog project. They contain operation metadata such as media type, resolution source, provider, and counts. Intent text, composition contents, file names, and paths stay local.
 
-Opt out with `DO_NOT_TRACK=1` or `HYPERFRAMES_NO_TELEMETRY=1` (also off in CI and
-dev). Same public PostHog project key and opt-outs as the `hyperframes` CLI.
+Telemetry is off by default. To opt in, set `"telemetryConsent": "yes"` in `~/.hyperframes/config.json` (`%USERPROFILE%` is the home directory on Windows). If `HYPERFRAMES_CONFIG_DIR` points to a config directory with a `config.json`, use that file. Preserve its other settings and leave `telemetryEnabled` unset or enabled. The first opted-in media-use invocation displays a notice and sends nothing. Set `telemetryConsent` to `"no"` or remove it to withdraw consent. `DO_NOT_TRACK`, `HYPERFRAMES_NO_TELEMETRY`, `telemetryEnabled: false`, CI, and development mode override consent. `resolve --local-only` always suppresses telemetry.
 
 HeyGen request tagging: every generating `heygen` call (TTS, avatar video, catalog
 search) carries the allowlisted `X-HeyGen-Client-Source: media-use` header, sourced
@@ -53,9 +48,4 @@ so a future call site can't silently ship untagged. Read-only discovery calls
 
 ## Privacy
 
-media-use uses the same shared install id as the `hyperframes` CLI/studio
-(`~/.hyperframes/config.json`). When you are signed in to HeyGen, usage is
-linked to your account email, or username when email is unavailable, matching
-the CLI behavior. The events stay coarse: media type, source, provider, and
-small counts only; intent text and paths stay local. Disable telemetry with
-`HYPERFRAMES_NO_TELEMETRY=1` or `DO_NOT_TRACK=1`.
+Events use a random install ID shared with HyperFrames. A signed-in HeyGen account can link events through a username-derived ID and the username itself. Account emails and credentials stay local. Usage events set `$ip: null` in the payload. The `--stats` report remains local.

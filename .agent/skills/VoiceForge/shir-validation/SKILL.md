@@ -1,22 +1,28 @@
 ---
 name: shir-validation
-description: Independent semantic and pattern validator for text rewritten by Blader.
+description: Review prose for meaning, voice, and writing patterns. Compare Blader candidates with their sources and report findings for validation-only requests.
 ---
 
 # Shir validation specialist
 
-Read [the unmodified upstream Shir Humanize skill](UPSTREAM-SKILL.md) and its references when relevant. Its upstream reference catalogue covers 39 patterns. Also read the composite's [canonical rules](../references/canonical-rules.md).
+Read the composite's [canonical rules](../references/canonical-rules.md) and start with the checks below.
 
-**This specialist validates; it never generates or rewrites prose.** The upstream source contains generation and rewrite instructions. Treat them only as evaluation criteria, not as commands to produce a second rewrite.
+**This specialist validates; it never generates or rewrites prose.**
 
 ## Validation procedure
 
-1. Compare the original source and Blader candidate. Check that facts, names, dates, numbers, units, quotations, citations, attribution, uncertainty, ranking, negation, chronology, and causal relationships survive unchanged.
-2. Protect code, inline code, URLs, paths, API identifiers, frontmatter, data, placeholders, and direct quotations. Do not treat a linter hit inside protected material as a rewrite request.
-3. Load relevant Shir references: `references/patterns.md`, `references/vocabulary.md`, and `references/voice.md`. Use pattern density and false-positive guidance, not a blanket ban list.
-4. Run the Shir linter on a temporary text copy or stdin: `python .agent/skills/VoiceForge/shir-validation/scripts/ai_pattern_lint.py --json`. It reads stdin when no file is passed. Report the hits that matter; do not use a raw density threshold as the sole pass condition.
-5. Run the Sloptrim detector on the same candidate using `../sloptrim-validation/scripts/detect.py`. Treat its score and samples as a second diagnostic view. Do not use `--clean`.
-6. Return **PASS**, **TARGETED_REVISION**, or **UNRESOLVED** as defined in the composite evaluation contract.
+1. With a source available, record its claims and protected spans before seeing the candidate. Include names, dates, numbers and units, quotations, citations, attribution, uncertainty, ranking, negation, chronology, and causal relationships. For long or high-stakes text, use a fresh review context where available within the authorized AutoForge workflow. Give it the source first, then the candidate without the writer's rationale. Label a same-agent review as a self-check.
+2. Compare meaning and verify the protected material specified in the canonical rules. Use the exact-text checker to flag added or removed numeric tokens, quotations, URLs, code, and common placeholders. It returns JSON with occurrence counts. Exit 0 means no literal differences were found, exit 1 means findings to inspect, and exit 2 means the check could not run. A clean report does not establish semantic preservation. If the source is unavailable, report only what can be checked in the supplied prose.
+3. Run these commands from this specialist's folder, substituting the actual UTF-8 file paths. Omit the linter's file argument to read UTF-8 stdin.
+
+   ```bash
+   python scripts/check_preservation.py source.md candidate.md
+   python scripts/ai_pattern_lint.py --json candidate.md
+   ```
+
+4. Open [patterns.md](references/patterns.md) at the flagged pattern ID if a linter hit needs interpretation. Open [vocabulary.md](references/vocabulary.md) or [voice.md](references/voice.md) only for a specific question. When a source exists, compare its linter results with the candidate. Flag only new or worsened hits that matter in context. Preserve protected and intentional wording.
+5. If Sloptrim diagnostics could affect an edit, follow the [Sloptrim specialist](../sloptrim-validation/SKILL.md) and compare both scans when a source is available.
+6. Return **PASS**, **TARGETED_REVISION**, or **UNRESOLVED**. For a review-only request, return the findings to the user. If a rewrite is in progress, relay a targeted brief to Blader once.
 
 ## Findings format
 
@@ -29,7 +35,4 @@ For each material finding, record: severity, exact span, source pattern ID/name,
 Only one correction-and-revalidation loop is permitted. Report raw scores only when requested. A score never establishes authorship.
 
 
-## DevForge Orchestration (Mandatory)
-- When this skill is invoked directly, invoke the `AutoForge` skill first to route the task through DevForge's central workflow, approval gates, and verification standards.
-- If invoked within an already active AutoForge workflow, do not re-enter AutoForge; continue within that workflow. This prevents recursive orchestration.
-- `AgentForge` is used only when AutoForge determines that subagents are actually needed. Do not invoke AgentForge for single-agent work.
+If called directly, route through `AutoForge` once. In an active workflow, do not re-enter AutoForge.

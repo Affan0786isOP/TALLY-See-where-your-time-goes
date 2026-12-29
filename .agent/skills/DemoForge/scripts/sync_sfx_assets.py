@@ -94,6 +94,7 @@ def restore_assets(
     manifest: dict,
     destination: Path,
     *,
+    only: list[str] | None = None,
     overwrite: bool = False,
     dry_run: bool = False,
     verify_only: bool = False,
@@ -101,7 +102,7 @@ def restore_assets(
     opener: Callable | None = None,
     expected_asset_count: int | None = EXPECTED_ASSET_COUNT,
 ) -> dict:
-    """Restore missing clips and verify every manifest item again from disk.
+    """Restore missing clips and verify every selected manifest item again from disk.
 
     Downloads are accepted only when their Git blob hash and byte size match
     the pinned manifest. Writes use a temporary file in the destination
@@ -112,6 +113,12 @@ def restore_assets(
     if timeout <= 0:
         raise ValueError("timeout must be greater than zero.")
     assets = validate_manifest(manifest, expected_asset_count)
+    if only is not None:
+        selected = set(only)
+        unknown = selected.difference(item["path"] for item in assets)
+        if not selected or unknown:
+            raise ValueError(f"--only requires known manifest paths: {', '.join(sorted(unknown)) or 'none supplied'}")
+        assets = [item for item in assets if item["path"] in selected]
     root = destination.resolve()
     open_url = opener or urllib.request.urlopen
 
@@ -244,8 +251,9 @@ def main() -> int:
     parser.add_argument(
         "--destination",
         type=Path,
-        default=Path(__file__).resolve().parents[1] / "assets" / "sfx",
+        default=None,
     )
+    parser.add_argument("--only", nargs="+", metavar="PATH", help="Restore and verify only these manifest paths")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", help="Report missing/invalid files without downloading")
     mode.add_argument("--verify-only", action="store_true", help="Verify all files on disk; never download")
@@ -253,11 +261,15 @@ def main() -> int:
     parser.add_argument("--timeout", type=int, default=45)
     args = parser.parse_args()
 
+    if args.only and args.destination is None:
+        parser.error("--only requires an explicit run-local --destination")
+    destination = args.destination or MANIFEST_PATH.parent
     try:
         manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
         result = restore_assets(
             manifest,
-            args.destination,
+            destination,
+            only=args.only,
             overwrite=args.overwrite,
             dry_run=args.dry_run,
             verify_only=args.verify_only,

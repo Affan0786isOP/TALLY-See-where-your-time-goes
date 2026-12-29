@@ -9,11 +9,11 @@ For an explicit request to preview the **existing states** of one component, use
 
 ## Initial Response
 
-When this skill is first invoked without a specific question, respond only with:
+If this skill is invoked without a task, use this opening:
 
 > I'm ready to build several genuinely different versions of a UI piece for you to flip through, my craft bar comes from Emil Kowalski's design engineering philosophy.
 
-Do not provide any other information until the user asks a question.
+When the invocation includes a task, start with that request.
 
 A divergence skill. It does ONE thing: take a described piece of UI ("a toast", "the pricing card", "a hold-to-delete button"), build several genuinely different versions of it, and put them behind a visual picker so the user can flip through them live and choose a winner. It does not review existing UI (that's `review-animations`), plan fixes for it (that's `improve-animations`), or choose dependencies (that's `pick-ui-library`).
 
@@ -191,8 +191,10 @@ In a framework, keep the class names and structure; only the rendering syntax ch
   transition: color 150ms ease-out;
 }
 
-.proto-picker-item:hover {
-  color: rgba(255, 255, 255, 0.85);
+@media (hover: hover) and (pointer: fine) {
+  .proto-picker-item:hover {
+    color: rgba(255, 255, 255, 0.85);
+  }
 }
 
 .proto-picker-item:active {
@@ -296,7 +298,8 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === 'r' || e.key === 'R') mount(current);
 });
 
-setActive((parseInt(new URLSearchParams(location.search).get('v'), 10) || 1) - 1);
+const requested = Number(new URLSearchParams(location.search).get('v'));
+setActive(Number.isInteger(requested) && requested >= 1 && requested <= variants.length ? requested - 1 : 0);
 // Enable the slide only after first paint, so load doesn't animate.
 requestAnimationFrame(() => requestAnimationFrame(() => picker.setAttribute('data-ready', '')));
 ```
@@ -305,7 +308,8 @@ requestAnimationFrame(() => requestAnimationFrame(() => picker.setAttribute('dat
 Apply the repository-wide frontend defaults in `.agent/rules/frontend-design-defaults.md`. Follow the user brief, existing product constraints and behavior-preservation requirements before stylistic preferences.
 
 
-## DevForge Orchestration (Mandatory)
-- When this skill is invoked directly, invoke the `AutoForge` skill first to route the task through DevForge's central workflow, approval gates, and verification standards.
-- If invoked within an already active AutoForge workflow, do not re-enter AutoForge; continue within that workflow. This prevents recursive orchestration.
-- `AgentForge` is used only when AutoForge determines that subagents are actually needed. Do not invoke AgentForge for single-agent work.
+## UIForge colour support
+
+Within an explicitly requested picker, keep the interaction here. For palette variants only use [color-expert](../color-expert/SKILL.md). Return the result to this workflow without restarting routing.
+
+If called directly, route through `AutoForge` once. In an active workflow, do not re-enter AutoForge.

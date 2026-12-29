@@ -9,29 +9,23 @@ argument-hint: "[url or generate]"
 license: MIT
 metadata:
   author: AgriciDaniel
-  version: "2.5.0"
+  version: "3.0.0"
   category: seo
 ---
 
 ## DevForge Runtime & Dependency Gate
 
-Before using any command or external prerequisite below, read `.agent/skills/RankForge/references/dependency-catalog.md`. That catalog is authoritative for what DevForge ships and overrides Claude-plugin runtime assumptions. Verify that each referenced file, script, agent, integration, tool, and credential is actually available. Never assume `CLAUDE_PLUGIN_ROOT` or the upstream launcher exists. Use an available native alternative or state the limitation; do not invent results.
+Check the [dependency catalog](../references/dependency-catalog.md) before using integrations, scripts, external evidence, or output paths. Verify prerequisites, use only authorized capabilities, and report unavailable evidence. Apply the [URL evidence policy](../references/operating-rules.md#url-evidence) whenever collecting remote data.
 
 # Sitemap Analysis & Generation
 
 ## Mode 1: Analyze Existing Sitemap
 
-Discover candidates before reporting a sitemap missing:
-
-```bash
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run sitemap_discovery.py <url> --json
-```
-
-The helper reads every bounded `Sitemap:` declaration in robots.txt, validates
-cross-host targets through the shared SSRF-safe fetch layer, and still probes
-common paths when a declared sitemap is stale or invalid. Use only entries in
-`found`; preserve declared failures as findings instead of treating a robots.txt
-line alone as proof that a sitemap works.
+Discover candidates using supplied robots.txt and XML, or an authorized fetch
+tool. Inspect each `Sitemap:` declaration and try conventional paths if needed.
+Record failed declarations separately from validated results. Traverse child
+sitemaps and bounded gzip files within the agreed scope, applying the URL evidence
+policy to redirects and cross-host targets. Record any omitted or unreadable child.
 
 ### Validation Checks
 - Valid XML format
@@ -90,9 +84,7 @@ Google documents three subtypes with their own rules, validate per-subtype:
 1. Ask for business type (or auto-detect from existing site)
 2. Load industry template from `../seo-plan/assets/` directory
 3. Interactive structure planning with user
-4. Apply quality gates:
-   - ⚠️ WARNING at 30+ location pages (require 60%+ unique content)
-   - 🛑 HARD STOP at 50+ location pages (require justification)
+4. Review whether pages offer distinct, useful content at their intended scale. Use the [quality gates](../references/quality-gates.md).
 5. Generate valid XML output
 6. Split at whichever comes first: 50,000 URLs or 50MB uncompressed, with sitemap index
 7. Generate STRUCTURE.md documentation
@@ -100,7 +92,7 @@ Google documents three subtypes with their own rules, validate per-subtype:
 ### Safe Programmatic Pages (OK at scale)
 ✅ Integration pages (with real setup docs)
 ✅ Template/tool pages (with downloadable content)
-✅ Glossary pages (200+ word definitions)
+✅ Glossary pages (clear, useful definitions)
 ✅ Product pages (unique specs, reviews)
 ✅ User profile pages (user-generated content)
 
@@ -141,7 +133,7 @@ Google documents three subtypes with their own rules, validate per-subtype:
 ## Error Handling
 
 - **URL unreachable**: Report the HTTP status code and suggest checking if the site is live
-- **No sitemap found**: Run `sitemap_discovery.py` and report "not found" only
+- **No sitemap found**: Complete the declared and conventional sitemap checks and report "not found" only
   when its `found` list is empty after declared and common candidates are checked
 - **Invalid XML format**: Report specific parsing errors with line numbers
 - **Rate limiting detected**: Back off and report partial results with a note about retry timing
@@ -167,7 +159,4 @@ Google documents three subtypes with their own rules, validate per-subtype:
   content asks for it.
 
 
-## DevForge Orchestration (Mandatory)
-- When this skill is invoked directly, invoke the `AutoForge` skill first to route the task through DevForge's central workflow, approval gates, and verification standards.
-- If invoked within an already active AutoForge workflow, do not re-enter AutoForge; continue within that workflow. This prevents recursive orchestration.
-- `AgentForge` is used only when AutoForge determines that subagents are actually needed. Do not invoke AgentForge for single-agent work.
+If called directly, route through `AutoForge` once. In an active workflow, do not re-enter AutoForge.

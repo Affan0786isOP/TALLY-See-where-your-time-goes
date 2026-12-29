@@ -1,57 +1,37 @@
 ---
 name: seo-image-gen
-description: "AI image generation for SEO assets: OG/social preview images, blog hero images, schema images, product photography, infographics. Powered by Gemini via nanobanana-mcp. Requires banana extension installed. Use when the user wants an SEO asset and says \"OG image\", \"social preview\", \"hero image\", \"blog image\", \"product photo\", \"infographic\", \"seo image\", \"image-gen\", \"favicon\", \"schema image\", or \"pinterest pin\". Not for general artwork, banners, or thumbnails unrelated to SEO."
+description: "Prepare and generate SEO images such as social previews, article heroes, product images and infographics with an available image generator. Use for SEO assets, artwork briefs and image settings."
 argument-hint: "[og|hero|product|infographic|custom|batch] <description>"
 user-invocable: true
 license: MIT
-compatibility: "Requires nanobanana MCP server"
+compatibility: "Image generation requires an available, authorized host integration"
 metadata:
   author: AgriciDaniel
-  version: "2.5.0"
+  version: "3.0.0"
   category: seo
 ---
 
 ## DevForge Runtime & Dependency Gate
 
-Before using any command or external prerequisite below, read `.agent/skills/RankForge/references/dependency-catalog.md`. That catalog is authoritative for what DevForge ships and overrides Claude-plugin runtime assumptions. Verify that each referenced file, script, agent, integration, tool, and credential is actually available. Never assume `CLAUDE_PLUGIN_ROOT` or the upstream launcher exists. Use an available native alternative or state the limitation; do not invent results.
+Check the [dependency catalog](../references/dependency-catalog.md) before using integrations, scripts, external evidence, or output paths. Verify prerequisites, use only authorized capabilities, and report unavailable evidence. Apply the [URL evidence policy](../references/operating-rules.md#url-evidence) whenever collecting remote data.
 
-# SEO Image Gen: AI Image Generation for SEO Assets (Extension)
+# SEO Image Generation
 
-Generate production-ready images for SEO use cases using Gemini's image generation
-via the banana Creative Director pipeline. Maps SEO needs to optimized domain modes,
-aspect ratios, and resolution defaults.
-
-## Architecture Note
-
-This extension is built on [Claude Banana](https://github.com/AgriciDaniel/banana-claude),
-the standalone AI image generation skill for Claude Code.
-
-This skill has two components with distinct roles:
-- **SKILL.md** (this file): Handles interactive `/seo image-gen` commands for generating images
-- **Agent** (`agents/seo-image-gen.md`): Audit-only analyst spawned during `/seo audit` to assess existing OG/social images and produce a generation plan (never auto-generates)
-
-## Prerequisites
-
-This skill requires the banana extension to be installed:
-```bash
-./extensions/banana/install.sh
-```
-
-**Check availability:** Before using any image generation tool, verify the MCP server
-is connected by checking if `gemini_generate_image` or `set_aspect_ratio` tools are
-available. If tools are not available, inform the user the extension is not installed
-and provide install instructions.
+Use the host's available image-generation integration. If none is available,
+deliver a prompt and production brief with subject, composition, aspect ratio,
+resolution, brand constraints, and delivery requirements. Record generation as
+unavailable. An SEO audit may recommend an asset but does not generate it.
 
 ## Quick Reference
 
 | Command | What it does |
 |---------|-------------|
-| `/seo image-gen og <description>` | Generate OG/social preview image (1200x630 feel) |
-| `/seo image-gen hero <description>` | Blog hero image (widescreen, dramatic) |
-| `/seo image-gen product <description>` | Product photography (clean, white BG) |
-| `/seo image-gen infographic <description>` | Infographic visual (vertical, data-heavy) |
-| `/seo image-gen custom <description>` | Custom image with full Creative Director pipeline |
-| `/seo image-gen batch <description> [N]` | Generate N variations (default: 3) |
+| `/rankforge image-gen og <description>` | Generate OG/social preview image (1200x630 feel) |
+| `/rankforge image-gen hero <description>` | Blog hero image (widescreen, dramatic) |
+| `/rankforge image-gen product <description>` | Product photography (clean, white BG) |
+| `/rankforge image-gen infographic <description>` | Infographic visual (vertical, data-heavy) |
+| `/rankforge image-gen custom <description>` | Custom image with full Creative Director pipeline |
+| `/rankforge image-gen batch <description> [N]` | Generate N variations (default: 3) |
 
 ## SEO Image Use Cases
 
@@ -70,26 +50,11 @@ Each use case maps to pre-configured banana parameters:
 
 ## Generation Pipeline
 
-For every generation request:
-
-1. **Identify use case** from command or context (og, hero, product, etc.)
-2. **Apply SEO defaults** from the use cases table above
-3. **Set aspect ratio** via `set_aspect_ratio` MCP tool
-4. **Construct Reasoning Brief** using the banana Creative Director pipeline:
-   - Load `references/prompt-engineering.md` for the 6-component system
-   - Apply domain mode emphasis (Subject 30%, Style 25%, Context 15%, etc.)
-   - Be SPECIFIC and VISCERAL: describe what the camera sees
-5. **Generate** via `gemini_generate_image` MCP tool
-6. **Post-generation SEO checklist** (see below)
-
-### Check for Presets
-
-If the user mentions a brand or has SEO presets configured:
-```bash
-# Use the installed Banana MCP/tool configuration to list presets.
-```
-Load matching preset and apply as defaults. Also check `references/seo-image-presets.md`
-for SEO-specific preset templates.
+1. Choose the image use case and confirm any supplied brand or product details.
+2. Specify subject, setting, framing, lighting, style, and safe cropping in the prompt.
+3. Confirm settings and any cost before calling an authorized generation tool.
+4. Inspect the resulting image and actual file dimensions before recommending publication.
+5. For factual product photography, use authorized product assets and avoid inventing product details.
 
 ## Post-Generation SEO Checklist
 
@@ -141,33 +106,9 @@ Approximate costs:
 
 ## Error Handling
 
-| Error | Resolution |
-|-------|-----------|
-| MCP not configured | Run `./extensions/banana/install.sh` |
-| API key invalid | New key at https://aistudio.google.com/apikey |
-| Rate limited (429) | Wait 60s, retry. Free tier: ~10 RPM / ~500 RPD |
-| `IMAGE_SAFETY` | Rephrase prompt - see `references/prompt-adaptation-safety.md` |
-| MCP unavailable | Configure MCP with `./extensions/banana/install.sh`; claude-seo does not vendor a local generation fallback script |
-| Extension not installed | Show install instructions: `./extensions/banana/install.sh` |
-
-## Cross-Skill Integration
-
-- **seo-images** (analysis) feeds into **seo-image-gen** (generation): audit results from `/seo images` identify missing or low-quality images; use those findings to drive `/seo image-gen` commands
-- **seo-audit** spawns the seo-image-gen **agent** (not this skill) to analyze OG/social images across the site and produce a prioritized generation plan
-- **seo-schema** can consume generated images: after generation, suggest `ImageObject` schema markup pointing to the new assets
-
-## Reference Documentation
-
-Load on-demand. Do NOT load all at startup:
-- `references/prompt-engineering.md`: 6-component system, domain modes, advanced techniques
-- `references/prompt-templates.md`: ready-to-use templates by use case
-- `references/prompt-adaptation-safety.md`: model adaptation rules, common mistakes, safety-filter rephrasing
-- `references/gemini-models.md`:Model specs, rate limits, capabilities
-- `references/mcp-tools.md`:MCP tool parameters and responses
-- `references/post-processing.md`:ImageMagick/FFmpeg pipeline recipes
-- `references/cost-tracking.md`:Pricing, usage tracking
-- `references/presets.md`:Brand preset management
-- `references/seo-image-presets.md`:SEO-specific preset templates
+Report provider failures, rate limits, and unavailable capabilities with the
+provider's actual response. If a provider rejects the request, follow its rules.
+Use `seo-images` to audit existing assets and `seo-schema` for applicable ImageObject markup.
 
 ## Response Format
 
@@ -187,7 +128,4 @@ After generating, always provide:
   content asks for it.
 
 
-## DevForge Orchestration (Mandatory)
-- When this skill is invoked directly, invoke the `AutoForge` skill first to route the task through DevForge's central workflow, approval gates, and verification standards.
-- If invoked within an already active AutoForge workflow, do not re-enter AutoForge; continue within that workflow. This prevents recursive orchestration.
-- `AgentForge` is used only when AutoForge determines that subagents are actually needed. Do not invoke AgentForge for single-agent work.
+If called directly, route through `AutoForge` once. In an active workflow, do not re-enter AutoForge.

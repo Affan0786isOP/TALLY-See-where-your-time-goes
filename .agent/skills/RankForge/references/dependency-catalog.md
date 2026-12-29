@@ -4,7 +4,7 @@ Checked against DevForge main at 12b4e9d on 2026-11-17. The repository originall
 
 ## Available locally
 
-- The master /seo orchestrator and four lifecycle/routing/operating references.
+- The master `/rankforge` orchestrator and four lifecycle/routing/operating references.
 - Shared SEO references for quality gates, Core Web Vitals, schema, E-E-A-T, thinking methodology, and backlink quality.
 - Industry templates for SaaS, local services, e-commerce, publishers, agencies, and general businesses.
 - Specialist references for technical SEO, GEO, agentic readiness, SXO, clusters, content briefs, backlink research, DataForSEO costs/tools, SEO drift, Google API setup/usage, and Google report templates.
@@ -18,11 +18,11 @@ The restored upstream reference files are documented in docs/third-party-notices
 - The upstream Python script suite, local browser/Chromium installation, or the plugin's Python environment.
 - The FLOW prompt library and sync script.
 - Google API helper scripts, executable API integrations, and user credentials. The Google API reference pack and report templates are bundled.
-- The seo-image-gen prompt/reference pack and its optional Banana/Gemini tooling.
+- The upstream seo-image-gen prompt pack and optional Banana/Gemini tooling. An existing host image generator can fulfill an approved request.
 - Runtime agents named seo-performance, seo-visual, seo-local, seo-maps, seo-matomo, seo-ecommerce, seo-hreflang, seo-posthog, and seo-shopify.
 - Automatic persistent SEO drift storage or an always-on analytics connection.
 
-Some specialist instructions originated in a Claude-specific plugin and still contain example commands or optional reference paths. Those commands are not proof that the files or integrations exist in DevForge.
+The bundled specialists use host capabilities, supplied evidence, or named local files. The offline drift utility is shipped under `seo-drift/scripts/`.
 
 ## Runtime gate
 
@@ -33,6 +33,6 @@ Before using any script, API, MCP, credential, agent, reference, or output path:
 4. State the limitation and what evidence is missing.
 5. Never install software, authenticate an account, or modify global configuration without explicit user approval.
 
-For Google-owned metrics, use an authorised first-party integration when available. For third-party keyword/SERP tools, identify the provider and any cost before use. Do not present third-party estimates as Google data.
+For Google-owned metrics, use an authorised first-party integration when available. For third-party keyword/SERP tools, identify the provider and any cost before use. Apply the [manual cost check and ledger](../seo-dataforseo/references/cost-tiers.md#manual-cost-check-and-ledger) before any paid DataForSEO call. Do not present third-party estimates as Google data.
 
 A reference to an unavailable optional file is not permission to fabricate its contents. Use the instructions embedded in the specialist skill, the restored local references, or report the limitation.

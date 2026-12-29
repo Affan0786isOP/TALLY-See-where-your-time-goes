@@ -14,7 +14,7 @@ Coordinate review readiness, integration, and cleanup without assuming that tech
 Before proposing an action, inspect:
 
 - Current repository root, branch, and whether this is a normal checkout, submodule, native workspace, or linked Git worktree.
-- Complete working-tree status, including untracked files and changes that predate the task.
+- Complete working-tree status, including untracked files, non-regenerable ignored files, and changes that predate the task.
 - Intended base branch from the approved plan, branch history, upstream, or repository instructions. Never assume `main`.
 - Relevant commit range and full diff, including generated files and cross-cutting effects.
 - Fresh verification evidence for the current tree, with exact commands and failures.
@@ -45,11 +45,13 @@ Ask for authorization before each consequential action. Approval to create a PR 
 
 ## 4. Execute only the authorized action
 
+If a commit is authorized, stage and commit only explicit task-owned paths. Inspect the staged diff first.
+
 ### Push or create a PR
 
 - Confirm the target remote, branch name, base branch, and PR conventions.
 - Inspect remote divergence before pushing. Never force-push to resolve a rejected push unless explicitly authorized.
-- Create or update the PR only when authorized. Report the URL and the checks/review state accurately.
+- Create or update the PR only when authorized. Include any deferred findings in the PR description. Report the URL and the checks/review state accurately.
 - Preserve the branch and its workspace while PR feedback is pending.
 
 ### Merge locally
@@ -72,10 +74,8 @@ Discard only after an explicit user request and a separate clear confirmation th
 
 Before cleanup, establish that the workspace was created by the current workflow or is otherwise explicitly user-authorized for removal. Do not infer ownership from a directory name.
 
+Before removing the worktree, inspect tracked, untracked and ignored files there (for example, `git status --porcelain -uall --ignored`). Git can remove ignored files without warning. Never delete or revert never-committed work, including non-regenerable ignored files, without the user explicitly deciding what to do with the identified files. General cleanup approval is insufficient. If no answer is available, keep the files and workspace.
+
 Remove only the specific owned worktree and branch that the user authorized for cleanup. Preserve host-managed, detached-HEAD, externally managed, and user-created workspaces. If removal is refused because files remain, report those files and ask what to do. Never use `--force` automatically.
 
-## DevForge Orchestration (Mandatory)
-
-- When invoked directly, route through `AutoForge` once for shared lifecycle and authorization policy.
-- When invoked inside an active AutoForge workflow, continue without re-entering AutoForge.
-- Use `AgentForge` only after actual subagent dispatch has been selected.
+If called directly, route through `AutoForge` once. In an active workflow, do not re-enter AutoForge.

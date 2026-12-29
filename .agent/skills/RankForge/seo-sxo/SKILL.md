@@ -10,13 +10,13 @@ license: MIT
 metadata:
   author: AgriciDaniel
   original_author: "Florian Schmitz (Pro Hub Challenge)"
-  version: "2.5.0"
+  version: "3.0.0"
   category: seo
 ---
 
 ## DevForge Runtime & Dependency Gate
 
-Before using any command or external prerequisite below, read `.agent/skills/RankForge/references/dependency-catalog.md`. That catalog is authoritative for what DevForge ships and overrides Claude-plugin runtime assumptions. Verify that each referenced file, script, agent, integration, tool, and credential is actually available. Never assume `CLAUDE_PLUGIN_ROOT` or the upstream launcher exists. Use an available native alternative or state the limitation; do not invent results.
+Check the [dependency catalog](../references/dependency-catalog.md) before using integrations, scripts, external evidence, or output paths. Verify prerequisites, use only authorized capabilities, and report unavailable evidence. Apply the [URL evidence policy](../references/operating-rules.md#url-evidence) whenever collecting remote data.
 
 # Search Experience Optimization (SXO)
 
@@ -35,16 +35,16 @@ well-optimized it is.
 
 | Command | Purpose |
 |---------|---------|
-| `/seo sxo <url>` | Full SXO analysis (auto-detect keyword from page) |
-| `/seo sxo <url> <keyword>` | Full SXO analysis for a specific keyword |
-| `/seo sxo wireframe <url>` | Generate IST/SOLL wireframe with concrete placeholders |
-| `/seo sxo personas <url>` | Persona-only scoring (skip SERP analysis) |
+| `/rankforge sxo <url>` | Full SXO analysis (auto-detect keyword from page) |
+| `/rankforge sxo <url> <keyword>` | Full SXO analysis for a specific keyword |
+| `/rankforge sxo wireframe <url>` | Generate IST/SOLL wireframe with concrete placeholders |
+| `/rankforge sxo personas <url>` | Persona-only scoring (skip SERP analysis) |
 
 ## Execution Pipeline
 
 ### Step 1: Target Acquisition
 
-1. Fetch the target URL using an available safe browser or page-fetch tool. Confirm whether the content is rendered; do not claim SPA-aware or SSRF-safe script behaviour unless the upstream launcher is available.
+1. Fetch the target URL using an available safe browser or page-fetch tool. Record whether the capture is served HTML or rendered content.
 2. Inspect the fetched HTML and rendered content with available tools to extract: title, H1, meta description,
    headings hierarchy, word count, schema markup, CTAs, media elements
 3. If no keyword provided, extract primary keyword from title tag + H1 overlap
@@ -152,7 +152,7 @@ Read `references/persona-scoring.md` for methodology.
 
 ### Step 7: Wireframe Generation (Optional)
 
-Only execute when `/seo sxo wireframe` is invoked.
+Only execute when `/rankforge sxo wireframe` is invoked.
 
 Read `references/wireframe-templates.md` for templates.
 
@@ -188,12 +188,12 @@ The SXO score is **separate** from the main SEO Health Score.
 
 | Finding | Hand Off To |
 |---------|-------------|
-| E-E-A-T gaps in persona scoring | `/seo content` for deep E-E-A-T audit |
-| Missing schema types | `/seo schema` for generation |
-| Local intent detected in SERP | `/seo local` for GBP analysis |
-| Content depth gaps | `/seo page` for deep page analysis |
-| Technical issues found during fetch | `/seo technical` for full audit |
-| Image/media gaps | `/seo images` for optimization |
+| E-E-A-T gaps in persona scoring | `/rankforge content` for deep E-E-A-T audit |
+| Missing schema types | `/rankforge schema` for generation |
+| Local intent detected in SERP | Record the local SERP evidence and recommend review by the verified Business Profile owner |
+| Content depth gaps | `/rankforge page` for deep page analysis |
+| Technical issues found during fetch | `/rankforge technical` for full audit |
+| Image/media gaps | `/rankforge images` for optimization |
 
 ## Output Format
 
@@ -263,7 +263,4 @@ Before delivering results, verify:
   content asks for it.
 
 
-## DevForge Orchestration (Mandatory)
-- When this skill is invoked directly, invoke the `AutoForge` skill first to route the task through DevForge's central workflow, approval gates, and verification standards.
-- If invoked within an already active AutoForge workflow, do not re-enter AutoForge; continue within that workflow. This prevents recursive orchestration.
-- `AgentForge` is used only when AutoForge determines that subagents are actually needed. Do not invoke AgentForge for single-agent work.
+If called directly, route through `AutoForge` once. In an active workflow, do not re-enter AutoForge.

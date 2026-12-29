@@ -1,6 +1,6 @@
 # Optional local tools
 
-Core reasoning is dependency-free. Use native capabilities first if sufficient. Commands are relative to the skill folder.
+Core reasoning is dependency-free. For open choices in a thin brief, use one authorized stateless seed or continue with native exploration when shell use is unavailable. Commands are relative to the skill folder. Use `python3` on Unix-like systems and `python` or `py` on Windows. The examples use `python`.
 
 ```sh
 python scripts/seed.py visual
@@ -9,7 +9,7 @@ python scripts/seed.py idea --only verb
 python scripts/seed.py visual --keep "method=x-ray image"
 ```
 
-Default and --no-log modes never read, write or migrate persistent state. Seeds use system randomness. If the user explicitly opts in, use a private absolute SQLite file outside the checkout, with a distinct file for each project and an existing parent directory:
+Default and --no-log modes never read, write or migrate persistent state. Seeds use system randomness. If the user explicitly opts in, use a private absolute SQLite file outside the checkout, with a distinct file for each project and an existing parent directory. The tools reject paths within a Git checkout:
 
 ```sh
 python scripts/seed.py visual --history "/absolute/private/project.sqlite3"

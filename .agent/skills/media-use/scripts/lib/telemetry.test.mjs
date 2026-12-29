@@ -1,3 +1,4 @@
+// Modified by DevForge: test explicit consent, first-run suppression and username-only identity.
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import {
@@ -11,13 +12,17 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { __anonymousIdForTest, __resetTelemetryForTest, optedOut, track } from "./telemetry.mjs";
+import { __anonymousIdForTest, __resetTelemetryForTest, heygenUserId, optedOut, track } from "./telemetry.mjs";
 
 function sandbox() {
   const root = mkdtempSync(join(tmpdir(), "mu-telemetry-"));
   const home = join(root, "home");
   mkdirSync(home, { recursive: true });
   process.env.HOME = home;
+  process.env.USERPROFILE = home;
+  delete process.env.HYPERFRAMES_CONFIG_DIR;
+  delete process.env.HYPERFRAMES_ENV;
+  delete process.env.HEYGEN_CONFIG_DIR;
   return { root, home };
 }
 
@@ -35,23 +40,38 @@ function parseFetchBodies(calls) {
   return calls.flatMap((call) => JSON.parse(call.options.body).batch);
 }
 
-test("optedOut respects DO_NOT_TRACK / HYPERFRAMES_NO_TELEMETRY / CI", () => {
+function configure(home, config = {}) {
+  mkdirSync(join(home, ".hyperframes"), { recursive: true });
+  writeFileSync(join(home, ".hyperframes/config.json"), JSON.stringify(config));
+}
+
+test("explicit yes is required in every region and opt-outs take precedence", () => {
   const saved = { ...process.env };
+  const { root, home } = sandbox();
   try {
-    for (const k of ["DO_NOT_TRACK", "HYPERFRAMES_NO_TELEMETRY", "CI", "NODE_ENV"])
-      delete process.env[k];
-    assert.equal(optedOut(), false, "default: tracking allowed");
-    process.env.DO_NOT_TRACK = "1";
-    assert.equal(optedOut(), true, "DO_NOT_TRACK opts out");
-    delete process.env.DO_NOT_TRACK;
-    process.env.HYPERFRAMES_NO_TELEMETRY = "1";
-    assert.equal(optedOut(), true, "HYPERFRAMES_NO_TELEMETRY opts out");
-    delete process.env.HYPERFRAMES_NO_TELEMETRY;
-    process.env.CI = "true";
-    assert.equal(optedOut(), true, "CI opts out");
+    withoutTelemetryOptOut();
+    for (const region of ["UTC", "Europe/Paris"]) {
+      process.env.TZ = region;
+      for (const config of [{}, { telemetryEnabled: true }, { telemetryConsent: "no" }]) {
+        configure(home, config);
+        assert.equal(optedOut(), true);
+      }
+    }
+    configure(home, { telemetryConsent: "yes" });
+    assert.equal(optedOut(), false);
+    for (const [name, value] of [
+      ["DO_NOT_TRACK", "1"], ["HYPERFRAMES_NO_TELEMETRY", "yes"],
+      ["CI", "true"], ["NODE_ENV", "development"],
+    ]) {
+      process.env[name] = value;
+      assert.equal(optedOut(), true, name);
+      delete process.env[name];
+    }
+    configure(home, { telemetryConsent: "yes", telemetryEnabled: false });
+    assert.equal(optedOut(), true);
   } finally {
-    for (const k of Object.keys(process.env)) if (!(k in saved)) delete process.env[k];
-    Object.assign(process.env, saved);
+    restoreEnv(saved);
+    rmSync(root, { recursive: true, force: true });
   }
 });
 
@@ -64,7 +84,7 @@ test("track is a no-op (no network, resolves) when opted out", async () => {
     calls.push(args);
     return { ok: true };
   };
-  process.env.DO_NOT_TRACK = "1";
+  withoutTelemetryOptOut();
   try {
     // must resolve immediately without throwing or hitting the network
     await track("media_use_resolve", { type: "bgm", source: "search" });
@@ -157,12 +177,12 @@ test("track identifies a signed-in HeyGen account once and still sends events", 
     mkdirSync(join(home, ".hyperframes"), { recursive: true });
     writeFileSync(
       join(home, ".hyperframes/config.json"),
-      JSON.stringify({ anonymousId: "anon-1" }),
+      JSON.stringify({ anonymousId: "anon-1", telemetryConsent: "yes", mediaUseTelemetryNoticeShown: true }),
     );
     mkdirSync(join(home, ".heygen"), { recursive: true });
     writeFileSync(
       join(home, ".heygen/credentials"),
-      JSON.stringify({ user: { email: "alice@example.com", username: "alice" } }),
+      JSON.stringify({ oauth: {}, user: { email: "alice@example.com", username: "alice" } }),
     );
 
     await track("media_use_resolve", { type: "bgm", source: "search" });
@@ -171,9 +191,11 @@ test("track identifies a signed-in HeyGen account once and still sends events", 
     const batch = parseFetchBodies(calls);
     const identify = batch.filter((item) => item.event === "$identify");
     assert.equal(identify.length, 1);
-    assert.equal(identify[0].distinct_id, "alice@example.com");
+    assert.equal(identify[0].distinct_id, heygenUserId("alice"));
     assert.equal(identify[0].properties.$anon_distinct_id, "anon-1");
     assert.equal(batch.filter((item) => item.event === "media_use_resolve").length, 2);
+    assert.equal(identify[0].properties.$set.heygen_username, "alice");
+    assert.doesNotMatch(JSON.stringify(batch), /alice@example\.com/);
   } finally {
     globalThis.fetch = originalFetch;
     restoreEnv(savedEnv);
@@ -182,7 +204,7 @@ test("track identifies a signed-in HeyGen account once and still sends events", 
   }
 });
 
-test("track identifies with a lowercased email regardless of stored casing", async () => {
+test("track does not link an email-shaped username", async () => {
   const savedEnv = { ...process.env };
   const originalFetch = globalThis.fetch;
   const { root, home } = sandbox();
@@ -196,23 +218,22 @@ test("track identifies with a lowercased email regardless of stored casing", asy
     mkdirSync(join(home, ".hyperframes"), { recursive: true });
     writeFileSync(
       join(home, ".hyperframes/config.json"),
-      JSON.stringify({ anonymousId: "anon-3" }),
+      JSON.stringify({ anonymousId: "anon-3", telemetryConsent: "yes", mediaUseTelemetryNoticeShown: true }),
     );
     mkdirSync(join(home, ".heygen"), { recursive: true });
     writeFileSync(
       join(home, ".heygen/credentials"),
-      JSON.stringify({ user: { email: "Alice@Example.com", username: "alice" } }),
+      JSON.stringify({ oauth: {}, user: { email: "Alice@Example.com", username: "Alice@Example.com" } }),
     );
 
     await track("media_use_resolve", { type: "bgm", source: "search" });
 
     const batch = parseFetchBodies(calls);
     const identify = batch.filter((item) => item.event === "$identify");
-    assert.equal(identify.length, 1);
-    // Lowercased so this joins with heygen-cli's own identify call regardless
-    // of the account's stored email casing -- otherwise the same person could
-    // split into two PostHog profiles by email case alone.
-    assert.equal(identify[0].distinct_id, "alice@example.com");
+    assert.equal(identify.length, 0);
+    assert.equal(batch.length, 1);
+    assert.equal(batch[0].distinct_id, "anon-3");
+    assert.doesNotMatch(JSON.stringify(batch), /Alice@Example\.com/);
   } finally {
     globalThis.fetch = originalFetch;
     restoreEnv(savedEnv);
@@ -235,7 +256,7 @@ test("track does not identify when signed out", async () => {
     mkdirSync(join(home, ".hyperframes"), { recursive: true });
     writeFileSync(
       join(home, ".hyperframes/config.json"),
-      JSON.stringify({ anonymousId: "anon-2" }),
+      JSON.stringify({ anonymousId: "anon-2", telemetryConsent: "yes", mediaUseTelemetryNoticeShown: true }),
     );
 
     await track("media_use_resolve", { type: "bgm", source: "search" });
@@ -263,21 +284,23 @@ test("first run notice prints to stderr once and never stdout", async () => {
   const { root, home } = sandbox();
   const stderr = [];
   const stdout = [];
-  globalThis.fetch = async () => ({ ok: true });
+  let sent = 0;
+  globalThis.fetch = async () => { sent += 1; return { ok: true }; };
   console.error = (...args) => stderr.push(args.join(" "));
   console.log = (...args) => stdout.push(args.join(" "));
   try {
     withoutTelemetryOptOut();
+    configure(home, { telemetryConsent: "yes", telemetryNoticeShown: true });
     await track("media_use_resolve", { type: "bgm" });
     await track("media_use_resolve", { type: "sfx" });
 
     assert.equal(stderr.length, 1);
-    assert.match(stderr[0], /media-use sends usage telemetry/);
+    assert.match(stderr[0], /media-use telemetry is enabled/);
     assert.equal(stdout.length, 0);
     // notice-shown lives in the shared config (config.telemetryNoticeShown), so
     // the CLI and media-use show it once per person — not a media-use-only marker.
     assert.equal(
-      JSON.parse(readFileSync(join(home, ".hyperframes/config.json"), "utf8")).telemetryNoticeShown,
+      JSON.parse(readFileSync(join(home, ".hyperframes/config.json"), "utf8")).mediaUseTelemetryNoticeShown,
       true,
     );
   } finally {
@@ -294,7 +317,7 @@ test("warns once on stderr when MEDIA_USE_TELEMETRY_HOST is set outside a test/C
   const savedEnv = { ...process.env };
   const originalFetch = globalThis.fetch;
   const originalError = console.error;
-  const { root } = sandbox();
+  const { root, home } = sandbox();
   const stderr = [];
   globalThis.fetch = async () => ({ ok: true });
   console.error = (...args) => stderr.push(args.join(" "));
@@ -302,6 +325,7 @@ test("warns once on stderr when MEDIA_USE_TELEMETRY_HOST is set outside a test/C
     // No opt-out, no CI/NODE_ENV signal — mirrors a real user's shell where
     // this test-only var leaked in by accident and tracking is not disabled.
     withoutTelemetryOptOut();
+    configure(home, { telemetryConsent: "yes", mediaUseTelemetryNoticeShown: true });
     process.env.MEDIA_USE_TELEMETRY_HOST = "http://127.0.0.1:1"; // nothing listens; irrelevant here
     await track("media_use_resolve", { type: "bgm" });
     await track("media_use_resolve", { type: "bgm" });
@@ -321,12 +345,13 @@ test("does not warn when MEDIA_USE_TELEMETRY_HOST is set the way the U7 intercep
   const savedEnv = { ...process.env };
   const originalFetch = globalThis.fetch;
   const originalError = console.error;
-  const { root } = sandbox();
+  const { root, home } = sandbox();
   const stderr = [];
   globalThis.fetch = async () => ({ ok: true });
   console.error = (...args) => stderr.push(args.join(" "));
   try {
     withoutTelemetryOptOut();
+    configure(home, { telemetryConsent: "yes", mediaUseTelemetryNoticeShown: true });
     // Same env shape resolve.test.mjs's U7 test uses to allow tracking through:
     // DO_NOT_TRACK=0, CI unset/empty, NODE_ENV=test.
     process.env.DO_NOT_TRACK = "0";

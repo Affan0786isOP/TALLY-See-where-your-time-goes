@@ -1,6 +1,6 @@
 # Materials: WebGPU and TSL
 
-Adapted from [upstream source](https://github.com/cloudai-x/threejs-skills/blob/0e181866f095b5f06d005133876e926515390d95/skills/threejs-materials/SKILL.md); see [provenance](../../PROVENANCE.md) and [license](../../LICENSE). Target version in source: Three.js r186. Validate against the installed version. Examples may share setup with earlier sections.
+Adapted from [upstream source](https://github.com/cloudai-x/threejs-skills/blob/208aaaf983468db1eb9d110ad3cb53afbd0039eb/skills/threejs-materials/SKILL.md); see [provenance](../../PROVENANCE.md) and [license](../../LICENSE). Target version in source: Three.js r188. Validate against the installed version. Examples may share setup with earlier sections.
 
 ## WebGPU and TSL
 
@@ -51,7 +51,7 @@ shell.positionNode = positionLocal.add(normalLocal.mul(sin(positionLocal.y.mul(6
 import * as THREE from "three/webgpu";
 import { instancedBufferAttribute } from "three/tsl";
 
-// The WebGPU backend draws Points at 1 px whatever the size; draw larger points as quads
+// WebGPURenderer draws Points at 1 px on both backends, whatever the size; draw larger points as quads
 const positions = new THREE.InstancedBufferAttribute(new Float32Array(1500), 3); // fill with x, y, z per point
 const points = new THREE.Sprite(
   new THREE.PointsNodeMaterial({ positionNode: instancedBufferAttribute(positions), size: 4, sizeAttenuation: false }) // 4 px squares

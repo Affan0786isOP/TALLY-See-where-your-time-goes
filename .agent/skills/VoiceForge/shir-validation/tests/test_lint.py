@@ -1,7 +1,9 @@
 """Tests for scripts/ai_pattern_lint.py and the repo's own examples."""
 
 import json
+import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -81,6 +83,41 @@ def test_json_output_shape(capsys):
     assert report["pass"] is False
     first = report["hits"][0]
     assert {"file", "line", "pattern", "name", "match"} <= set(first)
+
+
+# Adapted for DevForge: exercise UTF-8 stdin under a non-UTF-8 locale.
+@pytest.mark.parametrize("errors", ["strict", "surrogateescape"])
+def test_cli_reads_utf8_stdin_with_cp1252_streams(errors):
+    sample = 'She said “done”—at last—and I wrote "done".'
+    command = [sys.executable, str(Path(lint.__file__))]
+    env = {**os.environ, "PYTHONIOENCODING": f"cp1252:{errors}"}
+    result = subprocess.run(
+        [*command, "--json"], input=sample.encode("utf-8"), env=env,
+        capture_output=True, check=False, timeout=15,
+    )
+    expected, words = lint.lint_text(sample)
+    assert {hit["pattern"] for hit in expected} >= {"P27", "P34"}
+    assert result.returncode == 1, result.stderr
+    report = json.loads(result.stdout)
+    assert report["hits"] == expected
+    assert report["words"] == words
+
+    plain = subprocess.run(
+        command, input=sample.encode("utf-8"), env=env,
+        capture_output=True, check=False, timeout=15,
+    )
+    assert plain.returncode == 1, plain.stderr
+    assert b"P27" in plain.stdout and b"FAIL" in plain.stdout
+
+
+def test_cli_rejects_invalid_utf8_stdin():
+    result = subprocess.run(
+        [sys.executable, str(Path(lint.__file__)), "--json"],
+        input=b"Invalid input: \x94", capture_output=True, check=False, timeout=15,
+    )
+    assert result.returncode == 2
+    assert b"stdin must be UTF-8" in result.stderr
+    assert not result.stdout
 
 
 # --- individual checks ------------------------------------------------------

@@ -1,3 +1,5 @@
+// Modified by DevForge from heygen-com/hyperframes.
+import { normalize } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
@@ -27,7 +29,7 @@ const envWithNpxCli = {
   npm_execpath: "/opt/node/lib/node_modules/npm/bin/npm-cli.js",
   npm_node_execpath: "/opt/node/bin/node",
 };
-const npxCliPath = "/opt/node/lib/node_modules/npm/bin/npx-cli.js";
+const npxCliPath = normalize("/opt/node/lib/node_modules/npm/bin/npx-cli.js");
 const pathExists = (path) => path === npxCliPath;
 
 test("resolveNpxCliFromNpmExecPath finds npx-cli next to npm-cli", () => {
@@ -36,7 +38,7 @@ test("resolveNpxCliFromNpmExecPath finds npx-cli next to npm-cli", () => {
 
 test("resolveNpxCliPath finds npx-cli beside node when npm_execpath is unset", () => {
   const node = "C:/Program Files/nodejs/node.exe";
-  const expected = "C:/Program Files/nodejs/node_modules/npm/bin/npx-cli.js";
+  const expected = normalize("C:/Program Files/nodejs/node_modules/npm/bin/npx-cli.js");
   assert.equal(
     resolveNpxCliPath(undefined, node, (path) => path === expected),
     expected,
@@ -115,7 +117,7 @@ test("spawnP resolves npx beside node when npm_execpath is unset on win32", asyn
   _resetNpxResolutionWarnForTests();
   const captured = [];
   const node = "C:/Program Files/nodejs/node.exe";
-  const npxCli = "C:/Program Files/nodejs/node_modules/npm/bin/npx-cli.js";
+  const npxCli = normalize("C:/Program Files/nodejs/node_modules/npm/bin/npx-cli.js");
   const result = await spawnP(
     "npx",
     ["hyperframes", "tts"],

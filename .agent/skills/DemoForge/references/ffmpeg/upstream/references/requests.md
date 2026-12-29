@@ -59,7 +59,7 @@ its contract `examples` from the rows here.
 | "fix the audio levels", "normalise to -14 LUFS" | `loudness.py input.mp4` (`-I -16 --tp -1.5` podcast, `-I -23` broadcast; `--lra N` for the range) |
 | "streaming and broadcast versions" | `loudness.py input.mp4 --versions streaming,ebu-r128` |
 | "clean up the audio", "remove the hiss" | `audio.py input.mp4 --voice` (speech; `--voice light\|medium\|strong`) or `--denoise` |
-| "add background music under the talking" | `audio.py input.mp4 --music bed.mp3 --duck --fade-out 3` (`--effects sfx.wav` adds a third bed, never ducked; project levels: `audio.stems`) |
+| "add background music under the talking" | `audio.py input.mp4 --music bed.mp3 --duck --fade-out 3` (`--effects sfx.wav` adds a third bed, never ducked; `--music-start S` / `--effects-start S` place a bed, with S in numeric seconds; project levels: `audio.stems`) |
 | "make the music duck harder / come back faster" | add `--duck-amount 18 --duck-threshold -30 --duck-release 250` (`--duck-attack` too) |
 | "the mix sounds narrow", "wider stereo" | `audio.py band.wav --stereo-widen 0.5` (needs a real stereo source; 5.1 needs `--downmix`) |
 | "put the voice 30 % left", "move the bed to the right" | `audio.py voice.wav --pan -0.3 -o v.wav` (mono is placed, stereo balanced; `--pan-law`, `--music-pan`) |
@@ -104,7 +104,7 @@ its contract `examples` from the rows here.
 | "J-cut", "L-cut" | `join.py a.mp4 b.mp4 --transition none --audio-lead 0.5` (J: the next sound starts 0.5 s before its picture) / `--audio-lag 0.5` (L: the last sound runs 0.5 s past the picture change); sync is kept, so each boundary costs 0.5 s of a clip and the value applies at every boundary; not with a transition, `--copy`, or both flags |
 | "several changes to one edit", 3+ steps | `render.py --init project.json`, edit, `render.py project.json` |
 | "I changed one stage, don't redo the rest" | `render.py project.json --cache DIR` — identical stages reused (`--from STAGE` starts there) |
-| "open it in Premiere / Resolve / Final Cut" | `render.py project.json --export-timeline edit.fcpxml\|.edl\|.otio` — renders nothing; read `not_exported`; no project? `--write-project` |
+| "open it in Premiere / Resolve / Final Cut" | `render.py project.json --export-timeline edit.xml\|.fcpxml\|.edl\|.otio` — `.xml` is Premiere/Resolve XMEML; renders nothing; read `not_exported`; no project? `--write-project` |
 | "do this to every file in the folder", "use all the cores" | `batch.py FOLDER --recipe batch.json --jobs auto` (steps or a render project; cached) |
 | "three cameras, cut between them" | `multicam.py camA.mp4 camB.mp4 camC.mp4 --switch "0-20:0,20-40:1,40-60:2"` (manual) or `--switch energy` (`--min-shot`); `--edl` = cut list; editor: `--write-project p.json` → `--export-timeline` |
 | "what's in this file", "how long is it", "is it Log?" | `probe.py input.mp4` (`--analyze`) |

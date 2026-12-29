@@ -12,20 +12,23 @@ argument-hint: "[url]"
 license: MIT
 metadata:
   author: AgriciDaniel
-  version: "2.5.0"
+  version: "3.0.0"
   category: seo
 ---
 
 ## DevForge Runtime & Dependency Gate
 
-Before using any command or external prerequisite below, read `.agent/skills/RankForge/references/dependency-catalog.md`. That catalog is authoritative for what DevForge ships and overrides Claude-plugin runtime assumptions. Verify that each referenced file, script, agent, integration, tool, and credential is actually available. Never assume `CLAUDE_PLUGIN_ROOT` or the upstream launcher exists. Use an available native alternative or state the limitation; do not invent results.
+Check the [dependency catalog](../references/dependency-catalog.md) before using integrations, scripts, external evidence, or output paths. Verify prerequisites, use only authorized capabilities, and report unavailable evidence. Apply the [URL evidence policy](../references/operating-rules.md#url-evidence) whenever collecting remote data.
 
 # Image Optimization Analysis
 
 ## Checks
 
 ### Alt Text
-- Present on all `<img>` elements (except decorative: `role="presentation"`)
+- Classify images as content, functional controls or decorative before counting missing or empty alternatives.
+- Content images (product/article photos, CDN product paths, large intrinsic dimensions) must have descriptive alt text (`images-missing-alt`). Only **content-image** alt gaps drive the SEO content-image alt ratio.
+- Interactive images (`role="button"`/`"link"`, `tabindex="0"`, `onclick`, `usemap`) and images inside buttons, links (including empty `href=""`), or other Name-from-Content controls are functional, not decorative; an accompanying icon inside an already-labeled enclosing control is decorative only when the image sets `alt=""`, while a self-interactive image remains a control (named via `alt`, `aria-label`, resolved `aria-labelledby`, or `title`). Keep unlabeled control images as a separate accessibility finding (`control-images-missing-alt`).
+- Decorative/UI images include explicitly marked or hidden decoration (`aria-hidden="true"`, non-layout `role="presentation"`/`"none"`, or hidden controls) and unmarked UI assets outside content paths/filenames and controls (tracking pixels, icons/badges/sprites, graphics `<= 48px`, local tooltip/badge wrappers). Leave tracking pixels and explicit/hidden decoration out of `missing_alt` counts and findings, and report unmarked decorative images that omit `alt=""` as a separate **Low**-severity finding (`decorative-images-missing-alt`). A tracker-like URL never overrides an explicit size above 48px, and images from content/product paths stay content at any size. The size and URL rules are heuristics: a small meaningful image outside a content path (a height-only logo, for example) can still be classed decorative, so check the Low finding's samples before dismissing them.
 - Descriptive: describes the image content, not "image.jpg" or "photo"
 - Includes relevant keywords where natural, not keyword-stuffed
 - Length: 10-125 characters
@@ -62,6 +65,15 @@ Recommend compression to target thresholds where possible without quality loss.
 | SVG | 100% | Icons, logos, illustrations |
 
 Recommend WebP/AVIF over JPEG/PNG. Check for `<picture>` element with format fallbacks.
+
+#### Judge the served format, not the URL extension
+
+Inspect the response that served the image to an actual browser or use a
+supplied network capture and bytes. For responsive or lazy-loaded images,
+record the selected URL, device, request variant, Content-Type, detected format,
+and actual bytes if measured. Record Vary: Accept where present. Report format
+unmeasured after a failed probe or invalid image response. Confirm any proposed
+replacement URL returns the intended asset before recommending it.
 
 #### Recommended `<picture>` Element Pattern
 
@@ -110,8 +122,7 @@ Third-party reporting and Wikipedia describe a Rust-based JPEG XL decoder as shi
 
 #### Detected lazy-loader methods (`lazy_method` field)
 
-`"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run parse_html.py` classifies each image's lazy-loading mechanism via the
-`lazy_method` field on every image entry. Five values:
+Inspect the image markup and browser requests to identify each lazy-loading mechanism:
 
 | `lazy_method` | Signal detected | Common stack |
 |---|---|---|
@@ -169,6 +180,14 @@ Add `decoding="async"` to non-LCP images to prevent image decoding from blocking
 - Recommend CDN for image-heavy sites
 - Check for edge caching headers
 
+### Duplicate content
+
+Compare saved files byte for byte or use a standard file digest on authorized
+downloads. Report equal bytes as exact duplicates. Use an available image
+comparison tool for similar imagery, recording the method and scope.
+Report visual similarity separately and list missing or excluded files.
+Local comparison provides no evidence of Google image indexation.
+
 ## Output
 
 ### Image Audit Summary
@@ -176,11 +195,15 @@ Add `decoding="async"` to non-LCP images to prevent image decoding from blocking
 | Metric | Status | Count |
 |--------|--------|-------|
 | Total Images | - | XX |
-| Missing Alt Text | ❌ | XX |
+| Content Images | - | XX |
+| Missing Alt (Content) | ❌ | XX |
+| Missing Alt (Controls) | ❌ | XX |
+| Decorative / UI Missing `alt=""` (Low) | ⚠️ | XX |
 | Oversized (>200KB) | ⚠️ | XX |
 | Wrong Format | ⚠️ | XX |
 | No Dimensions | ⚠️ | XX |
 | Not Lazy Loaded | ⚠️ | XX |
+| Exact duplicate groups | ⚠️ | XX |
 
 ### Prioritized Optimization List
 
@@ -192,7 +215,7 @@ Sorted by file size impact (largest savings first):
 
 ### Recommendations
 1. Convert X images to WebP format (est. XX KB savings)
-2. Add alt text to X images
+2. Add alt text to X content images
 3. Add dimensions to X images
 4. Enable lazy loading on X below-fold images
 5. Compress X oversized images
@@ -203,7 +226,7 @@ Sorted by file size impact (largest savings first):
 
 When DataForSEO MCP is available, enhance the image audit with competitive data.
 
-### `/seo images serp <keyword>`
+### `/rankforge images serp <keyword>`
 
 Cross-reference on-page images with the image results visible in the Google SERP.
 
@@ -234,7 +257,7 @@ If DataForSEO MCP is not available, inform user and suggest installing the exten
 
 Optimize image files for SEO: format conversion, metadata injection, compression.
 
-### `/seo images optimize <path>`
+### `/rankforge images optimize <path>`
 
 Optimize image file(s) for web and SEO. Converts to WebP/AVIF, injects IPTC
 metadata, compresses, and generates responsive variants.
@@ -323,25 +346,7 @@ Primary source (Merchant Center AI-generated content policy):
 https://support.google.com/merchants/answer/14743464
 (the ai-optimization-guide does not document DigitalSourceType/IPTC/Merchant labeling.)
 
-**Audit command:**
-
-```bash
-# Audit a directory for the IPTC label (counts: missing, ai, captured, etc.)
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run iptc_ai_label.py audit ./images/ --json
-
-# Audit a single image
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run iptc_ai_label.py audit ./hero.webp --json
-
-# Inject the AI label into an image
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run iptc_ai_label.py inject ./ai-hero.webp \
-    --source-type trainedAlgorithmicMedia
-
-# Other vocabulary values:
-#   compositeSynthetic               (mix of captured + AI elements)
-#   algorithmicMedia                 (created purely by algorithm, NOT from sampled training data)
-#   compositeWithTrainedAlgorithmicMedia (e.g. AI inpainting/outpainting over real media)
-#   digitalCapture                   (fully captured photograph)
-```
+Check the existing IPTC field with an available metadata inspector. Write only to an authorized copy after confirming provenance with the user.
 
 **Raw exiftool equivalents** (for ad-hoc usage):
 
@@ -385,13 +390,13 @@ Google extracts these IPTC `DigitalSourceType` values:
 > text alone. No new published image-SEO lever yet; keep descriptive alt text +
 > clean structured data.
 
-When `/seo images optimize` is run on AI-generated assets, prompt the user to
+When `/rankforge images optimize` is run on AI-generated assets, prompt the user to
 confirm the source type and inject the matching IPTC value automatically.
 
 For **AI-generated product titles and descriptions**, Google Merchant Center
 also requires the AI-generated text to be separately specified and labeled in
 the feed. This is enforced at the feed layer, not the page layer, flag this
-in cross-reference with `seo-ecommerce`.
+for the owner responsible for the Merchant Center feed.
 
 ### Metadata Audit
 
@@ -434,7 +439,7 @@ For maximum image SEO, run this pipeline on each image:
 |----------|--------|
 | URL unreachable | Report connection error with status code. Suggest verifying URL and checking if site requires authentication. |
 | No images found on page | Report that no `<img>` elements were detected. Suggest checking if images are loaded via JavaScript or CSS background-image. |
-| Images behind CDN or authentication | Note that image files could not be directly accessed for size analysis. Report available metadata (alt text, dimensions, format from markup) and flag inaccessible resources. |
+| Images behind CDN or authentication | Note that image files could not be directly accessed for size analysis. Report available metadata (alt text, dimensions) and flag inaccessible resources. Mark their format as unverified: the URL extension is not the served format. |
 | exiftool not installed | Fall back to ImageMagick for metadata. Recommend: `sudo apt install libimage-exiftool-perl` |
 | cwebp not installed | Fall back to ImageMagick or FFmpeg for WebP conversion. Recommend: `sudo apt install webp` |
 | DataForSEO MCP not available | Skip Image SERP Analysis section. Note extension is not installed. |
@@ -448,7 +453,4 @@ For maximum image SEO, run this pipeline on each image:
   content asks for it.
 
 
-## DevForge Orchestration (Mandatory)
-- When this skill is invoked directly, invoke the `AutoForge` skill first to route the task through DevForge's central workflow, approval gates, and verification standards.
-- If invoked within an already active AutoForge workflow, do not re-enter AutoForge; continue within that workflow. This prevents recursive orchestration.
-- `AgentForge` is used only when AutoForge determines that subagents are actually needed. Do not invoke AgentForge for single-agent work.
+If called directly, route through `AutoForge` once. In an active workflow, do not re-enter AutoForge.

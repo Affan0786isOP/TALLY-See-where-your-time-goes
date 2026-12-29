@@ -1,12 +1,12 @@
+<!-- Modified by DevForge from heygen-com/hyperframes. -->
+
 # Story spine — value-first narrative doctrine
 
-Applies to the narrated, story-driven creation workflows — `/product-launch-video`, `/pr-to-video`, `/faceless-explainer`, and `/general-video` when the piece tells a story. It does **not** apply to `/music-to-video` (the track drives the arc), `/motion-graphics` (no narration — motion is the message), `/embedded-captions` and `/talking-head-recut` (the footage's story is already fixed), or `/slideshow` (the presenter owns the story). Do not force these rules onto an exempt workflow.
-
-Each workflow's own story-design reference owns its archetypes, beat sequences, and frame vocabulary. This file owns four cross-workflow rules about **order** and **justification** — the reverse iceberg: lead with why it's valuable, not with what it is or how it was made.
+Use these editorial principles when a DemoForge edit tells a story. The production treatment owns the archetype, beat sequence and frame vocabulary.
 
 ## 1. The hook speaks the viewer's language
 
-The first beat answers "why should I care" in **outcome language** — what the viewer gains, avoids, or finally understands. Subject-internal vocabulary is banned in the hook: file / function / API names for a code change; a feature list for a product; the source article's section headings for an explainer. Numbers are welcome only when they carry stakes ("40% faster cold starts"), never inventory ("23 files changed").
+The first beat answers "why should I care" in **outcome language** — what the viewer gains, avoids, or finally understands. Subject-internal vocabulary is banned in the hook: file / function / API names for a code change; a feature list for a product; the source article's section headings for an explainer. Use supported numbers that matter to the viewer.
 
 ## 2. Reverse iceberg — value before evidence
 
@@ -21,7 +21,7 @@ Structure is value-first; the **voice** stays whatever the workflow prescribes (
 
 ## 3. The storyboard is a proposal, not a listing
 
-When Step 3 presents the plan (a checkpoint gate — `hyperframes/references/brief-contract.md` § 1):
+Use this shape in the [DemoForge treatment](../../../step-2-plan.md) when a storyboard is useful or requested.
 
 - Open by echoing the strategy line: **"This video tells [audience] that [message]."**
 - Present the frames as a markdown table, one row per frame:
@@ -32,9 +32,9 @@ When Step 3 presents the plan (a checkpoint gate — `hyperframes/references/bri
 
   **Why** is the frame's job in the story (from its `narrativeRole`), traced back to the message — a frame whose why cannot be traced to the message is a frame to cut, not to decorate.
 
-- Recommendations keep their receipts (brief-contract § 3): the archetype choice, the beat count, and any beat the user might question each state their basis.
+- Tie recommendations to the evidence: the archetype choice, the beat count, and any beat the user might question each state their basis.
 
-The proposal shape — echo line → frame table → style / duration footer → "approve or adjust" — is the cheapest place to iterate: a frame change here costs 30 seconds; the same change after build costs minutes.
+The proposal shape — echo line → frame table → style / duration footer — is the cheapest place to iterate: a frame change here costs 30 seconds; the same change after build costs minutes.
 
 ## 4. Visuals point back to the source
 

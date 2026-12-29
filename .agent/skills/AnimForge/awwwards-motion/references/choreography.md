@@ -32,65 +32,56 @@ CSS `linear()` can approximate a sampled spring response with overshoot and sett
    which the browser interpolates smoothly between. */
 
 :root {
-  /* 1. APPLE SNAPPY SPRING - Primary entrance/reveal easing
-     Physics: mass=1, stiffness=400, damping=30
-     Character: Explosive start, tiny overshoot (~2%), soft settle.
-     This is the iOS sheet-present / notification-arrive curve.
-     Use selectively on a focal hero entry or one deliberate editorial reveal. It is not the default curve for product UI or every element that appears. */
+  /* Snappy spring for a selected focal entrance.
+     Unit step from rest: mass=1, stiffness=400, damping=30.
+     First peak: 2.8% overshoot. The final stop settles to 1. */
   --awwwards-spring-snappy: linear(
-    0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%,
-    0.938 16.7%, 1.017 19.4%, 1.067 22.5%, 1.089 26.0%,
-    1.079 30.3%, 1.049 36.0%, 1.024 42.6%, 1.011 50.3%,
-    1.004 59.2%, 1.001 69.3%, 1
+    0, 0.0774 4.00%, 0.2461 8.00%, 0.4384 12.00%, 0.6161 16.00%,
+    0.7615 20.00%, 0.8699 24.00%, 0.9441 28.00%, 1.0050 34.00%, 1.0263 40.00%,
+    1.0284 43.18%, 1.0229 50.00%, 1.0100 60.00%, 1.0021 70.00%, 0.9995 80.00%,
+    0.9992 90.00%, 1
   );
   --awwwards-spring-snappy-duration: 0.55s;
 
-  /* 2. APPLE SMOOTH SPRING - State changes, position shifts
-     Physics: mass=1, stiffness=200, damping=24
-     Character: Gentle acceleration, visible overshoot (~5%),
-     two-phase settle. Feels like a precision instrument.
-     This is the iOS page-transition / tab-switch curve.
-     Use selectively for an explicitly choreographed editorial position change. Do not animate frequent primary navigation or routine tab switches. */
+  /* Smooth spring for a selected editorial position change.
+     Unit step from rest: mass=1, stiffness=200, damping=24.
+     First peak: 0.6% overshoot. The final stop settles to 1. */
   --awwwards-spring-smooth: linear(
-    0, 0.004, 0.016 2.3%, 0.063 4.7%, 0.141 7.2%,
-    0.25 9.9%, 0.601 16.5%, 0.815 21.0%, 0.929 25.2%,
-    0.987 29.0%, 1.025 33.5%, 1.042 38.0%, 1.04 43.5%,
-    1.027 50.0%, 1.013 57.5%, 1.005 67.0%, 1.001 79.0%, 1
+    0, 0.0626 4.00%, 0.2003 8.00%, 0.3607 12.00%, 0.5147 16.00%,
+    0.6480 20.00%, 0.7558 24.00%, 0.8383 28.00%, 0.9218 34.00%, 0.9692 40.00%,
+    1.0010 50.00%, 1.0065 59.97%, 1.0065 60.00%, 1.0047 70.00%, 1.0023 80.00%,
+    1.0008 90.00%, 1
   );
   --awwwards-spring-smooth-duration: 0.7s;
 
-  /* 3. APPLE BOUNCY SPRING - Playful micro-interactions
-     Physics: mass=1, stiffness=500, damping=18
-     Character: Very fast, pronounced overshoot (~12%), visible
-     bounce-settle. Feels playful, energetic, delightful.
-     Use SPARINGLY on: toggles, like buttons, notification pops,
-     small badges, emoji reactions. NEVER on large elements. */
+  /* Bouncy spring for an occasional, small accent.
+     Unit step from rest: mass=1, stiffness=500, damping=18.
+     First peak: 25.1% overshoot. The final stop settles to 1. */
   --awwwards-spring-bouncy: linear(
-    0, 0.014, 0.055 1.8%, 0.218 3.7%, 0.867 8.5%,
-    1.085 10.7%, 1.212 12.9%, 1.264 15.0%, 1.262 17.0%,
-    1.217 19.5%, 1.098 24.0%, 1.035 28.5%, 0.993 33.0%,
-    0.981 38.0%, 0.988 45.0%, 0.998 55.0%, 1.001 68.0%, 1
+    0, 0.0876 4.00%, 0.2994 8.00%, 0.5629 12.00%, 0.8189 16.00%,
+    1.0275 20.00%, 1.1684 24.00%, 1.2390 28.00%, 1.2513 30.70%, 1.2359 34.00%,
+    1.1551 40.00%, 1.0011 50.00%, 0.9377 60.00%, 0.9582 70.00%, 0.9976 80.00%,
+    1.0154 90.00%, 1
   );
   --awwwards-spring-bouncy-duration: 0.5s;
 
   /* 4. MATERIAL 3 EMPHASIZED - Google's expressive motion standard
      Source: Material Design 3 motion spec (legacy cubic-bezier fallback)
-     Character: Very slow start, dramatic acceleration, gentle decelerate.
+     Character: Fast start followed by a long, gentle deceleration.
      This is the M3 "emphasized" transition for container transforms,
      shared element transitions, and FAB expansions.
      Use on: container morphs, expand/collapse, shared transitions. */
   --awwwards-m3-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1.0);
   --awwwards-m3-emphasized-duration: 0.5s;
 
-  /* 5. MATERIAL 3 EMPHASIZED as SPRING - for spring-capable contexts
-     Physics: mass=1, stiffness=300, damping=22
-     The spring equivalent of M3 Emphasized - with the overshoot
-     that Google's spec now recommends via their spring system. */
+  /* Editorial spring alternative to the emphasized easing.
+     Unit step from rest: mass=1, stiffness=300, damping=22.
+     First peak: 7.6% overshoot. The final stop settles to 1. */
   --awwwards-m3-spring: linear(
-    0, 0.007, 0.029 2.0%, 0.118 4.2%, 0.508 10.9%,
-    0.797 15.4%, 0.951 19.2%, 1.029 22.2%, 1.074 25.6%,
-    1.088 29.2%, 1.075 33.6%, 1.045 39.5%, 1.02 46.5%,
-    1.007 55.0%, 1.001 66.0%, 1
+    0, 0.0720 4.00%, 0.2373 8.00%, 0.4357 12.00%, 0.6274 16.00%,
+    0.7898 20.00%, 0.9134 24.00%, 0.9977 28.00%, 1.0622 34.00%, 1.0756 39.14%,
+    1.0753 40.00%, 1.0469 50.00%, 1.0136 60.00%, 0.9972 70.00%, 0.9944 80.00%,
+    0.9967 90.00%, 1
   );
   --awwwards-m3-spring-duration: 0.6s;
 }
@@ -105,8 +96,7 @@ For supported browsers, these named alternatives can be used when spring oversho
 ```css
 :root {
   /* 6. SNAPPY DECEL - Tier 2 fallback for spring-snappy
-     The best cubic-bezier approximation of the Apple snappy spring,
-     minus the overshoot. Still far better than CSS keyword easings.
+     A decelerating fallback for the snappy spring without overshoot.
      Use when linear() is unavailable, or for secondary reveals. */
   --awwwards-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -208,7 +198,7 @@ const springs = {
   emphasized: { type: "spring", stiffness: 300, damping: 22, mass: 1 },
 
   // For hover responses (no spring, just fast decel)
-  snap: { type: "tween", duration: 0.35, ease: [0.22, 1, 0.36, 1] },
+  snap: { type: "tween", duration: 0.14, ease: [0.22, 1, 0.36, 1] },
 };
 
 // Usage:
@@ -232,8 +222,6 @@ const springs = {
 // dramatic: "expo.inOut"
 // snap: "power4.out"
 
-// For true springs in GSAP, use the gsap-spring plugin:
-// gsap.to(".element", { x: 100, ease: "spring({stiffness: 400, damping: 30})" });
 ```
 
 ### → The Timing Sheet
@@ -246,7 +234,7 @@ Map only the animations selected in the brief. Static content does not need a ti
 | Hero eyebrow | Page load | 40ms | 200ms | --awwwards-ease-out | opacity 0→1, y 12→0, blur 4→0 | Supporting cue |
 | Hero heading | Page load | 80ms | 260ms | --awwwards-ease-out | opacity 0→1, y 16→0, blur 3→0 | Main focal point |
 | Hero subtext | Page load | 140ms | 220ms | --awwwards-ease-out | opacity 0→1, y 10→0 | Only if it supports the heading |
-| Hero CTA | Page load | 180ms | 180ms | --awwwards-ease-out | opacity 0→1, y 8→0 | Do not delay access to the CTA |
+| Hero CTA | Immediate | 0ms | Static | — | — | Keep the primary action visible and usable |
 | Selected section heading | Scroll (20% visible) | 0ms | 350ms | --awwwards-ease-out | opacity 0→1, y 12→0 | Only for sections that benefit from a reveal |
 | Selected cards | Scroll (15% visible) | 0/60/120ms | 300ms | --awwwards-ease-out | opacity 0→1, y 8→0 | Stagger a small, purposeful group only |
 | CTA buttons | Hover | 0ms | 140ms | --awwwards-ease-snap | y 0→-2px | Fine-pointer devices only |
@@ -257,11 +245,11 @@ Map only the animations selected in the brief. Static content does not need a ti
 | Rule | Value | Why |
 |---|---|---|
 | Optional editorial entry sequence | Keep it concise (for example, under 800ms total) | A sequence is never allowed to hide or delay primary content or actions |
-| Stagger increment | 50-100ms | Use a smaller interval for routine content; keep the total sequence short |
+| Editorial stagger increment | Roughly 50–100ms when useful | Keep the selected group small and use shorter delays when appropriate |
 | Hover response | Use the shared UI timing budget | The interaction must feel immediate and must be gated to hover-capable pointers |
 | Selected editorial reveal duration | 300-500ms | Only for a small number of sections; product UI uses the shared policy |
 | Explicit editorial page transition | 300-500ms | Use only when the user requested a cinematic page-level transition; normal product navigation follows the shared policy |
-| Micro-interaction (toggle, checkbox) | 200-350ms | Functional feedback, not theatrical |
+| Micro-interaction (toggle, checkbox) | Use the shared policy and project tokens | Keep activation immediate and use a brief discrete transition only when useful |
 
 ⚠ **Drift Warning:** Do not turn a creative sequence into a loading barrier. Follow the shared timing policy for product UI; longer editorial motion is permitted only when explicitly requested and content remains available. Keep selected reveals concise and primary actions immediately usable.
 
@@ -272,10 +260,10 @@ Stagger is not "delay each item by 100ms." Stagger follows visual hierarchy.
 **Correct stagger order (top to bottom = first to last):**
 ```
 1. Container/background (instant or 0ms)
-2. Primary content (heading, hero image) - 100ms
-3. Supporting content (subtext, description) - 220ms  
-4. Interactive elements (CTAs, buttons) - 340ms
-5. Decorative elements (badges, accents) - 440ms
+2. Primary content accent - 50ms
+3. Supporting content accent - 110ms
+4. Decorative elements (badges, accents) - 180ms
+Keep the heading, readable content and interactive elements available throughout.
 ```
 
 **Stagger within grids (cards, features):**
@@ -295,11 +283,11 @@ For a 2x3 grid, group the entrance rather than delaying every card:
 ### ✓ Quality Gate: Choreography
 
 Before moving to Phase 3, confirm:
-- Easing palette is defined (not using CSS keyword easings)
+- Easing uses project tokens or a deliberately chosen editorial palette
 - Timing sheet covers every moving element
 - No ordinary product-UI animation exceeds the shared budget; only expressly requested editorial sequences may be longer
 - Any optional entry sequence stays concise and never delays content or primary actions
-- Stagger increments are 50-100ms
+- The stagger serves the hierarchy and stays short
 - Stagger follows visual hierarchy, not DOM order
 - No more than 4-6 focal items are individually staggered
 

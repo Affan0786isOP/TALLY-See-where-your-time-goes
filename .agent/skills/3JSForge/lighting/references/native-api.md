@@ -1,6 +1,6 @@
 # Lighting: native API and examples
 
-Adapted from [upstream source](https://github.com/cloudai-x/threejs-skills/blob/0e181866f095b5f06d005133876e926515390d95/skills/threejs-lighting/SKILL.md); see [provenance](../../PROVENANCE.md) and [license](../../LICENSE). Target version in source: Three.js r186. Validate against the installed version. Examples may share setup with earlier sections.
+Adapted from [upstream source](https://github.com/cloudai-x/threejs-skills/blob/208aaaf983468db1eb9d110ad3cb53afbd0039eb/skills/threejs-lighting/SKILL.md); see [provenance](../../PROVENANCE.md) and [license](../../LICENSE). Target version in source: Three.js r188. Validate against the installed version. Examples may share setup with earlier sections.
 
 ## Contents
 
@@ -20,7 +20,7 @@ Adapted from [upstream source](https://github.com/cloudai-x/threejs-skills/blob/
 
 # Three.js Lighting
 
-Targets three.js r186. Examples use WebGLRenderer; the WebGPU and TSL section uses WebGPURenderer.
+Targets three.js r188. Examples use WebGLRenderer; the WebGPU and TSL section uses WebGPURenderer.
 
 ## Quick Start
 
@@ -36,10 +36,11 @@ const scene = new THREE.Scene();
 
 const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
 camera.position.set(4, 3, 8);
+camera.lookAt(0, 0, 0);
 
 // A single directional light: intensity is a plain multiplier, no distance falloff
 const dirLight = new THREE.DirectionalLight(0xffffff, 3);
-dirLight.position.set(5, 10, 5);
+dirLight.position.set(-5, 8, 3);
 scene.add(dirLight);
 
 const floor = new THREE.Mesh(
@@ -53,6 +54,7 @@ const mesh = new THREE.Mesh(
   new THREE.BoxGeometry(1, 1, 1),
   new THREE.MeshStandardMaterial({ color: 0x3a76c4 })
 );
+mesh.position.y = 0.5; // resting on the floor
 scene.add(mesh);
 
 // Shadows need three switches: renderer, light, and the meshes that cast and receive
@@ -72,14 +74,14 @@ renderer.setAnimationLoop(animate);
 
 | Light | Shadows | Intensity | Notes |
 |---|---|---|---|
-| AmbientLight | no | multiplier | Flat fill from every direction |
-| HemisphereLight | no | multiplier | Sky color from above, ground color from below |
+| AmbientLight | no | multiplier | Flat fill from every direction, also reflected by PBR materials |
+| HemisphereLight | no | multiplier | Sky color from above, ground color from below, also reflected by PBR materials |
 | DirectionalLight | yes | multiplier | Parallel rays (sun); shines at its target |
 | SunLight (addon) | yes, cascaded | multiplier | Shadow frustum fitted to the view automatically |
 | PointLight | yes, six faces | candela | Inverse-square falloff (decay 2) |
 | SpotLight | yes | candela | Cone; inverse-square falloff (decay 2) |
 | RectAreaLight | no | nits | Only MeshStandardMaterial and MeshPhysicalMaterial |
-| LightProbe | no | multiplier | Spherical-harmonics ambient, usually baked |
+| LightProbeGridWebGL / LightProbeGrid (addons) | no | multiplier | Baked ambient inside a box-shaped volume (WebGLRenderer / WebGPURenderer) |
 
 PointLight and SpotLight intensity is candela with inverse-square falloff (`decay` 2 by default): a 1-candela light 5 units away contributes 1/25, so useful values depend on distance and typically run to the hundreds (the official docs' examples use 80 to 1000). `light.power` sets the same thing in lumens. `light.distance` is a smooth cutoff range (0 means no limit). Directional, ambient and hemisphere intensities are plain multipliers with no unit. RectAreaLight intensity is nits (candela per square metre).
 
@@ -94,6 +96,8 @@ scene.add(ambient);
 const hemi = new THREE.HemisphereLight(0x87ceeb, 0x8b6f47, 0.6);
 scene.add(hemi);
 ```
+
+Both also add specular reflections to MeshStandardMaterial and MeshPhysicalMaterial, so either one is enough to light a metal, which a directional light alone leaves black outside its highlight. Next to a `scene.environment` they reflect on top of it: lower their `intensity` when they only serve as fill.
 
 ## DirectionalLight
 
@@ -110,7 +114,7 @@ scene.add(dirLight);
 
 ### SunLight: automatic cascaded shadows
 
-`SunLight` (`three/addons/lights/SunLight.js`) is a parallel light with two cascaded shadow maps, suited to large scenes. It has no target: it shines from its position towards the origin, straight down by default. With WebGLRenderer it works out of the box; under WebGPURenderer register it first (see WebGPU and TSL).
+`SunLight` (`three/addons/lights/SunLight.js`) is a parallel light with two cascaded shadow maps for large scenes. In a small, bounded scene (a room, a diorama, a model viewer) most content falls into the last, lowest-resolution cascade, so use a DirectionalLight there. It has no target: it shines from its position towards the origin, straight down by default. With WebGLRenderer it works out of the box; under WebGPURenderer register it first (see WebGPU and TSL).
 
 ```javascript
 import { SunLight } from "three/addons/lights/SunLight.js";
@@ -329,28 +333,19 @@ scene.background = cubeEnv;
 
 ## Light Probes
 
-```javascript
-import { LightProbeGenerator } from "three/addons/lights/LightProbeGenerator.js";
-
-// Bake ambient spherical harmonics from what a cube camera sees
-const cubeCamera = new THREE.CubeCamera(0.1, 100, new THREE.WebGLCubeRenderTarget(256));
-cubeCamera.update(renderer, scene);
-
-const lightProbe = await LightProbeGenerator.fromCubeRenderTarget(renderer, cubeCamera.renderTarget);
-scene.add(lightProbe);
-```
-
-`LightProbeGenerator.fromCubeTexture(cubeTexture)` derives one synchronously from an already-loaded cube texture. For position-dependent ambient, bake a 3D grid instead: `LightProbeGridWebGL` with WebGLRenderer, `LightProbeGrid` with WebGPURenderer (`three/addons/lighting/`). Under WebGPURenderer, build the cube render target with `CubeRenderTarget` from `three/webgpu`.
+A probe grid captures the lighting around it and adds it as position-dependent ambient light: `LightProbeGridWebGL` with WebGLRenderer, `LightProbeGrid` with WebGPURenderer (both in `three/addons/lighting/`, with the same arguments).
 
 ```javascript
 import { LightProbeGridWebGL } from "three/addons/lighting/LightProbeGridWebGL.js";
 
-// A 10 × 4 × 10 volume centered on its position, size + 1 probes per axis by default
+// A 10 × 4 × 10 volume centered on its position, one probe per world unit along each axis by default
 const probeGrid = new LightProbeGridWebGL(10, 4, 10);
 probeGrid.position.set(0, 2, 0);
 scene.add(probeGrid);
 probeGrid.bake(renderer, scene); // bake again when the static lighting changes
 ```
+
+A grid lights only surfaces inside its volume, so size it to the area. The last three constructor arguments set the probes per axis: `new LightProbeGridWebGL(10, 4, 10, 1, 1, 1)` bakes a single probe, the same ambient light everywhere in the volume. `bake(renderer, scene, { bounces: 1 })` adds a bounce of indirect light. Where grids overlap, the one with the highest `priority` lights the surface.
 
 ## Common Setups
 
@@ -406,9 +401,9 @@ renderer.setAnimationLoop(animate);
 
 ## Performance
 
-- Both renderers compile the set of lights into every lit material: adding or removing a light (an AmbientLight only under WebGPURenderer), or toggling `castShadow`, recompiles them. Remove lights you never use; switch a light on and off at runtime through its `intensity`. Under WebGPURenderer, `DynamicLighting` keeps materials compiled when ambient, hemisphere, directional, point or spot lights come and go, as long as they cast no shadow and no spot light has a `map`, and `ClusteredLighting` scales to many point lights (see WebGPU and TSL).
+- Both renderers compile the set of lights into every lit material: adding or removing a light (an AmbientLight only under WebGPURenderer), or toggling `castShadow`, recompiles them. Remove lights you never use; switch a light on and off at runtime through its `intensity`. Under WebGPURenderer, `DynamicLighting` keeps materials compiled when ambient, hemisphere, directional, point or spot lights come and go, as long as they cast no shadow and no spot light has a `map`, and `ClusteredLighting` scales to many point lights, plus spot lights from r187 (see WebGPU and TSL).
 - Every shadow-casting light adds depth passes (six per point light). Leave `castShadow` off where nothing needs the shadow.
 - Static scenes: render a light's shadow on demand with `light.shadow.autoUpdate = false; light.shadow.needsUpdate = true;` and set `light.shadow.needsUpdate = true` again after something moves (both renderers; WebGLRenderer also has the global `renderer.shadowMap.autoUpdate`).
-- Keep directional shadow frustums tight, or move to SunLight, which fits them to the view automatically.
+- Keep directional shadow frustums tight, or in a large scene move to SunLight, which fits them to the view automatically.
 - Lights are not filtered per mesh by layers: a light's layers are tested only against the camera's. To light selected meshes only, use `material.lightsNode` under WebGPURenderer.
 

@@ -1,6 +1,6 @@
 # The 10-Principle Audit Synthesis Framework
 
-This is the canonical methodology claude-seo uses to assemble raw findings
+This methodology, adapted from claude-seo, helps to assemble raw findings
 into strategically coherent recommendations. Every full-site audit and
 deep-page analysis walks through these ten principles before producing the
 final action plan.
@@ -25,12 +25,12 @@ not a recommendation.
 
 Collect signals without interpreting them. For a website audit this means:
 
-- Raw HTML + rendered HTML (via `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run render_page.py`)
+- Raw HTML + rendered HTML when supplied or captured under the URL evidence policy
 - Schema.org markup actually present (via `seo-schema`)
 - SERP visibility for the site's published topics (via `seo-dataforseo` /
   Google APIs when available)
 - Backlink + brand-mention landscape (via `seo-backlinks`)
-- Core Web Vitals field data from CrUX (via `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run pagespeed_check.py`)
+- Core Web Vitals field data from CrUX from an authorized source or export
 - AI-search citation patterns (via `seo-geo`)
 - Competitor pages on the target's primary keywords
 
@@ -94,7 +94,7 @@ Reduce the findings to first principles:
   missing canonical) that gates everything else.)
 - What does **Google's primary-source guidance** say about the
   recommendation? When community claims and Google contradict, defer
-  to Google (see `${CLAUDE_PLUGIN_ROOT}/skills/seo-geo/references/google-ai-optimization-guide.md`).
+  to Google (see `../seo-geo/references/google-ai-optimization-guide.md`).
 
 **Discipline:** the highest-leverage constraint goes first in the action
 plan, even if it's less interesting than the "growth" recommendations.
@@ -106,7 +106,7 @@ Examples that frequently produce the highest-value recommendations:
 
 - `seo-content` thin-content finding × `seo-cluster` SERP-overlap data →
   consolidate three weak pages into one cluster hub.
-- `seo-schema` missing Product schema × `seo-ecommerce` UCP-not-declared
+- `seo-schema` missing Product schema × observed UCP discovery status
   → both close the same agent-era buying gap; bundle as one
   recommendation.
 - `seo-geo` low AI-citation rate × `seo-backlinks` brand-mention
@@ -136,12 +136,12 @@ two recommendations cannot be done in either order, say so.
 
 ## How to invoke the framework
 
-Every full-site audit (`/seo audit`) and deep-page audit (`/seo page`)
+Every full-site audit (`/rankforge audit`) and deep-page audit (`/rankforge page`)
 walks through PERCEIVE → ANALYZE → VALIDATE → ACT before emitting the
 action plan. The Critical / High / Medium / Low priority bucketing
 happens **after** the validation phase, not instead of it.
 
-Single-purpose commands (`/seo schema`, `/seo images`, `/seo technical`,
+Single-purpose commands (`/rankforge schema`, `/rankforge images`, `/rankforge technical`,
 etc.) can skip the full loop when the user is asking a narrow question, but
 their recommendations should still pass at least THINK + ACCEPT before being
 emitted (does this rest on a sound first principle, and is the falsifiability
@@ -162,4 +162,4 @@ for the user when:
 
 ---
 
-Phases 3 and 4 (VALIDATE and ACT): `thinking-framework-validate-act.md`.
+Continue with [phases 3 and 4, VALIDATE and ACT](thinking-framework-validate-act.md).

@@ -11,19 +11,19 @@ argument-hint: "[business-type]"
 license: MIT
 metadata:
   author: AgriciDaniel
-  version: "2.5.0"
+  version: "3.0.0"
   category: seo
 ---
 
 ## DevForge Runtime & Dependency Gate
 
-Before using any command or external prerequisite below, read `.agent/skills/RankForge/references/dependency-catalog.md`. That catalog is authoritative for what DevForge ships and overrides Claude-plugin runtime assumptions. Verify that each referenced file, script, agent, integration, tool, and credential is actually available. Never assume `CLAUDE_PLUGIN_ROOT` or the upstream launcher exists. Use an available native alternative or state the limitation; do not invent results.
+Check the [dependency catalog](../references/dependency-catalog.md) before using integrations, scripts, external evidence, or output paths. Verify prerequisites, use only authorized capabilities, and report unavailable evidence. Apply the [URL evidence policy](../references/operating-rules.md#url-evidence) whenever collecting remote data.
 
 # Strategic SEO Planning
 
 ## DevForge Lifecycle Contract
 
-This specialist owns strategy and the detailed roadmap only. It must consume the verified baseline from `seo-audit` or the /seo programme before making site-specific recommendations. When no baseline exists, label the plan preliminary and identify what needs verification. Do not duplicate the /seo lifecycle, mark execution complete, implement website changes, or promise KPI growth. The /seo skill is the sole owner of programme sequencing, phase status, approval, and progress. KPI targets must be grounded in the baseline and treated as planning hypotheses, not forecasts or promises. Domain Authority and similar scores are third-party metrics, not Google ranking scores. Timelines in the templates are placeholders; adjust them to dependencies and available resources.
+This specialist owns strategy and the detailed roadmap only. It must consume the verified baseline from `seo-audit` or the /rankforge programme before making site-specific recommendations. When no baseline exists, label the plan preliminary and identify what needs verification. Do not duplicate the /rankforge lifecycle, mark execution complete, implement website changes, or promise KPI growth. The /rankforge skill is the sole owner of programme sequencing, phase status, approval, and progress. KPI targets must be grounded in the baseline and treated as planning hypotheses, not forecasts or promises. Domain Authority and similar scores are third-party metrics, not Google ranking scores. Timelines in the templates are placeholders; adjust them to dependencies and available resources.
 
 ## Process
 
@@ -142,7 +142,4 @@ If DataForSEO MCP tools are available, use `dataforseo_labs_google_competitors_d
   content asks for it.
 
 
-## DevForge Orchestration (Mandatory)
-- When this skill is invoked directly, invoke the `AutoForge` skill first to route the task through DevForge's central workflow, approval gates, and verification standards.
-- If invoked within an already active AutoForge workflow, do not re-enter AutoForge; continue within that workflow. This prevents recursive orchestration.
-- `AgentForge` is used only when AutoForge determines that subagents are actually needed. Do not invoke AgentForge for single-agent work.
+If called directly, route through `AutoForge` once. In an active workflow, do not re-enter AutoForge.

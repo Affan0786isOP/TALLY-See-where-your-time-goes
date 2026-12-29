@@ -1,6 +1,6 @@
 # Stack selection and the client-only ceiling
 
-Load this file when the audit needs to decide **which architecture lane a project is in**, when a user is at stage zero and has not yet picked a stack, when a finding's fix would require server code the project does not have, or when the user is being told to "move the check server-side" and you need to know whether that is a one-line edit or an architecture change. Everything below traces to `01-ZERO-TO-DEPLOY-PLAYBOOK.md` §3 (3.1–3.4) with supporting detail from the catalog entries named inline.
+Load this file when the audit needs to decide **which architecture lane a project is in**, when a user is at stage zero and has not yet picked a stack, when a finding's fix would require server code the project does not have, or when the user is being told to "move the check server-side" and you need to know whether that is a one-line edit or an architecture change.
 
 ---
 
@@ -22,7 +22,7 @@ Three consequences you should state to the user before recommending anything:
 
 ## 2. Which lane is this project in
 
-Run these; the first matching rule wins. This is the architecture subset of the full classifier in `01-ZERO-TO-DEPLOY-PLAYBOOK.md` §2.
+Run these; the first matching rule wins. Use [stage detection](stage-detection.md) if the release stage also needs classification.
 
 ```bash
 # server surface — does any server module exist at all?

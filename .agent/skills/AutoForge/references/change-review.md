@@ -1,6 +1,6 @@
 # Pre-Merge Change Review
 
-Use this checklist before creating a pull request or merging. It supplements, and does not replace, the verification-before-completion specialist.
+Use this checklist before creating a pull request or merging. Apply [step 6, Verify with evidence, in the software lifecycle](software-lifecycle.md#operating-contract) as well.
 
 ## 1. Establish the change boundary
 
@@ -16,6 +16,7 @@ Identify direct callers and downstream consumers; shared components, schemas, an
 ## 3. Inspect the diff
 
 - Read the complete diff, not only the summary.
+- Confirm every changed line serves the approved scope, including necessary supporting changes. Report unrelated pre-existing issues separately; do not edit them without authorization.
 - Check for accidental deletions, debug code, secrets, credentials, local paths, unrelated formatting, and generated noise.
 - Confirm tests exercise observable behavior rather than implementation details or mocks.
 - Confirm documentation, manifests, and migration notes match the actual change.

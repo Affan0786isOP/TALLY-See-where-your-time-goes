@@ -9,7 +9,7 @@ A selective creative-direction companion adapted from AntiAlgorithm, not a secon
 
 1. Preserve the brief, project context, target audience, approved choices, accessibility, functionality and factual constraints. Explore only decisions left open.
 2. Identify the most predictable answer in a short working note. Keep it if it genuinely fits. Do not invert a cliche for its own sake.
-3. Derive alternatives from concrete project details rather than fashionable aesthetics. For thin briefs, use native exploration or an optional seed; ask only for facts that materially change the outcome. Offer distinct mechanisms, not cosmetic variations.
+3. Derive alternatives from concrete project details rather than fashionable aesthetics. For a thin brief with open creative choices, make one stateless roll with `scripts/seed.py <visual|text|idea> --no-log` when shell use is authorized and available. Use it as an outside starting point, then ground the direction in the brief. If the script is unavailable, use native exploration. Ask only for facts that materially change the outcome. Offer distinct mechanisms, not cosmetic variations.
 4. Select a direction grounded in a project fact. Check for transferable boilerplate, arbitrary novelty, repeated creative moves and unsupported claims. Preserve the requested format and language.
 5. Hand the result to its existing domain owner. Do not re-enter AutoForge or add a competing approval, implementation or validation stage.
 
@@ -19,7 +19,7 @@ A selective creative-direction companion adapted from AntiAlgorithm, not a secon
 - [Visual direction](references/visual-direction.md): visual methods and interface boundaries.
 - [Creative writing](references/creative-writing.md): new creative copy; no competing rewrite engine.
 - [Ideas and naming](references/ideas-and-naming.md): concepts and names.
-- [History and tools](references/history-policy.md): optional seed, isolated history and trusted local SVG tools.
+- [History and tools](references/history-policy.md): stateless seed, opt-in history and trusted local SVG tools.
 - [Upstream provenance](references/upstream-provenance.md): pinned source and adaptations.
 
 ## Boundaries
@@ -30,7 +30,6 @@ A selective creative-direction companion adapted from AntiAlgorithm, not a secon
 - AnimForge, DemoForge, 3JSForge, RankForge and image/brand specialists retain their own production and verification standards.
 - Core operation is dependency-free and stateless. No automatic installs, network access, history access or SVG execution. Optional scripts require appropriate authorization and availability; otherwise continue without them and disclose missing verification.
 
-## DevForge Orchestration (Mandatory)
-- When invoked directly, route through `AutoForge` once for intake and authorization.
-- If invoked inside an active AutoForge workflow, continue without re-entering AutoForge.
-- Use `AgentForge` only after actual subagent dispatch has been selected.
+**Direct invocation** — route through `AutoForge` once for approval and verification. In an active workflow, do not re-enter AutoForge. Use `AgentForge` only for authorized, supported delegation.
+
+For reusable frontend creative effects and layouts, reuse the owning workflow's [ComponentForge selection](../AutoForge/references/componentforge.md). Skip unrelated lookups.

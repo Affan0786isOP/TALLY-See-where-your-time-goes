@@ -1,3 +1,4 @@
+// Modified by DevForge from heygen-com/hyperframes.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -6,10 +7,10 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
+const SKILL_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const HELPERS = [
-  join(REPO_ROOT, "skills", "hyperframes-animation", "scripts", "animation-map.mjs"),
-  join(REPO_ROOT, "skills", "hyperframes-creative", "scripts", "contrast-report.mjs"),
+  join(SKILL_ROOT, "hyperframes-animation", "scripts", "animation-map.mjs"),
+  join(SKILL_ROOT, "hyperframes-creative", "scripts", "contrast-report.mjs"),
 ];
 
 describe("HyperFrames skill helpers", () => {
@@ -125,11 +126,11 @@ describe("HyperFrames skill helpers", () => {
 describe("package-loader parity", () => {
   it("package-loader.mjs is byte-identical to hyperframes-creative's copy (the stated contract)", () => {
     const here = readFileSync(
-      join(REPO_ROOT, "skills", "hyperframes-animation", "scripts", "package-loader.mjs"),
+      join(SKILL_ROOT, "hyperframes-animation", "scripts", "package-loader.mjs"),
       "utf8",
     );
     const sibling = readFileSync(
-      join(REPO_ROOT, "skills", "hyperframes-creative", "scripts", "package-loader.mjs"),
+      join(SKILL_ROOT, "hyperframes-creative", "scripts", "package-loader.mjs"),
       "utf8",
     );
     assert.equal(here, sibling);

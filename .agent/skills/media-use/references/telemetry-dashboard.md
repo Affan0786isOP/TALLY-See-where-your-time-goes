@@ -1,3 +1,4 @@
+<!-- Modified by DevForge: telemetry consent and event identity. -->
 # media-use usage dashboard
 
 Reproducible definition of the media-use usage dashboard. The dashboard answers
@@ -9,11 +10,7 @@ from `.media/` + `~/.media`, no dashboard access needed).
 
 ## Identity (see `scripts/lib/telemetry.mjs`)
 
-Events attribute to the **same person as the hyperframes CLI and studio**
-— the shared install id in `~/.hyperframes/config.json` (`anonymousId`), stitched
-to the HeyGen account (`$identify`, `distinct_id` = email/username) on sign-in.
-Not fully anonymous by design; pseudonymous before sign-in, account-linked after.
-`$ip:null`. Opt-out: `HYPERFRAMES_NO_TELEMETRY=1` / `DO_NOT_TRACK=1` (also CI, dev).
+Opted-in events start with the shared install ID in `~/.hyperframes/config.json`. A signed-in account may link via `$identify` with a username-derived `distinct_id` and the `heygen_username` trait. Account emails stay local. The payload sets `$ip: null`. Offline runs and the first opted-in media-use invocation send nothing. [Telemetry settings](meta.md#telemetry)
 
 ## Event catalog (verified present in-project)
 
@@ -22,8 +19,8 @@ never intent text, file names, or paths.
 
 | Event                                                                  | Fires on                                  | Key properties                                                         |
 | ---------------------------------------------------------------------- | ----------------------------------------- | ---------------------------------------------------------------------- |
-| `media_use_resolve`                                                    | a resolve that produced/returned an asset | `type`, `source`, `provider`, `via`, `local_only`, `provider_override` |
-| `media_use_resolve_miss`                                               | a resolve that found nothing              | `type`, `local_only`, `provider_override` (no intent)                  |
+| `media_use_resolve`                                                    | a resolve that produced/returned an asset | `type`, `source`, `provider`, `via`, `provider_override` |
+| `media_use_resolve_miss`                                               | a resolve that found nothing              | `type`, `provider_override` (no intent)                  |
 | `media_use_candidates`                                                 | `--candidates` / `--dry-run` listing      | `type`, counts                                                         |
 | `media_use_doctor_run`                                                 | `--doctor`                                | `ok`, `checks_failed`, `failed[]`                                      |
 | `media_use_compare`                                                    | `grade-compare` / `compare`               | `command`, `cells`, `truncated`, `total`, `render_ready_timed_out`     |

@@ -1,3 +1,5 @@
+// Modified by DevForge from heygen-com/hyperframes.
+import { shellFixture } from "./test-shell-fixture.mjs";
 import { strict as assert } from "node:assert";
 import {
   chmodSync,
@@ -5,6 +7,7 @@ import {
   readFileSync,
   rmSync,
   statSync,
+  linkSync,
   symlinkSync,
   readdirSync,
   writeFileSync,
@@ -15,6 +18,10 @@ import { basename, dirname, join } from "node:path";
 import { test } from "node:test";
 import { HEYGEN_NOT_AUTHENTICATED_MESSAGE } from "./heygen-cli.mjs";
 import { AVATAR_VIDEO_SIGNIN_MESSAGE } from "./heygen-video-provider.mjs";
+import { mediaTransport } from "./media-fetch.mjs";
+
+// Downloads bypass globalThis.fetch by default; route them to this file's stubs.
+mediaTransport.fetch = (url, init) => globalThis.fetch(url, init);
 
 function cleanupDownload(localPath) {
   if (
@@ -127,6 +134,7 @@ esac
 `,
   );
   chmodSync(heygenPath, 0o755);
+  const restoreFixture = shellFixture("heygen", heygenPath);
   process.env.PATH = `${dir}:${previousEnv.PATH ?? ""}`;
   process.env.HEYGEN_CAPTURE_PATH = capturePath;
   process.env.HEYGEN_VIDEO_MODE = options.mode ?? "success";
@@ -139,6 +147,7 @@ esac
       invocations: () => readFileSync(capturePath, "utf8").trim().split("\n"),
     });
   } finally {
+    restoreFixture();
     for (const [key, value] of Object.entries(previousEnv)) {
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;
@@ -389,7 +398,13 @@ test("uses private unique downloads even when time is fixed and the old name is 
   try {
     const victim = join(root, "victim");
     writeFileSync(victim, "unchanged");
-    symlinkSync(victim, join(root, `media-use-heygen-video-${process.pid}-123456.mp4`));
+    const planted = join(root, `media-use-heygen-video-${process.pid}-123456.mp4`);
+    try {
+      symlinkSync(victim, planted);
+    } catch (error) {
+      if (process.platform !== "win32" || error.code !== "EPERM") throw error;
+      linkSync(victim, planted);
+    }
     await withFakeHeygen(
       { response: JSON.stringify({ data: { video_url: "https://example.invalid/video.mp4" } }) },
       async () => {

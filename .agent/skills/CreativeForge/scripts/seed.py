@@ -272,7 +272,7 @@ def main():
     ap.add_argument("kind", nargs="?", default="visual", choices=["visual", "text", "idea"])
     ap.add_argument("--only", help="roll one axis again, for example --only method")
     ap.add_argument("--keep", action="append", default=[], help="an axis you keep, for example --keep \"method=x-ray image\"")
-    ap.add_argument("--history", help="opt in to an absolute project-local SQLite history path")
+    ap.add_argument("--history", help="opt in to an absolute, project-specific SQLite path outside the checkout")
     ap.add_argument("--no-log", action="store_true", help="fully stateless: no history read or write")
     args = ap.parse_args()
     try:

@@ -1,72 +1,64 @@
 #!/usr/bin/env bash
-# Bisection script to find which test creates unwanted files/state
-# Usage: ./find-polluter.sh <file_or_dir_to_check> <test_pattern>
-# Example: ./find-polluter.sh '.git' 'src/**/*.test.ts'
+# Isolate which test in a trusted checkout creates a filesystem artifact.
+# Usage: bash find-polluter.sh <file_or_dir_to_check> <test_pattern>
+set -eu
 
-set -e
-
-if [ $# -ne 2 ]; then
-  echo "Usage: $0 <file_to_check> <test_pattern>"
-  echo "Example: $0 '.git' 'src/**/*.test.ts'"
-  exit 1
+if [ "$#" -ne 2 ]; then
+  printf 'Usage: bash %s <file_or_dir_to_check> <test_pattern>\n' "$0" >&2
+  exit 2
 fi
 
-POLLUTION_CHECK="$1"
-TEST_PATTERN="$2"
-
-echo "🔍 Searching for test that creates: $POLLUTION_CHECK"
-echo "Test pattern: $TEST_PATTERN"
-echo ""
-
-# Get list of test files (find . emits ./-prefixed paths, so accept the
-# pattern written with or without a leading ./)
-TEST_PATTERN="${TEST_PATTERN#./}"
-# find -path can't match '**/' against zero directory levels, so a pattern
-# like src/**/*.test.ts would skip src/top.test.ts; also try the pattern
-# with '**/' collapsed to cover files directly under the base directory.
-TEST_FILES=$(find . \( -path "./$TEST_PATTERN" -o -path "./${TEST_PATTERN//\*\*\//}" \) | sort -u)
-if [ -z "$TEST_FILES" ]; then
-  TOTAL=0
-else
-  TOTAL=$(printf '%s\n' "$TEST_FILES" | wc -l | tr -d ' ')
+artifact=$1
+pattern=${2#./}
+if [ -z "$artifact" ] || [ -z "$pattern" ]; then
+  printf 'Both the artifact path and test pattern are required.\n' >&2
+  exit 2
 fi
 
-echo "Found $TOTAL test files"
-echo ""
+artifact_exists() { [ -e "$artifact" ] || [ -L "$artifact" ]; }
 
-COUNT=0
-for TEST_FILE in $TEST_FILES; do
-  COUNT=$((COUNT + 1))
+if artifact_exists; then
+  printf 'Artifact already exists before testing: %s\n' "$artifact" >&2
+  exit 2
+fi
 
-  # Skip if pollution already exists
-  if [ -e "$POLLUTION_CHECK" ]; then
-    echo "⚠️  Pollution already exists before test $COUNT/$TOTAL"
-    echo "   Skipping: $TEST_FILE"
-    continue
+file_list=$(mktemp) || exit 2
+trap 'rm -f -- "$file_list"' EXIT
+trap 'exit 2' INT TERM HUP
+# Give **/ a zero-directory alternative as well.
+if ! find . -type f \( -path "./$pattern" -o -path "./${pattern//\*\*\//}" \) -print0 > "$file_list"; then
+  printf 'Test discovery failed.\n' >&2
+  exit 2
+fi
+if [ ! -s "$file_list" ]; then
+  printf 'No test files matched %s.\n' "$pattern" >&2
+  exit 2
+fi
+
+failures=0
+checked=0
+while IFS= read -r -d '' test_file <&3; do
+  if artifact_exists; then
+    printf 'Artifact appeared before starting %s: %s\n' "$test_file" "$artifact" >&2
+    exit 2
   fi
-
-  echo "[$COUNT/$TOTAL] Testing: $TEST_FILE"
-
-  # Run the test
-  npm test "$TEST_FILE" > /dev/null 2>&1 || true
-
-  # Check if pollution appeared
-  if [ -e "$POLLUTION_CHECK" ]; then
-    echo ""
-    echo "🎯 FOUND POLLUTER!"
-    echo "   Test: $TEST_FILE"
-    echo "   Created: $POLLUTION_CHECK"
-    echo ""
-    echo "Pollution details:"
-    ls -la "$POLLUTION_CHECK"
-    echo ""
-    echo "To investigate:"
-    echo "  npm test $TEST_FILE    # Run just this test"
-    echo "  cat $TEST_FILE         # Review test code"
+  printf 'Testing %s\n' "$test_file"
+  status=0
+  npm test -- "$test_file" </dev/null 3<&- || status=$?
+  if artifact_exists; then
+    printf 'Polluter found: %s created %s\n' "$test_file" "$artifact"
     exit 1
   fi
-done
+  if [ "$status" -eq 0 ]; then
+    checked=$((checked + 1))
+  else
+    failures=$((failures + 1))
+    printf 'Test runner failed for %s (exit %s).\n' "$test_file" "$status" >&2
+  fi
+done 3< "$file_list"
 
-echo ""
-echo "✅ No polluter found - all tests clean!"
-exit 0
+if [ "$failures" -gt 0 ] || [ "$checked" -eq 0 ]; then
+  printf 'Inconclusive: %s successful test run(s), %s failed.\n' "$checked" "$failures" >&2
+  exit 2
+fi
+printf 'No polluter found in %s successful test run(s).\n' "$checked"

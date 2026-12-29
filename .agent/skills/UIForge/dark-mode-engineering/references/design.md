@@ -1,42 +1,18 @@
----
-name: dark-mode-design-expert
-description: Master dark mode UI design with atmospheric theming, WCAG accessibility, and cross-platform best practices. Specializes in weather/sky/ocean-inspired color systems that adapt to time of day
-  and environmental conditions.
-metadata:
-  category: Design
-  tags:
-  - dark-mode
-  - accessibility
-  - theming
-  pairs-with:
-  - skill: color-contrast-auditor
-    reason: Dark mode surfaces require careful contrast ratio verification for accessibility
-  - skill: design-system-generator
-    reason: Dark mode token generation is a core capability of design system creation
-  - skill: web-design-expert
-    reason: Dark mode is a fundamental aspect of modern web design implementation
----
+# Dark Mode Design Reference
 
-# Dark Mode Design Expert
+Atmospheric theming, WCAG accessibility, and cross-platform dark mode patterns. Adapt palettes and surface tokens to the project's existing design system and [color-expert](../../color-expert/SKILL.md) contrast checks.
 
-Master dark mode UI design with atmospheric theming, WCAG accessibility, and cross-platform best practices. Specializes in weather/sky/ocean-inspired color systems that adapt to time of day and environmental conditions.
+## Contents
 
-## When to Use This Skill
-
-**Activate on:**
-- "dark mode", "dark theme", "night mode"
-- "theme switching", "light/dark toggle"
-- "atmospheric UI", "weather theme", "sky gradient"
-- "OLED optimization", "battery-friendly dark"
-- "elevation in dark mode", "surface layering"
-- "prefers-color-scheme", "color-scheme CSS"
-- "contrast ratios dark mode", "accessibility dark theme"
-
-**NOT for:**
-- General color palette creation → `color-theory-palette-harmony-expert`
-- Typography and font selection → `typography-expert`
-- Component library architecture → `design-system-creator`
-- Contrast auditing of specific colors → `color-contrast-auditor`
+- [The Science of Dark Mode](#the-science-of-dark-mode)
+- [The Three-Tier Token Architecture](#the-three-tier-token-architecture)
+- [Elevation in Dark Mode: The Critical Difference](#elevation-in-dark-mode-the-critical-difference)
+- [CSS Implementation Patterns](#css-implementation-patterns)
+- [Worked Example: Weather/Sky/Ocean Atmospheric UI](#worked-example-weatherskyocean-atmospheric-ui)
+- [Anti-Patterns to Avoid](#anti-patterns-to-avoid)
+- [Testing Checklist](#testing-checklist)
+- [Industry References](#industry-references)
+- [Companion References](#companion-references)
 
 ---
 
@@ -845,14 +821,13 @@ function getAtmosphereFromWeather(
 
 ---
 
-## Companion Skills
+## Companion References
 
-| Skill | Handoff Point |
-|-------|---------------|
-| `color-contrast-auditor` | After designing tokens, audit specific pairs |
-| `design-system-creator` | Integrate dark mode into broader design system |
-| `web-design-expert` | Overall visual direction and brand alignment |
-| `color-theory-palette-harmony-expert` | Generating initial color palettes |
+| Reference | Handoff Point |
+| --- | --- |
+| [`color-expert`](../../color-expert/SKILL.md) | Generating paired palettes and verifying measured contrast ratios |
+| [`implementation.md`](implementation.md) | Theme provider setup, Tailwind/CSS token maps, and SSR flash prevention |
+| [`UIForge`](../../SKILL.md) | Overall visual direction and routing to the smallest specialist skill |
 
 ---
 

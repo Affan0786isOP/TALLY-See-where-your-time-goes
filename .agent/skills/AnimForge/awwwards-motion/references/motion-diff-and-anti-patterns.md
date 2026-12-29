@@ -150,7 +150,7 @@ Animating layout properties without a reason, or over a large subtree on every f
 - Scroll-pinned (sticky) sequences where content changes as you scroll
 - Horizontal scroll sections
 - Complex timelines with overlapping animations
-- Text splitting with SplitText plugin (premium, but best-in-class)
+- Text splitting with the SplitText plugin when the installed GSAP version supports it
 
 **When CSS is enough:**
 - Entry animations (keyframes + animation-delay)

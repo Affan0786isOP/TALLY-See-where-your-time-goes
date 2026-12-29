@@ -1,3 +1,4 @@
+// Modified by DevForge from heygen-com/hyperframes.
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
 import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from "node:fs";
@@ -13,6 +14,7 @@ function sandbox() {
   const project = join(root, "proj");
   const home = join(root, "home");
   process.env.HOME = home;
+  if (process.platform === "win32") process.env.USERPROFILE = home;
   return { root, project, home };
 }
 function seedManifest(dir, records) {

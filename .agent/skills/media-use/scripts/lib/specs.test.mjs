@@ -1,3 +1,5 @@
+// Modified by DevForge from heygen-com/hyperframes.
+import { normalize } from "node:path";
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { describeDownload, freeSpaceMB, probeSpecs, weightsCacheDir } from "./specs.mjs";
@@ -87,9 +89,9 @@ const fakeStatfs = (freeMB, existsOnly) => (path) => {
 test("weightsCacheDir follows huggingface_hub's precedence", () => {
   assert.equal(
     weightsCacheDir({ env: {}, osMod: fakeHome }),
-    "/home/tester/.cache/huggingface/hub",
+    normalize("/home/tester/.cache/huggingface/hub"),
   );
-  assert.equal(weightsCacheDir({ env: { HF_HOME: "/data/hf" }, osMod: fakeHome }), "/data/hf/hub");
+  assert.equal(weightsCacheDir({ env: { HF_HOME: "/data/hf" }, osMod: fakeHome }), normalize("/data/hf/hub"));
   assert.equal(
     weightsCacheDir({ env: { HF_HOME: "/data/hf", HUGGINGFACE_HUB_CACHE: "/c" }, osMod: fakeHome }),
     "/c",
@@ -105,8 +107,8 @@ test("weightsCacheDir follows huggingface_hub's precedence", () => {
 test("freeSpaceMB walks up to the deepest existing ancestor", () => {
   // the cache dir does not exist until the first download, and statfs throws
   // on a missing path - so the answer has to come from an ancestor
-  const statfs = fakeStatfs(4096, "/home");
-  assert.equal(freeSpaceMB("/home/tester/.cache/huggingface/hub", statfs), 4096);
+  const statfs = fakeStatfs(4096, normalize("/home"));
+  assert.equal(freeSpaceMB(normalize("/home/tester/.cache/huggingface/hub"), statfs), 4096);
 });
 
 test("freeSpaceMB reports null rather than zero when nothing can be read", () => {
@@ -126,7 +128,7 @@ test("describeDownload names the size and where it lands", () => {
     osMod: fakeHome,
   });
   assert.match(msg, /~87\.5GB/);
-  assert.match(msg, /\/home\/tester\/\.cache\/huggingface\/hub/);
+  assert.ok(msg.includes(normalize("/home/tester/.cache/huggingface/hub")));
   assert.match(msg, /200\.0GB free/);
   assert.equal(/NOT fit/.test(msg), false, "it fits, so no warning");
 });

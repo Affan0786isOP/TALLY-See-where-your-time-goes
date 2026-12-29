@@ -4,6 +4,8 @@
 Track each task as pending, ready, running, blocked, returned, under review, accepted, or rejected. Record dependencies, owner, latest artifact, and next action. A returned message is not accepted work.
 
 ## Failure recovery
+- **Stalled or lost worker:** Wait within the agreed bound, check host status, then stop the worker and confirm its write access has ended before reassigning. If termination cannot be confirmed, block overlapping work. Inspect its actual diff, commits, and untracked artifacts. Preserve viable work and transfer it explicitly to the next owner.
+- **Cannot resume:** Give a fresh fixer the brief, prior report, partial artifacts and exact review findings. Preserve the same scope, workspace and verification gates.
 - **Blocked / missing context:** stop, state the missing decision or artifact, and request it.
 - **Tool or environment failure:** record the exact failure; retry only after a meaningful change or transient condition.
 - **Partial completion:** identify completed criteria and remaining work; do not label the whole task DONE.

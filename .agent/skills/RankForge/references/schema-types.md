@@ -36,11 +36,11 @@ Google's documentation explicitly recommends JSON-LD over Microdata and RDFa.
 | ImageObject | Image content | contentUrl, caption, creator, copyrightHolder |
 | Event | Events | name, startDate, endDate, location, organizer, offers; eligible only for events bookable by the general public and held at a physical location (since 2025-06-05) |
 | JobPosting | Job listings | title, description, datePosted, hiringOrganization, jobLocation |
-| Course | Educational content | name, description, provider, hasCourseInstance |
+| Course | Educational content; Course list rich result needs at least three courses plus Carousel (`ItemList`) markup | name, description, provider, hasCourseInstance |
 | DiscussionForumPosting | Forum threads | headline, author, datePublished, text, url |
 | ProductGroup | Variant products | name, productGroupID, variesBy, hasVariant |
 | ProfilePage | Author/creator profiles | mainEntity (Person), name, url, description, sameAs |
-| QAPage | Genuine user Q&A pages (one question, community answers) | mainEntity (Question), acceptedAnswer, suggestedAnswer: **fully supported** (not deprecated); expanded comment-thread properties added 2026-03-24 |
+| QAPage | Genuine user Q&A pages (one question; users must be able to submit answers) | mainEntity (Question), acceptedAnswer, suggestedAnswer: **fully supported** (not deprecated); expanded comment-thread properties added 2026-03-24 |
 | Education Q&A (Quiz) | Educational quiz / flashcard rich result | Quiz with Question, `eduQuestionType=Flashcard`; carousel expanded to PT/ES/VI in 2026 |
 
 ---
@@ -65,19 +65,21 @@ Google's documentation explicitly recommends JSON-LD over Microdata and RDFa.
 
 ## Deprecated: Never recommend
 
+Retirement dates and replacements: [deprecated-types-2024-2026.md](../seo-schema/references/deprecated-types-2024-2026.md) is authoritative.
+
 | Type | Status | Since | Notes |
 |------|--------|-------|-------|
 | HowTo | Rich results fully removed | September 2023 | Google stopped showing how-to rich results |
 | SpecialAnnouncement | Deprecated | July 31, 2025 | COVID-era schema, no longer processed |
-| CourseInfo | Retired from rich results | June 2025 | Merged into Course |
-| EstimatedSalary | Retired from rich results | June 2025 | No longer displayed |
-| LearningVideo | Retired from rich results | June 2025 | Use VideoObject instead |
-| ClaimReview | Retired from rich results | June 2025 | No Search rich result; the doc is still live and the markup is still used by Fact Check Explorer |
-| VehicleListing | Retired from rich results | June 2025 | Vehicle listing structured data discontinued |
+| CourseInfo | Retired from rich results | See deprecated-types reference | Not merged into Course; Course list is a separate result (three or more courses plus Carousel markup) |
+| EstimatedSalary | Retired from rich results | See deprecated-types reference | No longer displayed |
+| LearningVideo | Retired from rich results | See deprecated-types reference | Use VideoObject instead |
+| ClaimReview | Retired from rich results | See deprecated-types reference | No Search rich result; the doc is still live and the markup is still used by Fact Check Explorer |
+| VehicleListing | Retired from rich results | See deprecated-types reference | Vehicle listing structured data discontinued |
 | Practice Problem | Retired from rich results | Deprecation notice 2025-11-05 | Tooling support removed starting January 2026; documentation removed 2026-01-06 |
 | Dataset | No Google **Search** rich result | Clarified 2025-11-05 | **Not discontinued**: Dataset markup is used only by **Dataset Search** (which still exists and consumes it), not Google Search rich results. Don't tell users it was killed. |
 
-> **Tooling-removal timeline:** for CourseInfo, ClaimReview, EstimatedSalary, LearningVideo, SpecialAnnouncement, and VehicleListing, Search Console rich-result reporting, the Rich Results Test and Search appearance filters dropped them on **2025-09-09**; the Search Console API supported them through **December 2025**. Docs for all but ClaimReview were removed 2025-09-09. Practice Problem followed the January 2026 timeline. Audits should stop telling users to validate these in the Rich Results Test or Search Console. See `${CLAUDE_PLUGIN_ROOT}/skills/seo-schema/references/deprecated-types-2024-2026.md`.
+> **Tooling-removal timeline:** for CourseInfo, ClaimReview, EstimatedSalary, LearningVideo, SpecialAnnouncement, and VehicleListing, Search Console rich-result reporting, the Rich Results Test and Search appearance filters dropped them on **2025-09-09**; the Search Console API supported them through **December 2025**. Docs for all but ClaimReview were removed 2025-09-09. Practice Problem followed the January 2026 timeline. Audits should stop telling users to validate these in the Rich Results Test or Search Console.
 
 ---
 
@@ -106,7 +108,8 @@ Google's documentation explicitly recommends JSON-LD over Microdata and RDFa.
 
 | Requirement | Status | Since |
 |-------------|--------|-------|
-| `returnPolicyCountry` in MerchantReturnPolicy | **Required** | March 2025 |
+| `returnPolicyCountry` in MerchantReturnPolicy | **Recommended** (finite or unlimited return windows; destination country for returns, distinct from `applicableCountry`) | March 2025 |
+| Required organization-level MerchantReturnPolicy properties | Option A (inline): `applicableCountry` and `returnPolicyCategory` (plus `merchantReturnDays` when `returnPolicyCategory` is `MerchantReturnFiniteReturnWindow`). Option B: `merchantReturnLink`. See [Google merchant return policy documentation](https://developers.google.com/search/docs/appearance/structured-data/return-policy) | Current |
 | Product variant structured data | Expanded | 2025, includes apparel, cosmetics, electronics |
 
 > **Note:** Content API for Shopping was sunset on August 18, 2026; since September 1, 2026 its requests progressively fail. Use the Merchant API.

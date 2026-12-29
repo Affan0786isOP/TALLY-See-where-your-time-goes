@@ -26,7 +26,8 @@ Evaluate whether the task is aesthetic/thematic design or code-level implementat
 4. **Prevent SSR Theme Flash with one initialization strategy:** Prefer the theme provider or framework mechanism already used by the project (for example, `next-themes` when it is installed and configured). Add a custom synchronous `<head>` script only when the project has no existing initializer and the chosen persistence strategy requires it. Do not create a second localStorage key, provider or source of truth. Respect the user's saved preference and the system preference according to the product's theme policy.
 
 
-## DevForge Orchestration (Mandatory)
-- When this skill is invoked directly, invoke the `AutoForge` skill first to route the task through DevForge's central workflow, approval gates, and verification standards.
-- If invoked within an already active AutoForge workflow, do not re-enter AutoForge; continue within that workflow. This prevents recursive orchestration.
-- `AgentForge` is used only when AutoForge determines that subagents are actually needed. Do not invoke AgentForge for single-agent work.
+## UIForge colour support
+
+Own elevation, persistence, theme switching and flash prevention here. For paired palette design or computed contrast use [color-expert](../color-expert/SKILL.md). Return the result to this workflow without restarting routing.
+
+If called directly, route through `AutoForge` once. In an active workflow, do not re-enter AutoForge.

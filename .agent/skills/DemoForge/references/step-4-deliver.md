@@ -4,7 +4,7 @@
 
 ```bash
 cd <output-dir>/composition
-npx hyperframes check   # DemoForge's single pre-render gate — fix every error it reports
+npx hyperframes@0.10.63 check   # DemoForge's single pre-render gate — fix every error it reports
 ```
 
 Fix all errors. `check` is DemoForge's single pre-render gate — run it and fix everything it reports, including WCAG contrast failures (they gate as errors, not warnings). Each contrast finding carries a suggested compliant color, so apply it or adjust within the palette family and re-run `check` — most fixes need no screenshot. There is no per-element contrast escape hatch for real text; the only bypass is `check --no-contrast`, which skips the entire WCAG pass (all-or-nothing), not a way to accept one borderline element. For exact contrast thresholds, layout escape hatches, and reporting details, follow the current hyperframes-cli `check` guidance. `check`'s layout pass backstops the "keep all text readable" creative law — fix any reported overflow.
@@ -12,39 +12,35 @@ Fix all errors. `check` is DemoForge's single pre-render gate — run it and fix
 Capture and inspect visual evidence before rendering:
 
 ```bash
-npx hyperframes check --snapshots
+npx hyperframes@0.10.63 check --snapshots
 ```
 
-Inspect the generated overview PNGs and the crops for relevant findings. The automated gate and human visual inspection are separate requirements: a passing report does not prove the composition looks right. Fix defects and rerun the check. Use `npx hyperframes snapshot` only when you need additional or targeted key frames.
+Inspect the generated overview PNGs and the crops for relevant findings. The automated gate and human visual inspection are separate requirements: a passing report does not prove the composition looks right. Fix defects and rerun the check. Use `npx hyperframes@0.10.63 snapshot` only when you need additional or targeted key frames.
 
 Inspect the contrast coverage in the JSON report as well as the pass/fail status. If visible DOM text is present but the report shows `0/0 text checks` or zero audited elements, contrast is unverified. Inspect sampled frames and skipped elements; if unsupported `oklch()` colors prevent analysis, convert only the affected colors to equivalent sRGB `hex` or `rgb()` values, verify the palette visually, and rerun. Do not use `--no-contrast` to bypass this requirement.
 
-## Preview
+## Preview and render authorization
 
-```bash
-npx hyperframes preview
-```
+Run `npx hyperframes@0.10.63 preview`, inspect the local Studio preview at the opening, key shots, transition boundaries and ending, and share the localhost URL. Record the inspection evidence and fix defects before rendering.
 
-Tell the user the preview is running and give them the localhost URL. Invite them to check it before rendering.
-
-When the production gates pass, render the final output; do not make the user manually operate an editor or approve routine rendering.
+A request for finished local video authorizes routine local rendering once the production gates pass. Pause and wait if the user requested a review or approval checkpoint before rendering. If the request is for a treatment, storyboard or preview, stop at that deliverable. A treatment records creative direction and does not authorize final delivery. Cloud rendering, uploads, publishing, optional installations and external services require authorization for the specific operation.
 
 ## Render
 
 ```bash
-npx hyperframes render --output ../demoforge.mp4
+npx hyperframes@0.10.63 render --output ../demoforge.mp4
 ```
 
 This outputs to `<output-dir>/demoforge.mp4` (one level up from the composition directory).
 
 For a faster iteration render:
 ```bash
-npx hyperframes render --quality draft --output ../demoforge.mp4
+npx hyperframes@0.10.63 render --quality draft --output ../demoforge.mp4
 ```
 
 For final delivery:
 ```bash
-npx hyperframes render --quality high --output ../demoforge.mp4
+npx hyperframes@0.10.63 render --quality high --output ../demoforge.mp4
 ```
 
 ## Optional FFmpeg technical QA
@@ -53,37 +49,25 @@ When source media needs a specific preparation operation or the final export nee
 
 ## Automated delivery check
 
-After rendering and creating a separate poster (if required) and delivery-report.md, run:
+After rendering and creating the separate poster and delivery-report.md, run:
 
 ```bash
 python <skill-dir>/scripts/validate_run.py --plan <output-dir>/production-brief.md --output-dir <output-dir> --require-rendered
-python -m unittest discover -s <skill-dir>/scripts -p 'test_validate_run.py'
 ```
 
-The validator requires the brief's dimensions, duration, frame rate, exact frame count, audio mode and—when any audio is enabled—final audio codec/sample-rate/channel profile. It checks exactly one H.264 video stream in an MP4 container, requested dimensions/frame rate/frame count/duration, stream/container timing, audio presence or absence and A/V stream start/end alignment, a separately decodable JPEG poster with matching dimensions, required/local asset references, and the absence of alternative root-level video deliverables. It fully decodes the exported MP4 and poster. Both FFprobe and FFmpeg are mandatory for production delivery; missing tools are failures, not skipped passes. List dynamic/runtime assets as `## Required asset: <path-relative-to-output-dir>` in the factual production brief.
+The validator requires the brief's dimensions, duration, frame rate, exact frame count, audio mode and—when any audio is enabled—final audio codec/sample-rate/channel profile. It checks exactly one H.264/yuv420p video stream in an MP4 container, requested dimensions/frame rate/frame count/duration, stream/container timing, audio presence or absence and A/V stream start/end alignment, a separately decodable JPEG poster with matching dimensions, required/local asset references, and the absence of alternative root-level video deliverables. It fully decodes the exported MP4 and poster. Both FFprobe and FFmpeg are mandatory for production delivery; missing tools are failures, not skipped passes. List dynamic/runtime assets as `## Required asset: <path-relative-to-output-dir>` in the factual production brief.
+
+The validator flags an effectively all-black interval and an enabled mix with a peak at or below -60 dBFS. Record a planned exception in the brief as `## Intentional black: <creative reason>` or `## Intentional silence: <creative reason>`. A silence exception retains the required audio stream and profile. A result with `stage: brief_only` covers preflight only.
 
 The MP4 contains a final mixed audio stream, so metadata validation can verify whether audio is present or absent and validate its codec/profile/timing. It cannot infer which individual source layers (music, SFX or voiceover) were mixed into that one stream; verify those flags in the composition/project and the final listening pass. Do not fabricate a plan just to satisfy the validator.
-
-Fast deterministic checks:
-
-```bash
-python -m unittest discover -s <skill-dir>/scripts -p 'test_validate_run.py' -v
-python -m unittest discover -s <skill-dir>/scripts -p 'test_render_helpers.py' -v
-```
-
-Real encoded-media validator tests generate disposable H.264/AAC MP4 and JPEG files, then run the validator against actual FFprobe and FFmpeg binaries:
-
-```bash
-python -m unittest discover -s <skill-dir>/scripts -p 'test_*integration.py' -v
-```
-
-Those fixtures exercise real media parsing/decoding, but do not replace a HyperFrames-rendered production fixture and visual review.
 
 ## Final exported-video QA
 
 After the final MP4 is rendered, inspect the **exported file**, not just the live composition or preview.
 
-- Extract and inspect representative frames: the opening hook, each key product reveal, transitions where defects are likely, and the settled ending. Use `ffmpeg`/the available media tools to sample frames; increase sampling around any suspicious moment.
+- Extract and inspect representative frames: the opening hook, each key product reveal, transitions where defects are likely, and the settled ending. Use [the FFmpeg module](ffmpeg/SKILL.md) and its `look.py --at` frame sampler. Increase sampling around any suspicious moment.
+- For recorded or generated speech, check synchronized, accurate captions or deliver a verified SRT/VTT sidecar. Use the [captions reference](hyperframes/hyperframes/references/captions.md) and record an explicit user opt-out in the report.
+- Check cuts and effects for photosensitivity. Keep at most three flashes in any one-second window and remove sustained high-contrast or saturated-red flashing. Inspect suspicious boundaries frame by frame and record the result.
 - Check for clipping, overlap, unreadable or truncated typography, missing/black media, flicker, unintended blank frames, incorrect crop/aspect ratio, and timing that differs from the supplied approved edit material.
 - When audio is present, listen to the final rendered mix. Check voice intelligibility, music/SFX balance, clipping/distortion, unintended silence, and audio/video sync. Use measurements as supporting evidence, not as a substitute for listening.
 - If playback/listening is unavailable, state that explicitly; do not claim the audio was heard or fully QA'd.
@@ -97,6 +81,10 @@ After the final MP4 is rendered, inspect the **exported file**, not just the liv
 - Record a concise QA result in the delivery notes: inspected timestamps/frames, audio check status, defects fixed, and any limitation.
 
 Only after the exported MP4 passes this review should you choose a separate poster frame. Do not bake the poster into frame zero or re-encode the video solely for thumbnail control.
+
+## Music credits
+
+Whenever bundled music is audible, add an exact track credit to `CREDITS.md` and the user's publication description text. Include the title and volume, creator Sascha Ende, source URL, CC BY 4.0 name and URL, and actual edits. Use the [bundled music credit template](../assets/music/README.md). For any other track, use its verified source and licence. Include the credits file in the delivery message and identify any credit the user must carry into publication.
 
 ## Real SFX publication audit (only `--real-sfx` without `--real-soundtrack`)
 
@@ -162,45 +150,12 @@ Then run from `<output-dir>/` using the Earshot interpreter configured in
   --report out/qa/mix_report.json \
   --manifests audio/assets/manifests \
   --audit audio/assets/manifests/audit.json \
+  --hyperframes-mix \
   --out CREDITS.md \
   --desc out/CREDITS_description.txt
 ```
 
-**Review the generated credits before publishing.** In this `--real-sfx`-only
-path, Hyperframes places and mixes the effects; no Earshot sound-design file
-is passed to `credits.py`. Without `--design`, upstream `credits.py` uses a
-generic processing description that can claim equalisation or panning even
-when the composition did not apply them. Correct that sentence in both
-`CREDITS.md` and `out/CREDITS_description.txt` so it describes only the edits
-actually evidenced by the composition (for example, trimming, synchronising
-to picture, layering, or level adjustment). Do not claim EQ, panning,
-mastering, or other processing unless it happened. Keep every CC BY credit
-complete: title, creator, original item-page URL, exact licence name and
-licence URL, plus a statement that the recording was modified. Preserve any
-additional credit wording required by the creator.
-
-The Earshot report in this mode lists only the external SFX; it does not know
-about the Hyperframes music track. When music is enabled, add the exact
-selected bundled track's credit to both `CREDITS.md` and
-`out/CREDITS_description.txt`, using
-`<skill-dir>/assets/music/README.md`. Include the selected volume/title,
-Sascha Ende, the ende.app source URL, the CC BY 4.0 licence URL, and the
-actual edits made to the track. Do not add this credit when `--no-music` is
-set. If a non-bundled music source was used, add its own verified credit
-instead; never reuse the bundled-track credit for a different source.
-
-In the generated `CREDITS.md`, replace the generic sentence
-`Nothing in the soundtrack is synthesized` with the narrower factual
-statement `The listed sound effects are real recordings.` This avoids
-overclaiming when optional generated narration or other audio is present.
-
-Also replace the generic `## Tools` paragraph from `credits.py`:
-`Edited, mixed and mastered with the real-sound skill (mix.py, master.py)...`
-That statement is false in this mode because Hyperframes, not Earshot's
-`mix.py` / `master.py`, places and mixes the real SFX. Credit only tools
-actually used: identify Earshot for discovery/analysis/licence audit and
-Hyperframes for composition/mix; mention FFmpeg only if actually used for
-audio processing. Do not claim the real-sound mixer or mastering pipeline ran.
+Review the generated wording against the composition before publishing. Include actual source edits with `--sfx-edits` and, when a bundled track is used, `--bundled-music <volume>` and `--music-edits`. The external SFX report enumerates only external effects. For every CC BY source retain the title, creator, original page, exact licence name and link, and actual edits. Preserve additional creator credit wording.
 
 Both commands must exit 0. The licence auditor must have read and recorded
 the original item-page licence for every used file; do not set
@@ -243,7 +198,7 @@ Choose a settled frame that represents the supplied edit, at a timestamp confirm
 
 ```bash
 # use the timestamp of your strongest settled beat, e.g. 3.2s
-ffmpeg -ss 3.2 -i ../demoforge.mp4 -frames:v 1 -q:v 2 ../demoforge.jpg
+python <skill-dir>/references/ffmpeg/upstream/scripts/look.py <output-dir>/demoforge.mp4 --at 3.2 --width <video-width> --no-timecode -o <output-dir>/demoforge.jpg
 ```
 
 Aim for a frame that's postable on its own (the "show the thing" law — any frozen frame should be shareable). If the pulled frame lands on a transition or mid-animation, nudge the timestamp a few tenths of a second and re-extract.

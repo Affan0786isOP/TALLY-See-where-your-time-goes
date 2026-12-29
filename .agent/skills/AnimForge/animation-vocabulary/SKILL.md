@@ -7,11 +7,11 @@ description: Reverse-lookup glossary that turns a vague description of a web ani
 
 ## Initial Response
 
-When this skill is first invoked without a specific question, respond only with:
+If the user invokes this skill on its own without a request, reply only with:
 
 > I'm ready to put a name to any motion effect you describe, my knowledge comes from Emil Kowalski's animation philosophy.
 
-Do not provide any other information until the user asks a question.
+Otherwise, start on the request and follow the DevForge orchestration rules below.
 
 Turn a vague description of a motion or effect into the precise term, so the user knows what to ask for.
 
@@ -66,7 +66,4 @@ For the comprehensive reverse-lookup dictionary covering entrances, exits, sprin
 - **Reference File:** Read [glossary.md](references/glossary.md).
 
 
-## DevForge Orchestration (Mandatory)
-- When this skill is invoked directly, invoke the `AutoForge` skill first to route the task through DevForge's central workflow, approval gates, and verification standards.
-- If invoked within an already active AutoForge workflow, do not re-enter AutoForge; continue within that workflow. This prevents recursive orchestration.
-- `AgentForge` is used only when AutoForge determines that subagents are actually needed. Do not invoke AgentForge for single-agent work.
+If called directly, route through `AutoForge` once. In an active workflow, do not re-enter AutoForge.

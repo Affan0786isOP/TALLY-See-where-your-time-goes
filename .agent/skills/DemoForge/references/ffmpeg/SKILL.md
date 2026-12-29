@@ -39,7 +39,7 @@ python <skill-dir>/references/ffmpeg/upstream/scripts/look.py <output-dir>/demof
 python <skill-dir>/references/ffmpeg/upstream/scripts/loudness.py <output-dir>/demoforge.mp4 --measure-only --json
 ```
 
-Create the QA directory first. Inspect the contact sheet and any targeted frames visually; measurements do not replace viewing/listening. Use `check.py` only when the user has named a concrete delivery platform and its matching profile is documented upstream. Use `report.py` only when a standalone technical report is useful or requested.
+Create the QA directory first. For a full-width separate JPEG poster from a verified timestamp, use `look.py --at <seconds> --width <video-width> --no-timecode -o <output-dir>/demoforge.jpg` with the MP4 as input. Inspect the contact sheet and any targeted frames visually; measurements do not replace viewing/listening. Use `check.py` only when the user has named a concrete delivery platform and its matching profile is documented upstream. Use `report.py` only when a standalone technical report is useful or requested.
 
 If QA finds a defect, fix it in the HyperFrames composition/audio mix and rerender. Do not patch or re-encode the final MP4 with FFmpeg.
 
@@ -58,7 +58,4 @@ If QA finds a defect, fix it in the HyperFrames composition/audio mix and rerend
 The upstream entrypoint, scripts, references, and MIT license are retained under `upstream/`. See `UPSTREAM.md` for the pinned source revision and licence details.
 
 
-## DevForge Orchestration (Mandatory)
-- When this skill is invoked directly, invoke the `AutoForge` skill first to route the task through DevForge's central workflow, approval gates, and verification standards.
-- If invoked within an already active AutoForge workflow, do not re-enter AutoForge; continue within that workflow. This prevents recursive orchestration.
-- `AgentForge` is used only when AutoForge determines that subagents are actually needed. Do not invoke AgentForge for single-agent work.
+If called directly, route through `AutoForge` once. In an active workflow, do not re-enter AutoForge.

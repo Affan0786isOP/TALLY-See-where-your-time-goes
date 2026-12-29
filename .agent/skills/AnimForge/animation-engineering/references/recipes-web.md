@@ -169,28 +169,29 @@ This is an explicit layout-affecting exception, not a default property choice. K
 
 ## Stagger a group entrance
 
-For a list or grid the user sees occasionally — not for a list they scroll past all day.
+Use one entrance per container. Use one entrance per container for a small, occasional group. Apply the animation to decorative items only. Keep essential content and controls visible throughout.
 
 ```css
 .item {
-  opacity: 0;
-  transform: translateY(8px);
-  animation: fadeIn 300ms var(--ease-out) forwards;
+  opacity: 1;
+  animation: stagger-in 300ms var(--ease-out, ease-out) backwards;
 }
 
 .item:nth-child(2) { animation-delay: 50ms; }
-.item:nth-child(3) { animation-delay: 100ms; }
-.item:nth-child(4) { animation-delay: 150ms; }
+.item:nth-child(3) { animation-delay: 90ms; }
+.item:nth-child(4) { animation-delay: 120ms; }
 
-@keyframes fadeIn {
-  to {
-    opacity: 1;
-    transform: translateY(0);
+@keyframes stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }
-```
 
-Stagger is decorative — it must never block interaction while it plays.
+@media (prefers-reduced-motion: reduce) {
+  .item { animation: none; }
+}
+```
 
 ---
 
@@ -237,22 +238,33 @@ The text and background change together, in perfect sync, because they're one el
 
 ## Scroll reveal
 
-Marketing surfaces only. Don't do this to functional UI a user visits daily.
+For a selective marketing reveal, follow the [visible-first pattern](../../scroll-animations/references/patterns/reveals.md). With no observer, JavaScript or motion, the content remains visible.
+
+For the movement-based transition recipes above, include a reduced-motion override. Keep their open and closed state handling. Drop travel and scaling while retaining any existing opacity feedback.
 
 ```css
-.reveal {
-  opacity: 0;
-  transform: translateY(8px);
-  transition: transform 240ms var(--ease-out), opacity 240ms var(--ease-out);
-}
+@media (prefers-reduced-motion: reduce) {
+  .button:active,
+  .popover[data-starting-style],
+  .popover[data-ending-style],
+  .tooltip[data-starting-style],
+  .tooltip[data-ending-style],
+  .modal[data-starting-style],
+  .modal[data-ending-style],
+  .drawer[data-closed] {
+    transform: none;
+  }
 
-.reveal[data-visible] {
-  opacity: 1;
-  transform: translateY(0);
+  .toast {
+    @starting-style { transform: none; }
+  }
+
+  .drawer[data-closed] { visibility: hidden; }
+  .content, .tabs-active-copy { transition: none; }
 }
 ```
 
-Trigger with `IntersectionObserver`, or Motion's `useInView` with `{ once: true, margin: "-100px" }`. Fire it once — re-animating on every scroll-by is an interface fighting its reader.
+For the drawer, manage closed visibility with the component's own hidden or unmounted state. Keep that state explicit when removing the off-screen transform.
 
 ---
 

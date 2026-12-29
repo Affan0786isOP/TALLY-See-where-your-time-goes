@@ -10,7 +10,7 @@ If new information invalidates the approved delegation or its safety assumptions
 Do not equate task count with parallelism. Dependent tasks form a sequence, not a parallel batch.
 
 ## Decompose
-For each task, define its outcome, rationale, minimum sufficient inputs/context, acceptance criteria/evidence, dependencies, owned files/resources, exclusions/side effects, required capabilities/tools, report format, and escalation conditions.
+Write each brief using the [shared handoff contract](handoff-contracts.md).
 
 Prefer independently verifiable vertical slices over arbitrary file-count splits.
 

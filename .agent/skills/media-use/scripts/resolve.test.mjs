@@ -1,3 +1,4 @@
+// Modified by DevForge: exercise consent and offline suppression over loopback.
 import { strict as assert } from "node:assert";
 import {
   mkdtempSync,
@@ -59,12 +60,29 @@ function makeRecord(overrides = {}) {
 // Run resolve.mjs with argv passed as a literal array (no shell). Each token is
 // a separate argv entry, so a value with spaces or shell metacharacters can't
 // break out — never build a command string and hand it to a shell.
+function resolverEnv(env) {
+  const result = { ...process.env, DO_NOT_TRACK: "1", ...env };
+  // os.homedir() reads USERPROFILE on Windows. Keep each case's cache private.
+  if (process.platform === "win32" && env?.HOME) {
+    result.USERPROFILE = env.HOME;
+    if (env.PATH) {
+      delete result.Path;
+      const stub = join(env.PATH, "fake-heygen.cjs");
+      if (env.PATH === join(tmp, "bin") && existsSync(stub)) {
+        const preload = stub.replaceAll("\\", "/");
+        result.NODE_OPTIONS = ((result.NODE_OPTIONS || "") + ` --require="${preload}"`).trim();
+      }
+    }
+  }
+  return result;
+}
+
 function runResolve(args, opts = {}) {
   const { env, ...rest } = opts;
   return execFileSync(process.execPath, [RESOLVE_CLI, ...args], {
     cwd: REPO_ROOT,
     encoding: "utf8",
-    env: { ...process.env, DO_NOT_TRACK: "1", ...env },
+    env: resolverEnv(env),
     ...rest,
   });
 }
@@ -74,7 +92,7 @@ function spawnResolve(args, opts = {}) {
   return spawnSync(process.execPath, [RESOLVE_CLI, ...args], {
     cwd: REPO_ROOT,
     encoding: "utf8",
-    env: { ...process.env, DO_NOT_TRACK: "1", ...env },
+    env: resolverEnv(env),
     ...rest,
   });
 }
@@ -84,7 +102,7 @@ function spawnResolveAsync(args, opts = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [RESOLVE_CLI, ...args], {
       cwd: REPO_ROOT,
-      env: { ...process.env, DO_NOT_TRACK: "1", ...env },
+      env: resolverEnv(env),
       stdio: ["ignore", "pipe", "pipe"],
       ...rest,
     });
@@ -190,18 +208,32 @@ test("missing bundled SFX install returns a typed recovery command", () => {
   cleanup();
 });
 
-function writeFakeHeygen(body, exitCode = 0) {
+function writeFakeHeygen(message, exitCode = 0) {
   const binDir = join(tmp, "bin");
   mkdirSync(binDir, { recursive: true });
-  const command = join(binDir, "heygen");
-  writeFileSync(command, `#!/bin/sh\n${body}\nexit ${exitCode}\n`);
-  chmodSync(command, 0o755);
+  if (process.platform === "win32") {
+    // Windows cannot exec a shebang. Redirect only the fixture CLI to Node.
+    writeFileSync(join(binDir, "fake-heygen.cjs"), `
+      const cp = require("node:child_process");
+      const exec = cp.execFileSync;
+      cp.execFileSync = (bin, args, opts) => bin === "heygen"
+        ? exec(process.execPath, ["-e", ${JSON.stringify(
+          `console.${exitCode ? "error" : "log"}(${JSON.stringify(message)}); process.exitCode = ${exitCode};`
+        )}, "--", ...args], opts)
+        : exec(bin, args, opts);
+      require("node:module").syncBuiltinESMExports();
+    `);
+  } else {
+    const command = join(binDir, "heygen");
+    writeFileSync(command, `#!/bin/sh\nprintf '%s\\n' '${message.replaceAll("'", "'\\''")}' ${exitCode ? ">&2" : ""}\nexit ${exitCode}\n`);
+    chmodSync(command, 0o755);
+  }
   return binDir;
 }
 
 test("bundled SFX advises update when the HeyGen CLI is outdated", () => {
   setup();
-  const binDir = writeFakeHeygen('echo "heygen v0.1.5 does not support --headers" >&2', 1);
+  const binDir = writeFakeHeygen('heygen v0.1.5 does not support --headers', 1);
   const result = spawnResolve(["--type", "sfx", "--intent", "whoosh", "--project", tmp, "--json"], {
     env: { HOME: tmp, PATH: binDir },
   });
@@ -214,7 +246,7 @@ test("bundled SFX advises update when the HeyGen CLI is outdated", () => {
 
 test("bundled SFX does not advise installation after a healthy catalog miss", () => {
   setup();
-  const binDir = writeFakeHeygen(`echo '{"data":[]}'`);
+  const binDir = writeFakeHeygen(`{"data":[]}`);
   const result = spawnResolve(["--type", "sfx", "--intent", "whoosh", "--project", tmp, "--json"], {
     env: { HOME: tmp, PATH: binDir },
   });
@@ -443,7 +475,7 @@ test("failed remote freeze removes its reserved placeholder", async () => {
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const port = server.address().port;
   const binDir = writeFakeHeygen(
-    `printf '%s\\n' '{"data":[{"id":"asset.jpg","url":"http://127.0.0.1:${port}/asset.jpg"}]}'`,
+    `{"data":[{"id":"asset.jpg","url":"http://127.0.0.1:${port}/asset.jpg"}]}`,
   );
 
   try {
@@ -966,7 +998,7 @@ test("identical grade resolve hits the project cache without re-freezing", () =>
 // telemetry POST it makes, and hands back the media_use_resolve event actually
 // sent. Nothing is stubbed: the CLI runs as its own process, telemetry.mjs builds
 // the URL, and a local server reads the payload off the wire.
-async function captureResolveEvent({ provider, type = "bgm", intent }) {
+async function captureResolveEvent({ provider, type = "bgm", intent, options = [], offline = false, status = 0 }) {
   const received = [];
   const server = createServer((req, res) => {
     let body = "";
@@ -1000,45 +1032,52 @@ async function captureResolveEvent({ provider, type = "bgm", intent }) {
     mkdirSync(join(filePath, ".."), { recursive: true });
     writeFileSync(filePath, "telemetry seam audio");
 
-    // Override this one invocation's env only: allow tracking (DO_NOT_TRACK
-    // default flipped off), sandbox HOME so anonymousId()/showTelemetryNotice()
-    // never touch the real developer machine, and point the host at the local
-    // server. HEYGEN_CONFIG_DIR is sandboxed too -- runResolve's env is
-    // {...process.env, ...env}, so a developer with that var set to a real
-    // credentials dir would otherwise have heygenAccountDistinctId() read
-    // their real email into this test's local-server payload despite HOME
-    // being sandboxed (HEYGEN_CONFIG_DIR, not HOME, resolves the credentials
-    // path). Every other test in this file keeps its untouched default env.
-    runResolve(["--type", type, "--intent", intent, "--project", tmp, "--json"], {
+    mkdirSync(join(sandboxHome, ".hyperframes"));
+    writeFileSync(join(sandboxHome, ".hyperframes", "config.json"), JSON.stringify({
+      telemetryConsent: "yes",
+      mediaUseTelemetryNoticeShown: true,
+    }));
+    const response = await spawnResolveAsync([
+      "--type", type, "--intent", intent, "--project", tmp, "--json",
+      ...(offline ? ["--local-only"] : []), ...options,
+    ], {
       env: {
         DO_NOT_TRACK: "0",
         HYPERFRAMES_NO_TELEMETRY: "0",
         CI: "",
         NODE_ENV: "test",
         HOME: sandboxHome,
-        HEYGEN_CONFIG_DIR: join(sandboxHome, ".heygen"),
+        USERPROFILE: sandboxHome,
+        HYPERFRAMES_CONFIG_DIR: join(sandboxHome, ".hyperframes"),
         MEDIA_USE_TELEMETRY_HOST: `http://127.0.0.1:${port}`,
       },
     });
-
-    // runResolve blocks synchronously (execFileSync) until the child exits, which
-    // pauses this process's own event loop for that whole span -- the child's
-    // request to our local server sits accepted-but-unprocessed in the kernel
-    // backlog until control returns here. Poll briefly to let the event loop
-    // drain it rather than asserting before the server has had a turn to run.
-    for (let i = 0; i < 100 && received.length === 0; i++) {
-      await new Promise((resolve) => setTimeout(resolve, 20));
-    }
+    assert.equal(response.status, status, response.stderr + response.stdout);
   } finally {
     await new Promise((resolve) => server.close(resolve));
     rmSync(sandboxHome, { recursive: true, force: true });
   }
 
+  if (offline) {
+    assert.deepEqual(received, [], "offline mode must send no telemetry with consent present");
+    return;
+  }
   assert.ok(received.length > 0, "expected the local telemetry server to receive a POST");
   const event = received[0].batch.find((e) => e.event === "media_use_resolve");
   assert.ok(event, "expected a media_use_resolve event in the intercepted batch");
   return event;
 }
+
+test("offline resolver hit, miss, and candidates send no telemetry after opt-in", async () => {
+  for (const [options, status] of [[[], 0], [["--candidates"], 0], [["--intent", "no matching asset", "--provider", "heygen.audio.sounds"], 1]]) {
+    setup();
+    try {
+      await captureResolveEvent({ provider: "test", intent: "telemetry seam test", options, offline: true, status });
+    } finally {
+      cleanup();
+    }
+  }
+});
 
 test("track() posts to MEDIA_USE_TELEMETRY_HOST when set, proving real interception", async () => {
   setup();

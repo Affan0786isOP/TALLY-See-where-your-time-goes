@@ -1,6 +1,7 @@
 # Rationalizations and Workflow Examples
 
 ## Common rationalizations
+- "I can start editing on the default branch and branch later." Establish the feature branch before the first edit unless the user explicitly authorizes working on the default branch.
 - "The implementer already reviewed it." Self-review is not an independent review gate.
 - "The diff is small, so review is unnecessary." Keep review proportional, but retain the selected workflow's acceptance gate.
 - "Tests passed, so the task is correct." Tests cover behavior; they do not prove full spec compliance.
@@ -12,7 +13,7 @@
 - "The task reviewer can approve the whole branch." Task review is local; perform a separate aggregate review.
 
 ## Independent tasks
-A plan has Task A (parser implementation) and Task B (isolated parser tests), with no dependency and non-overlapping ownership. They may run concurrently if supported. The coordinator verifies both reports, resolves integration issues, and runs combined tests.
+Task A updates the parser and its tests. Task B updates the unrelated archive index and its tests. They share no interfaces or mutable files. With verified host concurrency, each writer uses a separate worktree and branch. The coordinator verifies both ranges, integrates them serially, and runs combined tests.
 
 ## Dependent tasks
 Task B consumes an API created by Task A. Dispatch A first, review and accept it, then give B the actual interface and accepted change reference. Do not parallelize dependent work.

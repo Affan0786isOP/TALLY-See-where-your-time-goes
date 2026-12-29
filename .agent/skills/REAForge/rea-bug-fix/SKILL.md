@@ -7,10 +7,7 @@ description: Fix a reproduced REA defect at its owning boundary; use when a tool
 
 # REA bug fix
 
-## DevForge Orchestration (Mandatory)
-- When this skill is invoked directly, invoke the `AutoForge` skill first to route the task through DevForge's central workflow, approval gates, and verification standards.
-- If invoked within an already active AutoForge workflow, do not re-enter AutoForge; continue within that workflow. This prevents recursive orchestration.
-- `AgentForge` is used only when AutoForge determines that subagents are actually needed. Do not invoke AgentForge for single-agent work.
+If called directly, route through `AutoForge` once. In an active workflow, do not re-enter AutoForge.
 
 Fix the cause once, where the fact is produced, and remove what the fix makes
 redundant. Follow the checkout's `AGENTS.md`, the

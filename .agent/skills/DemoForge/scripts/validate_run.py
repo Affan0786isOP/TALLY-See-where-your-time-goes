@@ -13,6 +13,10 @@ FPS_RE = re.compile(r"^##\s*Frame rate:\s*([0-9]+(?:\.[0-9]+)?(?:/[0-9]+)?)\s*(?
 COUNT_RE = re.compile(r"^##\s*Frame count:\s*(\d+)\s*$", re.I)
 AUDIO_MODE_RE = re.compile(r"^##\s*Audio mode:\s*music=(enabled|disabled);\s*sfx=(enabled|disabled);\s*voiceover=(enabled|disabled)\s*$", re.I)
 AUDIO_PROFILE_RE = re.compile(r"^##\s*Audio profile:\s*codec=([a-z0-9_]+);\s*sample_rate=(\d+);\s*channels=(\d+)\s*$", re.I)
+CONTENT_EXCEPTION_RE = re.compile(r"^##\s*Intentional (black|silence):\s*(\S.*)$", re.I)
+BLACK_DURATION_RE = re.compile(r"black_duration:([0-9.eE+-]+)")
+MAX_VOLUME_RE = re.compile(r"max_volume:\s*(-inf|[0-9.+-]+) dB")
+AUDIBLE_PEAK_DBFS = -60.0
 ASSET_RE = re.compile(r"^##\s*Required asset:\s*(.+?)\s*$", re.I)
 SCENE_RE = re.compile(r"^###\s+Scene\s+\d+.*?—\s*([0-9]+(?:\.[0-9]+)?)\s*s\s*$", re.I)
 DELIVERABLES = ("demoforge.mp4", "demoforge.jpg", "delivery-report.md", "composition/index.html")
@@ -120,6 +124,13 @@ def parse_plan(path: Path, allow_custom_duration: bool = True) -> dict:
         timeline = frame_count / float(fps)
         if abs(timeline - target) > max(1 / float(fps), DURATION_TOLERANCE_SECONDS):
             errors.append(f"Brief is internally inconsistent: {frame_count} frames at {float(fps):g} fps span {timeline:.3f}s, not the requested {target:.3f}s.")
+    exceptions = {}
+    for line in lines:
+        if match := CONTENT_EXCEPTION_RE.match(line.strip()):
+            kind, reason = match.group(1).lower(), match.group(2)
+            if kind in exceptions:
+                errors.append(f"Duplicate Intentional {kind} declaration in production brief.")
+            exceptions[kind] = reason
     if len(assets) != len(set(assets)):
         errors.append("Production brief contains duplicate Required asset entries.")
     return {
@@ -128,7 +139,7 @@ def parse_plan(path: Path, allow_custom_duration: bool = True) -> dict:
         "frame_rate": str(fps) if fps else None, "frame_rate_value": float(fps) if fps else None,
         "frame_count": frame_count, "audio_mode": audio_mode,
         "audio_expected": audio_expected, "audio_profile": audio_profile,
-        "required_assets": assets, "scene_durations_seconds": scenes, "errors": errors,
+        "required_assets": assets, "scene_durations_seconds": scenes, "content_exceptions": exceptions, "errors": errors,
     }
 
 
@@ -150,11 +161,36 @@ def probe(path: Path, ffprobe: str) -> dict:
     return payload
 
 
-def _decode_media(path: Path, ffmpeg: str, image: bool = False) -> None:
-    """Decode all delivered streams to a null muxer to catch malformed packets."""
-    command = [ffmpeg, "-hide_banner", "-v", "error", "-xerror", "-i", str(path)]
-    command += ["-frames:v", "1", "-f", "null", "-"] if image else ["-map", "0:v:0", "-map", "0:a?", "-sn", "-dn", "-f", "null", "-"]
-    subprocess.run(command, check=True, capture_output=True, text=True, timeout=240)
+def _decode_media(path: Path, ffmpeg: str, image: bool = False, measure_audio: bool = False) -> str:
+    """Fully decode mapped streams and collect content measurements in the same pass."""
+    command = [ffmpeg, "-nostdin", "-hide_banner", "-nostats", "-v", "error" if image else "info", "-xerror", "-i", str(path)]
+    if image:
+        command += ["-frames:v", "1"]
+    else:
+        command += ["-map", "0:v:0", "-map", "0:a?", "-sn", "-dn", "-vf", "blackdetect=d=0:pic_th=0.98:pix_th=0.10"]
+        if measure_audio:
+            command += ["-af", "volumedetect"]
+    proc = subprocess.run([*command, "-f", "null", "-"], check=True, capture_output=True, text=True, timeout=240)
+    return proc.stderr
+
+
+def _validate_content(log: str, brief: dict, measure_audio: bool, errors: list[str]) -> dict:
+    black_intervals = BLACK_DURATION_RE.findall(log)
+    black_seconds = max(map(float, black_intervals), default=0.0)
+    peaks = [float(value) for value in MAX_VOLUME_RE.findall(log)]
+    peak = max(peaks) if peaks else None
+    exceptions = brief.get("content_exceptions", {})
+    duration, fps = brief.get("target_duration_seconds"), brief.get("frame_rate_value")
+    # At EOF blackdetect ends at the last frame's timestamp, excluding that frame.
+    if duration and fps and black_intervals and black_seconds + 1 / fps >= duration * 0.98 and "black" not in exceptions:
+        errors.append(f"Video is effectively all black ({black_seconds:.3f}s detected).")
+    if measure_audio:
+        if peak is None:
+            errors.append("FFmpeg did not report a peak for the enabled audio mix.")
+        elif peak <= AUDIBLE_PEAK_DBFS and "silence" not in exceptions:
+            errors.append(f"Enabled audio mix is effectively silent (peak {peak:g} dBFS).")
+    return {"longest_black_interval_seconds": black_seconds,
+            "audio_peak_dbfs": peak if peak != float("-inf") else "-inf"}
 
 
 def _within(path: Path, root: Path) -> bool:
@@ -270,7 +306,7 @@ def _asset_errors(output_dir: Path, composition_dir: Path, required_assets: list
             errors.append(f"Asset reference escapes its project directory: {reference!r}.")
             return
         candidate = candidate.resolve()
-        check_local(candidate, root, str(candidate.relative_to(root)), subcomposition)
+        check_local(candidate, root, candidate.relative_to(root).as_posix(), subcomposition)
 
     if composition_dir.is_dir():
         check_local(composition_dir / "index.html", composition_dir, "index.html")
@@ -281,7 +317,7 @@ def _asset_errors(output_dir: Path, composition_dir: Path, required_assets: list
             errors.append(f"Unsafe Required asset path in production brief: {asset!r}.")
             continue
         root = composition_dir if _within(candidate, composition_dir) else output_dir
-        check_local(candidate, root, str(rel), mounted=None)
+        check_local(candidate, root, rel.as_posix(), mounted=None)
     while pending or declared:
         # Discover actual mount contexts before treating declared HTML as an
         # additional standalone root; a listed scene may already be mounted.
@@ -325,6 +361,8 @@ def _validate_video(meta: dict, brief: dict, errors: list[str]) -> None:
     video = videos[0]
     if video.get("codec_name") != "h264":
         errors.append(f"Expected H.264 video, got {video.get('codec_name')!r}.")
+    if video.get("pix_fmt") != "yuv420p":
+        errors.append(f"Expected yuv420p pixel format, got {video.get('pix_fmt')!r}.")
     actual_dims = [video.get("width"), video.get("height")]
     if brief.get("dimensions") and actual_dims != brief["dimensions"]:
         errors.append(f"Video dimensions {actual_dims[0]}x{actual_dims[1]} do not match brief {brief['dimensions'][0]}x{brief['dimensions'][1]}.")
@@ -431,8 +469,13 @@ def validate_delivery(output_dir: Path, brief: dict, require_rendered: bool = Fa
                 result["errors"].append(f"ffprobe could not validate MP4 {video.name}: {exc}")
         if ffmpeg:
             try:
-                _decode_media(video, ffmpeg)
+                measure_audio = bool(brief.get("audio_expected") and any(
+                    stream.get("codec_type") == "audio"
+                    for stream in result.get("video_metadata", {}).get("streams", [])
+                ))
+                log = _decode_media(video, ffmpeg, measure_audio=measure_audio)
                 result["video_decode"] = "success"
+                result["content_checks"] = _validate_content(log, brief, measure_audio, result["errors"])
             except (OSError, subprocess.SubprocessError) as exc:
                 detail = getattr(exc, "stderr", "") or str(exc)
                 result["errors"].append(f"MP4 is malformed or not fully decodable: {str(detail)[-1200:]}")
@@ -476,7 +519,8 @@ def main() -> int:
         return 2
     delivery = validate_delivery(args.output_dir, brief, args.require_rendered)
     errors = brief["errors"] + delivery["errors"]
-    result = {"ok": not errors, "brief": brief, "delivery": delivery, "errors": errors}
+    stage = "delivery" if args.require_rendered else "brief_only"
+    result = {"ok": not errors, "stage": stage, "brief": brief, "delivery": delivery, "errors": errors}
     print(json.dumps(result, indent=2, sort_keys=True))
     return 0 if result["ok"] else 1
 

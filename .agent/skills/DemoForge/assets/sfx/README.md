@@ -34,3 +34,4 @@ The upstream SFX analysis identifies Kenney as the asset source. Kenney states t
 - Full file/hash inventory: source-manifest.json
 
 Folder mapping follows the upstream source and analysis metadata. Keep this README and manifest with the assets.
+For a production run, select exact manifest paths and add `--only PATH [PATH ...]` with the run-local `--destination`. Full inventory restoration is for maintainer fixtures.

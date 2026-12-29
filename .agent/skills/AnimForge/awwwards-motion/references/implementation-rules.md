@@ -2,7 +2,7 @@
 
 ## Phase 3: Build the Motion (Framework-Agnostic Rules)
 
-Implement layer by layer. Each layer builds on the previous one. Do not skip layers. **Never output massive boilerplate code blocks.** Instead, apply the following constraints when generating the actual code:
+Apply the layers relevant to the selected motion. **Never output massive boilerplate code blocks.** Instead, apply the following constraints when generating the actual code:
 
 ### Shared Correctness Rules
 
@@ -28,7 +28,7 @@ Choose only the few above-the-fold elements whose entrance establishes hierarchy
 ### Layer 2: Scroll-Triggered Reveals
 Use scroll reveals selectively for sections where they explain hierarchy or continuity. Do not animate every paragraph, card, image, or section by default.
 - **Constraint:** Do not use scroll-jacking (preventing default scroll). Use scroll-linked (scrub) or threshold-triggered reveals.
-- **Vanilla JS:** Use `IntersectionObserver` with a threshold of `0.15` and `rootMargin: "-50px"`. Unobserve after first trigger to prevent janky re-animation. Add an `is-visible` class that triggers CSS transitions.
+- **Vanilla JS:** Use the [visible-first reveal](../../scroll-animations/references/patterns/reveals.md) for a one-shot decorative enhancement.
 - **GSAP:** Use `ScrollTrigger`. For sticky narrative sections, use `pin: true` and `scrub: 1` to link animation progress directly to scroll position.
 
 ### Layer 3: Interruptibility Rules
@@ -41,18 +41,18 @@ Animations that can be re-triggered before completing (toasts stacking, toggles,
 | **CSS `@keyframes`** | Restarts from frame 0 - causes jump | One-shot reveals that fire once (scroll reveals with `unobserve`), ambient loops |
 | **CSS `@starting-style`** | Defines entry state without JS - browser transitions from starting values on first render | Element entry animations without `useEffect` hacks. Modern replacement for `data-mounted` patterns |
 | **WAAPI (`element.animate()`)** | Programmatic JS control; rendering/acceleration depends on the animated properties and browser | Programmatic sequences where a library is unnecessary |
-| **Springs (Framer Motion / GSAP)** | Carries velocity through interruption - the gold standard | Gesture-driven motion, drag interactions, anything a user can grab mid-flight |
+| **Velocity-aware springs (for example, Motion)** | Carries velocity through interruption - the gold standard | Gesture-driven motion, drag interactions, anything a user can grab mid-flight |
 
 For any state that can be retriggered rapidly, use an interruptible transition or spring rather than restarting keyframes. Follow the shared motion policy; do not maintain a second numeric retrigger threshold here.
 
-### Layer 8: State Transitions
+### Layer 4: State Transitions
 Smooth transitions between UI states (modals, accordions, tabs).
 - **Modals:** Use the native `<dialog>` element. Fade the `::backdrop` and scale/translate the dialog itself to create a 2-layer lifting effect. Modal scales from `scale(0.95)` + `opacity: 0`, never `scale(0)`. `transform-origin: center` (modals are viewport-anchored).
 - **Accordions:** A bounded grid-row/height transition is a layout-affecting exception. Use it only when the expansion itself communicates state and the result remains responsive at realistic content sizes; otherwise update immediately.
 - **Segmented controls:** For an occasional segmented-control selection, an indicator can move between options. Do not add sliding content transitions to frequent primary navigation or tab switching; follow the shared frequency gate.
 - **Crossfade polish:** If overlap materially harms clarity after timing is tuned, consider a localized `filter: blur(2px)` bridge. This is optional and paint-sensitive; follow the shared blur guidance and profile it, especially in Safari.
 
-### Layer 8.5: Gesture & Drag Physics
+### Layer 5: Gesture & Drag Physics
 For any draggable, swipeable, or dismissable surface (drawers, sheets, toasts, cards, carousels):
 
 | Principle | Implementation |
@@ -64,11 +64,11 @@ For any draggable, swipeable, or dismissable surface (drawers, sheets, toasts, c
 | **Multi-touch protection** | Once a drag begins, ignore additional touch points: `if (isDragging) return`. Switching fingers mid-drag without this causes the element to jump to the new position. |
 | **Velocity handoff** | When the gesture ends and the spring animation begins, pass the finger's release velocity as the spring's initial velocity. There must be zero visual seam between the drag phase and the settle animation. |
 
-### Layer 9: Loading and Preloader Sequences
+### Layer 6: Loading and Preloader Sequences
 - Prefer a visible page skeleton, progress indicator, or static baseline over a full-screen preloader.
 - Never hide essential content until animation or JavaScript initialization finishes, and never add artificial minimum load times. When resources are ready, remove any genuine loading indicator promptly; do not require a hero entrance afterwards.
 
-### Layer 10: Signature Micro-Animations
+### Layer 7: Signature Micro-Animations
 Select **zero to three** of these per page, and only when the brief justifies a signature moment. Restraint is what makes them signature - if everything is special, nothing is. Apply them only to the ONE element that deserves maximum attention (the hero heading, OR the primary CTA, OR the featured visual - not all three). The rest of the page may remain static; a shared reveal is not mandatory. This contrast is what makes the signature moment land.
 1. **Text Scramble / Decode:** For hero headings or numbers. Cycle through random characters (`!<>-_\\/[]{}-=+*^?#_`) before locking into the real text.
 2. **Border Draw:** Instead of fading a border, use pseudo-elements scaling from `0` to `1` on `scaleX`/`scaleY` with staggered delays to look like a pen tracing the edge.
@@ -78,6 +78,6 @@ Select **zero to three** of these per page, and only when the brief justifies a 
 6. **Tilt Parallax Cards:** On hover, track mouse position and apply slight `translate(x,y)` shifts to internal layers based on a `data-depth` multiplier to create a 3D diorama effect.
 7. **Tooltip Float-Up:** Add a 100ms hover delay before floating tooltips up from below. Prevents accidental flashes when cursor passes by. **Skip-delay rule:** Once any tooltip in a group is already open, subsequent tooltips in the same toolbar/group open instantly with zero delay and zero animation. This makes the entire toolbar feel fast.
 8. **Magnetic Cursor Elements:** Interactive elements that subtly pull toward the cursor when it enters their proximity zone (~40px). Use spring interpolation on the offset - direct mouse tracking feels robotic, spring-interpolated tracking feels alive.
-8. **Gradient Border:** Use a `conic-gradient` with `@property --gradient-angle` animated linearly over 3 seconds to create a living, spinning edge.
-9. **Cursor Trail:** If requested, use a small dot tracking exactly to the cursor, and a larger hollow circle that follows with a slight lerp (delay) for an elastic feel. Hide on touch devices.
+9. **Gradient Border:** Use a `conic-gradient` with `@property --gradient-angle` animated linearly over 3 seconds to create a living, spinning edge.
+10. **Cursor Trail:** If requested, use a small dot tracking exactly to the cursor, and a larger hollow circle that follows with a slight lerp (delay) for an elastic feel. Hide on touch devices.
 10. **Clip-Path Reveals:** For major section transitions, reveal the next section by expanding a circle `clip-path: circle(0% at 50% 50%)` to `150%`.

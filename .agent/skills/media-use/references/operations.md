@@ -1,3 +1,5 @@
+<!-- Modified by DevForge from heygen-com/hyperframes. -->
+
 # Media operations: agent guidance
 
 media-use resolves and remembers assets. For **operating** on them: cutting,
@@ -5,6 +7,10 @@ reframing, stitching, transforming, it does not wrap every action as a bespoke
 command. Instead it points you at the right local tool (decision OP1). Run the
 tool, then register the output with `resolve --from <output> --type <type>` so the
 result lands in the ledger and the global cache like any other asset.
+
+Checked media downloads stop with an error when Node is configured to use a proxy,
+because the destination address cannot be verified through it. Download the file
+another way, then register it with `resolve --from <file> --type <type>`.
 
 All tools below are local and free. ffmpeg is assumed present (it backs the
 engine already).

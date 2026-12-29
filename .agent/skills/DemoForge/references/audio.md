@@ -99,164 +99,31 @@ Hyperframes implementation note: follow the audio-reactive guidance owned by the
 
 ## Asset paths
 
-All paths below are relative to `<skill-dir>`, this skill's own directory (see "Skill directory" in `SKILL.md`). It differs by install method, so resolve it rather than assuming `~/.claude/skills/brag/`.
+Resolve `<skill-dir>` using [Output directory](../SKILL.md#output-directory). Copy every selected audio file into `<output-dir>/composition/assets/` and use paths relative to the composition directory. Keep licensed copies local so the renderer can work offline.
 
-SFX live under `<skill-dir>/assets/sfx/{casino,impact,interface,ui}/`, and the individual keypress set under `<skill-dir>/assets/sfx/keyboard/`.
+## SFX library
 
-Music lives at `<skill-dir>/assets/music/`.
-
-Bundled music cue presets live beside the music:
-
-```text
-<skill-dir>/assets/music/cues/<track-stem>.music-cues.md
-<skill-dir>/assets/music/cues/<track-stem>.music-cues.json
-```
-
-SFX analysis lives beside the SFX library:
-
-```text
-<skill-dir>/assets/sfx/sfx-analysis.md
-<skill-dir>/assets/sfx/sfx-analysis.json
-```
-
-**Critical: copy audio files into the composition project before rendering.** Hyperframes validates and serves assets from the composition directory. Always copy the files you need into `<output-dir>/composition/assets/` first:
+The shipped CC0 subset is under `assets/sfx/casino/`. Audition the two `card-fan` clips for a spread, the four `card-place` clips for a placement, and the three `card-shove` clips for a movement accent. Copy only the sound you select, for example:
 
 ```bash
-# Create local asset dirs
-mkdir -p <output-dir>/composition/assets/sfx/interface <output-dir>/composition/assets/sfx/impact <output-dir>/composition/assets/sfx/casino <output-dir>/composition/assets/sfx/ui
-mkdir -p <output-dir>/composition/assets/music
-
-# Copy only the files you plan to use (not the entire library)
-cp <skill-dir>/assets/sfx/interface/bong_001.ogg <output-dir>/composition/assets/sfx/interface/
-cp <skill-dir>/assets/sfx/impact/impactBell_heavy_000.ogg <output-dir>/composition/assets/sfx/impact/
-cp <skill-dir>/assets/music/happy-beats-business-moves-vol-1-by-ende-dot-app.mp3 <output-dir>/composition/assets/music/
+mkdir -p <output-dir>/composition/assets/sfx/casino
+cp <skill-dir>/assets/sfx/casino/card-place-1.ogg <output-dir>/composition/assets/sfx/casino/
 ```
 
-Then in the composition HTML, paths are **relative to the `composition/` directory**:
+For other effects, select exact paths from [the pinned inventory](../assets/sfx/source-manifest.json) using `assets/sfx/sfx-analysis.md` for guidance. Restore only the selected files into the run directory and verify their pinned size and blob hash, for example:
+
+```bash
+python <skill-dir>/scripts/sync_sfx_assets.py --destination <output-dir>/composition/assets/sfx --only interface/bong_001.ogg
 ```
-assets/sfx/interface/bong_001.ogg
-assets/sfx/impact/impactBell_heavy_000.ogg
-assets/music/happy-beats-business-moves-vol-1-by-ende-dot-app.mp3
-```
 
-Never use absolute paths (starting with `/Users/...`) — they will silently fail in the renderer.
+Use that command only when that specific clip is wanted after selection. During an offline run, use local verified assets or leave the cue out and record the limitation. Prefer cues with low or medium high-frequency risk for repeated or polished moments. Audition exact trims in context before delivery.
 
----
+## Tone and sound placement
 
-## SFX library — approved files
-
-The family SFX (casino, impact, interface, ui) live directly under `sfx/`; the individual keypress set lives in `sfx/keyboard/`.
-
-Read `sfx-analysis.md` before choosing files — it lists safer picks by use case and flags files with high-frequency risk. Prefer low/medium HF risk for polished and repeated moments; reserve high-risk files for tiny isolated accents or chaotic tones.
-
-### `keyboard/` — Individual keypress sounds
-
-32 CC0 single keypress WAV files (`keypress-001.wav` through `keypress-032.wav`). Each is a distinct key sound at a slightly different velocity and character. Use these for per-character typing animations — randomize across the set so repeated characters don't sound robotic.
-
-**Source:** [Keyboard Soundpack #1](https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes) by unicae_games — CC0
-
-### `interface/` — UI sounds
-
-| Files | Character | Use for |
-|---|---|---|
-| `click_001–005.ogg` | Sharp, precise | Button tap, CTA, any tap action |
-| `glitch_002.ogg`, `glitch_004.ogg` | Digital distortion | Tech/AI moment, chaotic accent |
-| `error_005–006.ogg` | Negative buzz | Comedic fail, wrong answer |
-| `switch_001–002.ogg`, `switch_004–007.ogg` | Toggle switch | Feature switching on, binary state |
-| `drop_001–003.ogg` | Soft drop | Element landing, gentle placement |
-| `bong_001.ogg` | Deep bell | Dramatic announcement — use sparingly |
-| `select_008.ogg` | Selection click | Navigation, item focus |
-
-### `impact/` — Impact sounds
-
-More physical and cinematic. Excellent for big moments and transitions.
-
-| Files | Character | Use for |
-|---|---|---|
-| `impactSoft_medium_000–004.ogg` | Medium soft thud | Major reveal, hard transition — safest family |
-| `impactSoft_heavy_000–004.ogg` | Heavy soft thud | Comedic bonk, weight, silly moment |
-| `impactBell_heavy_000.ogg`, `_003.ogg`, `_004.ogg` | Deep resonant bell | Cinematic reveal, logo slam, dramatic moment |
-| `impactPunch_heavy_000–004.ogg` | Heavy punch | Aggressive beat, chaotic tone |
-| `impactPunch_medium_000–004.ogg` | Medium punch | Impact emphasis |
-| `impactWood_light_000–004.ogg` | Light wood knock | Warm, organic tap |
-| `impactWood_medium_000–004.ogg` | Wood knock | Warmer accent |
-| `impactWood_heavy_000–004.ogg` | Heavy wood hit | Cinematic weight |
-| `impactPlank_medium_000–004.ogg` | Plank slap | Comic physical moment |
-| `impactPlate_heavy_000–004.ogg` | Metal plate slam | Big hit, aggressive |
-| `impactPlate_light_000–004.ogg` | Light metal plate | Notification, crisp accent |
-| `impactPlate_medium_000–004.ogg` | Medium plate | Mid-weight accent |
-| `impactTin_medium_000–004.ogg` | Tin can hit | Quirky, lo-fi moment |
-| `impactGeneric_light_000–004.ogg` | Generic light hit | Versatile small accent |
-| `impactMetal_medium_000–004.ogg` | Metal tap | Medium accent |
-| `impactMetal_heavy_000.ogg`, `_002.ogg`, `_004.ogg` | Heavy metal clang | Aggressive hit |
-| `impactMetal_light_002–003.ogg` | Light metal ping | Small notification |
-| `impactGlass_light_001–003.ogg` | Light glass clink | Sparkle, delicate achievement |
-| `impactGlass_medium_000.ogg`, `_002.ogg`, `_004.ogg` | Glass tap | Mid-weight accent |
-| `impactGlass_heavy_002.ogg` | Glass shatter | Chaotic hit |
-| `impactMining_001.ogg` | Mining strike | Industrial, heavy |
-
-### `casino/` — Card and chip sounds
-
-Specific but great for swipe/deal/stack moments.
-
-| Files | Character | Use for |
-|---|---|---|
-| `card-slide-1–8.ogg` | Card sliding | Swipe action, content sliding in |
-| `card-place-1–4.ogg` | Card placement | Item landing, card appearing |
-| `card-fan-1–2.ogg` | Cards fanning | Multiple items appearing in sequence |
-| `card-shove-1–4.ogg` | Card shoved | Forceful card motion |
-| `card-shuffle.ogg` | Shuffle | Transition with motion |
-| `chip-lay-1–3.ogg` | Chip placed | Metric placed/confirmed |
-| `chips-stack-1–6.ogg` | Chips stacking | Counter incrementing, stacking animation |
-| `chips-collide-1–4.ogg` | Chips clinking | Celebratory, success with weight |
-| `chips-handle-1–4.ogg`, `chips-handle-6.ogg` | Chips handled | Casual chip movement |
-| `dice-shake-1–3.ogg` | Dice shaking | Build-up, anticipation |
-| `dice-grab-1–2.ogg` | Dice grabbed | Pick up, quick action |
-| `dice-throw-1–3.ogg` | Dice thrown | Chaotic/random moment |
-| `die-throw-1–4.ogg` | Single die thrown | Lighter random accent |
-| `cards-pack-open-1–2.ogg` | Pack opening | Reveal, product launch moment |
-
-### `ui/` — Clicks and switches
-
-| Files | Character | Use for |
-|---|---|---|
-| `click1–5.ogg` | Various click tones | Button tap, cleaner than interface clicks |
-| `mouseclick1.ogg` | Mouse click | Simulated cursor interaction |
-| `rollover1–2.ogg`, `rollover4–5.ogg` | Hover/rollover | Subtle hover feedback, very soft accent |
-| `switch1–38.ogg` (most variants) | Switch variants | Toggle, mode change — pick by character |
-
----
-
-## Tone → SFX energy
-
-| Tone | Energy | Approach |
-|---|---|---|
-| `default` | Moderate | 3-5 SFX at key moments. `interface/click` or `interface/drop_*` for pop-ins, `impactBell_heavy_000` for success, `impactSoft_medium` for reveals. |
-| `polished` | Minimal but present | 2-3 very subtle SFX. `interface/bong_001` for a soft accent. `interface/drop_001` for a gentle reveal. Nothing aggressive. |
-| `yc-parody` | Sparse but present | 2-3 restrained cues. One dry reveal hit (`impactSoft_medium`), one UI/card accent, one logo payoff if it fits. |
-| `chaotic` | Dense | SFX on every beat, sometimes stacked. Mix `impact/impactPunch_heavy`, `interface/glitch_002`, `casino/dice-throw`, `impact/impactMetal_heavy`. |
-| `deadpan` | Very sparse | Prefer one quiet music bed plus 1-2 dry cues. Full silence only when the plan explicitly says silence is the joke. |
-| `cinematic` | 2-3 big ones | `impactBell_heavy_000` or `_004` for the hero moment. `impactSoft_medium` for the reveal. `impactBell_heavy_003` for the outro. |
-| `app-store` | Consistent light layer | `interface/drop_*` or `interface/click_*` per feature card. `impactBell_heavy_000` on outro. All at 0.65-0.75 volume. |
-
----
-
-## Moment → sound heuristics
-
-Use these as examples for Hyperframes, not a fixed recipe. Sound should reinforce the edit, not call attention to itself.
-
-| Moment type | Good sound families | Notes |
-|---|---|---|
-| Sequential cards/items opening | `casino/card-slide-*`, `casino/card-place-*`, `casino/card-fan-*`, `interface/drop_*` | Match the gesture. A card stack uses card sounds; a soft product grid can use drop sounds. For dense sequences, accent the first, last, or rhythmically important items only. |
-| Big reveal / payoff | `impact/impactBell_heavy_000`, `_003`, or `_004`, `impact/impactSoft_medium_*`, `interface/bong_001` | One short announcement-style cue when the reveal lands. Keep it brief. |
-| Text popping / typed copy | `keyboard/keypress-*.wav` (randomized), `interface/drop_*` | For per-character typing animations, pick a random file from `keyboard/` for each character. For soft label pop-ins, use `drop_001` or `drop_002`. Thin out or skip when copy is dense. |
-| Simulated user action | `interface/click_*`, `interface/select_008`, `interface/switch_*`, `ui/mouseclick1`, `ui/switch*` | Use interaction sounds when the video shows a cursor, tap, button, toggle, swipe, or selection. Match the visible action. |
-| Success / completion | `impact/impactBell_heavy_000`, `_003`, or `_004`, `casino/chips-collide-*` | Positive accent for approvals, matches, metrics, completed flows, or final CTAs. |
-| Chaotic or comedic beat | `interface/glitch_002`, `interface/glitch_004`, `interface/error_005–006`, `impact/impactPunch_heavy_*`, `casino/dice-throw-*` | Reserve louder or weirder cues for tones that can handle them. |
-
-When in doubt, pick fewer cues with better timing. Prefer a coherent sonic palette for the whole video over a grab bag of cute sounds.
-
----
+- Default and playful edits can use a few well-timed cues at a reveal, interaction or payoff.
+- Polished, cinematic and deadpan edits need a sparse palette with deliberate space around the primary beat.
+- A fast, chaotic edit can layer accents where the picture supports them. Keep room for the important sounds.
+- Match the visible gesture and timing, thin out repetitive actions, and keep a coherent palette throughout.
 
 ## Timing rules
 
@@ -271,14 +138,16 @@ These rules apply when Hyperframes is implementing the composition and the motio
 Composition notation:
 ```
 Scene 2 — Reveal — 3s
-  "Horse Tinder" scales in at 0.3s  →  SFX: impact/impactSoft_medium_001 at 0.2s
+  "Horse Tinder" scales in at 0.3s  →  SFX: casino/card-place-1.ogg at 0.2s
   Tagline fades up at 0.8s          →  (no SFX, let the reveal carry)
-  Transition at 3.0s                →  SFX: interface/drop_001 at 2.9s
+  Transition at 3.0s                →  SFX: casino/card-shove-1.ogg at 2.9s
 ```
 
 ---
 
 ## Music
+
+The five bundled tracks by Sascha Ende carry [CC BY 4.0 attribution](../assets/music/README.md#license). Include the selected track and actual edits in the delivery credits.
 
 ### Available tracks
 
@@ -331,7 +200,7 @@ This is the fallback when `hyperframes beats` (option 3) is unavailable — e.g.
 3. **Any track → `hyperframes beats` (simple, no Python; needs Hyperframes ≥ 0.6.99).** After the music is wired into the composition, run:
 
 ```bash
-npx hyperframes beats <output-dir>/composition
+npx hyperframes@0.10.63 beats <output-dir>/composition
 ```
 
 It writes a per-track beat file: a beat grid with per-beat timing and a normalized `strength` (0-1), but no separate `strongCues` array — so derive "strong" beats by taking the highest-`strength` ones. (See the current hyperframes-cli `beats` guidance for the exact output path.) `beats` was added in Hyperframes 0.6.99; on an older pinned install it won't exist — fall back to option 2 (the script), or to the `unavailable` note below.
@@ -367,19 +236,7 @@ Music cue guidance: unavailable; continue without beat/cue sync.
 Put the music bed on a low track and give each overlapping SFX its own ascending track-index (e.g. music at 10, SFX from 11 up). Never share a track-index between overlapping audio.
 
 ```html
-<audio id="sfx-1" data-start="0.2" data-duration="1" data-track-index="11" data-volume="0.80" src="assets/sfx/interface/drop_001.ogg"></audio>
+<audio id="sfx-1" data-start="0.2" data-duration="1" data-track-index="11" data-volume="0.80" src="assets/sfx/casino/card-place-1.ogg"></audio>
 ```
 
-Wire each `<audio>` clip per the current hyperframes Data Attributes + Video/Audio contract (`data-track-index`, `data-volume`, `data-start`, `data-duration`). `/brag` owns only the volume policy above and the track-allocation convention; Hyperframes owns the clip schema.
-
-## Restoring the complete bundled SFX inventory
-
-The original source inventory contains 260 Kenney CC0 recordings. The DevForge snapshot currently contains only the files already present; use the pinned manifest and verified restoration utility when a required bundled file is missing:
-
-```bash
-python <skill-dir>/scripts/sync_sfx_assets.py --dry-run
-python <skill-dir>/scripts/sync_sfx_assets.py
-python <skill-dir>/scripts/sync_sfx_assets.py --verify-only
-```
-
-The utility verifies Git blob SHA-1 against the pinned source manifest, downloads only missing files, and refuses to overwrite mismatched existing files unless --overwrite is explicitly supplied. If offline, use available files and report the limitation; do not imply all 260 assets are locally present.
+Wire each `<audio>` clip per the current hyperframes Data Attributes + Video/Audio contract (`data-track-index`, `data-volume`, `data-start`, `data-duration`). DemoForge specifies the volume policy above and the track-allocation convention; Hyperframes owns the clip schema.

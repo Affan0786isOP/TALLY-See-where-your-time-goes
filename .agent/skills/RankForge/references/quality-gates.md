@@ -53,7 +53,7 @@ Google's doorway page algorithm penalizes programmatic location pages with thin/
 |-----------|---------------|
 | Integration pages | Real setup documentation, unique technical content |
 | Template/tool pages | Downloadable assets, unique functionality |
-| Glossary pages | 200+ word unique definitions |
+| Glossary pages | Unique, complete definitions (word count heuristic only) |
 | Product pages | Unique specs, images, reviews |
 | User profile pages | User-generated unique content |
 

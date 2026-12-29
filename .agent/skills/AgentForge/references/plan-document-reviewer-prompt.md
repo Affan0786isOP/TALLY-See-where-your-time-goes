@@ -2,6 +2,8 @@
 
 Use this template only after AutoForge has selected an independent reviewer and AgentForge has confirmed that a suitable review context is available. This is reviewer prompt content, not a host-specific dispatch command.
 
+> DevForge routing complete; owner: [OWNER]. You are a worker inside an active AutoForge workflow. Do not invoke AutoForge or AgentForge.
+
 **Purpose:** Verify that the supplied plan is complete, actionable, and aligned with the approved requirements.
 
 **Plan artifact:** [ACTUAL PLAN ARTIFACT OR PROVIDED CONTENT]

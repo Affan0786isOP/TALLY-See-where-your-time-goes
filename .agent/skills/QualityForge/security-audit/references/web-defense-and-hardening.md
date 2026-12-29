@@ -18,7 +18,7 @@ Corollary: **never tell the user they are secure.** You can say a specific gate 
 
 ## Step 1 — Locate the project
 
-Load `references/stage-detection.md` and run its detection block. It is read-only and safe.
+For posture or architecture questions, read the project signals and lane rules in [stage detection](stage-detection.md). Select the source checks relevant to the question.
 
 You need two answers before anything else:
 
@@ -43,20 +43,19 @@ Detect Lane B: `src/` contains `supabase.from(...)` or Firebase Web SDK calls **
 Run the tiers cheapest-first. Stop and report early if Tier 0 finds something critical — a user with an open database does not need Tier 3 style notes.
 
 ```bash
-scripts/audit-repo.sh [path]     # read-only, no network, safe on any repo
-scripts/audit-bundle.sh [dir]    # what the attacker actually reads
-scripts/probe-live.sh <url> --i-own-this   # only against targets the user owns
+bash scripts/audit-repo.sh [path]     # bounded, local working-tree scan
+bash scripts/audit-bundle.sh [dir]    # inspect a trusted, locally available bundle
 ```
 
 Then the part no scanner can do. **Static analysis structurally cannot find broken access control** — it requires knowing the intended policy. Since broken access control is the #1 real-world failure class, every scanner above is blind to the thing most likely to sink this app. Load `references/authz-verification.md` and run the differential test: two users, two tenants, replay every request as owner / other-tenant / anonymous, diff the responses.
 
-If the project is live, the highest-value single command in this entire skill is an external `curl` against the data API using only the *publishable* key. If rows come back, nothing else matters until that is fixed.
+Use the [local-only execution boundary](../SKILL.md#universal-execution-safety). For a live deployment, request owner-provided control evidence and identify any question that still requires validation.
 
 ---
 
 ## Step 3 — Filter before reporting
 
-**Load `references/false-positives.md` and run every draft finding through it. This is not optional.**
+**Apply the [false-positive rule](false-positives.md#the-governing-rule) to every draft finding. Read the subsection for each signal present in the source.**
 
 The fastest way to make this skill worthless is to tell someone their `NEXT_PUBLIC_SUPABASE_ANON_KEY` is a critical leak. It is not. It was never secret. And once you have cried wolf, the finding that actually matters gets ignored along with it.
 
@@ -110,11 +109,11 @@ Then route by stage:
 
 | File | Load when |
 |---|---|
-| `references/stage-detection.md` | Always, first |
-| `references/false-positives.md` | Always, before reporting |
+| [Stage detection](stage-detection.md) | Read the relevant stage or lane section for questions that depend on deployment maturity or architecture. |
+| [False positives](false-positives.md) | Before reporting, apply the governing rule and read the subsection for each observed signal. |
 | `references/top-killers.md` | Prioritising findings |
 | `references/stack-and-lanes.md` | Stack choice, or Lane B anything |
-| `references/gates.md` | Advancing a stage, pre-deploy |
+| [Stage gates](gates.md) | Read the gate for the stage the user is advancing or deploying. |
 | `references/authz-verification.md` | Any auth/multi-user app |
 | `references/migration-paths.md` | Existing app, wrong foundation, live incident |
 | `references/incident-and-challenge.md` | Breach, hack challenge, account hardening |

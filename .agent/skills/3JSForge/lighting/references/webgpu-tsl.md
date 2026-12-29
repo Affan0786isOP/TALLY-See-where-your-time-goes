@@ -1,6 +1,6 @@
 # Lighting: WebGPU and TSL
 
-Adapted from [upstream source](https://github.com/cloudai-x/threejs-skills/blob/0e181866f095b5f06d005133876e926515390d95/skills/threejs-lighting/SKILL.md); see [provenance](../../PROVENANCE.md) and [license](../../LICENSE). Target version in source: Three.js r186. Validate against the installed version. Examples may share setup with earlier sections.
+Adapted from [upstream source](https://github.com/cloudai-x/threejs-skills/blob/208aaaf983468db1eb9d110ad3cb53afbd0039eb/skills/threejs-lighting/SKILL.md); see [provenance](../../PROVENANCE.md) and [license](../../LICENSE). Target version in source: Three.js r188. Validate against the installed version. Examples may share setup with earlier sections.
 
 ## WebGPU and TSL
 
@@ -17,20 +17,20 @@ document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x101010); // the WebGPU canvas is transparent by default
-
 const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
 camera.position.set(4, 3, 8);
+camera.lookAt(0, 0, 0);
 
 renderer.shadowMap.enabled = true;
 const dirLight = new THREE.DirectionalLight(0xffffff, 3);
+dirLight.position.set(-5, 8, 3);
 dirLight.castShadow = true;
-scene.add(dirLight);
-
-function animate() {
-  renderer.render(scene, camera);
-}
-
-renderer.setAnimationLoop(animate);
+const box = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0x3a76c4 }));
+box.position.y = 0.5; box.castShadow = true;
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshStandardMaterial({ color: 0x808080 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
+scene.add(dirLight, box, floor);
+renderer.setAnimationLoop(() => renderer.render(scene, camera));
 ```
 
 ```javascript
@@ -43,8 +43,12 @@ import { ClusteredLighting } from "three/addons/lighting/ClusteredLighting.js";
 // RectAreaLight: register the LTC textures once (replaces RectAreaLightUniformsLib)
 THREE.RectAreaLightNode.setLTC(RectAreaLightTexturesLib.init());
 // SunLight: register its node implementation once
-renderer.library.addLight(SunLightNode, SunLight);
-// Many point lights: clustered Forward+ shading (DynamicLighting instead avoids recompiles when unshadowed lights come and go)
+if (typeof SunLight.registerNode === "function") {
+  SunLight.registerNode(SunLightNode);
+} else {
+  renderer.library.addLight(SunLightNode, SunLight); // r186
+}
+// Clustered Forward+ supports many point lights, plus spot lights on r187+.
 renderer.lighting = new ClusteredLighting();
 ```
 

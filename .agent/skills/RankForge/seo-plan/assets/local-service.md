@@ -66,7 +66,7 @@ Do not target a fixed word count or text-similarity percentage. Review whether e
 | Service Pages | Service, LocalBusiness |
 | Location Pages | LocalBusiness (with geo) |
 | Contact | ContactPage, LocalBusiness |
-| Reviews | LocalBusiness (with AggregateRating) |
+| Reviews | LocalBusiness, without `aggregateRating` or `review` built from your own or embedded reviews (Google treats them as self-serving; some healthcare markets restrict them too, see `seo-schema`) |
 
 ### LocalBusiness Schema Example
 ```json

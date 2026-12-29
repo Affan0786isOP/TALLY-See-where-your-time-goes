@@ -77,7 +77,7 @@ if (mc?.registerTool) {
 The origin-trial `<meta>` token enables the API for ordinary Chrome visitors
 during the trial; ChatGPT desktop and PSI do not need it. The return shape
 above follows the MCP content convention used in current samples; confirm it against the Chrome WebMCP docs before shipping.
-`agentic_fix.py webmcp <url>` drafts one tool per real form, bound to the
+For a draft, bind each real form to the
 form's own submit handler.
 
 ## Safety rules for exposed tools
@@ -111,7 +111,7 @@ form's own submit handler.
 
 ## Verification tools
 
-- `lighthouse_agentic.py` (PSI) lists registered tools and schema issues.
+- An available Lighthouse or PSI report lists registered tools and schema issues.
 - Vercel `agent-browser webmcp list` / `webmcp invoke` (WebMCP on by default).
 - GoogleChromeLabs/webmcp-tools and the Model Context Tool Inspector;
   MicrosoftEdge/webmcp-labs WebMCP Explorer.

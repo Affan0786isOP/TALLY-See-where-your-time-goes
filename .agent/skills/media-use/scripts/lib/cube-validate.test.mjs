@@ -1,3 +1,5 @@
+// Modified by DevForge from heygen-com/hyperframes.
+import { fileURLToPath } from "node:url";
 import { strict as assert } from "node:assert";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -100,7 +102,7 @@ test("CLI exits zero for valid files and non-zero for invalid files", () => {
 
     const out = execFileSync(
       process.execPath,
-      [new URL("./cube-validate.mjs", import.meta.url).pathname, valid],
+      [fileURLToPath(new URL("./cube-validate.mjs", import.meta.url)), valid],
       {
         encoding: "utf8",
       },
@@ -111,7 +113,7 @@ test("CLI exits zero for valid files and non-zero for invalid files", () => {
       () =>
         execFileSync(
           process.execPath,
-          [new URL("./cube-validate.mjs", import.meta.url).pathname, invalid],
+          [fileURLToPath(new URL("./cube-validate.mjs", import.meta.url)), invalid],
           {
             encoding: "utf8",
             stdio: "pipe",
