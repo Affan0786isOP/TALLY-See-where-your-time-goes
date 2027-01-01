@@ -648,6 +648,11 @@ html:has(.modal-backdrop) {
     position: absolute;
     inset: 0;
   }
+  /* A filter makes Edit its own containing block and contracts the stretched target mid-press. */
+  .history-actions .row-edit:active {
+    filter: none;
+    background: var(--color-track);
+  }
   .row-more {
     position: relative;
     z-index: 1;

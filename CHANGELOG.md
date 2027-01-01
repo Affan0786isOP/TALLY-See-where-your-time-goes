@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — v1.5.5 History and offline fixes
+
+- Restore tapping the body of a History row to open Edit on phones without losing the separate More action, keyboard navigation or touch feedback.
+- Keep the optional Lumi avatar from requesting assets while offline. Show the accessible Lumi label until the browser reconnects; keep local study data and the existing lazy-loading split.
+- Extend regression coverage for touch editing, cold and warm offline navigation and saving, and legacy study data/bookmark compatibility with the gated public SEO routes.
+
 ## Unreleased — v1.5.4 technical SEO
 
 - Read Home and About before JavaScript loads. Share About at `/about` and keep using existing `#/home` and `#/about` links.

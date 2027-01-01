@@ -1,5 +1,11 @@
 # Tally version history
 
+## v1.5.5-history-offline-fixes (candidate)
+
+Based on the v1.5.4 SEO + production-indexability review candidate at `6c1a16c`, without changing the release gate. The earlier v1.5.4 GitHub browser run reported four 320px History Edit failures and one offline profile failure; local study saving completed in the latter, but deferred avatar assets attempted requests. Source review identified the pressed-state filter creating a containing block for the stretched mobile Edit target and the unconditional optional avatar import. This candidate substitutes ordinary colour feedback on mobile Edit and waits for connectivity before mounting the optional lazy avatar. Existing local storage, private hash routes, competition requirements and noindex preview behavior are unchanged.
+
+Regression tests are in `tests/e2e/edit.spec.ts`, `tests/e2e/profile-offline.spec.ts` and `tests/e2e/seo.spec.ts`. The compatibility fixture preserves schema-one local records and existing bookmark hashes; it is not a replay of a previous deployed build. Fresh native browser/build results remain pending review. No production promotion, indexing requests or new dependency.
+
 ## v1.5.4-technical-seo (candidate)
 
 Based on v1.5.3 at `83b7313`. Commit `3533214` renders Home and About at build time, adds search and sharing metadata, and preserves existing hash links. It also adds crawler files, a custom 404 page, cache rules and browser tests for the public routes. Study records stay in the browser.

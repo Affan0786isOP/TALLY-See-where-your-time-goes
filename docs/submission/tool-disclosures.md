@@ -1,5 +1,9 @@
 # Tally tool disclosures
 
+## v1.5.5 History and offline fixes
+
+OpenAI ChatGPT Dot and its scoped worker used GitHub, DevForge AutoForge/RankForge/QualityForge guidance, and exact existing CI logs to diagnose the two regressions and implement focused CSS, React and Playwright tests. The build uses the same dependencies and local study-data boundaries. Fresh native validation is pending; no new AI provider, dependency, deployment, user-data transmission or competition submission.
+
 ## v1.5.4 technical SEO
 
 Claude Code coordinated the RankForge audit and implemented prerendering and routing. Astra reviewed search visibility and page content. Helium prepared the static files and hosting configuration. Codex used AutoForge to prepare the version metadata and pull request. Local verification used Node.js, npm, Vite, TypeScript, ESLint, Vitest, Playwright and Lighthouse. The build reuses the existing React components and adds no dependency.
