@@ -20,6 +20,13 @@
   overflow-wrap: anywhere;
 }
 
+/* Native file inputs have an engine-specific intrinsic width (347px in WebKit). */
+.data-controls input[type='file'] {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
 .data-controls .restore-preview {
   grid-template-columns: minmax(0, 1fr);
   inline-size: 100%;

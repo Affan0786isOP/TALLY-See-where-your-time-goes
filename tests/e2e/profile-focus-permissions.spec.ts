@@ -46,18 +46,42 @@ async function observeBrowserAPIs(page: Page, sound: Sound) {
       if (mode === 'denied') Object.defineProperty(window, 'AudioContext', { configurable: true, value: DeniedContext });
       return;
     }
-    class ObservedContext extends AudioContext {
-      constructor() {
-        super();
-        probe.contexts++;
-      }
-      override createOscillator() {
-        const oscillator = super.createOscillator();
-        const start = oscillator.start.bind(oscillator);
-        oscillator.start = (when?: number) => { start(when); probe.tones++; };
-        return oscillator;
-      }
-    }
+    const diagnostics: string[] = [];
+    Object.assign(window, { focusAudioDiagnostic: diagnostics });
+    const NativeContext = AudioContext;
+    const ObservedContext = new Proxy(NativeContext, {
+      construct(target, args) {
+        diagnostics.push('construct');
+        try {
+          const ctx = Reflect.construct(target, args, target) as AudioContext;
+          probe.contexts++;
+          diagnostics.push('created:' + ctx.state);
+          ctx.addEventListener('statechange', () => diagnostics.push('state:' + ctx.state));
+          const resume = ctx.resume.bind(ctx);
+          ctx.resume = () => {
+            diagnostics.push('resume:' + ctx.state);
+            return resume().then(() => { diagnostics.push('resumed:' + ctx.state); },
+              error => { diagnostics.push('resume-failed:' + String(error)); throw error; });
+          };
+          const create = ctx.createOscillator.bind(ctx);
+          ctx.createOscillator = () => {
+            diagnostics.push('oscillator:' + ctx.state);
+            const oscillator = create();
+            const start = oscillator.start.bind(oscillator);
+            oscillator.start = (when?: number) => {
+              diagnostics.push('start:' + String(when));
+              try { start(when); probe.tones++; }
+              catch (error) { diagnostics.push('start-failed:' + String(error)); throw error; }
+            };
+            return oscillator;
+          };
+          return ctx;
+        } catch (error) {
+          diagnostics.push('constructor-failed:' + String(error));
+          throw error;
+        }
+      },
+    });
     for (const key of ['AudioContext', 'webkitAudioContext']) {
       Object.defineProperty(window, key, {
         configurable: true, value: mode === 'denied' ? DeniedContext : ObservedContext,
@@ -116,7 +140,12 @@ for (const sound of ['default', 'enabled', 'denied'] as const) {
     await expect(review).toBeVisible();
     if (sound === 'enabled' && audioAvailable) {
       // Observe successful native oscillator scheduling, independent of speaker volume.
-      await expect.poll(async () => (await observed(page)).tones).toBeGreaterThan(0);
+      try {
+        await expect.poll(async () => (await observed(page)).tones).toBeGreaterThan(0);
+      } catch (error) {
+        throw new Error(String(error) + '\nNative audio diagnostic: ' + JSON.stringify(
+          await page.evaluate(() => Reflect.get(window, 'focusAudioDiagnostic'))));
+      }
     }
     const rows = page.getByRole('main').getByRole('listitem');
     await expect(rows).toHaveCount(3);

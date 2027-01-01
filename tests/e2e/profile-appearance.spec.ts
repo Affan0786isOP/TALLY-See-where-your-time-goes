@@ -170,7 +170,7 @@ async function dashboardMetrics(page: Page) {
 }
 
 for (const enlarged of [false, true]) {
-  test(`Compact reduces Dashboard spacing without shrinking text or controls (${enlarged ? '320px, 200% text, forced colors, reduced motion' : 'desktop'})`, async ({ page }) => {
+  test(`Compact reduces Dashboard spacing without shrinking text or controls (${enlarged ? '320px, 200% text, forced colors, reduced motion' : 'desktop'})`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width: enlarged ? 320 : 1280, height: 800 });
     if (enlarged) await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
     await selectSample(page);
@@ -194,6 +194,16 @@ for (const enlarged of [false, true]) {
     const standard = await dashboardMetrics(page);
     expect(standard.overflow, standard.overflow ? await describeHorizontalOverflow(page) : undefined).toBe(false);
     expect(standard.targets.length).toBeGreaterThan(0);
+    const picker = page.getByRole('region', { name: 'Manage data' }).locator('input[type=file]');
+    await expect(picker).toBeVisible();
+    expect(await picker.evaluate(el => {
+      const box = el.getBoundingClientRect();
+      const section = el.closest('section')!.getBoundingClientRect();
+      return box.left >= section.left && box.right <= section.right + 1;
+    })).toBe(true);
+    if (enlarged) await testInfo.attach('320px enlarged text backup picker (fictional data)', {
+      body: await page.screenshot(), contentType: 'image/png',
+    });
     const panel = await openPreferences(page);
     await panel.getByRole('radio', { name: 'Standard' }).press('ArrowRight');
     const compact = panel.getByRole('radio', { name: 'Compact' });
