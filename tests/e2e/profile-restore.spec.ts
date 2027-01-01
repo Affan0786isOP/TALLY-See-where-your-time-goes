@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { expect, followTab, test } from './fixtures';
-import { selectSample } from './profileCrashFixture';
+import { selectSample, waitForProfileDashboard } from './profileCrashFixture';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const dataPanel = (page: Page) => page.getByRole('region', { name: 'Manage data' });
@@ -56,7 +56,7 @@ async function downloadBackupTo(page: Page, targetPath: string) {
 }
 
 test('selected profile roundtrip backs up sample, restores over manual session, and supports Undo last restore', async ({ page }, testInfo) => {
-  const raw = await selectSample(page);
+  const raw = await selectSample(page, true);
   const expectedSessions = JSON.parse(raw!).sessions;
   const backupPath = testInfo.outputPath('sample-backup.json');
   const manualSubject = 'Fictional Manual Biology';
@@ -78,7 +78,9 @@ test('selected profile roundtrip backs up sample, restores over manual session, 
     restore.getByRole('button', { name: 'Replace with this backup', exact: true }).click(),
   ]);
 
+  await waitForProfileDashboard(page);
   await page.reload();
+  await waitForProfileDashboard(page);
   await expect(page.getByRole('button', { name: /Local profiles .* Separate copy/ })).toBeVisible();
   expect(await readCandidateSessions(page)).toEqual(expectedSessions);
   expect(await legacyData(page)).toBe(raw);
@@ -93,7 +95,9 @@ test('selected profile roundtrip backs up sample, restores over manual session, 
   await Promise.all([page.waitForEvent('load'), confirmUndo.click()]);
   await expect(confirmUndo).toBeHidden();
 
+  await waitForProfileDashboard(page);
   await page.reload();
+  await waitForProfileDashboard(page);
   await expect(page.getByRole('button', { name: /Local profiles .* Separate copy/ })).toBeVisible();
   expect(await readCandidateSessions(page)).toEqual(withManual);
   expect(await legacyData(page)).toBe(raw);
@@ -104,7 +108,7 @@ test('selected profile roundtrip backs up sample, restores over manual session, 
 });
 
 test('corrupted backup file is rejected without changing profile or original data', async ({ page }, testInfo) => {
-  const raw = await selectSample(page);
+  const raw = await selectSample(page, true);
   const expectedSessions = JSON.parse(raw!).sessions;
   const corruptedPath = testInfo.outputPath('corrupted-backup.json');
   await writeFile(corruptedPath, '{not valid json', 'utf8');
@@ -121,7 +125,7 @@ test('corrupted backup file is rejected without changing profile or original dat
 });
 
 test('second tab mutation between Restore preview and confirmation blocks restore with role alert', async ({ page, context }, testInfo) => {
-  const raw = await selectSample(page);
+  const raw = await selectSample(page, true);
   const backupPath = testInfo.outputPath('sample-backup.json');
   const peerSubject = 'Fictional Peer Physics';
 

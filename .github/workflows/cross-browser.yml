@@ -91,3 +91,26 @@ jobs:
         run: npx playwright test --config playwright.qa.config.ts --project=chromium-${{ matrix.width }} tests/e2e/help.spec.ts
       - if: matrix.browser == 'webkit'
         run: npx playwright test --config playwright.qa.config.ts --project=webkit-${{ matrix.width }} tests/e2e/profile-appearance.spec.ts tests/e2e/profile-mini.spec.ts tests/e2e/profile-restore.spec.ts tests/e2e/profile-undo-expiry.spec.ts
+
+  focused-diagnostic:
+    if: github.event.pull_request.number == 38
+    name: Focused browser diagnostic (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [webkit, firefox]
+    env:
+      TZ: Asia/Kolkata
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.18.0'
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - if: matrix.browser == 'webkit'
+        run: npx playwright test --config playwright.qa.config.ts --project=webkit-320 tests/e2e/profile-appearance.spec.ts:173 tests/e2e/profile-mini.spec.ts:7
+      - if: matrix.browser == 'firefox'
+        run: npx playwright test --config playwright.qa.config.ts --project=firefox-1280 tests/e2e/profile-focus-permissions.spec.ts tests/e2e/profile-tools-a11y.spec.ts

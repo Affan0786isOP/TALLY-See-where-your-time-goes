@@ -56,3 +56,18 @@ export async function followTab(page: Page, name: string) {
   const nav = await primaryNavigation(page);
   await nav.getByRole('link', { name, exact: true }).click();
 }
+
+// Capture structural overflow evidence only on assertion failure (no record text).
+export async function describeHorizontalOverflow(page: Page) {
+  return page.evaluate(() => {
+    const viewport = innerWidth;
+    const root = document.documentElement;
+    const nodes = [...document.querySelectorAll('body *')].flatMap(node => {
+      const rect = node.getBoundingClientRect();
+      if (!rect.width || !rect.height || (rect.right <= viewport + .5 && rect.left >= -.5 && node.scrollWidth <= node.clientWidth + 1)) return [];
+      const style = getComputedStyle(node);
+      return [{ tag: node.tagName, id: node.id, class: node.getAttribute('class'), left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width), client: node.clientWidth, scroll: node.scrollWidth, display: style.display, position: style.position, minWidth: style.minWidth, overflowX: style.overflowX }];
+    }).sort((a,b) => Math.max(b.right-viewport,b.scroll-b.client,-b.left)-Math.max(a.right-viewport,a.scroll-a.client,-a.left)).slice(0,25);
+    return JSON.stringify({viewport,rootWidth:root.scrollWidth,nodes},null,2);
+  });
+}

@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { expect, followTab, test } from './fixtures';
+import { describeHorizontalOverflow, expect, followTab, test } from './fixtures';
 import { selectSample } from './profileCrashFixture';
 
 // Study tools hosts Preferences as a native <details> panel.
@@ -192,7 +192,7 @@ for (const enlarged of [false, true]) {
       });
     }
     const standard = await dashboardMetrics(page);
-    expect(standard.overflow).toBe(false);
+    expect(standard.overflow, standard.overflow ? await describeHorizontalOverflow(page) : undefined).toBe(false);
     expect(standard.targets.length).toBeGreaterThan(0);
     const panel = await openPreferences(page);
     await panel.getByRole('radio', { name: 'Standard' }).press('ArrowRight');

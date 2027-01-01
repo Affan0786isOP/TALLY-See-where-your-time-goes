@@ -143,6 +143,7 @@ export function ProfileTimer({ active, pageLabel, timer, publish }: {
   }
   function act(action: FocusAction) {
     if (!run || !clock) return;
+    if (settings.sound && (action.type === 'resume' || action.type === 'start-phase')) enableAudio();
     void submit({ kind: 'advance-focus', id: run.id, revision: run.revision, action,
       reading: clock.overdue ? { kind: 'recovery', epochMs: Date.now() }
         : { anchor: clock.anchor, checkElapsed: clock.checkElapsed, kind: 'visible', epochMs: Date.now(), monotonicMs: performance.now() } });

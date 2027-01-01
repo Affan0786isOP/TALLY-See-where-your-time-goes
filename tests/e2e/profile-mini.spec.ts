@@ -1,5 +1,5 @@
 ﻿import { expect, test, type Page } from '@playwright/test';
-import { followTab } from './fixtures';
+import { describeHorizontalOverflow, followTab } from './fixtures';
 import { selectSample } from './profileCrashFixture';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
@@ -27,7 +27,8 @@ test('FT-16 phone mini timer offers the waiting break and steps aside for editin
   const lumiBox = await page.getByRole('button', { name: /Lumi ·/ }).boundingBox();
   expect(lumiBox).not.toBeNull();
   expect(lumiBox!.y + lumiBox!.height).toBeLessThanOrEqual(miniBox!.y);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+  expect(fits, fits ? undefined : await describeHorizontalOverflow(page)).toBe(true);
 
   await button(page, 'Edit goal').click();
   const dialog = page.getByRole('dialog', { name: 'Edit weekly goal' });

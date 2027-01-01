@@ -46,15 +46,16 @@ async function observeBrowserAPIs(page: Page, sound: Sound) {
       if (mode === 'denied') Object.defineProperty(window, 'AudioContext', { configurable: true, value: DeniedContext });
       return;
     }
-    const start = OscillatorNode.prototype.start;
-    OscillatorNode.prototype.start = function (when) {
-      start.call(this, when);
-      probe.tones++;
-    };
     class ObservedContext extends AudioContext {
       constructor() {
         super();
         probe.contexts++;
+      }
+      override createOscillator() {
+        const oscillator = super.createOscillator();
+        const start = oscillator.start.bind(oscillator);
+        oscillator.start = (when?: number) => { start(when); probe.tones++; };
+        return oscillator;
       }
     }
     for (const key of ['AudioContext', 'webkitAudioContext']) {
