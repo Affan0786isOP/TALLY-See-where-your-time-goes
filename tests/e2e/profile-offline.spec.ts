@@ -16,6 +16,11 @@ test('selected profile stays usable offline across core navigation and saves to 
   for (const tab of ['Dashboard', 'History', 'Study tools', 'Focus']) {
     await followTab(page, tab);
     await expect(page.getByRole('main')).toBeVisible();
+    if (tab === 'Study tools') {
+      const art = page.locator('.exam-art use');
+      await expect(art).toHaveAttribute('href', '#tally-exam-art');
+      expect(await art.evaluate(node => (node as SVGGraphicsElement).getBBox().width)).toBeGreaterThan(0);
+    }
   }
 
   await followTab(page, 'History');
