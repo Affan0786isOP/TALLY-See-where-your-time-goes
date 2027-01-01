@@ -165,7 +165,7 @@ test('F3-10 / F3-12: deleting the last record empties History and stays deleted 
 
 test.describe('desktop', () => {
   test.use({ viewport: { width: 1280, height: 720 } });
-  test('Edit is a visible control and More actions is a labelled menu dialog', async ({ page }) => {
+  test('Edit is a visible control and More actions is a labelled menu dialog', async ({ page }, testInfo) => {
     await start(page, [maths]);
     await expect(edit(page, 'Maths')).toBeVisible();
     await more(page, 'Maths').click();
@@ -173,6 +173,7 @@ test.describe('desktop', () => {
     await expect(menu.getByRole('button')).toHaveText(['Edit session', 'Delete session', 'Cancel']);
     await menu.getByRole('button', { name: 'Edit session' }).click();
     await expect(form(page)).toBeVisible();
+    await testInfo.attach('History Edit desktop (fictional data)', { body: await page.screenshot(), contentType: 'image/png' });
   });
 });
 
@@ -216,10 +217,11 @@ test.describe('phone', () => {
 test.describe('phone touch', () => {
   test.use({ viewport: { width: 320, height: 640 }, hasTouch: true });
 
-  test('the stretched Edit target survives a touch and More stays independent', async ({ page }) => {
+  test('the stretched Edit target survives a touch and More stays independent', async ({ page }, testInfo) => {
     await start(page, [maths]);
     await page.getByRole('main').getByRole('listitem').tap({ position: { x: 20, y: 20 } });
     await expect(form(page)).toBeVisible();
+    await testInfo.attach('History Edit phone (fictional data)', { body: await page.screenshot(), contentType: 'image/png' });
     await form(page).getByRole('button', { name: 'Cancel' }).click();
     await expect(form(page)).toBeHidden();
     await more(page, 'Maths').tap();

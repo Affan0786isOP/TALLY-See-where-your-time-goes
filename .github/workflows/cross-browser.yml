@@ -1,0 +1,64 @@
+name: Cross-browser release QA
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'tests/**'
+      - 'scripts/**'
+      - 'playwright*.ts'
+      - 'package*.json'
+      - 'vite.config.ts'
+      - '.github/workflows/cross-browser.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cross-browser:
+    name: QA (${{ matrix.browser }}-${{ matrix.width }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+        width: [320, 1280]
+    env:
+      TZ: Asia/Kolkata
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.18.0'
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      # Execute exactly the six projects in the documented separate browser suite.
+      - run: npx playwright test --config playwright.qa.config.ts --project=${{ matrix.browser }}-${{ matrix.width }}
+
+  indexability:
+    name: Opt-in indexing build (local only)
+    runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Kolkata
+      TALLY_INDEXABLE: '1'
+      VERCEL_ENV: production
+      SITE_URL: https://tally.affan.co.in/
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.18.0'
+      - run: npm ci
+      # These variables exercise the local output gate. There is no deployment or provider credential.
+      - run: npm run build
+      - run: npm run check:budgets
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e -- tests/e2e/seo.spec.ts --workers=1 --trace=off --timeout=90000

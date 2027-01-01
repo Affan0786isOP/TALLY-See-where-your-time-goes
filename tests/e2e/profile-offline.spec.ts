@@ -35,7 +35,7 @@ test('selected profile stays usable offline across core navigation and saves to 
   expect(networkAttempts).toEqual([]);
 });
 
-test('a cold optional Lumi avatar waits for connectivity during already-open offline navigation', async ({ page }) => {
+test('a cold optional Lumi avatar waits for connectivity during already-open offline navigation', async ({ page }, testInfo) => {
   await page.clock.setFixedTime(new Date('2026-12-16T12:00:00+05:30'));
   await page.addInitScript(value => localStorage.setItem('tally.data', value), JSON.stringify({
     ...SEED, sessions: [sampleS[0]],
@@ -57,6 +57,7 @@ test('a cold optional Lumi avatar waits for connectivity during already-open off
   await followTab(page, 'Dashboard');
   await expect(page.getByRole('button', { name: 'Lumi · What should I study next?' })).toHaveText('Lumi');
   await expect(page.locator('[data-lumi-avatar-ready]')).toHaveCount(0);
+  await testInfo.attach('Lumi offline fallback (fictional data)', { body: await page.screenshot(), contentType: 'image/png' });
   await followTab(page, 'History');
   await page.getByRole('button', { name: 'Add session', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Add session' });
