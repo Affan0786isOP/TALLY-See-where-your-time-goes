@@ -62,3 +62,32 @@ jobs:
       - run: npm run check:budgets
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e -- tests/e2e/seo.spec.ts --workers=1 --trace=off --timeout=90000
+
+  # A release-specific diagnostic: run untouched tests on the pinned pre-SEO main.
+  # Baseline results do not alter or replace any candidate gate above.
+  baseline:
+    if: github.event.pull_request.number == 38
+    name: Baseline diagnostic (${{ matrix.browser }}-${{ matrix.width }})
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+        width: [320, 1280]
+    env:
+      TZ: Asia/Kolkata
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5c0b76bafd9895f72a5108357806fcc34bf31d69
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.18.0'
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - if: matrix.browser == 'chromium'
+        run: npx playwright test --config playwright.qa.config.ts --project=chromium-${{ matrix.width }} tests/e2e/help.spec.ts
+      - if: matrix.browser == 'webkit'
+        run: npx playwright test --config playwright.qa.config.ts --project=webkit-${{ matrix.width }} tests/e2e/profile-appearance.spec.ts tests/e2e/profile-mini.spec.ts tests/e2e/profile-restore.spec.ts tests/e2e/profile-undo-expiry.spec.ts

@@ -57,6 +57,11 @@ test('a cold optional Lumi avatar waits for connectivity during already-open off
   await followTab(page, 'Dashboard');
   await expect(page.getByRole('button', { name: 'Lumi · What should I study next?' })).toHaveText('Lumi');
   await expect(page.locator('[data-lumi-avatar-ready]')).toHaveCount(0);
+  const weekArt = page.locator('svg.week-art use');
+  await expect(weekArt).toHaveAttribute('href', '#tally-week-art');
+  if (await page.locator('svg.week-art').isVisible()) {
+    expect(await weekArt.evaluate(node => (node as SVGGraphicsElement).getBBox().width)).toBeGreaterThan(0);
+  }
   await testInfo.attach('Lumi offline fallback (fictional data)', { body: await page.screenshot(), contentType: 'image/png' });
   await followTab(page, 'History');
   await page.getByRole('button', { name: 'Add session', exact: true }).click();
@@ -75,4 +80,21 @@ test('a cold optional Lumi avatar waits for connectivity during already-open off
   await expect(page.locator('[data-lumi-avatar-ready]')).toHaveText('Lumi');
   await followTab(page, 'History');
   await expect(page.getByRole('main').getByRole('listitem').filter({ hasText: 'Fictional Offline Physics' })).toBeVisible();
+});
+
+test('first-study artwork stays available during cold offline navigation', async ({ page }) => {
+  await page.goto('/#/history');
+  await expect(page.getByRole('heading', { name: 'History', level: 1 })).toBeVisible();
+  const requests: string[] = [];
+  page.on('request', request => {
+    if (/^https?:/i.test(request.url())) requests.push(request.url());
+  });
+  await page.context().setOffline(true);
+  await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(false);
+  await followTab(page, 'Dashboard');
+  const art = page.locator('svg.first-study-art use');
+  await expect(art).toHaveAttribute('href', '#tally-first-study');
+  expect(await art.evaluate(node => (node as SVGGraphicsElement).getBBox().width)).toBeGreaterThan(0);
+  await expect(page.getByRole('button', { name: 'Add your first session' })).toBeVisible();
+  expect(requests).toEqual([]);
 });

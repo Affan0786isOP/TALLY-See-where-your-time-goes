@@ -6,9 +6,15 @@ test('walkthrough and FAQ work from each study page without changing records', a
   const initial = await page.evaluate(() => localStorage.getItem('tally.data'));
   for (const tab of ['Dashboard', 'History', 'Study tools'] as const) {
     if (tab !== 'Dashboard') await followTab(page, tab);
-    const trigger = page.getByText('Help and walkthrough', { exact: true });
+    // The help panel is keyed by route; wait for the destination before
+    // focusing its newly mounted summary (rather than the departing panel).
+    await expect(page.getByRole('heading', { name: tab, level: 1, exact: true })).toBeVisible();
+    const trigger = page.locator('.help-panel > summary');
+    await expect(trigger).toHaveText('Help and walkthrough');
+    await expect.poll(() => trigger.evaluate(node => (node.parentElement as HTMLDetailsElement).open)).toBe(false);
     await trigger.focus();
-    await page.keyboard.press('Enter');
+    await expect(trigger).toBeFocused();
+    await trigger.press('Enter');
     await expect(page.getByRole('heading', { name: 'Help & onboarding', level: 2 })).toBeVisible();
     await page.getByRole('button', { name: 'Next step' }).click();
     await expect(page.getByText('Step 2 of 5', { exact: true })).toBeVisible();

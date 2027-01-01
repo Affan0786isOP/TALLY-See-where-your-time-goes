@@ -1,6 +1,4 @@
 import { Check } from '../../ui/Check';
-import weekArt from './week-art.svg?no-inline';
-import firstStudy from './first-study.svg?no-inline';
 import { Lumi } from '../lumi/Lumi';
 import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import { type Exam, countdownLabel, daysUntil, nextExam } from '../../domain/exam';
@@ -234,7 +232,7 @@ export function Dashboard({ verifiedExams, revisionDays, streak: override, sessi
       <div className="sr-only" data-testid="dashboard-feedback-announcement" aria-live="polite" aria-atomic="true">{announcement}</div>
       {fresh && (
         <section className="first-study" aria-labelledby="start-title">
-          <img src={firstStudy} width="116" height="88" alt="" />
+          <svg className="first-study-art" viewBox="0 0 116 88" width="116" height="88" aria-hidden="true" focusable="false"><use href="#tally-first-study" /></svg>
           <h2 id="start-title">Let’s get studying.</h2>
           <p>Log your first session to see your progress.</p>
           <div className="first-study-actions">
@@ -250,7 +248,7 @@ export function Dashboard({ verifiedExams, revisionDays, streak: override, sessi
         </section>
       )}
       <section className="goal-card" aria-labelledby="week-title">
-        <img className="week-art" src={weekArt} alt="" />
+        <svg className="week-art" viewBox="0 0 220 138" aria-hidden="true" focusable="false"><use href="#tally-week-art" /></svg>
         <div className="section-head">
           <div>
             <h2 id="week-title" tabIndex={-1}>Your week</h2>
