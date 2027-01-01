@@ -40,6 +40,18 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Provide an operating-system audio output for native Firefox Web Audio
+        if: matrix.browser == 'firefox'
+        run: |
+          if ! command -v pactl >/dev/null || ! pactl info; then
+            sudo apt-get update
+            sudo apt-get install -y pulseaudio pulseaudio-utils
+            pulseaudio --start --exit-idle-time=-1
+          fi
+          pactl load-module module-null-sink sink_name=tally_ci
+          pactl set-default-sink tally_ci
+          test "$(pactl get-default-sink)" = tally_ci
+          pactl list short sinks
       # Execute exactly the six projects in the documented separate browser suite.
       - run: npx playwright test --config playwright.qa.config.ts --project=${{ matrix.browser }}-${{ matrix.width }}
 
@@ -110,6 +122,18 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Provide an operating-system audio output for native Firefox Web Audio
+        if: matrix.browser == 'firefox'
+        run: |
+          if ! command -v pactl >/dev/null || ! pactl info; then
+            sudo apt-get update
+            sudo apt-get install -y pulseaudio pulseaudio-utils
+            pulseaudio --start --exit-idle-time=-1
+          fi
+          pactl load-module module-null-sink sink_name=tally_ci
+          pactl set-default-sink tally_ci
+          test "$(pactl get-default-sink)" = tally_ci
+          pactl list short sinks
       - if: matrix.browser == 'webkit'
         run: npx playwright test --config playwright.qa.config.ts --project=webkit-320 tests/e2e/profile-appearance.spec.ts:173 tests/e2e/profile-mini.spec.ts:7
       - if: matrix.browser == 'firefox'

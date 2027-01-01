@@ -144,7 +144,7 @@ for (const sound of ['default', 'enabled', 'denied'] as const) {
         await expect.poll(async () => (await observed(page)).tones).toBeGreaterThan(0);
       } catch (error) {
         throw new Error(String(error) + '\nNative audio diagnostic: ' + JSON.stringify(
-          await page.evaluate(() => Reflect.get(window, 'focusAudioDiagnostic'))));
+          await page.evaluate(() => Reflect.get(window, 'focusAudioDiagnostic'))), { cause: error });
       }
     }
     const rows = page.getByRole('main').getByRole('listitem');

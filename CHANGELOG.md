@@ -4,7 +4,9 @@
 
 - Restore tapping the body of a History row to open Edit on phones without losing the separate More action, keyboard navigation or touch feedback.
 - Keep the optional Lumi avatar from requesting assets while offline. Show the accessible Lumi label until the browser reconnects; keep local study data and the existing lazy-loading split.
-- Extend regression coverage for touch editing, cold and warm offline navigation and saving, and legacy study data/bookmark compatibility with the gated public SEO routes.
+- Keep decorative Dashboard and Study tools artwork available offline; preserve the native backup file picker inside narrow cards and enlarged text layouts.
+- Retry opted-in Focus audio activation on explicit Resume and Start phase actions; preserve timer accounting, permission controls and safe fallback.
+- Extend regression coverage for touch editing, cold and warm offline navigation and saving, Help keyboard access, profile restore/Undo readiness and legacy study data/bookmark compatibility with gated public SEO routes.
 
 ## Unreleased — v1.5.4 technical SEO
 
