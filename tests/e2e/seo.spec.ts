@@ -81,3 +81,31 @@ test('robots, sitemap and share images are published', async ({ request }) => {
     expect((await request.get(image)).headers()['content-type']).toBe('image/png');
   }
 });
+
+test('legacy schema-one study bytes and bookmarked hashes survive the public SEO routes', async ({ page }) => {
+  const original = JSON.stringify({
+    ...SEED,
+    sessions: [{ id: '1fa1f704-99e8-48cc-87c5-53916e84be8a', studyDate: '2026-12-16',
+      subject: 'Fictional Legacy Maths', topic: 'Algebra', minutes: 35, confidence: 3, createdAt: 1 }],
+  });
+  // The old application used this same origin, storage key and schema. This is a
+  // compatibility fixture, not a run of the earlier build or a production profile.
+  await page.addInitScript(value => {
+    if (!localStorage.getItem('tally.data')) localStorage.setItem('tally.data', value);
+  }, original);
+  const stored = () => page.evaluate(() => localStorage.getItem('tally.data'));
+  await page.goto('/#/history');
+  await expect(page.getByRole('main').getByRole('listitem')).toContainText('Fictional Legacy Maths');
+  expect(await stored()).toBe(original);
+  await page.goto('/#/about');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('What should I revise next?');
+  expect(await stored()).toBe(original);
+  await page.goto('/about#/history');
+  await expect(page).toHaveURL('/#/history');
+  await expect(page.getByRole('main').getByRole('listitem')).toContainText('Fictional Legacy Maths');
+  expect(await stored()).toBe(original);
+  await page.goto('/');
+  await expect(page).toHaveURL('/#/dashboard');
+  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
+  expect(await stored()).toBe(original);
+});

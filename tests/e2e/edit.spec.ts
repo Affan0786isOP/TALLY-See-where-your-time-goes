@@ -213,6 +213,21 @@ test.describe('phone', () => {
   });
 });
 
+test.describe('phone touch', () => {
+  test.use({ viewport: { width: 320, height: 640 }, hasTouch: true });
+
+  test('the stretched Edit target survives a touch and More stays independent', async ({ page }) => {
+    await start(page, [maths]);
+    await page.getByRole('main').getByRole('listitem').tap({ position: { x: 20, y: 20 } });
+    await expect(form(page)).toBeVisible();
+    await form(page).getByRole('button', { name: 'Cancel' }).click();
+    await expect(form(page)).toBeHidden();
+    await more(page, 'Maths').tap();
+    await expect(page.getByRole('button', { name: 'Delete session', exact: true })).toBeVisible();
+    await expect(form(page)).toBeHidden();
+  });
+});
+
 for (const theme of ['light', 'dark']) {
   test(`axe: edit, actions and delete dialogs have no violations (${theme})`, async ({ page }) => {
     await start(page, [maths], theme);
