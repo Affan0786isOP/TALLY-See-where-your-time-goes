@@ -2,7 +2,7 @@
 
 ## v1.5.5 History and offline fixes
 
-OpenAI ChatGPT Dot and its scoped worker used GitHub, DevForge AutoForge/RankForge/QualityForge guidance, and exact existing CI logs to diagnose the two regressions and implement focused CSS, React and Playwright tests. The build uses the same dependencies and local study-data boundaries. Fresh native validation is pending; no new AI provider, dependency, deployment, user-data transmission or competition submission.
+OpenAI ChatGPT Dot and independent scoped subagents used authorized GitHub/Composio connectors, DevForge AutoForge/RankForge/QualityForge guidance, GitHub Actions and Playwright native Chromium/Firefox/WebKit with synthetic records, exact baseline comparisons, focused diagnostics and source review to repair History editing, offline decorative assets and Lumi, native file-picker sizing, keyboard/accessibility, restore/Undo navigation readiness and enabled audio. Firefox headless QA uses the freely available Ubuntu PulseAudio native null output sink; it is a CI-only operating-system component and never a browser permission override, mock or app dependency. The exact prior candidate passed targeted Firefox sound/accessibility (5), WebKit file-picker/layout tests (3), and local opt-in public SEO (16); full final exact-head verification is pending. No new AI provider, app dependency, deployment, user-data transmission or competition submission.
 
 ## v1.5.4 technical SEO
 

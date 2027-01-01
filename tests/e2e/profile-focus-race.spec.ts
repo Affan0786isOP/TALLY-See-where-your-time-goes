@@ -27,6 +27,60 @@ async function savedProfile(page: Page) {
   });
 }
 
+// Hold the native candidate store transaction without writing a record until
+// both real app commands have requested their transactions. This avoids
+// foreground-pointer contention between two tabs, not the actual IDB race.
+async function holdCandidateStore(context: BrowserContext) {
+  const gate = await context.newPage();
+  try {
+    await gate.goto('/robots.txt');
+    await gate.evaluate(() => new Promise<void>((ready, fail) => {
+      const open = indexedDB.open('tally.profile.v2');
+      open.onerror = () => fail(open.error);
+      open.onsuccess = () => {
+        const db = open.result;
+        const tx = db.transaction('candidate', 'readwrite');
+        let release = false;
+        const done = new Promise<void>((ok, bad) => {
+          tx.oncomplete = () => { db.close(); ok(); };
+          tx.onabort = () => { db.close(); bad(tx.error); };
+        });
+        Object.assign(window, { releaseRace: () => { release = true; return done; } });
+        const next = () => {
+          const req = tx.objectStore('candidate').count();
+          req.onsuccess = () => { ready(); if (!release) next(); };
+          req.onerror = () => fail(req.error);
+        };
+        next();
+      };
+    }));
+    return gate;
+  } catch (error) {
+    await gate.close();
+    throw error;
+  }
+}
+
+async function submitRaceCommand(page: Page, name: string) {
+  await button(page, name).evaluate(el => new Promise<void>((resolve, reject) => {
+    const original = IDBDatabase.prototype.transaction;
+    const timer = setTimeout(() => {
+      IDBDatabase.prototype.transaction = original;
+      reject(new Error('No candidate write transaction attempted'));
+    }, 2000);
+    IDBDatabase.prototype.transaction = function(storeNames, mode, options) {
+      const tx = original.call(this, storeNames, mode, options);
+      if (this.name === 'tally.profile.v2' && mode === 'readwrite' && tx.objectStoreNames.contains('candidate')) {
+        clearTimeout(timer);
+        IDBDatabase.prototype.transaction = original;
+        resolve();
+      }
+      return tx;
+    };
+    (el as HTMLButtonElement).click();
+  }));
+}
+
 test('FT-15 pause and finish from the same running revision save exactly one change', async ({
   playwright, browserName, baseURL,
 }, testInfo) => {
@@ -61,10 +115,13 @@ test('FT-15 pause and finish from the same running revision save exactly one cha
     await expect(button(first, 'Pause')).toBeEnabled();
     await expect(button(second, 'Finish')).toBeEnabled();
 
-    await Promise.all([
-      button(first, 'Pause').click(),
-      button(second, 'Finish').click(),
-    ]);
+    const gate = await holdCandidateStore(context);
+    try {
+      await Promise.all([submitRaceCommand(first, 'Pause'), submitRaceCommand(second, 'Finish')]);
+    } finally {
+      try { await gate.evaluate(() => (Reflect.get(window, 'releaseRace') as () => Promise<void>)()); }
+      finally { await gate.close(); }
+    }
 
     const pauseWon = button(first, 'Resume');
     const finishWon = button(second, 'Review');
