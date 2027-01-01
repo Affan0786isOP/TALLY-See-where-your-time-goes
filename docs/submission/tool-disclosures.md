@@ -1,5 +1,13 @@
 # Tally tool disclosures
 
+## v1.5.5 History and offline fixes
+
+OpenAI ChatGPT Dot and independent scoped subagents used authorized GitHub/Composio connectors, DevForge AutoForge/RankForge/QualityForge guidance, GitHub Actions and Playwright native Chromium/Firefox/WebKit with synthetic records, exact baseline comparisons, focused diagnostics and source review to repair History editing, offline decorative assets and Lumi, native file-picker sizing, keyboard/accessibility, restore/Undo navigation readiness and enabled audio. Firefox headless QA uses the freely available Ubuntu PulseAudio native null output sink; it is a CI-only operating-system component and never a browser permission override, mock or app dependency. The exact prior candidate passed targeted Firefox sound/accessibility (5), WebKit file-picker/layout tests (3), and local opt-in public SEO (16); full final exact-head verification is pending. No new AI provider, app dependency, deployment, user-data transmission or competition submission.
+
+## v1.5.4 technical SEO
+
+Claude Code coordinated the RankForge audit and implemented prerendering and routing. Astra reviewed search visibility and page content. Helium prepared the static files and hosting configuration. Codex used AutoForge to prepare the version metadata and pull request. Local verification used Node.js, npm, Vite, TypeScript, ESLint, Vitest, Playwright and Lighthouse. The build reuses the existing React components and adds no dependency.
+
 ## v1.5.3 keyboard and mobile
 
 Affan requested keyboard and mobile improvements using DevForge’s mobile-native guidance. ChatGPT Codex consulted the UIForge mobile-native guide, its fixes reference and AutoForge, then implemented and tested the changes. Tools included GitHub, Git, Node.js 24.18.0, npm, Vite, TypeScript, ESLint, Vitest and Playwright with Chromium, Firefox and WebKit on Linux. The new screenshots use fictional data and local Chromium. Short viewports and a simulated overlay exercise keyboard behavior. Physical-device keyboards and screen readers remain unverified.

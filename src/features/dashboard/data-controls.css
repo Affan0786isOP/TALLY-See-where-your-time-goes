@@ -20,6 +20,13 @@
   overflow-wrap: anywhere;
 }
 
+/* Native file inputs have an engine-specific intrinsic width (347px in WebKit). */
+.data-controls input[type='file'] {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
 .data-controls .restore-preview {
   grid-template-columns: minmax(0, 1fr);
   inline-size: 100%;
@@ -54,7 +61,7 @@
   border-radius: 20px;
   text-align: center;
 }
-.first-study img { width: 100px; height: auto; margin-bottom: 12px; }
+.first-study .first-study-art { width: 100px; height: auto; margin-bottom: 12px; }
 .first-study p { color: var(--color-secondary); margin: 6px 0 18px; }
 .first-study .text-button { margin-top: 4px; }
 .first-study button { max-width: 100%; white-space: normal; }

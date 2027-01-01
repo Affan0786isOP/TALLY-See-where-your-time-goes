@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#F7F5F1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#191817" media="(prefers-color-scheme: dark)" />
+    <title>Page not found — Tally</title>
+    <link rel="preload" href="/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      @font-face {
+        font-family: 'DM Sans';
+        font-style: normal;
+        font-weight: 100 1000;
+        font-display: swap;
+        src: url('/fonts/dm-sans-latin-wght-normal.woff2') format('woff2-variations');
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+
+      @font-face {
+        font-family: 'DM Sans Fallback';
+        src: local('Arial'), local('Helvetica Neue'), local('Segoe UI');
+        ascent-override: 99.2%;
+        descent-override: 31%;
+        line-gap-override: 0%;
+        size-adjust: 104.5%;
+      }
+
+      :root {
+        color-scheme: light;
+        --canvas: #F7F5F1;
+        --surface: #FFFEFB;
+        --ink: #242220;
+        --secondary: #48433E;
+        --primary: #B3362D;
+        --on-primary: #FFFEFB;
+        --border: #8A837A;
+        --focus: #B3362D;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          color-scheme: dark;
+          --canvas: #191817;
+          --surface: #252321;
+          --ink: #F5F1EB;
+          --secondary: #C9C1B7;
+          --primary: #EF8578;
+          --on-primary: #191817;
+          --border: #8C8379;
+          --focus: #EF8578;
+        }
+      }
+
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background: var(--canvas);
+        color: var(--ink);
+        font-family: 'DM Sans', 'DM Sans Fallback', system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 16px;
+      }
+
+      main {
+        width: 100%;
+        max-width: 440px;
+      }
+
+      .logo {
+        display: block;
+        height: 28px;
+        width: auto;
+        color: var(--ink);
+        margin-bottom: 28px;
+      }
+
+      h1 {
+        margin: 0 0 12px;
+        font-size: 28px;
+        line-height: 36px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+
+      p {
+        margin: 0 0 28px;
+        font-size: 16px;
+        line-height: 24px;
+        color: var(--secondary);
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 10px 18px;
+        border-radius: 10px;
+        font-size: 16px;
+        line-height: 24px;
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      a.primary {
+        background: var(--primary);
+        color: var(--on-primary);
+        border: 1px solid var(--primary);
+      }
+
+      a.secondary {
+        background: var(--surface);
+        color: var(--ink);
+        border: 1px solid var(--border);
+      }
+
+      a:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+
+      @media (min-width: 768px) {
+        h1 {
+          font-size: 32px;
+          line-height: 40px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg class="logo" viewBox="0 0 320 112" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 12V44 M20 86V100 M44 12V34.4 M44 76.4V100 M68 12V24.8 M68 66.8V100 M92 12V15.2 M92 57.2V100 M9 69.4L103 31.8" />
+          <path d="M128 28H176 M152 28V84 M216 47V84 M238 19V84 M260 19V84 M278 47L294 82 M311 47L285 103" />
+          <circle cx="197" cy="65.5" r="18.5" />
+        </g>
+      </svg>
+      <h1>Page not found</h1>
+      <p>The page you were looking for isn't here or has moved.</p>
+      <nav class="actions" aria-label="Navigation">
+        <a class="primary" href="/">Go to Tally</a>
+        <a class="secondary" href="/about">About Tally</a>
+      </nav>
+    </main>
+  </body>
+</html>

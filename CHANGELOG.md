@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — v1.5.5 History and offline fixes
+
+- Restore tapping the body of a History row to open Edit on phones without losing the separate More action, keyboard navigation or touch feedback.
+- Keep the optional Lumi avatar from requesting assets while offline. Show the accessible Lumi label until the browser reconnects; keep local study data and the existing lazy-loading split.
+- Keep decorative Dashboard and Study tools artwork available offline; preserve the native backup file picker inside narrow cards and enlarged text layouts.
+- Retry opted-in Focus audio activation on explicit Resume and Start phase actions; preserve timer accounting, permission controls and safe fallback.
+- Extend regression coverage for touch editing, cold and warm offline navigation and saving, Help keyboard access, profile restore/Undo readiness and legacy study data/bookmark compatibility with gated public SEO routes.
+
+## Unreleased — v1.5.4 technical SEO
+
+- Read Home and About before JavaScript loads. Share About at `/about` and keep using existing `#/home` and `#/about` links.
+- Give each public page its own title, description and canonical URL. Add link previews, structured data for Home, a sitemap and a custom page for missing links.
+- Clarify that three days is the default revision reminder interval and students can change it.
+
 ## Unreleased — v1.5.3 keyboard and mobile
 
 - Press Tab to reach **Skip to main content**. Use arrow keys in the Help walkthrough and Ctrl+Enter or ⌘+Enter to save a session, weekly goal or exam.

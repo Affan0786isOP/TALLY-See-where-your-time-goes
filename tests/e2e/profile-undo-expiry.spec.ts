@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import type { Locator, Page, TestInfo } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { selectSample } from './profileCrashFixture';
+import { selectSample, waitForProfileDashboard } from './profileCrashFixture';
 
 const RESTORED_AT = new Date('2026-12-16T12:00:00+05:30');
 const EXPIRES_AT = new Date(RESTORED_AT.getTime() + 7 * 24 * 60 * 60 * 1000);
@@ -44,7 +44,7 @@ async function addManualSession(page: Page, subject: string, minutes: string) {
 // leaving a fresh seven-day Undo copy created at RESTORED_AT.
 async function restoreWithUndo(page: Page, testInfo: TestInfo) {
   await page.clock.setFixedTime(RESTORED_AT);
-  const raw = await selectSample(page);
+  const raw = await selectSample(page, true);
   const restored = JSON.parse(raw!).sessions;
   const backupPath = testInfo.outputPath('sample-backup.json');
 
@@ -68,8 +68,10 @@ async function restoreWithUndo(page: Page, testInfo: TestInfo) {
   ]);
   // Wait for the asynchronously imported database before testing another reload.
   await expect(undoHeading(page)).toBeVisible();
+  await waitForProfileDashboard(page);
   await page.reload();
   await expect(undoHeading(page)).toBeVisible();
+  await waitForProfileDashboard(page);
   const saved = await readCandidate(page);
   expect(saved.undo?.expiresAt).toBe(EXPIRES_AT.getTime());
   expect(saved.data.sessions).toEqual(restored);
@@ -77,9 +79,11 @@ async function restoreWithUndo(page: Page, testInfo: TestInfo) {
 }
 
 async function bootAt(page: Page, time: Date, hash: string) {
+  await waitForProfileDashboard(page);
+  // A new document models boot expiry without letting the old Dashboard expire Undo.
+  await page.goto('about:blank');
   await page.clock.setFixedTime(time);
   await page.goto('/' + hash);
-  await page.reload();
 }
 
 test('expired Undo is discarded on boot straight to History, keeping restored data', async ({ page }, testInfo) => {
@@ -114,7 +118,11 @@ test('clock passing the deadline with Dashboard open withdraws Undo instead of o
 
   await expect(dataPanel(page)).toContainText('The undo deadline has passed.');
   await expect(page.getByRole('button', { name: 'Confirm Undo', exact: true })).toHaveCount(0);
+  await expect(dataPanel(page)).toContainText('The undo copy was discarded. This restore is now permanent.');
+  await expect.poll(async () => (await readCandidate(page)).undo).toBeUndefined();
+  await waitForProfileDashboard(page);
   await page.reload();
+  await waitForProfileDashboard(page);
   expect((await readCandidate(page)).data.sessions).toEqual(restored);
   expect(await legacyData(page)).toBe(raw);
 });
@@ -129,7 +137,9 @@ test('the next edit invalidates Undo before the seven days end', async ({ page }
   expect(afterEdit.undo).toBeUndefined();
   expect(afterEdit.data.sessions).toHaveLength(restored.length + 1);
 
+  await waitForProfileDashboard(page);
   await page.reload();
+  await waitForProfileDashboard(page);
   await expect(dataPanel(page)).toBeVisible();
   await expect(undoHeading(page)).toBeHidden();
   expect((await readCandidate(page)).data.sessions).toHaveLength(restored.length + 1);

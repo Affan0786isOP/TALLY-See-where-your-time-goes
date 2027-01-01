@@ -12,17 +12,16 @@ async function openTool(page: import('@playwright/test').Page, name: string) {
   return panel;
 }
 
-// Restoration deliberately navigates to a fresh document. Wait for the
-// Dashboard's actual decorative asset to finish loading before the additional
-// persistence reload and subsequent navigation, so a deliberate navigation
-// cannot abort an in-flight asset and obscure the storage assertions.
+// Restoration deliberately navigates to a fresh document. Verify that the
+// Dashboard's inline artwork resolves in the new document, including at widths
+// where the decorative element is intentionally hidden.
 async function waitForDashboardArtwork(page: import('@playwright/test').Page) {
-  const art = page.locator('img.week-art');
-  await art.waitFor({ state: 'attached' });
-  await expect.poll(() => art.evaluate(node => {
-    const image = node as HTMLImageElement;
-    return image.complete && image.naturalWidth > 0;
-  })).toBe(true);
+  const art = page.locator('svg.week-art use');
+  await expect(art).toHaveAttribute('href', '#tally-week-art');
+  expect(await art.evaluate(node => Boolean(document.querySelector(`${node.getAttribute('href')} path`)))).toBe(true);
+  if (await page.locator('svg.week-art').isVisible()) {
+    expect(await art.evaluate(node => (node as SVGGraphicsElement).getBBox().width)).toBeGreaterThan(0);
+  }
 }
 
 async function reloadRestoredDashboard(page: import('@playwright/test').Page) {

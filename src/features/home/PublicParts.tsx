@@ -1,5 +1,5 @@
 import { version } from '../../../package.json';
-import { hrefFor } from '../../app/route';
+import { aboutHref, hrefFor } from '../../app/route';
 import { Logo } from '../../ui/Logo';
 import { portfolio } from './example';
 
@@ -30,7 +30,7 @@ export function PublicFooter() {
   return (
     <footer className="public-footer">
       <Logo />
-      <div><a href={hrefFor('home')}>Home</a><a href={hrefFor('about')}>About</a></div>
+      <div><a href={hrefFor('home')}>Home</a><a href={aboutHref}>About</a></div>
       <div><a href={portfolio}>Built by Affan <span aria-hidden="true">&#8599;</span></a>v{version}</div>
     </footer>
   );

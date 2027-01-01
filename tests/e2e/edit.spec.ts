@@ -152,20 +152,47 @@ test('F3-08 / F3-09: cancel keeps the record; deleting removes only the chosen o
   expect((await stored(page)).map((s) => s.subject)).toEqual(['Science']);
 });
 
-test('F3-10 / F3-12: deleting the last record empties History and stays deleted after refresh', async ({ page }) => {
+test('F3-10 / F3-12: deleting the last record empties History and stays deleted after refresh', async ({ page }, testInfo) => {
   await start(page, [science]);
   await deleteVia(page, 'Science');
   await confirm(page).getByRole('button', { name: 'Delete session' }).click();
   await expect(page.getByRole('heading', { name: 'No sessions yet' })).toBeVisible();
   await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText(['No sessions yet']);
+  const art = page.locator('svg.journal-art use');
+  await expect(art).toHaveAttribute('href', '#tally-journal-art');
+  expect(await art.evaluate(node => (node as SVGGraphicsElement).getBBox().width)).toBeGreaterThan(0);
+  await testInfo.attach('Empty History artwork (fictional data)', { body: await page.screenshot(), contentType: 'image/png' });
   await page.reload();
   expect(await stored(page)).toEqual([]);
   await expect(page.getByRole('heading', { name: 'No sessions yet' })).toBeVisible();
 });
 
+test('deleting the last record in an already-open offline History keeps the empty-state art available', async ({ page }) => {
+  await start(page, [science]);
+  await expect(more(page, 'Science')).toBeVisible();
+  const requests: string[] = [];
+  page.on('request', request => {
+    if (/^https?:/i.test(request.url())) requests.push(request.url());
+  });
+  await page.context().setOffline(true);
+  await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(false);
+  await deleteVia(page, 'Science');
+  await confirm(page).getByRole('button', { name: 'Delete session' }).click();
+  await expect(page.getByRole('heading', { name: 'No sessions yet' })).toBeVisible();
+  const art = page.locator('svg.journal-art use');
+  await expect(art).toHaveAttribute('href', '#tally-journal-art');
+  expect(await art.evaluate(node => (node as SVGGraphicsElement).getBBox().width)).toBeGreaterThan(0);
+  expect(await stored(page)).toEqual([]);
+  expect(requests).toEqual([]);
+  await page.context().setOffline(false);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'No sessions yet' })).toBeVisible();
+  expect(await stored(page)).toEqual([]);
+});
+
 test.describe('desktop', () => {
   test.use({ viewport: { width: 1280, height: 720 } });
-  test('Edit is a visible control and More actions is a labelled menu dialog', async ({ page }) => {
+  test('Edit is a visible control and More actions is a labelled menu dialog', async ({ page }, testInfo) => {
     await start(page, [maths]);
     await expect(edit(page, 'Maths')).toBeVisible();
     await more(page, 'Maths').click();
@@ -173,6 +200,7 @@ test.describe('desktop', () => {
     await expect(menu.getByRole('button')).toHaveText(['Edit session', 'Delete session', 'Cancel']);
     await menu.getByRole('button', { name: 'Edit session' }).click();
     await expect(form(page)).toBeVisible();
+    await testInfo.attach('History Edit desktop (fictional data)', { body: await page.screenshot(), contentType: 'image/png' });
   });
 });
 
@@ -210,6 +238,22 @@ test.describe('phone', () => {
     await confirm(page).getByRole('button', { name: 'Delete session' }).click();
     expect((await stored(page)).map((s) => s.minutes)).toEqual([150]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+});
+
+test.describe('phone touch', () => {
+  test.use({ viewport: { width: 320, height: 640 }, hasTouch: true });
+
+  test('the stretched Edit target survives a touch and More stays independent', async ({ page }, testInfo) => {
+    await start(page, [maths]);
+    await page.getByRole('main').getByRole('listitem').tap({ position: { x: 20, y: 20 } });
+    await expect(form(page)).toBeVisible();
+    await testInfo.attach('History Edit phone (fictional data)', { body: await page.screenshot(), contentType: 'image/png' });
+    await form(page).getByRole('button', { name: 'Cancel' }).click();
+    await expect(form(page)).toBeHidden();
+    await more(page, 'Maths').tap();
+    await expect(page.getByRole('button', { name: 'Delete session', exact: true })).toBeVisible();
+    await expect(form(page)).toBeHidden();
   });
 });
 

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { Props } from './CoachPanel';
 import './lumi.css';
 
@@ -12,10 +12,18 @@ const Coach = lazy(() => import('./CoachPanel').catch(() => ({
 })));
 
 const LauncherAvatar = lazy(() => import('./LauncherAvatar').catch(() => ({ default: () => 'Lumi' })));
+const subscribeConnection = (notify: () => void) => {
+  const events = ['online', 'offline'];
+  events.forEach(event => window.addEventListener(event, notify));
+  return () => events.forEach(event => window.removeEventListener(event, notify));
+};
+const isConnected = () => navigator.onLine;
 
 // A floating launcher and a non-modal panel: the page stays usable while Lumi is open.
 export function Lumi(props: Props) {
   const [open, setOpen] = useState(false);
+  // Optional chunks must not initiate a fetch during an already-open offline session.
+  const online = useSyncExternalStore(subscribeConnection, isConnected, () => false);
   const launcher = useRef<HTMLButtonElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (open) title.current?.focus(); }, [open]);
@@ -37,7 +45,7 @@ export function Lumi(props: Props) {
     </section>}
     <button type="button" id="lumi-entry" ref={launcher} className="lumi-launcher"
       aria-label="Lumi · What should I study next?" aria-expanded={open} aria-controls={open ? 'lumi-panel' : undefined} onClick={() => open ? close() : setOpen(true)}>
-      <Suspense fallback="Lumi"><LauncherAvatar open={open} /></Suspense>
+      <Suspense fallback="Lumi">{online ? <LauncherAvatar open={open} /> : 'Lumi'}</Suspense>
     </button>
   </div>;
 }

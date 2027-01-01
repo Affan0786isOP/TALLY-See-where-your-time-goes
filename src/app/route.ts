@@ -11,7 +11,11 @@ export const ROUTE_LABEL: Record<Route, string> = {
   focus: 'Focus',
 };
 
-export const hrefFor = (route: Route | PublicRoute): string => `#/${route}`;
+// About is the one page with its own address; every other page is a hash on the site root.
+const base = import.meta.env.BASE_URL;
+export const aboutHref = base + 'about';
+export const hrefFor = (route: Route | PublicRoute): string =>
+  `${location.pathname === aboutHref ? base : ''}#/${route}`;
 
 // Empty, unknown or unavailable hashes resolve to Dashboard.
 export function parseHash(hash: string, available: readonly Route[] = AVAILABLE_ROUTES): Route {
@@ -20,7 +24,7 @@ export function parseHash(hash: string, available: readonly Route[] = AVAILABLE_
 }
 
 export function readRoute(hash: string, available: readonly Route[] = AVAILABLE_ROUTES): Route | PublicRoute {
-  if (hash === hrefFor('home')) return 'home';
-  if (hash === hrefFor('about')) return 'about';
+  if (hash === '#/home') return 'home';
+  if (hash === '#/about' || (!hash && location.pathname === aboutHref)) return 'about';
   return parseHash(hash, available);
 }

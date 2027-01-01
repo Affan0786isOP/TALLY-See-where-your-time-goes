@@ -35,6 +35,24 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expect(panel.getByRole('heading', { level: 2 }).first()).toBeVisible();
       await expect(summary).toBeFocused();
 
+      await expect.poll(() => summary.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+        return !!hit && el.contains(hit);
+      })).toBe(true);
+      if (tool === 'Personal progress') {
+        await page.keyboard.press('Tab');
+        const focused = page.locator(':focus');
+        await expect.poll(() => focused.evaluate(el => {
+          const box = el.getBoundingClientRect();
+          const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+          return el.closest('details') !== null && !!hit && el.contains(hit);
+        })).toBe(true);
+        await summary.focus();
+      }
+      // Audit the entire expanded DOM from a stable scroll origin; keyboard focus above must be unobscured.
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
       expect((await audit(page)).violations, `${tool} axe`).toEqual([]);
       await expectNoHorizontalOverflow(page);
     }

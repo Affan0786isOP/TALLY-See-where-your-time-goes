@@ -21,6 +21,6 @@ export default function LauncherAvatar({ open }: { open: boolean }): ReactNode {
     {visible && <span aria-hidden="true" className="lumi-launcher-avatar">
       <Avatar launcher still={open} thinking={false} complete={false} matched={false} />
     </span>}
-    <span aria-hidden="true">Lumi</span>
+    <span aria-hidden="true" data-lumi-avatar-ready="">Lumi</span>
   </>;
 }

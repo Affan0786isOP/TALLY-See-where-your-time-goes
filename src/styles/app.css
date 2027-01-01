@@ -648,6 +648,11 @@ html:has(.modal-backdrop) {
     position: absolute;
     inset: 0;
   }
+  /* A filter makes Edit its own containing block and contracts the stretched target mid-press. */
+  .history-actions .row-edit:active {
+    filter: none;
+    background: var(--color-track);
+  }
   .row-more {
     position: relative;
     z-index: 1;
@@ -1375,7 +1380,7 @@ a.text-button {
 
 /* Empty state: a clear first step and a glimpse of what fills in. */
 .dashboard > .first-study { padding: 32px 24px; }
-.dashboard .first-study img { width: 120px; margin-bottom: 8px; }
+.dashboard .first-study .first-study-art { width: 120px; margin-bottom: 8px; }
 .dashboard .first-study h2 { font-size: 26px; line-height: 32px; }
 .dashboard .first-study > p { margin: 8px 0 20px; }
 .first-study-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 12px; }

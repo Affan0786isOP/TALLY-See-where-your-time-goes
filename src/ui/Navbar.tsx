@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AVAILABLE_ROUTES, ROUTE_LABEL, hrefFor, type PublicRoute, type Route } from '../app/route';
+import { AVAILABLE_ROUTES, ROUTE_LABEL, aboutHref, hrefFor, type PublicRoute, type Route } from '../app/route';
 import type { ResolvedTheme } from '../app/theme';
 import { Logo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
@@ -74,7 +74,7 @@ export function Navbar({ route, resolved, onChoose, locked, onAdd, studyRoutes =
           {ROUTE_LABEL[name]}
         </a>
       ))}
-      <a href={hrefFor('about')} aria-current={route === 'about' ? 'page' : undefined}>About</a>
+      <a href={home ? aboutHref : hrefFor('about')} aria-current={route === 'about' ? 'page' : undefined}>About</a>
     </>
   );
   const openTally = <a className="nav-action" href={hrefFor('dashboard')}>Open TALLY <span aria-hidden="true">↗</span></a>;
@@ -84,7 +84,7 @@ export function Navbar({ route, resolved, onChoose, locked, onAdd, studyRoutes =
         <button type="button" className="skip-main"
           onClick={() => document.querySelector<HTMLElement>('main h1')?.focus()}>Skip to main content</button>
         <div className="app-header">
-          <a className="brand" href={home ? '#/home' : hrefFor('dashboard')}
+          <a className="brand" href={hrefFor(home ? 'home' : 'dashboard')}
             aria-label={home ? 'Tally home' : 'Tally, go to Dashboard'}><Logo /></a>
           <nav inert={locked} className="tabs" aria-label="Primary">{links}</nav>
           <div className="navbar-tools">

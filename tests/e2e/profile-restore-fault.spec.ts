@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { expect, followTab, test } from './fixtures';
-import { selectSample } from './profileCrashFixture';
+import { selectSample, waitForProfileDashboard } from './profileCrashFixture';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const dataPanel = (page: Page) => page.getByRole('region', { name: 'Manage data' });
@@ -75,7 +75,7 @@ async function abortProfilePutWithQuota(page: Page) {
 }
 
 test('synchronous quota failure in put on second restore attempt preserves previous Undo and all data across reload', async ({ page }, testInfo) => {
-  const raw = await selectSample(page);
+  const raw = await selectSample(page, true);
   const expectedSessions = JSON.parse(raw!).sessions;
   const firstBackupPath = testInfo.outputPath('fictional-backup-1.json');
   const secondBackupPath = testInfo.outputPath('fictional-backup-2.json');
@@ -96,7 +96,9 @@ test('synchronous quota failure in put on second restore attempt preserves previ
     restore.getByRole('button', { name: 'Replace with this backup', exact: true }).click(),
   ]);
 
+  await waitForProfileDashboard(page);
   await page.reload();
+  await waitForProfileDashboard(page);
   await expect(page.getByRole('button', { name: /Local profiles .* Separate copy/ })).toBeVisible();
   await expect(dataPanel(page).getByRole('button', { name: 'Undo last restore', exact: true })).toBeVisible();
 
@@ -118,7 +120,9 @@ test('synchronous quota failure in put on second restore attempt preserves previ
   expect(await readCandidateState(page)).toEqual(stateAfterFirstRestore);
   expect(await legacyData(page)).toBe(raw);
 
+  await waitForProfileDashboard(page);
   await page.reload();
+  await waitForProfileDashboard(page);
   await expect(page.getByRole('button', { name: /Local profiles .* Separate copy/ })).toBeVisible();
   await expect(dataPanel(page).getByRole('button', { name: 'Undo last restore', exact: true })).toBeVisible();
   expect(await readCandidateState(page)).toEqual(stateAfterFirstRestore);
@@ -126,7 +130,7 @@ test('synchronous quota failure in put on second restore attempt preserves previ
 });
 
 test('running Focus timer blocks restore preview without changing profile or legacy data', async ({ page }, testInfo) => {
-  const raw = await selectSample(page);
+  const raw = await selectSample(page, true);
   const backupPath = testInfo.outputPath('fictional-timer-backup.json');
 
   await downloadBackupTo(page, backupPath);
@@ -149,7 +153,9 @@ test('running Focus timer blocks restore preview without changing profile or leg
   expect(await readCandidateState(page)).toEqual(stateBeforeAttempt);
   expect(await legacyData(page)).toBe(raw);
 
+  await waitForProfileDashboard(page);
   await page.reload();
+  await waitForProfileDashboard(page);
   await expect(page.getByRole('button', { name: /Local profiles .* Separate copy/ })).toBeVisible();
   expect(await readCandidateState(page)).toEqual(stateBeforeAttempt);
   expect(await legacyData(page)).toBe(raw);

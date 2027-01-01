@@ -1,6 +1,5 @@
 import { type Ref, memo, useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
-import journal from './journal.svg?no-inline';
 import { subjectSuggestions } from '../../domain/entry';
 import type { PreferencesData } from '../../domain/preferences';
 import type { Session } from '../../domain/session';
@@ -260,7 +259,7 @@ export function History({ active, sessions, today, unavailable, partialSessionRe
   if (sessions.length === 0) {
     return (
       <section className="history-empty">
-        <img className="journal-art" src={journal} alt="" />
+        <svg className="journal-art" viewBox="0 0 160 110" aria-hidden="true" focusable="false"><use href="#tally-journal-art" /></svg>
         <h2>No sessions yet</h2>
         <p>Sessions you add will be listed here by day.</p>
         <button type="button" className="primary-button" onClick={onAdd}>Add your first session</button>

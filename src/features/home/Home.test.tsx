@@ -66,7 +66,7 @@ it('keeps the site-data warning with the closing links and the account note in t
   expect(closing.getByText('Clearing site data can erase your study records.')).toBeVisible();
   expect(screen.getAllByText(/No account needed/)).toHaveLength(1);
   expect(closing.getByRole('link', { name: 'Open TALLY' })).toHaveAttribute('href', '#/dashboard');
-  expect(closing.getByRole('link', { name: 'About Tally' })).toHaveAttribute('href', '#/about');
+  expect(closing.getByRole('link', { name: 'About Tally' })).toHaveAttribute('href', '/about');
 });
 
 it('distinguishes theme and goal preferences from actual study records', () => {

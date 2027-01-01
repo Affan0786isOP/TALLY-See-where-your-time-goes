@@ -44,7 +44,7 @@ export function About({ headingRef }: AboutProps) {
         <div className="figure-label">The sample week</div>
         <h2 id="workflow-title">What sets a <span>reminder?</span></h2>
         <p className="about-rule">
-          A subject is due when {DUE_AFTER_DAYS} calendar days have passed since you last studied it.
+          By default, a subject is due when {DUE_AFTER_DAYS} calendar days have passed since you last studied it.
           Your confidence rating doesn’t change that date. You can always revise sooner.
         </p>
         <ol className="about-steps">

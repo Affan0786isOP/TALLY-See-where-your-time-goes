@@ -2,7 +2,12 @@ import { expect, type Page } from '@playwright/test';
 
 type Boundary = 'before commit' | 'before readback';
 
-export async function selectSample(page: Page) {
+export async function waitForProfileDashboard(page: Page) {
+  await expect(page.getByRole('button', { name: /Local profiles .* Separate copy/ })).toBeVisible();
+  await expect(page.locator('[data-lumi-avatar-ready]')).toHaveText('Lumi');
+}
+
+export async function selectSample(page: Page, settleDashboard = false) {
   await page.goto('/#/dashboard');
   await page.getByRole('button', { name: 'Try sample data' }).click();
   const raw = await page.evaluate(() => localStorage.getItem('tally.data'));
@@ -10,8 +15,10 @@ export async function selectSample(page: Page) {
   await page.getByRole('button', { name: 'Local profiles', exact: true }).click();
   await page.getByRole('button', { name: 'Review local copy' }).click();
   await page.getByRole('button', { name: 'Create separate copy' }).click();
+  if (settleDashboard) await expect(page.locator('[data-lumi-avatar-ready]')).toHaveText('Lumi');
   await page.getByRole('button', { name: 'Use separate profile' }).click();
   await expect(page.getByRole('button', { name: /Local profiles .* Separate copy/ })).toBeVisible();
+  if (settleDashboard) await waitForProfileDashboard(page);
   return raw;
 }
 
